@@ -1,12 +1,17 @@
 package com.barberia.feature.catalog.domain.usecase
 
+import com.barberia.core.common.AppResult
 import com.barberia.feature.catalog.domain.editor.CatalogEditor
 import com.barberia.feature.catalog.domain.editor.CatalogResult
 import com.barberia.feature.catalog.domain.model.Catalog
+import com.barberia.feature.catalog.domain.model.CatalogFailure
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
 import com.barberia.feature.catalog.domain.repository.CatalogRepository
+import com.barberia.feature.license.domain.LicensePlan
+import com.barberia.feature.license.domain.LicensePolicy
+import com.barberia.feature.license.domain.ShopLicense
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -32,8 +37,41 @@ class SetServiceActiveUseCase(private val repo: CatalogRepository, private val e
         repo.edit(tenantId) { editor.setServiceActive(it, serviceId, active) }
 }
 
-class AddBarberUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {
-    suspend operator fun invoke(tenantId: String, name: String): CatalogResult<Catalog> = repo.edit(tenantId) { editor.addBarber(it, name) }
+/**
+ * Bloque 10: la licencia de la barbería (el catálogo no conoce la barbería; la app la toma de booking).
+ * null = sin licencia o no se pudo leer: vale el límite de la prueba.
+ */
+fun interface ShopLicenses {
+    suspend fun current(tenantId: String): ShopLicense?
+}
+
+/** Bloque 10: el plan fija cuántos barberos activos caben (Básico 3, Pro 5). Se revisa sobre el catálogo más reciente. */
+private suspend fun CatalogRepository.editWithinPlan(
+    tenantId: String,
+    licenses: ShopLicenses,
+    change: (Catalog) -> CatalogResult<Catalog>
+): CatalogResult<Catalog> {
+    val license = licenses.current(tenantId)
+    return edit(tenantId) { catalog ->
+        when (val r = change(catalog)) {
+            is AppResult.Failure -> r
+
+            is AppResult.Success -> {
+                val before = catalog.barbers.count { it.active }
+                val after = r.value.barbers.count { it.active }
+                if (after > before && !LicensePolicy.canAddBarber(license, before)) {
+                    AppResult.Failure(CatalogFailure.BarberLimit(license?.maxBarbers ?: LicensePlan.TRIAL.maxBarbers))
+                } else {
+                    r
+                }
+            }
+        }
+    }
+}
+
+class AddBarberUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor, private val licenses: ShopLicenses) {
+    suspend operator fun invoke(tenantId: String, name: String): CatalogResult<Catalog> =
+        repo.editWithinPlan(tenantId, licenses) { editor.addBarber(it, name) }
 }
 
 class RenameBarberUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {
@@ -41,9 +79,9 @@ class RenameBarberUseCase(private val repo: CatalogRepository, private val edito
         repo.edit(tenantId) { editor.renameBarber(it, barberId, name) }
 }
 
-class SetBarberActiveUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {
+class SetBarberActiveUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor, private val licenses: ShopLicenses) {
     suspend operator fun invoke(tenantId: String, barberId: String, active: Boolean): CatalogResult<Catalog> =
-        repo.edit(tenantId) { editor.setBarberActive(it, barberId, active) }
+        repo.editWithinPlan(tenantId, licenses) { editor.setBarberActive(it, barberId, active) }
 }
 
 class SetBarberScheduleUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {

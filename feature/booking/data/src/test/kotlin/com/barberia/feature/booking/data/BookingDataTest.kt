@@ -12,6 +12,9 @@ import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.catalog.domain.model.Money
+import com.barberia.feature.license.domain.LicensePlan
+import com.barberia.feature.license.domain.LicenseStatus
+import com.barberia.feature.license.domain.ShopLicense
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -333,6 +336,31 @@ class BookingDataTest {
         assertEquals("POLE_CLASSIC", gw.themeWritten)
         assertEquals(ShopTheme.POLE_CLASSIC, repo.observeTheme("t").first())
         assertEquals(reads, gw.tenantReads)
+    }
+
+    @Test fun `Bloque 10 la licencia se lee del documento de la barberia`() = runTest {
+        val expires = Instant.parse("2026-12-22T18:00:00Z")
+        gw.tenant = mapOf(
+            "name" to "Gold",
+            "timezone" to "America/Mexico_City",
+            "license" to mapOf("status" to "TRIAL", "plan" to "TRIAL", "maxBarbers" to 5L, "expiresAt" to expires)
+        )
+        val trial = ShopLicense(LicenseStatus.TRIAL, LicensePlan.TRIAL, expires)
+        assertEquals(AppResult.Success(trial), repo.license("t"))
+        assertEquals(trial, (repo.barbershop("t") as AppResult.Success).value!!.license)
+
+        gw.tenant =
+            mapOf("name" to "Gold", "license" to mapOf("status" to "ACTIVE", "plan" to "BASIC", "maxBarbers" to 3L, "expiresAt" to null))
+        assertEquals(AppResult.Success(ShopLicense(LicenseStatus.ACTIVE, LicensePlan.BASIC, null)), repo.license("t"))
+    }
+
+    @Test fun `Bloque 10 sin licencia o con una que la app no entiende es null`() = runTest {
+        gw.tenant = mapOf("name" to "Gold")
+        assertEquals(AppResult.Success(null), repo.license("t"))
+        gw.tenant = mapOf("name" to "Gold", "license" to mapOf("status" to "ACTIVE", "plan" to "GOLD"))
+        assertEquals(AppResult.Success(null), repo.license("t"))
+        gw.tenant = null
+        assertEquals(AppResult.Success(null), repo.license("t"))
     }
 
     @Test fun `T1 sin conexion el tema queda en el de por defecto (la app no se rompe)`() = runTest {

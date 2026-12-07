@@ -25,8 +25,12 @@ fun CatalogError.messageRes(): Int = when (this) {
 fun CatalogFailure.messageRes(): Int = when (this) {
     CatalogFailure.NoConnection -> R.string.catalog_failure_connection
     CatalogFailure.NotOwner -> R.string.catalog_failure_owner
+    is CatalogFailure.BarberLimit -> R.string.catalog_failure_barber_limit
     else -> R.string.catalog_failure_unknown
 }
+
+/** Bloque 10: lo que va en el texto (el máximo del plan). */
+fun CatalogFailure.messageArgs(): Array<Any> = if (this is CatalogFailure.BarberLimit) arrayOf(max) else emptyArray()
 
 private val SPANISH = Locale.forLanguageTag("es-MX")
 

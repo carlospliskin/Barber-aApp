@@ -97,7 +97,15 @@ enum class ShopTheme {
 }
 
 /** Datos públicos de la barbería que necesita el cliente (R6). */
-data class Barbershop(val id: String, val name: String, val zone: ZoneId, val shareCode: String?, val theme: ShopTheme = ShopTheme.DEFAULT)
+data class Barbershop(
+    val id: String,
+    val name: String,
+    val zone: ZoneId,
+    val shareCode: String?,
+    val theme: ShopTheme = ShopTheme.DEFAULT,
+    /** Bloque 10: null = barbería anterior a las licencias (no recibe reservas). */
+    val license: com.barberia.feature.license.domain.ShopLicense? = null
+)
 
 data class BookingRequest(
     val tenantId: String,
@@ -137,6 +145,9 @@ sealed interface BookingFailure {
     /** Q-R: se escaneó un QR que no es el de una barbería. */
     data object NotShareQr : BookingFailure
     data object HasActiveAppointments : BookingFailure
+
+    /** Bloque 10: la prueba o el plan vencieron, o la licencia está suspendida: no se crean citas nuevas. */
+    data object NotTakingBookings : BookingFailure
 
     /** A7-d: Spark llegó a su límite del día (p. ej. 20 000 borrados). Mañana se reintenta y sigue donde quedó. */
     data object DailyLimit : BookingFailure

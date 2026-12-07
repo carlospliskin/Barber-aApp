@@ -74,7 +74,7 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
     val context = LocalContext.current
     LaunchedEffect(state.failure) {
         state.failure?.let {
-            snackbar.showSnackbar(context.getString(it.messageRes()))
+            snackbar.showSnackbar(context.getString(it.messageRes(), *it.messageArgs()))
             onIntent(CatalogIntent.DismissFailure)
         }
     }

@@ -5,6 +5,8 @@ import com.barberia.core.firebase.firebaseCall
 import com.barberia.feature.auth.data.gateway.ProfileGateway
 import com.barberia.feature.auth.data.gateway.ProfileRecord
 import com.barberia.feature.auth.data.gateway.TenantRecord
+import com.barberia.feature.license.domain.ShopLicense
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
@@ -37,7 +39,8 @@ internal class FirestoreProfileGateway(private val db: FirebaseFirestore, privat
                     "name" to tenant.name,
                     "ownerUid" to tenant.ownerUid,
                     "timezone" to tenant.timezone,
-                    "createdAt" to FieldValue.serverTimestamp()
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "license" to tenant.license.toMap()
                 )
             )
             .commit()
@@ -78,6 +81,14 @@ internal class FirestoreProfileGateway(private val db: FirebaseFirestore, privat
         "staffTenantId" to staffTenantId,
         "staffRole" to staffRole,
         "createdAt" to FieldValue.serverTimestamp()
+    )
+
+    /** Bloque 10: misma forma que valida `licenciaValida` en las reglas. */
+    private fun ShopLicense.toMap(): Map<String, Any?> = mapOf(
+        "status" to status.name,
+        "plan" to plan.name,
+        "maxBarbers" to maxBarbers,
+        "expiresAt" to expiresAt?.let { Timestamp(it.epochSecond, it.nano) }
     )
 
     private companion object {

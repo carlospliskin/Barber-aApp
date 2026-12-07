@@ -119,4 +119,23 @@
     <string name="shop_zone_has_upcoming">Hay citas por venir con la zona actual. Cambia la zona cuando ya no haya citas agendadas.</string>
     <string name="booking_error_invalid_zone">Esa zona horaria no está disponible.</string>
     <string name="booking_error_daily_limit">La app llegó a su límite de hoy. Intenta de nuevo mañana.</string>
+    <!-- Bloque 10: licencias -->
+    <string name="booking_error_not_taking">Esta barbería no está recibiendo reservas en la app por ahora. Llámales o visítalos.</string>
+    <string name="license_title">Tu plan</string>
+    <plurals name="license_trial_days">
+        <item quantity="one">Prueba gratis · te queda %d día</item>
+        <item quantity="other">Prueba gratis · te quedan %d días</item>
+    </plurals>
+    <string name="license_lifetime">%1$s · de por vida</string>
+    <string name="license_until">%1$s · vigente hasta el %2$s</string>
+    <string name="license_trial_ended">Tu prueba gratis terminó</string>
+    <string name="license_expired">Tu plan venció</string>
+    <string name="license_suspended">Tu licencia está suspendida</string>
+    <string name="license_missing">Tu barbería todavía no tiene un plan</string>
+    <string name="license_barbers">Hasta %d barberos activos</string>
+    <string name="license_plan_basic">Plan Básico</string>
+    <string name="license_plan_pro">Plan Pro</string>
+    <string name="license_plan_trial">Prueba</string>
+    <string name="license_renew_soon">Para no dejar de recibir reservas, escríbenos y activa tu plan anual o de por vida.</string>
+    <string name="license_blocked">Tus clientes ya no pueden reservar en la app. Lo que ya estaba agendado sí se atiende. Escríbenos para activar tu plan.</string>
 </resources>

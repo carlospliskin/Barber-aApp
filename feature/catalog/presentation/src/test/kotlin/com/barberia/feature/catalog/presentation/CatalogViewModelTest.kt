@@ -65,9 +65,9 @@ class CatalogViewModelTest {
             AddServiceUseCase(catalogRepo, editor),
             UpdateServiceUseCase(catalogRepo, editor),
             SetServiceActiveUseCase(catalogRepo, editor),
-            AddBarberUseCase(catalogRepo, editor),
+            AddBarberUseCase(catalogRepo, editor) { null },
             RenameBarberUseCase(catalogRepo, editor),
-            SetBarberActiveUseCase(catalogRepo, editor),
+            SetBarberActiveUseCase(catalogRepo, editor) { null },
             SetBarberScheduleUseCase(catalogRepo, editor),
             com.barberia.feature.catalog.domain.usecase.CreateBarberInviteUseCase(
                 invites,

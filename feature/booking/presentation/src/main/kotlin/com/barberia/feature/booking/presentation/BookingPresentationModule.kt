@@ -13,6 +13,7 @@ import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
 import com.barberia.feature.booking.domain.usecase.JoinBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
@@ -34,6 +35,7 @@ import com.barberia.feature.booking.presentation.clients.ClientsViewModel
 import com.barberia.feature.booking.presentation.invite.RedeemInviteViewModel
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
 import com.barberia.feature.booking.presentation.owner.ShareCodeViewModel
+import com.barberia.feature.booking.presentation.owner.ShopLicenseViewModel
 import com.barberia.feature.booking.presentation.owner.ShopThemeViewModel
 import com.barberia.feature.booking.presentation.owner.ShopZoneViewModel
 import com.barberia.feature.booking.presentation.walkin.WalkInViewModel
@@ -65,6 +67,8 @@ val bookingPresentationModule = module {
     factoryOf(::ObserveShopThemeUseCase)
     viewModelOf(::ShopZoneViewModel)
     viewModelOf(::ShopThemeViewModel) // T1
+    factoryOf(::GetShopLicenseUseCase) // Bloque 10
+    viewModelOf(::ShopLicenseViewModel)
     single { PendingShareCode() } // Q-R
 
     // Fase 6: agenda e invitaciones

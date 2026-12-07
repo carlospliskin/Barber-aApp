@@ -50,8 +50,13 @@ internal data class ProfileRecord(
     val staffBarberId: String? = null
 )
 
-/** Documento `tenants/{ownerUid}`. */
-internal data class TenantRecord(val name: String, val ownerUid: String, val timezone: String)
+/** Documento `tenants/{ownerUid}`. Bloque 10: [license] es la prueba de 15 días (`LicensePolicy.newTrial`). */
+internal data class TenantRecord(
+    val name: String,
+    val ownerUid: String,
+    val timezone: String,
+    val license: com.barberia.feature.license.domain.ShopLicense
+)
 
 internal interface ProfileGateway {
     suspend fun fetch(uid: String): ProfileRecord?

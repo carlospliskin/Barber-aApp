@@ -84,3 +84,22 @@ el enlace de `http://localhost:9199/emulator/v1/projects/demo-barberia/oobCodes`
 **Google contra el emulador (N6):** en debug y QA el botón "Continuar con Google" no abre Google: manda un token de
 prueba (`gina.google@test.com`, "Gina Google") que el emulador de Auth acepta. Así se prueba todo el flujo (completar
 registro, entrar, borrar la cuenta) sin cuenta real. En release se usa Credential Manager con `webClientId`.
+
+## Licencias (bloque 10)
+
+Cada barbería tiene `tenants/{id}.license = { status, plan, expiresAt }`:
+- Al registrarse: `TRIAL`/`TRIAL`, vence en 15 días (las reglas no aceptan más).
+- Pagada: `ACTIVE` con plan `BASIC` (3 barberos) o `PRO` (5); `expiresAt` en un año, o `null` si es de por vida.
+- Suspendida: `REVOKED`. Vencida o suspendida: el cliente no puede reservar; nada se borra.
+
+Solo un **proveedor** cambia la licencia: una cuenta con documento `vendors/{uid}` (vacío basta), que se crea
+**solo desde la consola de Firebase** (o el Admin del emulador). Cada cambio deja un registro en
+`tenants/{id}/licenseHistory` (`by`, `at`, `term`, `amount` opcional en pesos y `note`).
+
+En el emulador, dar licencia a una barbería sin pasar por las reglas (por ejemplo, las creadas antes del bloque 10):
+
+```bash
+curl -s -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" \
+  "http://localhost:8085/v1/projects/demo-barberia/databases/(default)/documents/tenants/ID?updateMask.fieldPaths=license" \
+  -d '{"fields":{"license":{"mapValue":{"fields":{"status":{"stringValue":"ACTIVE"},"plan":{"stringValue":"BASIC"},"expiresAt":{"nullValue":null}}}}}}'
+```

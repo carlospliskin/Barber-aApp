@@ -30,6 +30,7 @@ import com.barberia.feature.auth.presentation.google.GoogleTokenSource
 import com.barberia.feature.booking.domain.usecase.EraseUserDataUseCase
 import com.barberia.feature.catalog.domain.repository.TimeOffAppointments
 import com.barberia.feature.catalog.domain.usecase.ShopCalendar
+import com.barberia.feature.catalog.domain.usecase.ShopLicenses
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,6 +46,7 @@ val appModule = module {
     single<ThemeCache> { PrefsThemeCache(androidContext()) } // T1
     viewModelOf(::AppThemeViewModel)
     factory<ShopCalendar> { barbershopCalendar(get(), get()) } // N2-c
+    factory<ShopLicenses> { bookingLicenses(get()) } // Bloque 10
     factory<TimeOffAppointments> { BookingTimeOffAppointments(get(), get()) } // N2-b
     // N6: contra el emulador de Firebase no hay Google real: un token de prueba que el emulador acepta.
     single<GoogleTokenSource> {

@@ -1,0 +1,159 @@
+// Bloque 10: licencias (modelo de la farmacia). La prueba de 15 días la crea el dueño; solo el CEO (vendors/) la cambia.
+// Al vencer no se crean citas nuevas; lo ya agendado se atiende o se cancela.
+import { readFileSync } from "node:fs";
+import { after, before, beforeEach, describe, test } from "node:test";
+import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
+import { addDoc, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { ACTIVE_LIFETIME, DAY, EXPIRED_TRIAL, TRIAL } from "./licenses.js";
+
+let env;
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-rules",
+    firestore: { rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8085 },
+  });
+});
+after(() => env.cleanup());
+beforeEach(() => env.clearFirestore());
+
+const db = (uid) => env.authenticatedContext(uid, { email: `${uid}@mail.com`, email_verified: true }).firestore();
+const seed = (path, data) => env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), path), data));
+const profile = (extra = {}) => ({ displayName: "X", email: "x@mail.com", phone: null, staffTenantId: null, staffRole: null, createdAt: new Date(), ...extra });
+const newTenant = (license) => ({ name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license });
+
+async function world(license = TRIAL()) {
+  await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+  await seed("users/eva", profile());
+  await seed("users/ceo", profile());
+  await seed("vendors/ceo", { name: "Carlos" });
+  await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date(), license });
+}
+
+// Una cita del cliente eva dentro de 2 días a las 10:00, con su bloque del día (mismo batch que la app).
+function book(uid, id = "c1") {
+  const d = db(uid);
+  const startsAt = new Date(Date.now() + 2 * DAY);
+  const date = startsAt.toISOString().slice(0, 10);
+  const local = new Date(`${date}T00:00:00Z`);
+  const startMinute = 600;
+  const starts = new Date(local.getTime() + startMinute * 60_000);
+  const b = writeBatch(d);
+  b.set(doc(d, `tenants/ana/appointments/${id}`), {
+    clientUid: uid, clientName: "Eva", barberId: "b1", barberName: "Luis", serviceId: "s1", serviceName: "Corte",
+    priceCents: 10000, date, startMinute, endMinute: 630, startsAt: starts, status: "BOOKED",
+    slotKeys: ["600", "605", "610", "615", "620", "625"], dayId: `b1_${date}`, createdAt: serverTimestamp(),
+  });
+  b.set(doc(d, `tenants/ana/days/b1_${date}`), {
+    booked: { 600: id, 605: id, 610: id, 615: id, 620: id, 625: id }, lastOp: id, updatedAt: serverTimestamp(),
+  });
+  return b.commit();
+}
+
+describe("Bloque 10: la prueba de 15 días al registrarse", () => {
+  test("el dueño crea su barbería con la prueba de 15 días", async () => {
+    await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+    await assertSucceeds(setDoc(doc(db("ana"), "tenants/ana"), newTenant(TRIAL())));
+  });
+
+  test("sin licencia no se crea", async () => {
+    await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+    const { license, ...sinLicencia } = newTenant(TRIAL());
+    await assertFails(setDoc(doc(db("ana"), "tenants/ana"), sinLicencia));
+  });
+
+  test("el dueño no puede darse más de 15 días, ni un plan pagado, ni más barberos", async () => {
+    await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+    const t = doc(db("ana"), "tenants/ana");
+    await assertFails(setDoc(t, newTenant(TRIAL({ expiresAt: new Date(Date.now() + 17 * DAY) }))));
+    await assertFails(setDoc(t, newTenant(ACTIVE_LIFETIME("PRO"))));
+    await assertFails(setDoc(t, newTenant(TRIAL({ maxBarbers: 9 }))));
+    await assertFails(setDoc(t, newTenant(TRIAL({ status: "ACTIVE" }))));
+    await assertFails(setDoc(t, newTenant({ ...TRIAL(), extra: 1 })));
+  });
+
+  test("el dueño no cambia su licencia", async () => {
+    await world();
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { license: ACTIVE_LIFETIME("PRO") }));
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { "license.expiresAt": new Date(Date.now() + 300 * DAY) }));
+  });
+});
+
+describe("Bloque 10: reservas según la licencia", () => {
+  test("con la prueba vigente el cliente reserva", async () => {
+    await world(TRIAL());
+    await assertSucceeds(book("eva"));
+  });
+
+  test("de por vida reserva", async () => {
+    await world(ACTIVE_LIFETIME("BASIC"));
+    await assertSucceeds(book("eva"));
+  });
+
+  test("con la prueba vencida no se reserva", async () => {
+    await world(EXPIRED_TRIAL());
+    await assertFails(book("eva"));
+  });
+
+  test("suspendida no se reserva", async () => {
+    await world({ ...ACTIVE_LIFETIME("PRO"), status: "REVOKED" });
+    await assertFails(book("eva"));
+  });
+
+  test("una barbería sin licencia (anterior) no recibe reservas", async () => {
+    await seed("users/eva", profile());
+    await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date() });
+    await assertFails(book("eva"));
+  });
+});
+
+describe("Bloque 11: el CEO (vendors/)", () => {
+  test("el CEO lista las barberías; nadie más", async () => {
+    await world();
+    await assertSucceeds(getDocs(collection(db("ceo"), "tenants")));
+    await assertFails(getDocs(collection(db("ana"), "tenants")));
+    await assertFails(getDocs(collection(db("eva"), "tenants")));
+  });
+
+  test("el CEO activa anual o de por vida", async () => {
+    await world();
+    const t = doc(db("ceo"), "tenants/ana");
+    await assertSucceeds(updateDoc(t, { license: { status: "ACTIVE", plan: "BASIC", maxBarbers: 3, expiresAt: new Date(Date.now() + 365 * DAY) } }));
+    await assertSucceeds(updateDoc(t, { license: ACTIVE_LIFETIME("PRO") }));
+    await assertSucceeds(updateDoc(t, { license: { ...ACTIVE_LIFETIME("PRO"), status: "REVOKED" } }));
+  });
+
+  test("el CEO solo guarda licencias que la app entiende", async () => {
+    await world();
+    const t = doc(db("ceo"), "tenants/ana");
+    await assertFails(updateDoc(t, { license: { status: "ACTIVE", plan: "BASIC", maxBarbers: 5, expiresAt: null } }));
+    await assertFails(updateDoc(t, { license: { status: "ACTIVE", plan: "GOLD", maxBarbers: 5, expiresAt: null } }));
+    await assertFails(updateDoc(t, { license: { status: "TRIAL", plan: "TRIAL", maxBarbers: 5, expiresAt: null } }));
+    await assertFails(updateDoc(t, { license: { status: "ACTIVE", plan: "PRO", maxBarbers: 5 } }));
+  });
+
+  test("el CEO no cambia el nombre ni otros datos de la barbería", async () => {
+    await world();
+    await assertFails(updateDoc(doc(db("ceo"), "tenants/ana"), { name: "Otra" }));
+    await assertFails(updateDoc(doc(db("ceo"), "tenants/ana"), { license: ACTIVE_LIFETIME("PRO"), name: "Otra" }));
+  });
+
+  test("nadie se hace CEO desde la app", async () => {
+    await seed("users/eva", profile());
+    await assertFails(setDoc(doc(db("eva"), "vendors/eva"), { name: "Eva" }));
+    await seed("vendors/ceo", { name: "Carlos" });
+    await assertSucceeds(getDoc(doc(db("ceo"), "vendors/ceo")));
+    await assertFails(getDoc(doc(db("eva"), "vendors/ceo")));
+  });
+
+  test("historial de la licencia: lo crea el CEO con la hora del servidor; nadie lo cambia", async () => {
+    await world();
+    const entry = { status: "ACTIVE", plan: "PRO", maxBarbers: 5, expiresAt: null, term: "LIFETIME", note: "Transferencia", by: "ceo", at: serverTimestamp(), amount: 8490 };
+    const ref = await assertSucceeds(addDoc(collection(db("ceo"), "tenants/ana/licenseHistory"), entry));
+    await assertFails(addDoc(collection(db("ana"), "tenants/ana/licenseHistory"), { ...entry, by: "ana" }));
+    await assertFails(addDoc(collection(db("ceo"), "tenants/ana/licenseHistory"), { ...entry, by: "otro" }));
+    await assertFails(addDoc(collection(db("ceo"), "tenants/ana/licenseHistory"), { ...entry, amount: -5 }));
+    await assertSucceeds(getDoc(doc(db("ana"), `tenants/ana/licenseHistory/${ref.id}`)));
+    await assertFails(getDoc(doc(db("eva"), `tenants/ana/licenseHistory/${ref.id}`)));
+    await assertFails(updateDoc(doc(db("ceo"), `tenants/ana/licenseHistory/${ref.id}`), { amount: 1 }));
+  });
+});

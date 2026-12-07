@@ -8,6 +8,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch, deleteDoc } from "firebase/firestore";
 
+import { TRIAL } from "./licenses.js";
 let env;
 
 before(async () => {
@@ -31,7 +32,7 @@ const clientProfile = (email = "ana@mail.com") => ({
   displayName: "Ana", email, phone: "5512345678", staffTenantId: null, staffRole: null, createdAt: serverTimestamp(),
 });
 const ownerProfile = (uid = "ana") => ({ ...clientProfile(), staffTenantId: uid, staffRole: "OWNER" });
-const tenant = (uid = "ana") => ({ name: "Barber Gold", ownerUid: uid, timezone: "America/Mexico_City", createdAt: serverTimestamp() });
+const tenant = (uid = "ana") => ({ name: "Barber Gold", ownerUid: uid, timezone: "America/Mexico_City", createdAt: serverTimestamp(), license: TRIAL() });
 
 async function seed(path, data) {
   await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), path), data));

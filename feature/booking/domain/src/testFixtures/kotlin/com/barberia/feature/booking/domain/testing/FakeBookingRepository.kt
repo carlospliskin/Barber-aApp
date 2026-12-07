@@ -9,6 +9,9 @@ import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.dayId
 import com.barberia.feature.booking.domain.repository.BookingRepository
+import com.barberia.feature.license.domain.LicensePlan
+import com.barberia.feature.license.domain.LicenseStatus
+import com.barberia.feature.license.domain.ShopLicense
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,6 +68,12 @@ class FakeBookingRepository : BookingRepository {
     }
 
     val barbershops = mutableMapOf<String, Barbershop>()
+
+    /** Bloque 10: sin entrada, una licencia de por vida (los tests de antes no hablan de licencias). */
+    val licenses = mutableMapOf<String, ShopLicense?>()
+
+    override suspend fun license(tenantId: String): BookingResult<ShopLicense?> = barbershopFailure?.let { AppResult.Failure(it) }
+        ?: AppResult.Success(if (tenantId in licenses) licenses[tenantId] else ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null))
     var claims = 0
     var lastUpcomingFrom: LocalDate? = null
 

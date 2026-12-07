@@ -17,6 +17,8 @@ import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
 import com.barberia.feature.auth.domain.repository.ProfileCompletion
+import com.barberia.feature.license.domain.LicensePolicy
+import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +30,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private val NOW: Instant = Instant.parse("2026-12-07T18:00:00Z")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FirebaseAccountRepositoryTest {
@@ -142,7 +146,7 @@ class FirebaseAccountRepositoryTest {
     private val modes = FakeModeStore()
 
     private fun TestScope.repo(): FirebaseAccountRepository =
-        FirebaseAccountRepository(auth, profiles, modes, CoroutineScope(UnconfinedTestDispatcher(testScheduler)))
+        FirebaseAccountRepository(auth, profiles, modes, CoroutineScope(UnconfinedTestDispatcher(testScheduler)), now = { NOW })
 
     private val owner = OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678")
 
@@ -211,6 +215,7 @@ class FirebaseAccountRepositoryTest {
         repo.completeProfile(ProfileCompletion.Owner("Gina", "Gold", null))
         assertEquals("OWNER", profiles.profiles["g1"]!!.staffRole)
         assertEquals("Gold", profiles.tenants["g1"]!!.name)
+        assertEquals(LicensePolicy.newTrial(NOW), profiles.tenants["g1"]!!.license) // Bloque 10
         val state = repo.session.first { it is SessionState.SignedIn } as SessionState.SignedIn
         assertEquals(StaffRole.OWNER, state.user.staffRole)
     }
@@ -267,7 +272,8 @@ class FirebaseAccountRepositoryTest {
         assertEquals(AppResult.Success(Unit), repo.registerOwner(owner))
 
         assertEquals(ProfileRecord("Ana", "ana@mail.com", "5512345678", "u1", "OWNER"), profiles.profiles["u1"])
-        assertEquals(TenantRecord("Barber Gold", "u1", "America/Mexico_City"), profiles.tenants["u1"])
+        // Bloque 10: nace con la prueba de 15 días (las reglas no aceptan otra cosa)
+        assertEquals(TenantRecord("Barber Gold", "u1", "America/Mexico_City", LicensePolicy.newTrial(NOW)), profiles.tenants["u1"])
         assertTrue("verify" in auth.calls) // A2
         val state = repo.session.first { it is SessionState.SignedIn } as SessionState.SignedIn
         assertEquals(StaffRole.OWNER, state.user.staffRole) // refresh tras escribir el perfil

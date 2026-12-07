@@ -10,7 +10,8 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 
 ## Estado general
 - Fases 0 a 8.5 terminadas. Fase 9: eliminar cuenta ✅; la publicación espera los puntos de abajo.
-- CI en verde: tests unitarios, ktlint, reglas de Firestore (157) y tests instrumentados (10).
+- Bloque 10 (licencias, prueba de 15 días, Básico 3 / Pro 5, anual o de por vida) ✅. Sigue el 11: panel del CEO.
+- CI en verde: tests unitarios, ktlint, reglas de Firestore (172) y tests instrumentados (10).
 
 ## 1. Lo que te toca a ti (Carlos)
 
@@ -30,6 +31,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
 | Q2 | P1 | M | Guardar las pruebas de punta a punta en el repo (Maestro o Compose UI Test) y correrlas en el CI. Hoy se hacen a mano con adb. |
+| LIC-3 | P1 | S | Teléfono o WhatsApp del CEO en los avisos de licencia (con el panel, bloque 11). |
 | Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
 
 ## 3. Primeras semanas después de publicar (P2)
@@ -44,6 +46,8 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | Q4 | M | Tests de pantallas con Compose (login y reserva). |
 | Q5 | M | Revisión completa de accesibilidad: contraste, tamaños táctiles y TalkBack. |
 | AR2 | M | Sacar el home de `:app` a su propio módulo. |
+| LIC-1 | M | Límite de barberos también en las reglas (hoy solo la app). |
+| LIC-2 | S | Avisar al cliente antes de elegir horario si la barbería no recibe reservas. |
 | AR3 | M | Dividir `feature:booking` (reservas, agenda, clientes y lealtad) en módulos más chicos. |
 
 ## 4. Cuando haya tiempo (P3)
@@ -57,6 +61,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
 | N1-d | S | El aviso por WhatsApp no incluye el nombre de la barbería. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
+| LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |
 | T1-b | S | Personal que reserva como cliente en otra barbería ve los colores de la suya. |
 | N6-b | S | Cuenta de correo sin verificar + entrar con Google con el mismo correo: Firebase deja solo Google. Falta avisarlo. |
 | U14 | S | Al personal, un rechazo al cancelar le dice "faltan menos de 2 horas" (ese límite es solo del cliente). |

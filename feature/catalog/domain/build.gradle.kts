@@ -6,6 +6,7 @@ plugins {
 
 dependencies {
     api(project(":core:common"))
+    api(project(":feature:license:domain")) // Bloque 10: barberos por plan; booking lo recibe de aquí
     api(libs.coroutines.core)
     testFixturesApi(libs.coroutines.core)
 }

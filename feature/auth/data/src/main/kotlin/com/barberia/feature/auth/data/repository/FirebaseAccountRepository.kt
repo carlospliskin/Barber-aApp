@@ -20,6 +20,8 @@ import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
 import com.barberia.feature.auth.domain.repository.ProfileCompletion
 import com.barberia.feature.auth.domain.repository.SessionRepository
+import com.barberia.feature.license.domain.LicensePolicy
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,7 +43,9 @@ internal class FirebaseAccountRepository(
     private val auth: AuthGateway,
     private val profiles: ProfileGateway,
     private val modes: ModeStore,
-    scope: CoroutineScope
+    scope: CoroutineScope,
+    /** Bloque 10: hora para la prueba de 15 días (las reglas la comparan con la del servidor, con 1 h de margen). */
+    private val now: () -> Instant = Instant::now
 ) : AuthRepository,
     SessionRepository {
 
@@ -100,7 +104,12 @@ internal class FirebaseAccountRepository(
                 is ProfileCompletion.Owner -> profiles.createOwner(
                     account.uid,
                     ProfileRecord(completion.ownerName, email, completion.phone, account.uid, StaffRole.OWNER.name),
-                    TenantRecord(completion.businessName, ownerUid = account.uid, timezone = DEFAULT_TIMEZONE)
+                    TenantRecord(
+                        completion.businessName,
+                        ownerUid = account.uid,
+                        timezone = DEFAULT_TIMEZONE,
+                        license = LicensePolicy.newTrial(now())
+                    )
                 )
             }
             // Quien entró con correo y contraseña todavía tiene que verificarlo (A2); el de Google ya viene verificado.
@@ -115,7 +124,12 @@ internal class FirebaseAccountRepository(
             profiles.createOwner(
                 uid,
                 ProfileRecord(registration.ownerName, registration.email, registration.phone, uid, StaffRole.OWNER.name),
-                TenantRecord(registration.businessName, ownerUid = uid, timezone = DEFAULT_TIMEZONE)
+                TenantRecord(
+                    registration.businessName,
+                    ownerUid = uid,
+                    timezone = DEFAULT_TIMEZONE,
+                    license = LicensePolicy.newTrial(now())
+                )
             )
         }
     }

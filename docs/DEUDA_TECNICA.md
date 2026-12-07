@@ -50,6 +50,9 @@ Encontrados revisando el código ya implementado.
 
 | ID | Prioridad | Esfuerzo | Falta | Notas |
 |---|---|---|---|---|
+| LIC-1 | P2 | M | **Límite de barberos solo en la app.** Básico 3, Pro 5, prueba 5; `AddBarberUseCase` y `SetBarberActiveUseCase` lo revisan. | Las reglas no cuentan elementos de una lista con `active == true`. Opción: guardar `activeBarbers` en el catálogo, validarlo contra `license.plan` y probarlo en `license.rules.test.js`. |
+| LIC-2 | P2 | S | El cliente ve «no está recibiendo reservas» hasta que confirma. | `Barbershop.license` ya llega con la barbería: mostrar el aviso en el paso de horarios. |
+| LIC-3 | P1 | S | Los avisos de licencia no dicen cómo contactar al CEO. | Con el bloque 11: guardar el contacto en un documento público de configuración. |
 | A7 | ✅ | M | **Eliminar cuenta y datos** (obligatorio en Google Play). | Ver «Resueltos». |
 | A7-b | ✅ | S | **Barberos de una barbería borrada** seguían con un rol que apuntaba a nada. | Ver «Resueltos» (junto con A16). |
 | A16 | ✅ | M | **El dueño no podía quitarle el acceso a un barbero.** Desactivarlo en el catálogo no tocaba su perfil: seguía viendo su agenda (nombres y teléfonos) y podía cancelar o marcar citas. | Ver «Resueltos». |

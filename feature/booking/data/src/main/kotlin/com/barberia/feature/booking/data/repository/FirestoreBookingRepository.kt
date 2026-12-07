@@ -16,6 +16,9 @@ import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.model.dayId
 import com.barberia.feature.booking.domain.repository.BookingRepository
+import com.barberia.feature.license.domain.LicensePlan
+import com.barberia.feature.license.domain.LicenseStatus
+import com.barberia.feature.license.domain.ShopLicense
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
@@ -138,9 +141,21 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
                 name = t["name"] as? String ?: "",
                 zone = (t["timezone"] as? String)?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: DEFAULT_ZONE,
                 shareCode = t["shareCode"] as? String,
-                theme = ShopTheme.fromKey(t["theme"] as? String)
+                theme = ShopTheme.fromKey(t["theme"] as? String),
+                license = licenseOf(t["license"])
             ).also { shop -> themes.update { it + (tenantId to shop.theme) } }
         }
+    }
+
+    // Bloque 10: siempre del servidor (no de la caché de temas): decide si se puede reservar.
+    override suspend fun license(tenantId: String) = attempt { gateway.tenant(tenantId)?.let { licenseOf(it["license"]) } }
+
+    /** Bloque 10: lo que la app no entiende (plan o estado desconocidos) cuenta como sin licencia. */
+    private fun licenseOf(raw: Any?): ShopLicense? {
+        val m = raw as? Map<*, *> ?: return null
+        val status = (m["status"] as? String)?.let { s -> LicenseStatus.entries.find { it.name == s } } ?: return null
+        val plan = (m["plan"] as? String)?.let { p -> LicensePlan.entries.find { it.name == p } } ?: return null
+        return ShopLicense(status, plan, m["expiresAt"] as? java.time.Instant)
     }
 
     override suspend fun updateTheme(tenantId: String, theme: ShopTheme) = attempt {

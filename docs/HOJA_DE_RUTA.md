@@ -16,7 +16,13 @@ Lo tuyo sigue en paralelo: L1 (proyecto real), L2 (llave), PLAY-1 (páginas y fo
 
 ---
 
-## 10 · Licencias y 15 días gratis (copiado del modelo de la farmacia)
+## 10 · Licencias y 15 días gratis (copiado del modelo de la farmacia) ✅
+
+**Hecho (6 dic 2026).** Módulo `:feature:license:domain` (`LicensePolicy`), reglas `vigente`/`licenciaValida`/`nuevaPrueba`/`licensed`,
+`vendors/{uid}` y `licenseHistory`. Al vencer, el cliente no puede reservar y el personal no puede agendar sin app; nada se borra.
+El dueño ve una tarjeta roja en el inicio cuando quedan ≤5 días de prueba o ≤15 de plan pagado, y el plan en Ajustes.
+El límite de barberos (Básico 3, Pro 5, prueba 5) se revisa al agregar o reactivar un barbero. Lo que quedó abierto está en
+PLAN.md (huecos LIC-*). Lo de abajo es el diseño original.
 
 La farmacia (MedikApp) ya lo resolvió en Spark, sin Cloud Functions ni custom claims. Se trae igual:
 
@@ -65,18 +71,29 @@ No se trae: sucursales, emparejar tabletas con código de 10 minutos, existencia
 
 Precios en pesos mexicanos. Se ajustan después de hablar con las primeras 5–10 barberías.
 
-| Plan | Para quién | Precio sugerido |
-|---|---|---|
-| **Prueba** | Todos al registrarse | 15 días gratis, todo incluido, sin tarjeta |
-| **Básico** | 1 barbería, hasta 3 barberos | $199 / mes · $1,990 / año (2 meses gratis) |
-| **Pro** | Hasta 8 barberos, y lo que salga después (estadísticas, cortes con fotos) | $349 / mes · $3,490 / año |
-| **Fundador** | Las primeras 20 barberías | $99 / mes fijo el primer año, a cambio de opiniones y un testimonio |
+Decidido: **Básico hasta 3 barberos**, **Pro hasta 5**, y se venden **por año** o **de por vida** (no mensual).
+
+| Plan | Barberos activos | Anual | De por vida |
+|---|---|---|---|
+| **Prueba** | 5 (todo incluido) | 15 días gratis, sin tarjeta | — |
+| **Básico** | 3 | **$1,990** | **$4,990** |
+| **Pro** | 5 | **$3,490** | **$8,490** |
+| **Fundador** (primeras 20) | igual que su plan | 50 % el primer año ($995 / $1,745) | — |
+
+Por qué esos números:
+- **Anual** ≈ 10 meses de un mensual de $199 / $349: el dueño siente que se lleva 2 meses gratis.
+- **De por vida ≈ 2.5 años de anual.** Se paga solo en 2.5 años para el dueño, y para ti es dinero por adelantado.
+  Más barato (2×) canibaliza el anual; más caro (4×) casi nadie lo compra.
+- A ti cada barbería te cuesta casi nada en Firebase (centavos de dólar al mes en Blaze), así que «de por vida» es
+  sostenible mientras la app exista. Conviene decir en los términos que es **de por vida del producto**, no para siempre pase lo que pase.
+- Renovar antes de que venza suma el año desde el vencimiento (no se pierden días). Cambiar de Básico a Pro: se cobra la
+  diferencia proporcional y se activa Pro (lo haces desde el panel, bloque 11).
 
 Cómo cobrar al principio, sin pasarela:
 - Transferencia, OXXO o un link de pago. Tú activas en el panel y anotas el pago.
 - **Importante con Google Play:** la app **no** debe tener botón ni link para pagar. Eso obligaría a usar la facturación de
   Play, que cobra comisión. Se vende por fuera (WhatsApp, sitio, visita) y la app solo muestra el estado y "contacta a tu proveedor".
-- Los planes se guardan en `license.plan`. El límite de barberos se revisa en las reglas cuando se active el Pro.
+- Los planes se guardan en `license.plan`. El límite de barberos se revisa en la app (dominio); en las reglas falta (LIC-1).
 
 ## ¿La capa gratuita alcanza para 100 barberías?
 

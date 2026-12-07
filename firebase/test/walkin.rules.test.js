@@ -4,6 +4,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { collection, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from "firebase/firestore";
 
+import { TRIAL } from "./licenses.js";
 let env;
 before(async () => {
   env = await initializeTestEnvironment({
@@ -22,6 +23,7 @@ async function world() {
   await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
   await seed("users/luis", profile({ staffTenantId: "ana", staffRole: "BARBER", staffBarberId: "b1", staffInviteCode: "INV234" }));
   await seed("users/cli", profile());
+  await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date(), license: TRIAL() });
 }
 
 /** Cita que empieza [offsetMin] minutos desde ahora (en UTC, redondeada a 5 min). */

@@ -14,6 +14,9 @@ internal interface AccountDataGateway {
 
     /** A16: uids en `tenants/{t}/revoked` (también se borran con la barbería). */
     suspend fun revokedIds(tenantId: String): List<String>
+
+    /** Bloque 11: historial de pagos de la licencia (se borra con la barbería, A7). */
+    suspend fun licenseHistoryIds(tenantId: String): List<String>
     suspend fun shareCodeOf(tenantId: String): String?
 
     /** Batch de borrados (máx. 500 rutas). */

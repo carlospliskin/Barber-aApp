@@ -26,6 +26,7 @@ import com.barberia.feature.auth.presentation.common.labelRes
 import com.barberia.feature.auth.presentation.verify.VerifyEmailCard
 import com.barberia.feature.booking.presentation.client.ClientHomeRoute
 import com.barberia.feature.booking.presentation.owner.ShareCodeCard
+import com.barberia.feature.booking.presentation.owner.ShopLicenseCard
 import com.barberia.feature.booking.presentation.owner.ShopThemeCard
 import com.barberia.feature.booking.presentation.owner.ShopZoneCard
 import org.koin.androidx.compose.koinViewModel
@@ -67,6 +68,8 @@ fun HomeRoute(
             VerifyEmailCard()
             Spacer(Modifier.height(16.dp))
         } else if (mode == AppMode.OWNER) {
+            ShopLicenseCard(urgentSlot = true) // Bloque 10: aviso arriba solo si urge
+            Spacer(Modifier.height(16.dp))
             ShareCodeCard()
             Spacer(Modifier.height(16.dp))
         } else if (mode == AppMode.BARBER) {
@@ -84,6 +87,8 @@ fun HomeRoute(
                 // Lo que se configura una vez va abajo; arriba, lo de todos los días.
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.home_settings), style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(12.dp))
+                ShopLicenseCard()
                 Spacer(Modifier.height(12.dp))
                 ShopZoneCard()
                 Spacer(Modifier.height(12.dp))

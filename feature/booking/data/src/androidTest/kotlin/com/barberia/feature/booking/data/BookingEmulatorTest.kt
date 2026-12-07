@@ -42,7 +42,27 @@ class BookingEmulatorTest {
     private val accountData = FirestoreAccountDataRepository(FirestoreAccountDataGateway(FirebaseEmulator.db))
     private val clock = Clock.systemUTC()
 
-    @Before fun reset() = FirebaseEmulator.reset()
+    @Before fun reset() {
+        FirebaseEmulator.reset()
+        // Bloque 10: las reglas solo dejan reservar en una barbería con la licencia vigente
+        listOf("t1", "t2").forEach { t ->
+            seed(
+                "tenants/$t",
+                mapOf(
+                    "name" to "Gold $t",
+                    "ownerUid" to t,
+                    "timezone" to "America/Mexico_City",
+                    "createdAt" to Instant.now(),
+                    "license" to mapOf(
+                        "status" to "TRIAL",
+                        "plan" to "TRIAL",
+                        "maxBarbers" to 5,
+                        "expiresAt" to Instant.now().plusSeconds(15L * 86_400 - 60)
+                    )
+                )
+            )
+        }
+    }
 
     /** Cita que respeta las reglas: fecha/minuto locales coherentes con `startsAt`, bloques de 5 min. */
     private fun appt(id: String, tenant: String, uid: String?, date: LocalDate, startMinute: Int, name: String = "Ana") = Appointment(

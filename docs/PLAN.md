@@ -39,7 +39,7 @@ Los niveles 1–4 corren con `./gradlew test`. El 5 con `npm test` en `firebase/
 | 8 | Recordatorios locales, Crashlytics, App Check, versión release | ✅ (App Check se activa con el proyecto real) |
 | 8.5 | Huecos de negocio: el personal agenda clientes sin app (N1) y días libres (N2) | ✅ |
 | 9 | Eliminar cuenta (requisito de Google Play) y publicación | 🟡 eliminar cuenta ✅; publicación espera el proyecto real (L1, L2, PLAY-1) |
-| 10 | Licencias y 15 días gratis (modelo de la farmacia) | ⏳ siguiente · [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md) |
+| 10 | Licencias y 15 días gratis (modelo de la farmacia); Básico 3 y Pro 5 barberos, anual o de por vida | ✅ |
 | 11 | Panel del CEO: barberías, activar, suspender, pagos | ⏳ |
 | 12 | Módulo de componentes + rediseño del inicio (teléfono y tableta) | ⏳ |
 | 13 | Catálogo de cortes con imágenes y foto de referencia | ⏳ |
@@ -249,6 +249,15 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] A7-d. Límite diario de Spark: mensaje claro y se reintenta al día siguiente.
 - [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). Páginas en `web/`; falta publicarlas.
 - [x] L2-a. `release` se firma con `keystore.properties` (ver RELEASE.md); falta la llave real.
+
+### Huecos del bloque 10 (licencias)
+- [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
+- [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.
+- [ ] LIC-1. El límite de barberos solo lo revisa la app: las reglas no pueden contar barberos activos en una lista (P2; posible: guardar `activeBarbers` en el catálogo y validarlo).
+- [ ] LIC-2. El cliente se entera de que la barbería no recibe reservas hasta que confirma; mostrarlo antes de elegir horario (P2).
+- [ ] LIC-3. Los avisos dicen «contacta a tu proveedor» sin teléfono ni WhatsApp del CEO (P1, con el bloque 11).
+- [ ] LIC-4. Barberías creadas antes del bloque 10 no tienen licencia y quedan sin reservas: en producción no hay ninguna; en el emulador se les pone con REST (ver FIREBASE.md) (P3).
+- [ ] LIC-5. El panel del CEO (activar, suspender, anotar pagos): bloque 11. Hoy se hace a mano desde la consola.
 
 ### Limitaciones por usar solo Spark (decisiones conscientes)
 - Sin Cloud Functions no hay **push del servidor** → recordatorios con notificaciones **locales** (WorkManager) y avisos en vivo con listeners mientras la app está abierta.

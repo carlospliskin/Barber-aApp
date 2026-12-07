@@ -4,6 +4,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
+import { TRIAL } from "./licenses.js";
 let env;
 before(async () => {
   env = await initializeTestEnvironment({
@@ -53,7 +54,7 @@ describe("T1 tema de la barbería", () => {
 
   test("la barbería puede nacer sin tema o con uno de la lista", async () => {
     await seed("users/eva", profile({ staffTenantId: "eva", staffRole: "OWNER" }));
-    await assertFails(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", theme: "NEON", createdAt: serverTimestamp() }));
-    await assertSucceeds(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", theme: "WHISKY", createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", theme: "NEON", createdAt: serverTimestamp(), license: TRIAL() }));
+    await assertSucceeds(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", theme: "WHISKY", createdAt: serverTimestamp(), license: TRIAL() }));
   });
 });

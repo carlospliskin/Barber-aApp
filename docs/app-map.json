@@ -65,6 +65,14 @@
       "unitTests": 3
     },
     {
+      "path": ":feature:license:domain",
+      "folder": "feature/license/domain",
+      "layer": "Kotlin puro",
+      "dependsOn": [],
+      "kotlinFiles": 1,
+      "unitTests": 15
+    },
+    {
       "path": ":feature:auth:domain",
       "folder": "feature/auth/domain",
       "layer": "Kotlin puro",
@@ -81,7 +89,8 @@
       "dependsOn": [
         ":core:firebase",
         ":core:firebase-testing",
-        ":feature:auth:domain"
+        ":feature:auth:domain",
+        ":feature:license:domain"
       ],
       "kotlinFiles": 6,
       "unitTests": 27
@@ -103,10 +112,11 @@
       "folder": "feature/catalog/domain",
       "layer": "Kotlin puro",
       "dependsOn": [
-        ":core:common"
+        ":core:common",
+        ":feature:license:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 45
+      "unitTests": 49
     },
     {
       "path": ":feature:catalog:data",
@@ -142,7 +152,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 14,
-      "unitTests": 100
+      "unitTests": 105
     },
     {
       "path": ":feature:booking:data",
@@ -154,7 +164,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 39
+      "unitTests": 41
     },
     {
       "path": ":feature:booking:presentation",
@@ -167,8 +177,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 18,
-      "unitTests": 56
+      "kotlinFiles": 19,
+      "unitTests": 60
     }
   ],
   "navigation": {
@@ -621,6 +631,10 @@
           "viewModel": "ShareCodeViewModel"
         },
         {
+          "component": "ShopLicenseCard",
+          "viewModel": "ShopLicenseViewModel"
+        },
+        {
           "component": "ShopThemeCard",
           "viewModel": "ShopThemeViewModel"
         },
@@ -667,6 +681,7 @@
         "CheckStaffAccessUseCase",
         "EnsureShareCodeUseCase",
         "GetBarbershopUseCase",
+        "GetShopLicenseUseCase",
         "JoinBarbershopUseCase",
         "LeaveBarbershopUseCase",
         "LeaveStaffUseCase",
@@ -997,6 +1012,13 @@
       ]
     },
     {
+      "name": "GetShopLicenseUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "JoinBarbershopUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1281,6 +1303,14 @@
   ],
   "firestore": [
     {
+      "path": "/vendors/{uid}",
+      "ops": [
+        "get",
+        "list ✗",
+        "write ✗"
+      ]
+    },
+    {
       "path": "/users/{uid}",
       "ops": [
         "read",
@@ -1293,9 +1323,20 @@
       "path": "/tenants/{tenantId}",
       "ops": [
         "get",
-        "list ✗",
+        "list",
         "create",
         "update",
+        "update",
+        "delete"
+      ]
+    },
+    {
+      "path": "/licenseHistory/{id}",
+      "ops": [
+        "get",
+        "list",
+        "create",
+        "update ✗",
         "delete"
       ]
     },
@@ -1376,5 +1417,5 @@
       ]
     }
   ],
-  "rulesTests": 157
+  "rulesTests": 172
 }

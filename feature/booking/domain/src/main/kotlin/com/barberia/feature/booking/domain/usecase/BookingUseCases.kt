@@ -18,6 +18,9 @@ import com.barberia.feature.catalog.domain.editor.IdGenerator
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogException
 import com.barberia.feature.catalog.domain.repository.CatalogRepository
+import com.barberia.feature.license.domain.LicensePolicy
+import com.barberia.feature.license.domain.LicenseState
+import com.barberia.feature.license.domain.ShopLicense
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -79,6 +82,7 @@ class BookAppointmentUseCase(
     private val calculator = AvailabilityCalculator(policy)
 
     suspend operator fun invoke(req: BookingRequest): BookingResult<Appointment> {
+        licensedOrFailure(bookings, req.tenantId, clock)?.let { return it }
         // B9: se valida contra el catálogo de ESTE momento, no el que vio la pantalla.
         val c = when (val r = catalog.current(req.tenantId)) {
             is AppResult.Success -> r.value
@@ -159,6 +163,7 @@ class BookWalkInUseCase(
         if (phone != null && (phone.length > MAX_PHONE || !phone.removePrefix("+").all { it.isDigit() })) {
             return AppResult.Failure(BookingFailure.InvalidClient)
         }
+        licensedOrFailure(bookings, req.tenantId, clock)?.let { return it }
         val c = when (val r = catalog.current(req.tenantId)) {
             is AppResult.Success -> r.value
             is AppResult.Failure -> return r
@@ -313,5 +318,28 @@ object ShareCodes {
             "://" in t || ":" in t -> null
             else -> normalize(t)
         }
+    }
+}
+
+/**
+ * Bloque 10: antes de escribir, la licencia vigente (las reglas lo vuelven a revisar con la hora del servidor).
+ * null = se puede reservar.
+ */
+private suspend fun licensedOrFailure(bookings: BookingRepository, tenantId: String, clock: Clock): AppResult.Failure<BookingFailure>? =
+    when (val l = bookings.license(tenantId)) {
+        is AppResult.Failure -> l
+
+        is AppResult.Success ->
+            if (LicensePolicy.state(l.value, clock.instant()).allowsBooking) null else AppResult.Failure(BookingFailure.NotTakingBookings)
+    }
+
+/** Bloque 10: la licencia y cómo está ahora (para la tarjeta "Tu plan" y los avisos). */
+data class ShopLicenseInfo(val license: ShopLicense?, val state: LicenseState)
+
+/** Bloque 10: cómo está la licencia (aviso al dueño, mensaje al cliente). */
+class GetShopLicenseUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(tenantId: String): BookingResult<ShopLicenseInfo> = when (val l = bookings.license(tenantId)) {
+        is AppResult.Failure -> l
+        is AppResult.Success -> AppResult.Success(ShopLicenseInfo(l.value, LicensePolicy.state(l.value, clock.instant())))
     }
 }

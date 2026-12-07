@@ -1,0 +1,65 @@
+package com.barberia.feature.booking.presentation
+
+import com.barberia.feature.auth.domain.model.SessionState
+import com.barberia.feature.auth.domain.model.StaffRole
+import com.barberia.feature.auth.domain.testing.FakeSessionRepository
+import com.barberia.feature.auth.domain.testing.user
+import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.testing.FakeBookingRepository
+import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
+import com.barberia.feature.booking.presentation.owner.ShopLicenseViewModel
+import com.barberia.feature.license.domain.LicensePlan
+import com.barberia.feature.license.domain.LicensePolicy
+import com.barberia.feature.license.domain.LicenseState
+import com.barberia.feature.license.domain.LicenseStatus
+import com.barberia.feature.license.domain.ShopLicense
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+
+/** Bloque 10: tarjeta "Tu plan" del dueño (y aviso arriba cuando la prueba o el plan están por terminar). */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ShopLicensePresentationTest {
+    @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    private val now = Instant.parse("2026-12-07T18:00:00Z")
+    private val repo = FakeBookingRepository()
+
+    private fun vm(role: StaffRole = StaffRole.OWNER) = ShopLicenseViewModel(
+        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(role)))),
+        GetShopLicenseUseCase(repo, Clock.fixed(now, ZoneOffset.UTC))
+    )
+
+    @Test fun `el duenio ve su prueba y los dias que quedan`() {
+        val trial = LicensePolicy.newTrial(now.minusSeconds(10L * 86_400))
+        repo.licenses["uid-1"] = trial
+        val s = vm().state.value
+        assertEquals(LicenseState.Trial(5), s.status)
+        assertEquals(trial, s.license)
+    }
+
+    @Test fun `de por vida`() {
+        repo.licenses["uid-1"] = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null)
+        assertEquals(LicenseState.Active(null), vm().state.value.status)
+    }
+
+    @Test fun `un barbero no ve la tarjeta`() = assertNull(vm(StaffRole.BARBER).state.value.status)
+
+    @Test fun `sin conexion no se muestra nada (no se asusta al duenio)`() {
+        repo.barbershopFailure = BookingFailure.NoConnection
+        assertNull(vm().state.value.status)
+    }
+}

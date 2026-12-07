@@ -4,6 +4,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { collection, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
+import { TRIAL } from "./licenses.js";
 let env;
 before(async () => {
   env = await initializeTestEnvironment({
@@ -26,6 +27,7 @@ async function world(stats = null) {
   await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
   await seed("users/luis", profile({ staffTenantId: "ana", staffRole: "BARBER", staffBarberId: "b1", staffInviteCode: "X" }));
   await seed("users/cli", profile());
+  await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date(), license: TRIAL() });
   for (const id of ["a1", "a2"]) {
     await seed(`tenants/ana/appointments/${id}`, {
       clientUid: "cli", clientName: "Cli", barberId: "b1", barberName: "L", serviceId: "s1", serviceName: "Corte", priceCents: 15000,

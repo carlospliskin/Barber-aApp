@@ -33,6 +33,9 @@ interface BookingRepository {
     /** R4: citas del cliente desde [from], ordenadas (no todo el historial). */
     fun observeUpcoming(tenantId: String, clientUid: String, from: LocalDate): Flow<List<Appointment>>
 
+    /** Bloque 10: licencia de la barbería tal como está ahora en la nube (1 lectura); null = no tiene. */
+    suspend fun license(tenantId: String): BookingResult<com.barberia.feature.license.domain.ShopLicense?>
+
     /** R6: nombre, zona horaria y código de la barbería (1 lectura). */
     suspend fun barbershop(tenantId: String): BookingResult<Barbershop?>
 

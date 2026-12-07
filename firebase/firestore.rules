@@ -55,6 +55,48 @@ service cloud.firestore {
         && notRevoked(tenantId);
     }
 
+    // ── Licencias (bloque 10, modelo de la farmacia) ─────────────────────────
+    // El proveedor (CEO) tiene vendors/{uid}: se crea solo desde la consola de Firebase. Sin custom claims ni Functions.
+    function isVendor() {
+      return signedIn() && exists(/databases/$(database)/documents/vendors/$(request.auth.uid));
+    }
+
+    // Igual que LicensePolicy.state: «de por vida» es ACTIVE sin fecha; una prueba siempre vence. Fecha con hora del servidor.
+    function vigente(l) {
+      return l is map
+        && ((l.status == 'ACTIVE' && l.expiresAt == null)
+            || (l.status in ['ACTIVE', 'TRIAL'] && l.expiresAt is timestamp && l.expiresAt > request.time));
+    }
+
+    // Lo único que el CEO puede guardar (lo que la app entiende, LicensePlan): Básico 3 barberos, Pro y prueba 5.
+    function licenciaValida(l) {
+      return l is map
+        && l.keys().hasOnly(['status', 'plan', 'maxBarbers', 'expiresAt'])
+        && l.keys().hasAll(['status', 'plan', 'maxBarbers', 'expiresAt'])
+        && l.status in ['TRIAL', 'ACTIVE', 'REVOKED']
+        && ((l.plan == 'BASIC' && l.maxBarbers == 3) || (l.plan in ['PRO', 'TRIAL'] && l.maxBarbers == 5))
+        && (l.expiresAt is timestamp || (l.expiresAt == null && l.status != 'TRIAL'));
+    }
+
+    // La que crea el dueño al registrarse: prueba de 15 días (+1 h por el reloj del teléfono), nada más.
+    function nuevaPrueba(l) {
+      return licenciaValida(l)
+        && l.status == 'TRIAL' && l.plan == 'TRIAL'
+        && l.expiresAt is timestamp
+        && l.expiresAt > request.time
+        && l.expiresAt <= request.time + duration.value(15, 'd') + duration.value(1, 'h');
+    }
+
+    // Al vencer, suspenderse o faltar, no se crean citas nuevas (1 lectura de la barbería por cita).
+    function licensed(tenantId) {
+      return vigente(get(/databases/$(database)/documents/tenants/$(tenantId)).data.get('license', null));
+    }
+
+    match /vendors/{uid} {
+      allow get: if isSelf(uid);
+      allow list, write: if false;
+    }
+
     // ── users/{uid} ──────────────────────────────────────────────────────────
     match /users/{uid} {
       function validProfile(data) {
@@ -128,7 +170,7 @@ service cloud.firestore {
       }
 
       function validTenant(data) {
-        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme'])
+        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license'])
           && isText(data.name, 1, 80)
           && data.ownerUid == tenantId
           && validZone(data.timezone)
@@ -136,11 +178,18 @@ service cloud.firestore {
       }
 
       // get sí (para reservar en una barbería conocida); list no: un script podría leer todas y gastar la cuota (H5).
+      // Bloque 11: el CEO sí las lista (su panel).
       allow get: if signedIn();
-      allow list: if false;
+      allow list: if isVendor();
+      // Bloque 10: nace con la prueba de 15 días; el dueño nunca toca `license` (no está en la lista de abajo).
       allow create: if isSelf(tenantId)
         && validTenant(request.resource.data)
+        && nuevaPrueba(request.resource.data.license)
         && request.resource.data.createdAt == request.time;
+      // Bloque 11: el CEO activa, renueva o suspende; solo la licencia.
+      allow update: if isVendor()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['license'])
+        && licenciaValida(request.resource.data.license);
       allow update: if isSelf(tenantId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme'])
         && validTenant(request.resource.data)
@@ -148,6 +197,22 @@ service cloud.firestore {
         && (!('shareCode' in request.resource.data.diff(resource.data).affectedKeys())
             || getAfter(/databases/$(database)/documents/shareCodes/$(request.resource.data.shareCode)).data.tenantId == tenantId);
       allow delete: if isSelf(tenantId); // A7: el dueño cierra su barbería
+
+      // Bloque 11 (de la farmacia): quién activó, plan, vigencia, nota y monto del pago. Lo crea el CEO con la hora del
+      // servidor; nadie lo cambia. El dueño lo ve (es su historial de pagos).
+      match /licenseHistory/{id} {
+        allow get, list: if isSelf(tenantId) || isVendor();
+        allow create: if isVendor()
+          && request.resource.data.keys().hasOnly(['status', 'plan', 'maxBarbers', 'expiresAt', 'term', 'note', 'by', 'at', 'amount'])
+          && request.resource.data.term in ['YEAR', 'LIFETIME', 'TRIAL', 'SUSPEND', 'RESUME']
+          && (!('amount' in request.resource.data) || (request.resource.data.amount is int
+              && request.resource.data.amount >= 0 && request.resource.data.amount <= 1000000))
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.note is string && request.resource.data.note.size() <= 200;
+        allow update: if false;
+        allow delete: if isSelf(tenantId); // A7: al cerrar la barbería se borra con todo lo demás
+      }
     }
 
     // ── tenants/{ownerUid}/catalog/main ──────────────────────────────────────
@@ -221,7 +286,8 @@ service cloud.firestore {
           && startsAtMatches(data)
           && data.dayId == data.barberId + '_' + data.date
           && data.createdAt == request.time
-          && dayAfter(data).lastOp == apptId;
+          && dayAfter(data).lastOp == apptId
+          && licensed(tenantId); // Bloque 10
       }
 
       // El cliente reserva a su nombre, en el futuro y sin penalización vigente.

@@ -135,5 +135,8 @@ sealed interface CatalogFailure {
     data object InviteInvalid : CatalogFailure
     data object InviteExpired : CatalogFailure
     data object AlreadyStaff : CatalogFailure
+
+    /** Bloque 10: el plan ya tiene [max] barberos activos. */
+    data class BarberLimit(val max: Int) : CatalogFailure
     data class Unknown(val detail: String? = null) : CatalogFailure
 }

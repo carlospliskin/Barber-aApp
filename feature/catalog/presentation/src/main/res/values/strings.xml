@@ -81,4 +81,5 @@
         <item quantity="one">Se canceló %1$d cita.</item>
         <item quantity="other">Se cancelaron %1$d citas.</item>
     </plurals>
+    <string name="catalog_failure_barber_limit">Tu plan permite hasta %1$d barberos activos. Desactiva uno o pide a tu proveedor un plan mayor.</string>
 </resources>

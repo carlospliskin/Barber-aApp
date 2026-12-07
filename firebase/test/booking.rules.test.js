@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
+import { TRIAL } from "./licenses.js";
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
 let env;
@@ -13,7 +14,12 @@ before(async () => {
   });
 });
 after(() => env.cleanup());
-beforeEach(() => env.clearFirestore());
+// Bloque 10: las citas nuevas piden la licencia vigente de la barbería
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), "tenants/ana"), { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date(), license: TRIAL() }));
+});
 
 // Día de la cita: siempre en el futuro (antes era una fecha fija que con el tiempo quedó en el pasado).
 const FUTURE = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);

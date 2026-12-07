@@ -192,7 +192,11 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     }
 
     override suspend fun tenant(tenantId: String): Map<String, Any?>? = firebaseCall {
-        tenantRef(tenantId).get().await().data
+        tenantRef(tenantId).get().await().data?.let { data ->
+            // Bloque 10: la fecha de la licencia sale de aquí como Instant (el repositorio no conoce Firebase)
+            val license = data["license"] as? Map<*, *> ?: return@let data
+            data + ("license" to license + ("expiresAt" to (license["expiresAt"] as? Timestamp)?.toInstant()))
+        }
     }
 
     override suspend fun hasBookedFrom(tenantId: String, fromDate: String): Boolean = firebaseCall {
