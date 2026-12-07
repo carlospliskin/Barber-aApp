@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
 import { TRIAL } from "./licenses.js";
 let env;
@@ -122,6 +122,12 @@ describe("P4 / P5 premios y penalización (personal)", () => {
     await world({ completed: 5 });
     await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date(), license: TRIAL(), rewards: { enabled: true, visits: 5, reward: "Barba gratis" } });
     await assertSucceeds(owner(stats({ completed: 5, rewardsUsed: 1 })));
+  });
+
+  test("RW-1 sin documento de la barbería se usa la meta de siempre (10)", async () => {
+    await world({ completed: 10 });
+    await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), "tenants/ana")));
+    await assertSucceeds(owner(stats({ completed: 10, rewardsUsed: 1 })));
   });
 
   test("RW-1 con el programa apagado no se canjea", async () => {

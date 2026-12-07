@@ -520,7 +520,8 @@ service cloud.firestore {
 
       // RW-1: el programa de lealtad de la barbería (sin campo: 10 visitas, encendido). Un get más, solo al canjear o deshacer.
       function shopRewards() {
-        return get(/databases/$(database)/documents/tenants/$(tenantId)).data.get('rewards', {'enabled': true, 'visits': 10});
+        let path = /databases/$(database)/documents/tenants/$(tenantId);
+        return exists(path) ? get(path).data.get('rewards', {'enabled': true, 'visits': 10}) : {'enabled': true, 'visits': 10};
       }
 
       // F7-2: deshacer (solo el dueño): la cita vuelve a BOOKED en el mismo batch y se resta lo que sumó.
