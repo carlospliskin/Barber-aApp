@@ -139,3 +139,5 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | SUG-1 · REM-1 | e700338 | Corte sugerido y recordatorio a 21 días, sin lecturas extra; probado en el emulador adelantando el reloj al 9 dic |
 | 2026-12-07 | VER-1 | (docs) | Verificado en el emulador: LIC-2, dibujo en próxima cita y agenda, botón de WhatsApp. Datos de prueba exportados |
 | 2026-12-07 | PROD-2 · SUG-1-d | e27c083 | "+ Producto" en la agenda probado en el emulador con las reglas reales ($150 → $330 con Cera; el cliente lo ve). Último corte cancelado ya no se sugiere |
+| 2026-12-07 | R-18 | bb9571c | 32 íconos de barba en el catálogo de estilos (193 en 16 categorías); un servicio "Barba" abre la galería en las barbas. Probado en el emulador del dueño |
+| 2026-12-07 | LIC-1 | 155882b | Las reglas cuentan los barberos activos y respetan `maxBarbers` del plan (199 tests de reglas); guardar el catálogo sigue funcionando en el emulador |
