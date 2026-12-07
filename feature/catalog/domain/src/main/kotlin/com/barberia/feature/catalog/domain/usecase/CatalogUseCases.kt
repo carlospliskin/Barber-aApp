@@ -27,6 +27,23 @@ class AddServiceUseCase(private val repo: CatalogRepository, private val editor:
         repo.edit(tenantId) { editor.addService(it, draft) }
 }
 
+/**
+ * Primeros pasos: agrega de una vez los servicios que el dueño eligió de [ServiceSuggestions]. Los que ya
+ * ofrece (mismo nombre, activo) se saltan. Todo o nada: si no caben, no se guarda ninguno.
+ */
+class AddServicesUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {
+    suspend operator fun invoke(tenantId: String, drafts: List<ServiceDraft>): CatalogResult<Catalog> = repo.edit(tenantId) { catalog ->
+        val existing = catalog.services.filter { it.active }.map { it.name.lowercase() }.toSet()
+        drafts.filterNot { it.name.trim().lowercase() in existing }
+            .fold<ServiceDraft, CatalogResult<Catalog>>(AppResult.Success(catalog)) { acc, draft ->
+                when (acc) {
+                    is AppResult.Success -> editor.addService(acc.value, draft)
+                    is AppResult.Failure -> acc
+                }
+            }
+    }
+}
+
 class UpdateServiceUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {
     suspend operator fun invoke(tenantId: String, serviceId: String, draft: ServiceDraft): CatalogResult<Catalog> =
         repo.edit(tenantId) { editor.updateService(it, serviceId, draft) }

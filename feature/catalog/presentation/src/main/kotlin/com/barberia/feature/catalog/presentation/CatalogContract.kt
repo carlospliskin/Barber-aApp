@@ -35,6 +35,13 @@ sealed interface CatalogDialog {
         override val errors: Set<CatalogError> = emptySet()
     ) : CatalogDialog
 
+    /** Primeros pasos: elegir de una lista lo que ofrece la barbería. [selected] son índices de [options]. */
+    data class Suggestions(
+        val options: List<com.barberia.feature.catalog.domain.model.ServiceDraft>,
+        val selected: Set<Int> = emptySet(),
+        override val errors: Set<CatalogError> = emptySet()
+    ) : CatalogDialog
+
     data class BarberForm(val editingId: String? = null, val name: String = "", override val errors: Set<CatalogError> = emptySet()) :
         CatalogDialog
 
@@ -65,6 +72,8 @@ sealed interface CatalogDialog {
         val wholeDay: Boolean = true,
         val start: String = "14:00",
         val end: String = "20:00",
+        /** "Hoy" de la barbería: el calendario no deja elegir antes. */
+        val minDate: java.time.LocalDate? = null,
         override val errors: Set<CatalogError> = emptySet()
     ) : CatalogDialog
 
@@ -110,6 +119,9 @@ sealed interface CatalogIntent : UiIntent {
     data class ServicePriceChanged(val value: String) : CatalogIntent
     data class SetServiceActive(val id: String, val active: Boolean) : CatalogIntent
 
+    data object OpenSuggestions : CatalogIntent
+    data class SuggestionToggled(val index: Int) : CatalogIntent
+
     data object OpenNewBarber : CatalogIntent
     data class OpenEditBarber(val id: String) : CatalogIntent
     data class BarberNameChanged(val value: String) : CatalogIntent
@@ -121,6 +133,9 @@ sealed interface CatalogIntent : UiIntent {
     data class DayToggled(val day: DayOfWeek, val enabled: Boolean) : CatalogIntent
     data class DayStartChanged(val day: DayOfWeek, val value: String) : CatalogIntent
     data class DayEndChanged(val day: DayOfWeek, val value: String) : CatalogIntent
+
+    /** Copia el horario de [day] a los demás días que trabaja. */
+    data class CopyDayToAll(val day: DayOfWeek) : CatalogIntent
 
     data class OpenTimeOff(val barberId: String?) : CatalogIntent
     data class TimeOffDateChanged(val value: String) : CatalogIntent

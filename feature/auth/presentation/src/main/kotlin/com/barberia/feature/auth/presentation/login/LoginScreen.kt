@@ -109,7 +109,7 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
             modifier = Modifier.align(Alignment.End)
         ) { Text(stringResource(R.string.auth_forgot_password)) }
         state.failure?.let {
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
             Spacer(Modifier.height(12.dp))
         }
         Spacer(Modifier.height(12.dp))

@@ -3,7 +3,9 @@ package com.barberia.core.designsystem.component
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,6 +34,16 @@ fun BarberTextField(
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         shape = RoundedCornerShape(14.dp),
+        // Un dato mal escrito se marca en ámbar: el rojo es solo para borrar o lo que no se deshace.
+        colors = MaterialTheme.colorScheme.tertiary.let { warn ->
+            OutlinedTextFieldDefaults.colors(
+                errorBorderColor = warn,
+                errorLabelColor = warn,
+                errorSupportingTextColor = warn,
+                errorCursorColor = warn,
+                errorTrailingIconColor = warn
+            )
+        },
         visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else keyboardType),
         modifier = modifier.fillMaxWidth()

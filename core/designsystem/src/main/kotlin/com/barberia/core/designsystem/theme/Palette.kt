@@ -32,6 +32,8 @@ enum class BarberPalette(val isDark: Boolean, val colorScheme: ColorScheme) {
             surface = Color(0xFFFFFFFF), onSurface = Color(0xFF1C2433),
             surfaceVariant = Color(0xFFEFE7D8), onSurfaceVariant = Color(0xFF3D4A5C),
             outline = Color(0xFF8A8F99), outlineVariant = Color(0xFFD9D1C2),
+            tertiary = BarberColors.WarningOnLight, onTertiary = Color.White,
+            tertiaryContainer = BarberColors.WarningContainerLight, onTertiaryContainer = BarberColors.OnWarningContainerLight,
             error = Color(0xFF9F1D1D), onError = Color.White
         )
     ),
@@ -110,6 +112,10 @@ private fun dark(
     onSurfaceVariant = muted,
     outline = outline,
     outlineVariant = outlineVariant,
+    tertiary = BarberColors.WarningOnDark,
+    onTertiary = bg,
+    tertiaryContainer = BarberColors.WarningContainerDark,
+    onTertiaryContainer = BarberColors.OnWarningContainerDark,
     error = BarberColors.ErrorOnDark,
     onError = bg
 )

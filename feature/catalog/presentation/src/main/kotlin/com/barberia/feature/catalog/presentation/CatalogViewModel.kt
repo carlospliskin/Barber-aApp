@@ -10,12 +10,14 @@ import com.barberia.feature.catalog.domain.model.CatalogError
 import com.barberia.feature.catalog.domain.model.CatalogException
 import com.barberia.feature.catalog.domain.model.CatalogFailure
 import com.barberia.feature.catalog.domain.model.ServiceDraft
+import com.barberia.feature.catalog.domain.model.ServiceSuggestions
 import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.domain.model.TimeRange
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
 import com.barberia.feature.catalog.domain.repository.TimeOffAppointments
 import com.barberia.feature.catalog.domain.usecase.AddBarberUseCase
 import com.barberia.feature.catalog.domain.usecase.AddServiceUseCase
+import com.barberia.feature.catalog.domain.usecase.AddServicesUseCase
 import com.barberia.feature.catalog.domain.usecase.AddTimeOffUseCase
 import com.barberia.feature.catalog.domain.usecase.CreateBarberInviteUseCase
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
@@ -45,6 +47,7 @@ class CatalogViewModel(
     observeUser: ObserveCurrentUserUseCase,
     observeCatalog: ObserveCatalogUseCase,
     private val addService: AddServiceUseCase,
+    private val addServices: AddServicesUseCase,
     private val updateService: UpdateServiceUseCase,
     private val setServiceActive: SetServiceActiveUseCase,
     private val addBarber: AddBarberUseCase,
@@ -104,6 +107,18 @@ class CatalogViewModel(
             is CatalogIntent.SetServiceActive ->
                 save { t -> setServiceActive(t, intent.id, intent.active) }
 
+            CatalogIntent.OpenSuggestions -> {
+                val offered = currentState.catalog.services.filter { it.active }.map { it.name.lowercase() }.toSet()
+                openIfEditable(CatalogDialog.Suggestions(ServiceSuggestions.ALL.filterNot { it.name.lowercase() in offered }))
+            }
+
+            is CatalogIntent.SuggestionToggled -> setState {
+                (dialog as? CatalogDialog.Suggestions)?.let {
+                    val selected = if (intent.index in it.selected) it.selected - intent.index else it.selected + intent.index
+                    copy(dialog = it.copy(selected = selected, errors = emptySet()))
+                } ?: this
+            }
+
             CatalogIntent.OpenNewBarber -> openIfEditable(BarberForm())
 
             is CatalogIntent.OpenEditBarber -> currentState.catalog.barbers.find { it.id == intent.id }?.let {
@@ -128,10 +143,21 @@ class CatalogViewModel(
 
             is CatalogIntent.DayEndChanged -> editDay(intent.day) { copy(end = intent.value) }
 
+            is CatalogIntent.CopyDayToAll -> setState {
+                (dialog as? Schedule)?.let { form ->
+                    val source = form.days.getValue(intent.day)
+                    val days = form.days.mapValues { (day, d) ->
+                        if (day != intent.day && d.enabled) d.copy(start = source.start, end = source.end, extra = source.extra) else d
+                    }
+                    copy(dialog = form.copy(days = days, errors = emptySet()))
+                } ?: this
+            }
+
             is CatalogIntent.OpenTimeOff -> {
                 val barber = intent.barberId?.let { id -> currentState.catalog.barbers.find { it.id == id } ?: return }
                 val tenantId = currentState.tenantId ?: return
-                openIfEditable(TimeOffForm(barber?.id, barber?.name, date = calendar.today(tenantId).toInput()))
+                val today = calendar.today(tenantId)
+                openIfEditable(TimeOffForm(barber?.id, barber?.name, date = today.toInput(), minDate = today))
             }
 
             is CatalogIntent.TimeOffDateChanged -> editTimeOff { copy(date = intent.value) }
@@ -213,6 +239,11 @@ class CatalogViewModel(
                 if (formErrors.isNotEmpty()) return setState { copy(dialog = d.copy(errors = formErrors)) }
                 val draft = ServiceDraft(d.name, minutes!!, price!!)
                 save { t -> d.editingId?.let { updateService(t, it, draft) } ?: addService(t, draft) }
+            }
+
+            is CatalogDialog.Suggestions -> {
+                val picked = d.selected.sorted().mapNotNull { d.options.getOrNull(it) }
+                if (picked.isNotEmpty()) save { t -> addServices(t, picked) }
             }
 
             is BarberForm -> save { t -> d.editingId?.let { renameBarber(t, it, d.name) } ?: addBarber(t, d.name) }
@@ -300,6 +331,7 @@ class CatalogViewModel(
     private fun CatalogDialog.withErrors(errors: Set<CatalogError>): CatalogDialog = when (this) {
         is ServiceForm -> copy(errors = errors)
         is BarberForm -> copy(errors = errors)
+        is CatalogDialog.Suggestions -> copy(errors = errors)
         is Schedule -> copy(errors = errors)
         is CatalogDialog.Invite -> copy(errors = errors)
         is CatalogDialog.RevokeAccess -> copy(errors = errors)

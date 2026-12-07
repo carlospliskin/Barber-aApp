@@ -76,14 +76,14 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
                 stringResource(R.string.agenda_summary, s.completed, s.noShows, s.earned.label, s.expected.label),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         state.penaltyNotice?.let { n ->
             Text(
                 pluralStringResource(R.plurals.agenda_penalty_notice, n.cancelledFuture, n.cancelledFuture),
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.tertiary
             )
             if (state.hasPendingCancellations) {
-                Text(stringResource(R.string.agenda_penalty_pending, n.failedToCancel), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.agenda_penalty_pending, n.failedToCancel), color = MaterialTheme.colorScheme.tertiary)
             }
         }
         if (state.appointments.isEmpty()) {
@@ -155,7 +155,7 @@ private fun AgendaCard(
                     if (a.status == AppointmentStatus.COMPLETED) {
                         Text(stringResource(R.string.agenda_status_completed), color = MaterialTheme.colorScheme.primary)
                     } else {
-                        Text(stringResource(R.string.agenda_status_no_show), color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.agenda_status_no_show), color = MaterialTheme.colorScheme.tertiary)
                     }
                     // F7-2: corregir un toque por error (solo el dueño, 15 min)
                     if (canUndo) {

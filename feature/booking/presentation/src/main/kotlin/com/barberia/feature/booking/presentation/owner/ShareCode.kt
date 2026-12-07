@@ -103,7 +103,7 @@ fun ShareCodeCard(modifier: Modifier = Modifier, viewModel: ShareCodeViewModel =
                 val text = stringResource(R.string.booking_share_qr_text, code, ShareCodes.link(code))
                 TextButton(onClick = { shareQr(context, qr, text) }) { Text(stringResource(R.string.booking_share_qr)) }
             }
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         }
     }
 }

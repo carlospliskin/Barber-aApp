@@ -39,4 +39,30 @@ class PaletteTest {
     @Test fun `solo Poste clasico es claro (iconos oscuros en la barra de estado)`() {
         assertEquals(listOf(BarberPalette.POLE_CLASSIC), BarberPalette.entries.filterNot { it.isDark })
     }
+
+    /** El rojo es solo para borrar o lo que no se deshace. Los avisos usan ámbar (tertiary), que se lee y no es rojo. */
+    @Test fun `el aviso se lee, no es rojo y es distinto del error`() {
+        BarberPalette.entries.forEach { p ->
+            val s = p.colorScheme
+            check("$p aviso/fondo", s.tertiary, s.background)
+            check("$p aviso/tarjeta", s.tertiary, s.surface)
+            check("$p texto/caja de aviso", s.onTertiaryContainer, s.tertiaryContainer)
+            val hue = hue(s.tertiary)
+            assertTrue("$p aviso con tono ${"%.0f".format(hue)}°: debe ser ámbar (30–60°)", hue in 30f..60f)
+        }
+    }
+
+    private fun hue(c: Color): Float {
+        val hsv = FloatArray(3)
+        val max = maxOf(c.red, c.green, c.blue)
+        val min = minOf(c.red, c.green, c.blue)
+        val d = max - min
+        if (d == 0f) return 0f
+        hsv[0] = when (max) {
+            c.red -> 60 * (((c.green - c.blue) / d) % 6)
+            c.green -> 60 * (((c.blue - c.red) / d) + 2)
+            else -> 60 * (((c.red - c.green) / d) + 4)
+        }
+        return (hsv[0] + 360) % 360
+    }
 }

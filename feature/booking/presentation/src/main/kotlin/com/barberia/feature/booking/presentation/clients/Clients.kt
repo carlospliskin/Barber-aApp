@@ -127,7 +127,7 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
             TextButton(onClick = onBack) { Text(stringResource(R.string.booking_back)) }
             Text(stringResource(R.string.clients_title), style = MaterialTheme.typography.titleLarge)
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         if (state.clients.isEmpty()) {
             Text(stringResource(R.string.clients_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -143,7 +143,7 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
                     if (state.isPenalized(c)) {
                         Text(
                             stringResource(R.string.clients_penalized, c.penaltyUntil!!.dayLabel()),
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.tertiary
                         )
                     }
                     Row {

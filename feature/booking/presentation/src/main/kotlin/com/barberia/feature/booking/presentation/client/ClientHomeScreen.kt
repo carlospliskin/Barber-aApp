@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -84,7 +85,7 @@ fun ClientHomeScreen(
     scanUnavailable: Boolean = false
 ) {
     Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         val shop = state.shop
@@ -100,7 +101,7 @@ fun ClientHomeScreen(
             BarberButton(stringResource(R.string.booking_join), { onIntent(ClientHomeIntent.Join) }, isLoading = state.joining)
             // Q-R: escáner de Google Play services (no pide permiso de cámara).
             TextButton(onClick = onScan, enabled = !state.joining) { Text(stringResource(R.string.booking_scan_qr)) }
-            if (scanUnavailable) Text(stringResource(R.string.booking_scan_unavailable), color = MaterialTheme.colorScheme.error)
+            if (scanUnavailable) Text(stringResource(R.string.booking_scan_unavailable), color = MaterialTheme.colorScheme.tertiary)
         } else {
             Text(shop.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
             val loyalty: LoyaltyViewModel = koinViewModel()
@@ -109,7 +110,7 @@ fun ClientHomeScreen(
             BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.booking_my_appointments), style = MaterialTheme.typography.titleMedium)
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
             if (state.appointments.isEmpty()) {
                 Text(stringResource(R.string.booking_no_appointments), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -157,7 +158,7 @@ private fun AppointmentCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                Text(stringResource(R.string.booking_cancelled), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.booking_cancelled), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

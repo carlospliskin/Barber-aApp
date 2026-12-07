@@ -40,6 +40,7 @@ Los niveles 1–4 corren con `./gradlew test`. El 5 con `npm test` en `firebase/
 | 8.5 | Huecos de negocio: el personal agenda clientes sin app (N1) y días libres (N2) | ✅ |
 | 9 | Eliminar cuenta (requisito de Google Play) y publicación | 🟡 eliminar cuenta ✅; publicación espera el proyecto real (L1, L2, PLAY-1) |
 | 10 | Licencias y 15 días gratis (modelo de la farmacia); Básico 3 y Pro 5 barberos, anual o de por vida | ✅ |
+| 10.5 | Uso: teclado sin tapar modales, rojo solo para lo destructivo, primeros pasos del dueño, horarios con reloj | ✅ |
 | 11 | Panel del CEO: barberías, activar, suspender, pagos | ⏳ |
 | 12 | Módulo de componentes + rediseño del inicio (teléfono y tableta) | ⏳ |
 | 13 | Catálogo de cortes con imágenes y foto de referencia | ⏳ |
@@ -249,6 +250,14 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] A7-d. Límite diario de Spark: mensaje claro y se reintenta al día siguiente.
 - [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). Páginas en `web/`; falta publicarlas.
 - [x] L2-a. `release` se firma con `keystore.properties` (ver RELEASE.md); falta la llave real.
+
+### Huecos de uso (diciembre 2026, antes del rediseño)
+- [x] UX-1. El teclado tapaba los formularios en modales (catálogo) y en pantallas con campos → `BarberFormDialog` (se recorre con `imePadding` y se desplaza) e `imePadding` en las pantallas con campos.
+- [x] UX-2. Rojo en todos lados (errores de red, avisos, "sin horario", plan) → color de **aviso ámbar** (`tertiary`, `Tone.WARNING`) en los 6 temas, probado en `PaletteTest`. El rojo queda **solo** para borrar, cancelar citas y quitar acceso.
+- [x] UX-3. Primeros pasos del dueño: elegir de una lista lo que ofrece (`ServiceSuggestions`, `AddServicesUseCase`, todo o nada) y tarjeta "Primeros pasos" en el inicio (`SetupProgress`) que se va sola.
+- [x] UX-4. Horarios: horas con reloj en vez de teclado (`BarberTimeField`), fecha del día libre con calendario (`BarberDateField`, sin días pasados) y "copiar este horario a los demás días".
+- [ ] UX-5. El calendario y el reloj salen en el idioma del teléfono (en un teléfono en inglés, "December"). Aceptable; revisar si se fija a español (P3).
+- [ ] UX-6. "Agendar cliente" (sin app) y la reserva del cliente aún eligen fecha con sus propios controles; unificarlos con `BarberDateField` en el rediseño (P3).
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.

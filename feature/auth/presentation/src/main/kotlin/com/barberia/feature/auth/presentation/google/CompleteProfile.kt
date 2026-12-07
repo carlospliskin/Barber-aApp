@@ -184,7 +184,7 @@ fun CompleteProfileScreen(state: CompleteProfileState, onIntent: (CompleteProfil
         )
         state.failure?.let {
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
         }
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_complete_submit), { onIntent(CompleteProfileIntent.Submit) }, isLoading = state.saving)

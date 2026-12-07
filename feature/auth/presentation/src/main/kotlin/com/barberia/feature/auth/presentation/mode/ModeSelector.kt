@@ -92,7 +92,7 @@ fun ModeSelectorScreen(state: ModeSelectorState, onIntent: (ModeSelectorIntent) 
             BarberButton(stringResource(mode.labelRes()), { onIntent(ModeSelectorIntent.Select(mode)) }, enabled = !state.isSaving)
             Spacer(Modifier.height(12.dp))
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
     }
 }
 

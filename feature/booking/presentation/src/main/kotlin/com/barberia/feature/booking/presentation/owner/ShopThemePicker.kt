@@ -142,7 +142,7 @@ fun ShopThemeCard(modifier: Modifier = Modifier, viewModel: ShopThemeViewModel =
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         }
     }
 }

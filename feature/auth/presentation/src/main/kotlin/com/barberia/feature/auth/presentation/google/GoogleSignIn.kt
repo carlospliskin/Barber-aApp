@@ -108,7 +108,7 @@ fun GoogleSignInSection(modifier: Modifier = Modifier, enabled: Boolean = true, 
         )
         state.failure?.let {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
         }
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -29,6 +30,7 @@ import com.barberia.feature.booking.presentation.owner.ShareCodeCard
 import com.barberia.feature.booking.presentation.owner.ShopLicenseCard
 import com.barberia.feature.booking.presentation.owner.ShopThemeCard
 import com.barberia.feature.booking.presentation.owner.ShopZoneCard
+import com.barberia.feature.catalog.presentation.FirstStepsCard
 import org.koin.androidx.compose.koinViewModel
 
 /** Home por modo: cliente → reservas; dueño → código, agenda y catálogo; barbero → agenda. */
@@ -50,7 +52,7 @@ fun HomeRoute(
     if (!state.loaded) return // X1: no se decide nada (ni se crean códigos) hasta conocer al usuario
     Column(
         // T1: con las tarjetas de ajustes el contenido ya no cabe: se desplaza.
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
         // U8: etiqueta en español (antes mostraba el nombre interno: "barber").
@@ -69,6 +71,8 @@ fun HomeRoute(
             Spacer(Modifier.height(16.dp))
         } else if (mode == AppMode.OWNER) {
             ShopLicenseCard(urgentSlot = true) // Bloque 10: aviso arriba solo si urge
+            Spacer(Modifier.height(16.dp))
+            FirstStepsCard(onOpenCatalog = onOpenCatalog) // se va sola cuando ya se puede reservar
             Spacer(Modifier.height(16.dp))
             ShareCodeCard()
             Spacer(Modifier.height(16.dp))

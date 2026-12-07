@@ -126,7 +126,12 @@ Auth con correo y Google no tiene límite práctico en Spark.
    - Caché local y el tema en memoria (ya es así).
    - Medir lecturas por pantalla con el emulador antes de cada bloque grande (pendiente, ESC-1).
 
-## 12 · Módulo de componentes y rediseño del inicio (teléfono y tableta)
+## 12 · Módulo de componentes y rediseño del inicio (teléfono y tableta) ⏳
+
+**Avance (6 dic 2026):** `core:designsystem` ya tiene `Tone` (info / aviso ámbar / peligro rojo), `BarberNotice`,
+`BarberNoticeCard`, `BarberFormDialog` (no queda bajo el teclado) y `BarberTimeField` / `BarberDateField` (sin teclado).
+El inicio nuevo espera tu visto bueno sobre la maqueta.
+
 
 - Hoy `core:designsystem` tiene el tema (6 paletas, Syne + Manrope) y solo 3 componentes: botón, chip y campo de texto.
   Las tarjetas, los encabezados, las listas y los estados vacíos están repetidos en cada pantalla.

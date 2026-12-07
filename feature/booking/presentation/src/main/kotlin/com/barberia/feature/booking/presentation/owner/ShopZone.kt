@@ -115,7 +115,7 @@ fun ShopZoneCard(modifier: Modifier = Modifier, viewModel: ShopZoneViewModel = k
             }
             state.failure?.let {
                 val msg = if (it == BookingFailure.HasActiveAppointments) R.string.shop_zone_has_upcoming else it.messageRes()
-                Text(stringResource(msg), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(msg), color = MaterialTheme.colorScheme.tertiary)
             }
         }
     }

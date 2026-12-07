@@ -102,8 +102,8 @@ fun VerifyEmailCard(modifier: Modifier = Modifier, viewModel: VerifyEmailViewMod
             Text(stringResource(R.string.verify_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.verify_hint, s.email), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (s.sent) Text(stringResource(R.string.verify_sent), color = MaterialTheme.colorScheme.primary)
-            if (s.notYet) Text(stringResource(R.string.verify_not_yet), color = MaterialTheme.colorScheme.error)
-            s.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+            if (s.notYet) Text(stringResource(R.string.verify_not_yet), color = MaterialTheme.colorScheme.tertiary)
+            s.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
             BarberButton(stringResource(R.string.verify_check), { viewModel.onIntent(VerifyEmailIntent.Check) }, isLoading = s.checking)
             Row { TextButton(onClick = { viewModel.onIntent(VerifyEmailIntent.Resend) }) { Text(stringResource(R.string.verify_resend)) } }
         }

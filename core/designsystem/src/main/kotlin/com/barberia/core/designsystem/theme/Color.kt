@@ -27,4 +27,15 @@ object BarberColors {
     /** Error legible sobre fondos oscuros (4.5:1); `Error` queda para chips y marcas, no para texto. */
     val ErrorOnDark = Color(0xFFE5675A)
     val NoShow = Color(0xFF7B4FB5)
+
+    /**
+     * Avisos (ámbar): algo que conviene atender pero no es grave ni se pierde nada. El rojo (`error`) queda
+     * solo para borrar, cancelar y lo que no se puede deshacer.
+     */
+    val WarningOnDark = Color(0xFFF0A645)
+    val WarningContainerDark = Color(0xFF3B2A12)
+    val OnWarningContainerDark = Color(0xFFFFDDAA)
+    val WarningOnLight = Color(0xFF8A5300)
+    val WarningContainerLight = Color(0xFFFBE7C6)
+    val OnWarningContainerLight = Color(0xFF4F3000)
 }

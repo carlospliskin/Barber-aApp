@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -141,7 +142,7 @@ fun DeleteAccountScreen(
     onConfirmWithGoogle: () -> Unit = {}
 ) {
     Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(stringResource(R.string.delete_account_title), style = MaterialTheme.typography.headlineMedium)
@@ -173,7 +174,7 @@ fun DeleteAccountScreen(
                 error = state.fieldErrors.firstOrNull()?.let { stringResource(it.messageRes()) }
             )
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         BarberButton(
             stringResource(if (state.usesGoogle) R.string.delete_account_confirm_google else R.string.delete_account_confirm),
             { if (state.usesGoogle) onConfirmWithGoogle() else onIntent(DeleteAccountIntent.Confirm) },

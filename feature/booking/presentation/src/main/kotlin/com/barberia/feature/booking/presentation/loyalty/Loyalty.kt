@@ -91,7 +91,7 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
     Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(16.dp)) {
             s.penalizedUntil?.let {
-                Text(stringResource(R.string.loyalty_penalized, it.dayLabel()), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.loyalty_penalized, it.dayLabel()), color = MaterialTheme.colorScheme.tertiary)
             }
             Text(
                 stringResource(R.string.loyalty_progress, s.visitsTowardNext, s.visitsPerReward),

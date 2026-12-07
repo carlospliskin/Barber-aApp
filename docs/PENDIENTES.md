@@ -10,7 +10,9 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 
 ## Estado general
 - Fases 0 a 8.5 terminadas. Fase 9: eliminar cuenta ✅; la publicación espera los puntos de abajo.
-- Bloque 10 (licencias, prueba de 15 días, Básico 3 / Pro 5, anual o de por vida) ✅. Sigue el 11: panel del CEO.
+- Bloque 10 (licencias, prueba de 15 días, Básico 3 / Pro 5, anual o de por vida) ✅.
+- Uso (10.5): teclado sin tapar modales, rojo solo para borrar/cancelar, primeros pasos del dueño y horarios con reloj ✅.
+- Sigue: aprobar la maqueta del inicio nuevo (bloque 12) y el panel del CEO (bloque 11).
 - CI en verde: tests unitarios, ktlint, reglas de Firestore (172) y tests instrumentados (10).
 
 ## 1. Lo que te toca a ti (Carlos)
@@ -61,6 +63,8 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
 | N1-d | S | El aviso por WhatsApp no incluye el nombre de la barbería. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
+| UX-5 | S | Reloj y calendario en el idioma del teléfono (no siempre español). |
+| UX-6 | S | Unificar la fecha de "Agendar cliente" y de la reserva con el calendario nuevo. |
 | LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |
 | T1-b | S | Personal que reserva como cliente en otra barbería ve los colores de la suya. |
 | N6-b | S | Cuenta de correo sin verificar + entrar con Google con el mismo correo: Firebase deja solo Google. Falta avisarlo. |

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_ok">Aceptar</string>
+    <string name="ds_cancel">Cancelar</string>
+    <string name="ds_pick_time">Elige la hora</string>
+    <string name="ds_pick_date">Elige la fecha</string>
+</resources>

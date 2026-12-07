@@ -63,6 +63,7 @@ class CatalogViewModelTest {
             ObserveCurrentUserUseCase(session),
             ObserveCatalogUseCase(catalogRepo),
             AddServiceUseCase(catalogRepo, editor),
+            com.barberia.feature.catalog.domain.usecase.AddServicesUseCase(catalogRepo, editor),
             UpdateServiceUseCase(catalogRepo, editor),
             SetServiceActiveUseCase(catalogRepo, editor),
             AddBarberUseCase(catalogRepo, editor) { null },
@@ -396,5 +397,53 @@ class CatalogViewModelTest {
         val vm = vm(StaffRole.BARBER)
         vm.onIntent(CatalogIntent.OpenTimeOff("b1"))
         assertNull(vm.state.value.dialog)
+    }
+
+    @Test fun `primeros pasos elegir de la lista lo que ofrece sin las que ya tiene`() {
+        val sugg = com.barberia.feature.catalog.domain.model.ServiceSuggestions.ALL
+        catalogRepo.stored.value = Catalog(listOf(Service("x", sugg[0].name, 30, Money(100))), emptyList(), 1)
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenSuggestions)
+        val d = vm.state.value.dialog as CatalogDialog.Suggestions
+        assertEquals(sugg.drop(1), d.options)
+        assertTrue(d.selected.isEmpty())
+        vm.onIntent(CatalogIntent.SuggestionToggled(0))
+        vm.onIntent(CatalogIntent.SuggestionToggled(2))
+        vm.onIntent(CatalogIntent.SuggestionToggled(2))
+        vm.onIntent(CatalogIntent.SuggestionToggled(1))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(listOf(sugg[0].name, sugg[1].name, sugg[2].name), catalogRepo.stored.value.services.map { it.name })
+        assertNull(vm.state.value.dialog)
+    }
+
+    @Test fun `primeros pasos sin elegir nada no guarda`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenSuggestions)
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(0, catalogRepo.edits)
+        assertTrue(vm.state.value.dialog is CatalogDialog.Suggestions)
+    }
+
+    @Test fun `primeros pasos un barbero no puede abrir la lista`() {
+        val vm = vm(StaffRole.BARBER)
+        vm.onIntent(CatalogIntent.OpenSuggestions)
+        assertNull(vm.state.value.dialog)
+    }
+
+    @Test fun `horario copiar un dia a los demas dias activos`() {
+        catalogRepo.stored.value = Catalog(emptyList(), listOf(Barber("b", "Luis")), 1)
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenSchedule("b"))
+        listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.SATURDAY).forEach { vm.onIntent(CatalogIntent.DayToggled(it, true)) }
+        vm.onIntent(CatalogIntent.DayStartChanged(DayOfWeek.MONDAY, "09:00"))
+        vm.onIntent(CatalogIntent.DayEndChanged(DayOfWeek.MONDAY, "18:30"))
+        vm.onIntent(CatalogIntent.CopyDayToAll(DayOfWeek.MONDAY))
+        val days = (vm.state.value.dialog as Schedule).days
+        listOf(DayOfWeek.TUESDAY, DayOfWeek.SATURDAY).forEach {
+            assertEquals("09:00", days.getValue(it).start)
+            assertEquals("18:30", days.getValue(it).end)
+        }
+        assertFalse(days.getValue(DayOfWeek.SUNDAY).enabled)
+        assertEquals("10:00", days.getValue(DayOfWeek.SUNDAY).start)
     }
 }

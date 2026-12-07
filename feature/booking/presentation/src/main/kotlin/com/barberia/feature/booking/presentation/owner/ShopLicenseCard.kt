@@ -81,15 +81,15 @@ fun ShopLicenseCard(modifier: Modifier = Modifier, urgentSlot: Boolean = false, 
     Card(
         modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = if (urgent) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = if (urgent) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
+            containerColor = if (urgent) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = if (urgent) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 stringResource(R.string.license_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (urgent) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primary
+                color = if (urgent) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.primary
             )
             Spacer(Modifier.height(4.dp))
             Text(status.headline(state.license), style = MaterialTheme.typography.bodyLarge)

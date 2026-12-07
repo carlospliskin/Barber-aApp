@@ -4,6 +4,7 @@ import com.barberia.feature.catalog.domain.editor.CatalogEditor
 import com.barberia.feature.catalog.domain.editor.IdGenerator
 import com.barberia.feature.catalog.domain.usecase.AddBarberUseCase
 import com.barberia.feature.catalog.domain.usecase.AddServiceUseCase
+import com.barberia.feature.catalog.domain.usecase.AddServicesUseCase
 import com.barberia.feature.catalog.domain.usecase.AddTimeOffUseCase
 import com.barberia.feature.catalog.domain.usecase.CreateBarberInviteUseCase
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
@@ -26,6 +27,7 @@ val catalogPresentationModule = module {
     singleOf(::CatalogEditor)
     factoryOf(::ObserveCatalogUseCase)
     factoryOf(::AddServiceUseCase)
+    factoryOf(::AddServicesUseCase)
     factoryOf(::UpdateServiceUseCase)
     factoryOf(::SetServiceActiveUseCase)
     factoryOf(::AddBarberUseCase)
@@ -37,4 +39,5 @@ val catalogPresentationModule = module {
     factoryOf(::RemoveTimeOffUseCase)
     factoryOf(::RevokeBarberAccessUseCase)
     viewModelOf(::CatalogViewModel)
+    viewModelOf(::FirstStepsViewModel)
 }

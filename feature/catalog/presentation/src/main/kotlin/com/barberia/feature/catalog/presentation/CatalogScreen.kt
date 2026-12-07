@@ -16,12 +16,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -48,7 +50,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.BarberDateField
+import com.barberia.core.designsystem.component.BarberFormDialog
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
+import com.barberia.core.designsystem.component.BarberTimeField
+import com.barberia.core.designsystem.component.Tone
+import com.barberia.core.designsystem.component.color
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
@@ -140,77 +148,59 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
     when (val d = state.dialog) {
         is ServiceForm -> ServiceDialog(d, state.isSaving, onIntent)
 
+        is CatalogDialog.Suggestions -> SuggestionsDialog(d, state.isSaving, onIntent)
+
         is BarberForm -> BarberDialog(d, state.isSaving, onIntent)
 
         is Schedule -> ScheduleDialog(d, state.isSaving, onIntent)
 
         is CatalogDialog.TimeOffForm -> TimeOffDialog(d, state.isSaving, onIntent)
 
-        is CatalogDialog.RevokeAccess -> AlertDialog(
-            onDismissRequest = { onIntent(CatalogIntent.DismissDialog) },
-            title = { Text(stringResource(R.string.catalog_revoke_title, d.barberName)) },
-            text = {
-                Text(
-                    when (d.revoked) {
-                        null -> stringResource(R.string.catalog_revoke_hint)
-                        0 -> stringResource(R.string.catalog_revoke_none)
-                        else -> pluralStringResource(R.plurals.catalog_revoke_done, d.revoked, d.revoked)
-                    }
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { onIntent(CatalogIntent.SaveDialog) }, enabled = !state.isSaving) {
-                    Text(stringResource(if (d.revoked == null) R.string.catalog_revoke_confirm else R.string.catalog_done))
+        // A16: quitar el acceso no se deshace (vuelve solo con invitación nueva): botón en rojo.
+        is CatalogDialog.RevokeAccess -> BarberFormDialog(
+            title = stringResource(R.string.catalog_revoke_title, d.barberName),
+            onDismiss = { onIntent(CatalogIntent.DismissDialog) },
+            confirmText = stringResource(if (d.revoked == null) R.string.catalog_revoke_confirm else R.string.catalog_done),
+            onConfirm = { onIntent(CatalogIntent.SaveDialog) },
+            dismissText = if (d.revoked == null) stringResource(R.string.catalog_cancel) else null,
+            confirmEnabled = !state.isSaving,
+            confirmTone = if (d.revoked == null) Tone.DANGER else Tone.INFO
+        ) {
+            Text(
+                when (d.revoked) {
+                    null -> stringResource(R.string.catalog_revoke_hint)
+                    0 -> stringResource(R.string.catalog_revoke_none)
+                    else -> pluralStringResource(R.plurals.catalog_revoke_done, d.revoked, d.revoked)
                 }
-            },
-            dismissButton = if (d.revoked == null) {
-                { TextButton(onClick = { onIntent(CatalogIntent.DismissDialog) }) { Text(stringResource(R.string.catalog_cancel)) } }
-            } else {
-                null
-            }
-        )
+            )
+        }
 
         // N2-b: el día libre ya quedó; ¿qué pasa con las citas de ese día?
-        is CatalogDialog.TimeOffConflicts -> AlertDialog(
-            onDismissRequest = { onIntent(CatalogIntent.DismissDialog) },
-            title = {
-                Text(
-                    if (d.cancelled == null) {
-                        pluralStringResource(R.plurals.catalog_timeoff_conflicts_title, d.affected, d.affected)
-                    } else {
-                        stringResource(R.string.catalog_timeoff_saved)
-                    }
-                )
-            },
-            text = {
-                Text(
-                    when (d.cancelled) {
-                        null -> stringResource(R.string.catalog_timeoff_conflicts_hint)
-                        else -> pluralStringResource(R.plurals.catalog_timeoff_conflicts_done, d.cancelled, d.cancelled)
-                    }
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { onIntent(CatalogIntent.SaveDialog) }, enabled = !state.isSaving) {
-                    Text(
-                        if (d.cancelled == null) {
-                            pluralStringResource(R.plurals.catalog_timeoff_conflicts_cancel, d.affected, d.affected)
-                        } else {
-                            stringResource(R.string.catalog_done)
-                        }
-                    )
-                }
-            },
-            dismissButton = if (d.cancelled == null) {
-                {
-                    TextButton(onClick = {
-                        onIntent(CatalogIntent.DismissDialog)
-                    }) { Text(stringResource(R.string.catalog_timeoff_conflicts_keep)) }
-                }
+        is CatalogDialog.TimeOffConflicts -> BarberFormDialog(
+            title = if (d.cancelled == null) {
+                pluralStringResource(R.plurals.catalog_timeoff_conflicts_title, d.affected, d.affected)
             } else {
-                null
-            }
-        )
+                stringResource(R.string.catalog_timeoff_saved)
+            },
+            onDismiss = { onIntent(CatalogIntent.DismissDialog) },
+            confirmText = if (d.cancelled == null) {
+                pluralStringResource(R.plurals.catalog_timeoff_conflicts_cancel, d.affected, d.affected)
+            } else {
+                stringResource(R.string.catalog_done)
+            },
+            onConfirm = { onIntent(CatalogIntent.SaveDialog) },
+            dismissText = if (d.cancelled == null) stringResource(R.string.catalog_timeoff_conflicts_keep) else null,
+            confirmEnabled = !state.isSaving,
+            // Cancelar citas no se deshace: rojo.
+            confirmTone = if (d.cancelled == null) Tone.DANGER else Tone.INFO
+        ) {
+            Text(
+                when (d.cancelled) {
+                    null -> stringResource(R.string.catalog_timeoff_conflicts_hint)
+                    else -> pluralStringResource(R.plurals.catalog_timeoff_conflicts_done, d.cancelled, d.cancelled)
+                }
+            )
+        }
 
         is CatalogDialog.Invite -> AlertDialog(
             onDismissRequest = { onIntent(CatalogIntent.DismissDialog) },
@@ -232,8 +222,17 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
 
 @Composable
 private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    if (services.isEmpty()) return EmptyText(R.string.catalog_empty_services)
     LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+        if (services.isEmpty()) item(key = "empty") { EmptyText(R.string.catalog_empty_services) }
+        // Primeros pasos: elegir de la lista lo que ofrece, sin escribir cada servicio.
+        if (canEdit) {
+            item(key = "pick") {
+                OutlinedButton(
+                    onClick = { onIntent(CatalogIntent.OpenSuggestions) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                ) { Text(stringResource(R.string.catalog_pick_suggestions), color = MaterialTheme.colorScheme.primary) }
+            }
+        }
         items(services, key = { it.id }) { s ->
             ListItem(
                 headlineContent = { Text(s.name) },
@@ -272,7 +271,7 @@ private fun BarbersList(barbers: List<Barber>, canEdit: Boolean, onIntent: (Cata
                             } else {
                                 pluralStringResource(R.plurals.catalog_days_working, days, days)
                             },
-                            color = if (days == 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = (if (days == 0) Tone.WARNING else Tone.INFO).let { tone -> tone.color() }
                         )
                         // N2: días libres próximos
                         b.timeOff.forEach { off ->
@@ -330,21 +329,51 @@ private fun EmptyText(res: Int) {
 private fun Set<CatalogError>.textFor(vararg errors: CatalogError): String? =
     errors.firstOrNull { it in this }?.let { stringResource(it.messageRes()) }
 
+/** Formularios del catálogo: se recorren sobre el teclado (BarberFormDialog). */
 @Composable
 private fun FormDialog(title: String, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit, content: @Composable () -> Unit) {
-    AlertDialog(
-        onDismissRequest = { onIntent(CatalogIntent.DismissDialog) },
-        title = { Text(title) },
-        text = { content() },
-        confirmButton = {
-            TextButton(onClick = { onIntent(CatalogIntent.SaveDialog) }, enabled = !isSaving) {
-                Text(stringResource(R.string.catalog_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { onIntent(CatalogIntent.DismissDialog) }) { Text(stringResource(R.string.catalog_cancel)) }
-        }
+    BarberFormDialog(
+        title = title,
+        onDismiss = { onIntent(CatalogIntent.DismissDialog) },
+        confirmText = stringResource(R.string.catalog_save),
+        onConfirm = { onIntent(CatalogIntent.SaveDialog) },
+        dismissText = stringResource(R.string.catalog_cancel),
+        confirmEnabled = !isSaving,
+        content = content
     )
+}
+
+@Composable
+private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
+    BarberFormDialog(
+        title = stringResource(R.string.catalog_suggestions_title),
+        onDismiss = { onIntent(CatalogIntent.DismissDialog) },
+        confirmText = pluralStringResource(R.plurals.catalog_suggestions_add, form.selected.size, form.selected.size),
+        onConfirm = { onIntent(CatalogIntent.SaveDialog) },
+        dismissText = stringResource(R.string.catalog_cancel),
+        confirmEnabled = !isSaving && form.selected.isNotEmpty()
+    ) {
+        Text(stringResource(R.string.catalog_suggestions_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        if (form.options.isEmpty()) BarberNotice(stringResource(R.string.catalog_suggestions_none), tone = Tone.INFO)
+        form.options.forEachIndexed { i, o ->
+            Row(
+                Modifier.fillMaxWidth().clickable { onIntent(CatalogIntent.SuggestionToggled(i)) }.padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(checked = i in form.selected, onCheckedChange = { onIntent(CatalogIntent.SuggestionToggled(i)) })
+                Column(Modifier.weight(1f)) {
+                    Text(o.name)
+                    Text(
+                        stringResource(R.string.catalog_service_line, o.durationMinutes, o.price.label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        form.errors.textFor(CatalogError.TOO_MANY_ITEMS)?.let { BarberNotice(it) }
+    }
 }
 
 @Composable
@@ -397,43 +426,49 @@ private fun BarberDialog(form: BarberForm, isSaving: Boolean, onIntent: (Catalog
     }
 }
 
+/** Horario: horas con reloj (sin teclado) y "copiar a los demás días" para no repetir lo mismo 6 veces. */
 @Composable
 private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
     FormDialog(stringResource(R.string.catalog_schedule_of, form.barberName), isSaving, onIntent) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            form.errors.textFor(CatalogError.SCHEDULE_RANGE_INVALID, CatalogError.SCHEDULE_OVERLAP)?.let {
-                Text(it, color = MaterialTheme.colorScheme.error)
-                Spacer(Modifier.height(8.dp))
+        form.errors.textFor(CatalogError.SCHEDULE_RANGE_INVALID, CatalogError.SCHEDULE_OVERLAP)?.let {
+            BarberNotice(it)
+            Spacer(Modifier.height(8.dp))
+        }
+        val enabledDays = form.days.count { it.value.enabled }
+        form.days.toSortedMap().forEach { (day, draft) ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(day.label(), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Switch(draft.enabled, { onIntent(CatalogIntent.DayToggled(day, it)) })
             }
-            form.days.toSortedMap().forEach { (day, draft) ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(day.label(), Modifier.weight(1f))
-                    Switch(draft.enabled, { onIntent(CatalogIntent.DayToggled(day, it)) })
+            if (draft.enabled) {
+                draft.extra.forEach { r ->
+                    Text(
+                        stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-                if (draft.enabled) {
-                    draft.extra.forEach { r ->
-                        Text(
-                            stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(Modifier.fillMaxWidth()) {
-                        BarberTextField(
-                            draft.start,
-                            { onIntent(CatalogIntent.DayStartChanged(day, it)) },
-                            stringResource(R.string.catalog_from),
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        BarberTextField(
-                            draft.end,
-                            { onIntent(CatalogIntent.DayEndChanged(day, it)) },
-                            stringResource(R.string.catalog_to),
-                            modifier = Modifier.weight(1f)
-                        )
+                Row(Modifier.fillMaxWidth()) {
+                    BarberTimeField(
+                        stringResource(R.string.catalog_from),
+                        draft.start,
+                        { onIntent(CatalogIntent.DayStartChanged(day, it)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    BarberTimeField(
+                        stringResource(R.string.catalog_to),
+                        draft.end,
+                        { onIntent(CatalogIntent.DayEndChanged(day, it)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (enabledDays > 1) {
+                    TextButton(onClick = { onIntent(CatalogIntent.CopyDayToAll(day)) }) {
+                        Text(stringResource(R.string.catalog_copy_day))
                     }
                 }
             }
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
         }
     }
 }
@@ -459,30 +494,35 @@ private fun TimeOffDialog(form: CatalogDialog.TimeOffForm, isSaving: Boolean, on
             ) {
                 Text(stringResource(R.string.catalog_close_shop_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            BarberTextField(
+            val dateError = form.errors.textFor(CatalogError.DATE_INVALID, CatalogError.TIME_OFF_PAST, CatalogError.TOO_MANY_ITEMS)
+            BarberDateField(
+                stringResource(R.string.catalog_time_off_date),
                 form.date,
                 { onIntent(CatalogIntent.TimeOffDateChanged(it)) },
-                stringResource(R.string.catalog_time_off_date),
-                error = form.errors.textFor(CatalogError.DATE_INVALID, CatalogError.TIME_OFF_PAST, CatalogError.TOO_MANY_ITEMS)
+                parse = ::parseDate,
+                format = { it.toInput() },
+                minDate = form.minDate,
+                isError = dateError != null
             )
+            dateError?.let { BarberNotice(it) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.catalog_time_off_whole_day), Modifier.weight(1f))
                 Switch(form.wholeDay, { onIntent(CatalogIntent.TimeOffWholeDayToggled(it)) })
             }
             if (!form.wholeDay) {
-                form.errors.textFor(CatalogError.SCHEDULE_RANGE_INVALID)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                form.errors.textFor(CatalogError.SCHEDULE_RANGE_INVALID)?.let { BarberNotice(it) }
                 Row(Modifier.fillMaxWidth()) {
-                    BarberTextField(
+                    BarberTimeField(
+                        stringResource(R.string.catalog_from),
                         form.start,
                         { onIntent(CatalogIntent.TimeOffStartChanged(it)) },
-                        stringResource(R.string.catalog_from),
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    BarberTextField(
+                    BarberTimeField(
+                        stringResource(R.string.catalog_to),
                         form.end,
                         { onIntent(CatalogIntent.TimeOffEndChanged(it)) },
-                        stringResource(R.string.catalog_to),
                         modifier = Modifier.weight(1f)
                     )
                 }

@@ -61,8 +61,8 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 7,
-      "unitTests": 3
+      "kotlinFiles": 10,
+      "unitTests": 4
     },
     {
       "path": ":feature:license:domain",
@@ -115,8 +115,8 @@
         ":core:common",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 7,
-      "unitTests": 49
+      "kotlinFiles": 9,
+      "unitTests": 57
     },
     {
       "path": ":feature:catalog:data",
@@ -140,8 +140,8 @@
         ":feature:auth:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 6,
-      "unitTests": 29
+      "kotlinFiles": 7,
+      "unitTests": 35
     },
     {
       "path": ":feature:booking:domain",
@@ -627,6 +627,10 @@
           "viewModel": "ClientHomeViewModel"
         },
         {
+          "component": "FirstStepsCard",
+          "viewModel": "FirstStepsViewModel"
+        },
+        {
           "component": "ShareCodeCard",
           "viewModel": "ShareCodeViewModel"
         },
@@ -685,6 +689,7 @@
         "JoinBarbershopUseCase",
         "LeaveBarbershopUseCase",
         "LeaveStaffUseCase",
+        "ObserveCatalogUseCase",
         "ObserveCurrentUserUseCase",
         "ObserveJoinedBarbershopUseCase",
         "ObserveMyAppointmentsUseCase",
@@ -819,6 +824,7 @@
       "embedded": [],
       "intents": [
         "BarberNameChanged",
+        "CopyDayToAll",
         "DayEndChanged",
         "DayStartChanged",
         "DayToggled",
@@ -831,6 +837,7 @@
         "OpenNewService",
         "OpenRevokeAccess",
         "OpenSchedule",
+        "OpenSuggestions",
         "OpenTimeOff",
         "RemoveTimeOff",
         "SaveDialog",
@@ -839,6 +846,7 @@
         "ServicePriceChanged",
         "SetBarberActive",
         "SetServiceActive",
+        "SuggestionToggled",
         "TabSelected",
         "TimeOffDateChanged",
         "TimeOffEndChanged",
@@ -848,6 +856,7 @@
       "useCases": [
         "AddBarberUseCase",
         "AddServiceUseCase",
+        "AddServicesUseCase",
         "AddTimeOffUseCase",
         "CreateBarberInviteUseCase",
         "ObserveCatalogUseCase",
@@ -873,6 +882,14 @@
     },
     {
       "name": "AddServiceUseCase",
+      "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
+      "uses": [
+        "CatalogEditor",
+        "CatalogRepository"
+      ]
+    },
+    {
+      "name": "AddServicesUseCase",
       "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
       "uses": [
         "CatalogEditor",

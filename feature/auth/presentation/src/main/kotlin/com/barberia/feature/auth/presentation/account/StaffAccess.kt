@@ -68,10 +68,10 @@ fun StaffAccessCard(modifier: Modifier = Modifier, viewModel: StaffAccessViewMod
         StaffAccess.SHOP_GONE -> R.string.staff_access_shop_gone
         StaffAccess.ACTIVE, null -> return
     }
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(message), color = MaterialTheme.colorScheme.onErrorContainer)
-            s.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+            Text(stringResource(message), color = MaterialTheme.colorScheme.onTertiaryContainer)
+            s.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
             BarberButton(stringResource(R.string.staff_access_leave), {
                 viewModel.onIntent(StaffAccessIntent.Leave)
             }, isLoading = s.leaving)

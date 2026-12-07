@@ -102,7 +102,7 @@ fun BookingScreen(state: BookingState, onIntent: (BookingIntent) -> Unit, onBack
                 }
             }
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         val slot = state.selectedSlot
         val date = state.selectedDate
         if (slot != null && date != null) {

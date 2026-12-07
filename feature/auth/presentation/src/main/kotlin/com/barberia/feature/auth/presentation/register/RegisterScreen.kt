@@ -123,7 +123,7 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
         )
         state.failure?.let {
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
         }
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_register), { onIntent(RegisterIntent.Submit) }, isLoading = state.isLoading)

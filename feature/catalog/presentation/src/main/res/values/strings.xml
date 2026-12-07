@@ -82,4 +82,19 @@
         <item quantity="other">Se cancelaron %1$d citas.</item>
     </plurals>
     <string name="catalog_failure_barber_limit">Tu plan permite hasta %1$d barberos activos. Desactiva uno o pide a tu proveedor un plan mayor.</string>
+    <string name="catalog_pick_suggestions">Elegir de la lista lo que ofreces</string>
+    <string name="catalog_suggestions_title">¿Qué ofreces?</string>
+    <string name="catalog_suggestions_hint">Marca lo que haces en tu barbería. Después puedes cambiar el precio y la duración de cada uno.</string>
+    <string name="catalog_suggestions_none">Ya tienes todos los de la lista. Agrega otros con «Agregar servicio».</string>
+    <plurals name="catalog_suggestions_add">
+        <item quantity="one">Agregar %d</item>
+        <item quantity="other">Agregar %d</item>
+    </plurals>
+    <string name="catalog_copy_day">Copiar este horario a los demás días</string>
+    <string name="first_steps_title">Primeros pasos</string>
+    <string name="first_steps_hint">Tres pasos y tus clientes ya pueden reservar.</string>
+    <string name="first_steps_services">Elige qué ofreces</string>
+    <string name="first_steps_barbers">Agrega a tus barberos</string>
+    <string name="first_steps_schedules">Pon el horario de al menos uno</string>
+    <string name="first_steps_go">Continuar</string>
 </resources>
