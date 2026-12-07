@@ -63,8 +63,18 @@ class AgendaUseCasesTest {
     @Test fun `W4 despues de la hora el personal no cancela (se usa atendida o no llego)`() = runTest {
         val a = appt("a1")
         assertEquals(
-            AppResult.Failure(BookingFailure.CancelTooLate),
+            AppResult.Failure(BookingFailure.StaffCancelAfterStart),
             CancelByStaffUseCase(repo, clockAt("2026-11-16T16:00:00Z"))(a)
+        )
+    }
+
+    @Test fun `U14 si las reglas rechazan la cancelacion del personal no se habla de las 2 horas`() = runTest {
+        val a = appt("a1")
+        repo.book(a)
+        repo.failure = BookingFailure.CancelTooLate
+        assertEquals(
+            AppResult.Failure(BookingFailure.StaffCancelAfterStart),
+            CancelByStaffUseCase(repo, clockAt("2026-11-16T15:00:00Z"))(a)
         )
     }
 

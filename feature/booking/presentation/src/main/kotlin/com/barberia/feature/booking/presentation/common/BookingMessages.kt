@@ -18,6 +18,7 @@ fun BookingFailure.messageRes(): Int = when (this) {
     BookingFailure.BarberUnavailable -> R.string.booking_error_barber
     BookingFailure.TooManyActive -> R.string.booking_error_too_many
     BookingFailure.CancelTooLate -> R.string.booking_error_cancel_late
+    BookingFailure.StaffCancelAfterStart -> R.string.booking_error_staff_cancel_late
     BookingFailure.InvalidCode -> R.string.booking_error_code
     BookingFailure.NotShareQr -> R.string.booking_error_not_share_qr
     BookingFailure.HasActiveAppointments -> R.string.booking_error_has_active

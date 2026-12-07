@@ -147,8 +147,12 @@ class CancelByStaffUseCase(private val bookings: BookingRepository, private val 
      */
     suspend operator fun invoke(appointment: Appointment): BookingResult<Unit> {
         if (appointment.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
-        if (!clock.instant().isBefore(appointment.startsAt)) return AppResult.Failure(BookingFailure.CancelTooLate)
-        return bookings.cancel(appointment)
+        if (!clock.instant().isBefore(appointment.startsAt)) return AppResult.Failure(BookingFailure.StaffCancelAfterStart)
+        // U14: el límite de 2 horas es solo del cliente; si las reglas rechazan, al personal se le dice lo suyo.
+        return when (val r = bookings.cancel(appointment)) {
+            AppResult.Failure(BookingFailure.CancelTooLate) -> AppResult.Failure(BookingFailure.StaffCancelAfterStart)
+            else -> r
+        }
     }
 }
 
