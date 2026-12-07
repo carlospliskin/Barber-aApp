@@ -298,8 +298,9 @@ service cloud.firestore {
       function validNew(data) {
         return data.keys().hasOnly(['clientUid', 'clientName', 'barberId', 'barberName', 'serviceId',
             'serviceName', 'priceCents', 'date', 'startMinute', 'endMinute', 'startsAt', 'status',
-            'slotKeys', 'dayId', 'createdAt', 'clientPhone'])
+            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style'])
           && isText(data.clientName, 1, 80)
+          && (!('style' in data) || isText(data.style, 1, 24)) // R-14: estilo elegido (Mid fade…)
           && (isClientBooking(data) || isWalkIn(data))
           && data.status == 'BOOKED'
           && data.slotKeys is list && data.slotKeys.size() > 0 && data.slotKeys.size() <= 96

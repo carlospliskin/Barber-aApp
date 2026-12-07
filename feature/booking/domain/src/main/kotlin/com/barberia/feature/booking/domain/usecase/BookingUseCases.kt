@@ -90,6 +90,8 @@ class BookAppointmentUseCase(
         }
         val service = c.bookableServices.find { it.id == req.serviceId }
             ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        // R-14: el estilo debe seguir en el catálogo
+        if (req.style != null && req.style !in service.styles) return AppResult.Failure(BookingFailure.StyleUnavailable)
         val barber = c.bookableBarbers.find { it.id == req.barberId }
             ?: return AppResult.Failure(BookingFailure.BarberUnavailable)
         val now = clock.nowIn(req.zone)
@@ -134,7 +136,8 @@ class BookAppointmentUseCase(
             startMinute = req.startMinute,
             endMinute = req.startMinute + service.durationMinutes,
             status = AppointmentStatus.BOOKED,
-            startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant()
+            startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant(),
+            style = req.style
         )
         return when (val saved = bookings.book(appointment)) {
             is AppResult.Success -> AppResult.Success(appointment)

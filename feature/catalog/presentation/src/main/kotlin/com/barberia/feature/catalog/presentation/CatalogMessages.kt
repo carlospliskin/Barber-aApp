@@ -19,6 +19,7 @@ fun CatalogError.messageRes(): Int = when (this) {
     CatalogError.SCHEDULE_OVERLAP -> R.string.catalog_error_overlap
     CatalogError.TIME_OFF_PAST -> R.string.catalog_error_time_off_past
     CatalogError.DATE_INVALID -> R.string.catalog_error_date
+    CatalogError.STYLES_INVALID -> R.string.catalog_error_styles
 }
 
 @StringRes

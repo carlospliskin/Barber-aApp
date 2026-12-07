@@ -22,6 +22,9 @@
     <string name="booking_ask_barber">¿Con quién?</string>
     <string name="booking_ask_day">¿Qué día?</string>
     <string name="booking_ask_time">¿A qué hora?</string>
+    <string name="booking_ask_style">¿Qué estilo?</string>
+    <string name="booking_style_any">Lo platico con el barbero</string>
+    <string name="booking_error_style">Ese estilo ya no está disponible. Elige otro.</string>
     <string name="booking_minutes">%1$d min</string>
     <string name="booking_today">Hoy</string>
     <string name="booking_tomorrow">Mañana</string>
@@ -189,6 +192,12 @@
     <string name="booking_summary_with">con %1$s</string>
     <string name="booking_pick_time">Elige día y hora</string>
     <string name="rewards_title">Premios por visitas</string>
+    <string name="client_settings_barber">¿Eres barbero?</string>
+    <string name="client_settings_barber_sub">Usa el código que te dio el dueño</string>
+    <string name="rewards_summary">%1$d visitas · %2$s</string>
+    <string name="rewards_summary_off">Apagados</string>
+    <string name="shop_settings_theme">Colores</string>
+    <string name="shop_settings_zone">Zona horaria</string>
     <string name="rewards_on">Tus clientes juntan visitas para un premio.</string>
     <string name="rewards_off">Apagado: tus clientes no juntan visitas.</string>
     <string name="rewards_visits_label">Cada cuántas visitas</string>

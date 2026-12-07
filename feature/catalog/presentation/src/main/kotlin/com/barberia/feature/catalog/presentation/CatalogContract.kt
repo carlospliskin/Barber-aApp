@@ -32,6 +32,9 @@ sealed interface CatalogDialog {
         val name: String = "",
         val duration: String = "30",
         val price: String = "",
+        /** R-14: tipos del servicio (Mid fade, Taper…) que el cliente elige al reservar. */
+        val styles: List<String> = emptyList(),
+        val styleInput: String = "",
         override val errors: Set<CatalogError> = emptySet()
     ) : CatalogDialog
 
@@ -117,6 +120,11 @@ sealed interface CatalogIntent : UiIntent {
     data class ServiceNameChanged(val value: String) : CatalogIntent
     data class ServiceDurationChanged(val value: String) : CatalogIntent
     data class ServicePriceChanged(val value: String) : CatalogIntent
+    data class ServiceStyleInputChanged(val value: String) : CatalogIntent
+    data object AddServiceStyle : CatalogIntent
+
+    /** Sugerencia o chip: lo agrega si no está y lo quita si ya está. */
+    data class ToggleServiceStyle(val style: String) : CatalogIntent
     data class SetServiceActive(val id: String, val active: Boolean) : CatalogIntent
 
     data object OpenSuggestions : CatalogIntent

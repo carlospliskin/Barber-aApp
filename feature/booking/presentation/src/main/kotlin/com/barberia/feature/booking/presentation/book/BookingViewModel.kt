@@ -36,6 +36,8 @@ data class BookingState(
     val barbers: List<Barber> = emptyList(),
     val dates: List<LocalDate> = emptyList(),
     val selectedServiceId: String? = null,
+    /** R-14: estilo del servicio (Mid fade…); null = sin preferencia. */
+    val selectedStyle: String? = null,
     val selectedBarberId: String? = null,
     val selectedDate: LocalDate? = null,
     val slots: List<Int> = emptyList(),
@@ -57,6 +59,7 @@ data class BookingState(
 
 sealed interface BookingIntent : UiIntent {
     data class SelectService(val id: String) : BookingIntent
+    data class SelectStyle(val style: String?) : BookingIntent
     data class SelectBarber(val id: String) : BookingIntent
     data class SelectDate(val date: LocalDate) : BookingIntent
     data class SelectSlot(val minute: Int) : BookingIntent
@@ -102,7 +105,11 @@ class BookingViewModel(
     override suspend fun handleIntent(intent: BookingIntent) {
         when (intent) {
             // B16: cualquier cambio de servicio, barbero o día invalida la hora elegida.
-            is BookingIntent.SelectService -> select { copy(selectedServiceId = intent.id) }
+            is BookingIntent.SelectService -> select {
+                copy(selectedServiceId = intent.id, selectedStyle = selectedStyle.takeIf { intent.id == selectedServiceId })
+            }
+
+            is BookingIntent.SelectStyle -> setState { copy(selectedStyle = intent.style) }
 
             is BookingIntent.SelectBarber -> select {
                 val next = copy(selectedBarberId = intent.id)
@@ -155,7 +162,8 @@ class BookingViewModel(
                 s.selectedBarberId!!,
                 s.selectedServiceId!!,
                 s.selectedDate!!,
-                s.selectedSlot!!
+                s.selectedSlot!!,
+                s.selectedStyle
             )
         )
         when (r) {

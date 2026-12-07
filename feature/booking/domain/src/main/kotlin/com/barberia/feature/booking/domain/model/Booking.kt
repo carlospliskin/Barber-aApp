@@ -46,8 +46,13 @@ data class Appointment(
     /** N1: teléfono (solo dígitos) del cliente sin cuenta, para avisarle. */
     val clientPhone: String? = null,
     /** F7-2: cuándo se marcó atendida/no-show (hora del servidor, `updatedAt`). */
-    val markedAt: Instant? = null
+    val markedAt: Instant? = null,
+    /** R-14: estilo que eligió el cliente (Mid fade…); null = sin preferencia. */
+    val style: String? = null
 ) {
+    /** R-14: "Corte · Mid fade" (o solo el servicio) para mostrar en la agenda y en las tarjetas. */
+    val serviceLabel: String get() = style?.let { "$serviceName · $it" } ?: serviceName
+
     val slots: Set<Int> get() = slotKeys(startMinute, endMinute - startMinute)
 
     /** F7-2: "atendida" o "no llegó" se pueden deshacer durante [UNDO_WINDOW]. */
@@ -118,7 +123,9 @@ data class BookingRequest(
     val barberId: String,
     val serviceId: String,
     val date: LocalDate,
-    val startMinute: Int
+    val startMinute: Int,
+    /** R-14: uno de los estilos del servicio, o null. */
+    val style: String? = null
 )
 
 /** N1: cita que agenda el personal para un cliente sin cuenta. */
@@ -137,6 +144,9 @@ sealed interface BookingFailure {
     data object SlotTaken : BookingFailure
     data object SlotUnavailable : BookingFailure
     data object ServiceUnavailable : BookingFailure
+
+    /** R-14: el estilo elegido ya no está en el catálogo. */
+    data object StyleUnavailable : BookingFailure
     data object BarberUnavailable : BookingFailure
     data object TooManyActive : BookingFailure
     data object CancelTooLate : BookingFailure

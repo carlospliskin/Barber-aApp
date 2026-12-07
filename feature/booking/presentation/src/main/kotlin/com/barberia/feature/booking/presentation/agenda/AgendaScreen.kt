@@ -123,7 +123,7 @@ private fun AgendaCard(
                 "${TimeRange.label(a.startMinute)}–${TimeRange.label(a.endMinute)} · $who",
                 style = MaterialTheme.typography.titleSmall
             )
-            Text("${a.serviceName} · ${a.barberName} · ${a.price.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${a.serviceLabel} · ${a.barberName} · ${a.price.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (a.isWalkIn) {
                 Text(
                     listOfNotNull(stringResource(R.string.agenda_walkin_tag), a.clientPhone).joinToString(" · "),
@@ -182,7 +182,7 @@ private fun WhatsAppButton(a: Appointment, number: String) {
     val message = stringResource(
         R.string.agenda_whatsapp_message,
         a.clientName,
-        a.serviceName,
+        a.serviceLabel,
         a.date.shortLabel(),
         TimeRange.label(a.startMinute),
         a.barberName

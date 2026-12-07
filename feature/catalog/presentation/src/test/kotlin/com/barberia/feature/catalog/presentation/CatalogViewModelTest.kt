@@ -153,6 +153,38 @@ class CatalogViewModelTest {
         assertEquals(ServiceForm(editingId = "s", name = "Corte", duration = "30", price = "150.50"), vm.state.value.dialog)
     }
 
+    @Test fun `R-14 el duenio agrega estilos al servicio y se guardan limpios`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewService)
+        vm.onIntent(CatalogIntent.ServiceNameChanged("Corte clásico"))
+        vm.onIntent(CatalogIntent.ServicePriceChanged("150"))
+        vm.onIntent(CatalogIntent.ServiceStyleInputChanged("  Mid   fade "))
+        vm.onIntent(CatalogIntent.AddServiceStyle)
+        assertEquals("", (vm.state.value.dialog as ServiceForm).styleInput)
+        vm.onIntent(CatalogIntent.ToggleServiceStyle("Low fade"))
+        vm.onIntent(CatalogIntent.ToggleServiceStyle("Taper"))
+        vm.onIntent(CatalogIntent.ToggleServiceStyle("Taper"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(listOf("Mid fade", "Low fade"), catalogRepo.stored.value.services.single().styles)
+    }
+
+    @Test fun `R-14 un estilo repetido no se agrega dos veces`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewService)
+        vm.onIntent(CatalogIntent.ServiceStyleInputChanged("mid fade"))
+        vm.onIntent(CatalogIntent.AddServiceStyle)
+        vm.onIntent(CatalogIntent.ServiceStyleInputChanged("Mid Fade"))
+        vm.onIntent(CatalogIntent.AddServiceStyle)
+        assertEquals(listOf("mid fade"), (vm.state.value.dialog as ServiceForm).styles)
+    }
+
+    @Test fun `R-14 editar servicio precarga sus estilos`() {
+        catalogRepo.stored.value = Catalog(listOf(Service("s", "Corte", 30, Money(100), styles = listOf("Taper"))), emptyList(), 1)
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenEditService("s"))
+        assertEquals(listOf("Taper"), (vm.state.value.dialog as ServiceForm).styles)
+    }
+
     @Test fun `activar y desactivar servicio`() {
         val vm = vm()
         vm.newService("Corte", "30", "150")

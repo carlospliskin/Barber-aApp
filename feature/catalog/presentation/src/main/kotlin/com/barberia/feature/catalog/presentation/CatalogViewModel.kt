@@ -93,7 +93,7 @@ class CatalogViewModel(
             CatalogIntent.OpenNewService -> openIfEditable(ServiceForm())
 
             is CatalogIntent.OpenEditService -> currentState.catalog.services.find { it.id == intent.id }?.let {
-                openIfEditable(ServiceForm(it.id, it.name, it.durationMinutes.toString(), it.price.toInput()))
+                openIfEditable(ServiceForm(it.id, it.name, it.durationMinutes.toString(), it.price.toInput(), it.styles))
             }
 
             is CatalogIntent.ServiceNameChanged -> editService { copy(name = intent.value, errors = errors - NAME_ERRORS) }
@@ -103,6 +103,26 @@ class CatalogViewModel(
 
             is CatalogIntent.ServicePriceChanged ->
                 editService { copy(price = intent.value, errors = errors - CatalogError.PRICE_INVALID) }
+
+            is CatalogIntent.ServiceStyleInputChanged ->
+                editService { copy(styleInput = intent.value, errors = errors - CatalogError.STYLES_INVALID) }
+
+            CatalogIntent.AddServiceStyle -> editService {
+                val style = styleInput.trim().replace(Regex("\\s+"), " ")
+                if (style.isEmpty() || styles.any { it.equals(style, ignoreCase = true) }) {
+                    copy(styleInput = "")
+                } else {
+                    copy(styles = styles + style, styleInput = "", errors = errors - CatalogError.STYLES_INVALID)
+                }
+            }
+
+            is CatalogIntent.ToggleServiceStyle -> editService {
+                val present = styles.any { it.equals(intent.style, ignoreCase = true) }
+                copy(
+                    styles = if (present) styles.filterNot { it.equals(intent.style, ignoreCase = true) } else styles + intent.style,
+                    errors = errors - CatalogError.STYLES_INVALID
+                )
+            }
 
             is CatalogIntent.SetServiceActive ->
                 save { t -> setServiceActive(t, intent.id, intent.active) }
@@ -237,7 +257,7 @@ class CatalogViewModel(
                     if (price == null) add(CatalogError.PRICE_INVALID)
                 }
                 if (formErrors.isNotEmpty()) return setState { copy(dialog = d.copy(errors = formErrors)) }
-                val draft = ServiceDraft(d.name, minutes!!, price!!)
+                val draft = ServiceDraft(d.name, minutes!!, price!!, d.styles)
                 save { t -> d.editingId?.let { updateService(t, it, draft) } ?: addService(t, draft) }
             }
 

@@ -93,10 +93,15 @@ private val DATE = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.f
  * o el plan están por terminar o ya no reciben reservas; si no, en "Ajustes de la barbería" cuando todo está bien.
  */
 @Composable
-fun ShopLicenseCard(modifier: Modifier = Modifier, urgentSlot: Boolean = false, viewModel: ShopLicenseViewModel = koinViewModel()) {
+fun ShopLicenseCard(
+    modifier: Modifier = Modifier,
+    urgentSlot: Boolean = false,
+    always: Boolean = false,
+    viewModel: ShopLicenseViewModel = koinViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val status = state.status ?: return
-    if (urgentSlot != status.needsAttention) return
+    if (!always && urgentSlot != status.needsAttention) return
     val urgent = status.needsAttention
     Card(
         modifier.fillMaxWidth(),
@@ -129,7 +134,7 @@ fun ShopLicenseCard(modifier: Modifier = Modifier, urgentSlot: Boolean = false, 
 }
 
 @Composable
-private fun LicenseState.headline(license: ShopLicense?): String = when (this) {
+internal fun LicenseState.headline(license: ShopLicense?): String = when (this) {
     is LicenseState.Trial -> pluralStringResource(R.plurals.license_trial_days, daysLeft, daysLeft)
 
     is LicenseState.Active -> {

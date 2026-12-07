@@ -3,6 +3,8 @@ package com.barberia.feature.catalog.presentation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,6 +53,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBackButton
+import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDateField
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberNotice
@@ -64,6 +67,7 @@ import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.Service
+import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.presentation.CatalogDialog.BarberForm
 import com.barberia.feature.catalog.presentation.CatalogDialog.Schedule
@@ -406,6 +410,42 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
                 keyboardType = KeyboardType.Decimal,
                 error = form.errors.textFor(CatalogError.PRICE_INVALID)
             )
+            ServiceStyles(form, onIntent)
+        }
+    }
+}
+
+/** R-14: tipos del servicio. Los elegidos quedan marcados; tocarlos otra vez los quita. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) {
+    Text(
+        stringResource(R.string.catalog_styles_title),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 8.dp)
+    )
+    Text(
+        stringResource(R.string.catalog_styles_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    val chips = (ServiceDraft.SUGGESTED_STYLES + form.styles).distinctBy { it.lowercase() }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        chips.forEach { style ->
+            val picked = form.styles.any { it.equals(style, ignoreCase = true) }
+            BarberChip(style, picked, { onIntent(CatalogIntent.ToggleServiceStyle(style)) })
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BarberTextField(
+            form.styleInput,
+            { onIntent(CatalogIntent.ServiceStyleInputChanged(it)) },
+            stringResource(R.string.catalog_style_other),
+            modifier = Modifier.weight(1f),
+            error = form.errors.textFor(CatalogError.STYLES_INVALID)
+        )
+        TextButton({ onIntent(CatalogIntent.AddServiceStyle) }, enabled = form.styleInput.isNotBlank()) {
+            Text(stringResource(R.string.catalog_style_add))
         }
     }
 }

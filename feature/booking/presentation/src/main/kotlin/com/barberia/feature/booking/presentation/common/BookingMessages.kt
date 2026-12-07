@@ -14,6 +14,7 @@ fun BookingFailure.messageRes(): Int = when (this) {
     BookingFailure.SlotTaken -> R.string.booking_error_taken
     BookingFailure.SlotUnavailable -> R.string.booking_error_unavailable
     BookingFailure.ServiceUnavailable -> R.string.booking_error_service
+    BookingFailure.StyleUnavailable -> R.string.booking_error_style
     BookingFailure.BarberUnavailable -> R.string.booking_error_barber
     BookingFailure.TooManyActive -> R.string.booking_error_too_many
     BookingFailure.CancelTooLate -> R.string.booking_error_cancel_late

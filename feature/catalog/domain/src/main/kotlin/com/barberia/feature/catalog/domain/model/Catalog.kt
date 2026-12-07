@@ -18,10 +18,30 @@ value class Money(val cents: Long) {
     }
 }
 
-data class Service(val id: String, val name: String, val durationMinutes: Int, val price: Money, val active: Boolean = true)
+/** R-14: [styles] = variantes que el cliente elige (Mid fade, Low fade…); vacía = el servicio no tiene. */
+data class Service(
+    val id: String,
+    val name: String,
+    val durationMinutes: Int,
+    val price: Money,
+    val active: Boolean = true,
+    val styles: List<String> = emptyList()
+)
 
 /** Lo que el dueño escribe en el formulario de servicio. */
-data class ServiceDraft(val name: String, val durationMinutes: Int, val price: Money)
+data class ServiceDraft(val name: String, val durationMinutes: Int, val price: Money, val styles: List<String> = emptyList()) {
+    /** R-14: estilos sin espacios de más, sin vacíos y sin repetir (sin importar mayúsculas). */
+    val cleanStyles: List<String>
+        get() = styles.map { it.trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+
+    companion object {
+        const val MAX_STYLES = 8
+        const val MAX_STYLE_LENGTH = 24
+
+        /** Tipos comunes que el dueño agrega con un toque (R-14). */
+        val SUGGESTED_STYLES = listOf("Low fade", "Mid fade", "High fade", "Taper", "Burst fade", "Tijera", "Casquete", "Buzz cut")
+    }
+}
 
 /** Rango en minutos desde las 00:00. `end` es exclusivo. */
 data class TimeRange(val startMinute: Int, val endMinute: Int) {
@@ -121,7 +141,10 @@ enum class CatalogError {
     TIME_OFF_PAST,
 
     /** Fecha mal escrita en el formulario. */
-    DATE_INVALID
+    DATE_INVALID,
+
+    /** R-14: más de 8 estilos o alguno de más de 24 letras. */
+    STYLES_INVALID
 }
 
 /** Lleva un [CatalogFailure] por un Flow (los flujos solo pueden fallar con excepciones). */

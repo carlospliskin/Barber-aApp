@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun LoginRoute(onOpenRegister: () -> Unit, viewModel: LoginViewModel = koinViewModel()) {
+fun LoginRoute(onOpenRegister: () -> Unit, buildLabel: String = "", viewModel: LoginViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -56,14 +56,14 @@ fun LoginRoute(onOpenRegister: () -> Unit, viewModel: LoginViewModel = koinViewM
         }
     }
     Box(Modifier.fillMaxSize()) {
-        LoginScreen(state = state, onIntent = viewModel::onIntent, google = { GoogleSignInSection(enabled = !state.isLoading) })
+        LoginScreen(state, viewModel::onIntent, { GoogleSignInSection(enabled = !state.isLoading) }, buildLabel)
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
     }
 }
 
 /** [google]: la sección "Continuar con Google" (N6); vacía en previews. */
 @Composable
-fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Composable () -> Unit = {}) {
+fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Composable () -> Unit = {}, buildLabel: String = "") {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -122,6 +122,16 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { onIntent(LoginIntent.GoToRegister) }) {
             Text(stringResource(R.string.auth_no_account))
+        }
+        // R-13: versión y a qué Firebase apunta (emulador o producción).
+        if (buildLabel.isNotEmpty()) {
+            Spacer(Modifier.height(24.dp))
+            Text(
+                buildLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
         }
     }
 }

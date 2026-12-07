@@ -24,7 +24,8 @@ internal object CatalogMapper {
                 "name" to it.name,
                 "durationMinutes" to it.durationMinutes.toLong(),
                 "priceCents" to it.price.cents,
-                "active" to it.active
+                "active" to it.active,
+                "styles" to it.styles // R-14
             )
         },
         "barbers" to c.barbers.map { b ->
@@ -65,7 +66,8 @@ internal object CatalogMapper {
             name = m["name"] as? String ?: return null,
             durationMinutes = (m["durationMinutes"] as? Number)?.toInt() ?: return null,
             price = Money((m["priceCents"] as? Number)?.toLong() ?: return null),
-            active = m["active"] as? Boolean ?: true
+            active = m["active"] as? Boolean ?: true,
+            styles = (m["styles"] as? List<*>).orEmpty().filterIsInstance<String>()
         )
     }
 

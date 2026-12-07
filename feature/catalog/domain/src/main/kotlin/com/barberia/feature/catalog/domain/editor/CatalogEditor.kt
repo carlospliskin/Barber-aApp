@@ -29,7 +29,7 @@ class CatalogEditor(private val ids: IdGenerator) {
         val name = draft.name.cleanName()
         val errors = serviceErrors(draft, name) + duplicate(name, catalog.activeServiceNames(except = null))
         if (errors.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(errors))
-        val service = Service(ids.next(), name, draft.durationMinutes, draft.price, active = true)
+        val service = Service(ids.next(), name, draft.durationMinutes, draft.price, active = true, styles = draft.cleanStyles)
         return ok(catalog.copy(services = catalog.services + service))
     }
 
@@ -39,7 +39,7 @@ class CatalogEditor(private val ids: IdGenerator) {
         val dupes = if (current.active) duplicate(name, catalog.activeServiceNames(except = id)) else emptySet()
         val errors = serviceErrors(draft, name) + dupes
         if (errors.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(errors))
-        val updated = current.copy(name = name, durationMinutes = draft.durationMinutes, price = draft.price)
+        val updated = current.copy(name = name, durationMinutes = draft.durationMinutes, price = draft.price, styles = draft.cleanStyles)
         return ok(catalog.copy(services = catalog.services.replace(id) { updated }))
     }
 
@@ -125,6 +125,10 @@ class CatalogEditor(private val ids: IdGenerator) {
         val d = draft.durationMinutes
         if (d < MIN_DURATION || d > MAX_DURATION || d % STEP != 0) add(CatalogError.DURATION_INVALID)
         if (draft.price.cents !in 0..MAX_PRICE_CENTS) add(CatalogError.PRICE_INVALID)
+        val styles = draft.cleanStyles
+        if (styles.size > ServiceDraft.MAX_STYLES || styles.any { it.length > ServiceDraft.MAX_STYLE_LENGTH }) {
+            add(CatalogError.STYLES_INVALID)
+        }
     }
 
     private fun nameErrors(name: String) = buildSet {

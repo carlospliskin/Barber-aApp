@@ -11,7 +11,8 @@ import java.time.LocalDate
 internal object AppointmentMapper {
 
     fun toMap(a: Appointment): Map<String, Any?> = listOfNotNull(
-        a.clientPhone?.let { "clientPhone" to it } // N1: solo citas sin cuenta
+        a.clientPhone?.let { "clientPhone" to it }, // N1: solo citas sin cuenta
+        a.style?.let { "style" to it } // R-14: solo si eligió estilo
     ).toMap() + mapOf(
         "clientUid" to a.clientUid,
         "clientName" to a.clientName,
@@ -46,7 +47,8 @@ internal object AppointmentMapper {
             status = AppointmentStatus.valueOf(m["status"] as String),
             startsAt = m["startsAt"] as Instant,
             clientPhone = m["clientPhone"] as? String,
-            markedAt = m["updatedAt"] as? Instant // F7-2 (la pone el servidor)
+            markedAt = m["updatedAt"] as? Instant, // F7-2 (la pone el servidor)
+            style = m["style"] as? String
         )
     }.getOrNull()
 

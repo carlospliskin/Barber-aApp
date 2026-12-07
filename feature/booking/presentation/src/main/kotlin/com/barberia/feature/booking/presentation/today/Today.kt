@@ -189,7 +189,7 @@ private fun NextCard(s: TodayState) {
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold
             )
-            Text("${next.clientName} · ${next.serviceName}", style = MaterialTheme.typography.bodyLarge)
+            Text("${next.clientName} · ${next.serviceLabel}", style = MaterialTheme.typography.bodyLarge)
             if (s.isOwner) {
                 Text(stringResource(R.string.today_with, next.barberName), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

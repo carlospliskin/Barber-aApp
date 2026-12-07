@@ -34,6 +34,13 @@ class BookingDataTest {
     )
 
     // ── Mapper ────────────────────────────────────────────────────────────────
+    @Test fun `R-14 el estilo va en la cita solo si se eligio`() {
+        val conEstilo = cita.copy(style = "Mid fade")
+        assertEquals("Mid fade", AppointmentMapper.toMap(conEstilo)["style"])
+        assertEquals(conEstilo, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(conEstilo)))
+        assertEquals(false, AppointmentMapper.toMap(cita).containsKey("style"))
+    }
+
     @Test fun `ida y vuelta`() = assertEquals(cita, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(cita)))
 
     @Test fun `el documento lleva los bloques y el dia que exigen las reglas`() {

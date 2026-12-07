@@ -30,6 +30,26 @@ class CatalogEditorTest {
         ((this as AppResult.Failure).error as CatalogFailure.Validation).errors
 
     // ── Servicios ─────────────────────────────────────────────────────────────
+    @Test fun `R-14 un servicio guarda sus estilos limpios y sin repetir`() {
+        val d = draft(name = "Corte").copy(styles = listOf(" Mid fade ", "Low fade", "mid fade", ""))
+        val c = editor.addService(empty, d).ok()
+        assertEquals(listOf("Mid fade", "Low fade"), c.services.single().styles)
+    }
+
+    @Test fun `R-14 maximo 8 estilos de hasta 24 letras`() {
+        val many = (1..9).map { "Estilo $it" }
+        assertEquals(setOf(CatalogError.STYLES_INVALID), editor.addService(empty, draft().copy(styles = many)).errors())
+        val long = listOf("x".repeat(25))
+        assertEquals(setOf(CatalogError.STYLES_INVALID), editor.addService(empty, draft().copy(styles = long)).errors())
+    }
+
+    @Test fun `R-14 editar un servicio cambia sus estilos`() {
+        val c = editor.addService(empty, draft()).ok()
+        val id = c.services.single().id
+        val updated = editor.updateService(c, id, draft().copy(styles = listOf("Taper"))).ok()
+        assertEquals(listOf("Taper"), updated.services.single().styles)
+    }
+
     @Test fun `agregar servicio limpia el nombre y le da id`() {
         val c = editor.addService(empty, draft(name = "  Corte clásico ")).ok()
         assertEquals(listOf(Service("id-1", "Corte clásico", 30, Money(15_000), active = true)), c.services)

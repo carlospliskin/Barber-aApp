@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberFormDialog
+import com.barberia.core.designsystem.component.BarberSettingsGroup
+import com.barberia.core.designsystem.component.BarberSettingsRow
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.Tone
@@ -249,21 +253,13 @@ private fun ActivateDialog(d: VendorDialog.Activate, state: VendorState, onInten
 fun VendorEntryCard(onOpen: () -> Unit, modifier: Modifier = Modifier, viewModel: VendorAccessViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (!state.isVendor) return
-    Card(
-        modifier.fillMaxWidth().clickable(onClick = onOpen),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.vendor_entry_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(stringResource(R.string.vendor_entry_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-        }
+    BarberSettingsGroup(null, modifier) {
+        BarberSettingsRow(
+            Icons.Filled.Build,
+            stringResource(R.string.vendor_entry_title),
+            onOpen,
+            stringResource(R.string.vendor_entry_body)
+        )
     }
 }
 

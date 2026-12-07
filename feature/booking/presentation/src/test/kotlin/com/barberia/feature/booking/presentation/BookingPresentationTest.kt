@@ -229,6 +229,30 @@ class BookingPresentationTest {
         assertNull(store.saved["uid-1"])
     }
 
+    @Test fun `R-14 el cliente elige estilo y se guarda en la cita`() = runTest {
+        catalog.stored.value = Catalog(listOf(corte.copy(styles = listOf("Mid fade", "Low fade")), barba), listOf(luis), 2)
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectStyle("Mid fade"))
+        assertEquals("Mid fade", b.state.value.selectedStyle)
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        assertEquals("Mid fade", bookings.created.single().style)
+    }
+
+    @Test fun `R-14 cambiar de servicio borra el estilo elegido`() = runTest {
+        catalog.stored.value = Catalog(listOf(corte.copy(styles = listOf("Mid fade")), barba), listOf(luis), 2)
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectStyle("Mid fade"))
+        b.onIntent(BookingIntent.SelectService("s2"))
+        assertNull(b.state.value.selectedStyle)
+    }
+
     @Test fun `mis citas y cancelar`() = runTest {
         store.save("uid-1", "t1")
         val vm = clientHome()

@@ -77,7 +77,8 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("${service.name} · ${service.durationMinutes} min", style = MaterialTheme.typography.titleSmall)
+                    val name = listOfNotNull(service.name, state.selectedStyle).joinToString(" · ")
+                    Text("$name · ${service.durationMinutes} min", style = MaterialTheme.typography.titleSmall)
                     val barber = state.barbers.find { it.id == state.selectedBarberId }?.name
                     val date = state.selectedDate
                     val slot = state.selectedSlot
@@ -132,13 +133,18 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
         }
         StepHeader(1, stringResource(R.string.booking_ask_service), done = state.selectedServiceId != null)
         state.services.forEach { s ->
+            val selected = s.id == state.selectedServiceId
             BarberOptionCard(
                 title = s.name,
-                subtitle = stringResource(R.string.booking_minutes, s.durationMinutes),
+                subtitle = listOfNotNull(
+                    stringResource(R.string.booking_minutes, s.durationMinutes),
+                    s.styles.takeIf { it.isNotEmpty() && !selected }?.joinToString(", ")
+                ).joinToString(" · "),
                 trailing = s.price.label,
-                selected = s.id == state.selectedServiceId,
+                selected = selected,
                 onClick = { onIntent(BookingIntent.SelectService(s.id)) }
             )
+            if (selected && s.styles.isNotEmpty()) StylePicker(s.styles, state.selectedStyle, onIntent)
         }
         StepHeader(2, stringResource(R.string.booking_ask_barber), done = state.selectedBarberId != null)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -181,6 +187,25 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
             }
         }
         state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+    }
+}
+
+/** R-14: estilos del servicio (Mid fade, Low fade…); "Lo platico con el barbero" = sin preferencia. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StylePicker(styles: List<String>, selected: String?, onIntent: (BookingIntent) -> Unit) {
+    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.booking_ask_style),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            styles.forEach { style ->
+                BarberChip(style, selected == style, { onIntent(BookingIntent.SelectStyle(style)) })
+            }
+            BarberChip(stringResource(R.string.booking_style_any), selected == null, { onIntent(BookingIntent.SelectStyle(null)) })
+        }
     }
 }
 

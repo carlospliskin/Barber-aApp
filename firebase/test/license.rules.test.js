@@ -30,7 +30,7 @@ async function world(license = TRIAL()) {
 }
 
 // Una cita del cliente eva dentro de 2 días a las 10:00, con su bloque del día (mismo batch que la app).
-function book(uid, id = "c1") {
+function book(uid, id = "c1", extra = {}) {
   const d = db(uid);
   const startsAt = new Date(Date.now() + 2 * DAY);
   const date = startsAt.toISOString().slice(0, 10);
@@ -41,7 +41,7 @@ function book(uid, id = "c1") {
   b.set(doc(d, `tenants/ana/appointments/${id}`), {
     clientUid: uid, clientName: "Eva", barberId: "b1", barberName: "Luis", serviceId: "s1", serviceName: "Corte",
     priceCents: 10000, date, startMinute, endMinute: 630, startsAt: starts, status: "BOOKED",
-    slotKeys: ["600", "605", "610", "615", "620", "625"], dayId: `b1_${date}`, createdAt: serverTimestamp(),
+    slotKeys: ["600", "605", "610", "615", "620", "625"], dayId: `b1_${date}`, createdAt: serverTimestamp(), ...extra,
   });
   b.set(doc(d, `tenants/ana/days/b1_${date}`), {
     booked: { 600: id, 605: id, 610: id, 615: id, 620: id, 625: id }, lastOp: id, updatedAt: serverTimestamp(),
@@ -205,5 +205,18 @@ describe("LIC-3: el contacto del CEO (config/vendor)", () => {
   test("nadie lista la colección", async () => {
     await world();
     await assertFails(getDocs(collection(db("ceo"), "config")));
+  });
+});
+
+describe("R-14: el estilo del servicio en la cita", () => {
+  test("se guarda el estilo elegido (texto de 1 a 24)", async () => {
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertSucceeds(book("eva", "c1", { style: "Mid fade" }));
+  });
+
+  test("un estilo vacío o muy largo no pasa", async () => {
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertFails(book("eva", "c1", { style: "" }));
+    await assertFails(book("eva", "c2", { style: "x".repeat(25) }));
   });
 });

@@ -39,6 +39,13 @@ class CatalogDataTest {
     )
 
     // ── Mapper ────────────────────────────────────────────────────────────────
+    @Test fun `R-14 los estilos del servicio van y vuelven y sin el campo es lista vacia`() {
+        val withStyles = catalog.copy(services = catalog.services.map { it.copy(styles = listOf("Mid fade", "Taper")) })
+        assertEquals(withStyles, CatalogMapper.fromMap(CatalogMapper.toMap(withStyles)))
+        val raw = mapOf("services" to listOf(mapOf("id" to "s", "name" to "Corte", "durationMinutes" to 30L, "priceCents" to 100L)))
+        assertEquals(emptyList<String>(), CatalogMapper.fromMap(raw)!!.services.single().styles)
+    }
+
     @Test fun `ida y vuelta sin perder datos`() = assertEquals(catalog, CatalogMapper.fromMap(CatalogMapper.toMap(catalog)))
 
     @Test fun `Firestore devuelve numeros como Long y puede faltar algun campo`() {

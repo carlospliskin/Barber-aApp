@@ -106,7 +106,7 @@ class ShopThemeViewModel(
 }
 
 @StringRes
-private fun ShopTheme.nameRes(): Int = when (this) {
+internal fun ShopTheme.nameRes(): Int = when (this) {
     ShopTheme.OBSIDIAN -> R.string.shop_theme_obsidian
     ShopTheme.POLE_CLASSIC -> R.string.shop_theme_pole_classic
     ShopTheme.POLE_NIGHT -> R.string.shop_theme_pole_night

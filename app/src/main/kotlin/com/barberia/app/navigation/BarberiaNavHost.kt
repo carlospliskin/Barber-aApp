@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.barberia.app.BuildLabel
 import com.barberia.app.home.HomeRoute
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.SessionDestination
@@ -78,7 +79,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onSignOut = { session.onIntent(SessionIntent.SignOut) }
             )
         }
-        composable<LoginDest> { LoginRoute(onOpenRegister = { navController.navigate(RegisterDest) }) }
+        composable<LoginDest> { LoginRoute(onOpenRegister = { navController.navigate(RegisterDest) }, buildLabel = BuildLabel.current) }
         composable<RegisterDest> { RegisterRoute(onClose = { navController.popBackStack() }) }
         composable<ModeSelectionDest> { ModeSelectorRoute() }
         composable<CompleteProfileDest> { CompleteProfileRoute() }

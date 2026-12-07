@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,10 @@ import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberPill
+import com.barberia.core.designsystem.component.BarberSettingsDivider
+import com.barberia.core.designsystem.component.BarberSettingsGroup
+import com.barberia.core.designsystem.component.BarberSettingsRow
+import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.booking.domain.model.Appointment
@@ -181,21 +186,8 @@ fun ClientHomeScreen(
             state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
             when (tab) {
                 ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook) { tab = ClientTab.APPOINTMENTS }
-
                 ClientTab.APPOINTMENTS -> AppointmentsTab(state, onIntent)
-
-                ClientTab.SETTINGS -> {
-                    Text(
-                        stringResource(R.string.client_shop),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(shop.name, style = MaterialTheme.typography.headlineSmall)
-                    TextButton(onClick = { onIntent(ClientHomeIntent.Leave) }) { Text(stringResource(R.string.booking_change_shop)) }
-                    RedeemInviteCard()
-                    Spacer(Modifier.height(8.dp))
-                    AccountActions(onSignOut, onDeleteAccount)
-                }
+                ClientTab.SETTINGS -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount)
             }
         }
     }
@@ -296,7 +288,7 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
                         style = MaterialTheme.typography.displaySmall,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(next.serviceName, style = MaterialTheme.typography.titleMedium)
+                    Text(next.serviceLabel, style = MaterialTheme.typography.titleMedium)
                     Text(
                         stringResource(R.string.client_next_with, next.barberName, next.endMinute - next.startMinute),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -352,7 +344,7 @@ private fun AppointmentRow(
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(
-            stringResource(R.string.booking_appt_line, a.serviceName, a.date.shortLabel(), TimeRange.label(a.startMinute)),
+            stringResource(R.string.booking_appt_line, a.serviceLabel, a.date.shortLabel(), TimeRange.label(a.startMinute)),
             style = MaterialTheme.typography.titleSmall
         )
         Text(
@@ -405,9 +397,30 @@ private fun ConfirmCancelDialog(a: Appointment, onIntent: (ClientHomeIntent) -> 
         confirmTone = Tone.DANGER
     ) {
         Text(
-            stringResource(R.string.booking_appt_line, a.serviceName, a.date.shortLabel(), TimeRange.label(a.startMinute)),
+            stringResource(R.string.booking_appt_line, a.serviceLabel, a.date.shortLabel(), TimeRange.label(a.startMinute)),
             style = MaterialTheme.typography.titleSmall
         )
         Text(stringResource(R.string.client_cancel_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/** R-9: Ajustes del cliente como lista: su barbería (cambiar) y "¿Eres barbero?" en una hoja; abajo, la cuenta. */
+@Composable
+private fun ClientSettings(shopName: String, onIntent: (ClientHomeIntent) -> Unit, onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
+    var invite by rememberSaveable { mutableStateOf(false) }
+    BarberSettingsGroup(stringResource(R.string.client_shop)) {
+        BarberSettingsRow(
+            Icons.Filled.Home,
+            shopName,
+            { onIntent(ClientHomeIntent.Leave) },
+            stringResource(R.string.booking_change_shop)
+        )
+        BarberSettingsDivider()
+        BarberSettingsRow(Icons.Filled.Person, stringResource(R.string.client_settings_barber), {
+            invite = true
+        }, stringResource(R.string.client_settings_barber_sub))
+    }
+    Spacer(Modifier.height(8.dp))
+    AccountActions(onSignOut, onDeleteAccount)
+    if (invite) BarberSheet(onDismiss = { invite = false }) { RedeemInviteCard() }
 }

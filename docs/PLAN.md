@@ -278,6 +278,12 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-11. Compartir la barbería: QR grande, "Enviar por WhatsApp" (directo si está instalado), "Cartel para imprimir o estados" (imagen 1080×1350 con nombre, QR y código) y "Copiar enlace". La página `unirse.html` manda el código en el *referrer* de Google Play.
 - [ ] R-12. Leer el *referrer* de Google Play al instalar (Install Referrer API) para unir al cliente a la barbería sin escribir el código (P1; requiere la librería `installreferrer`).
 - [ ] REF-1. Programa de recomendaciones (dueño recomienda dueño; cliente recomienda cliente). Por decidir con Carlos (P2).
+- [x] R-13. Abajo del inicio de sesión se ve la versión y a dónde apunta: "v1.0.0 (1) · debug · Emulador" o "Producción" (`BuildLabel`).
+- [x] R-14. "¿Qué te hacemos?": un servicio tiene estilos (Low/Mid/High fade, Taper, Tijera…) que define el dueño en el catálogo (sugerencias con un toque + "Otro estilo"; máx. 8 de 24 letras). Al reservar, el cliente elige uno o "Lo platico con el barbero"; la cita guarda `style` (las reglas lo validan) y la agenda/próxima cita muestran "Corte clásico · Mid fade". Un estilo que ya no existe se rechaza al reservar.
+- [x] R-15. Barra de abajo moderna: píldora flotante; la pestaña elegida muestra ícono y nombre, las demás solo ícono (con descripción para TalkBack).
+- [x] R-16. Ajustes como lista (ícono, título, resumen) que abre hojas: plan, premios, colores y zona en el dueño; barbería, "¿Eres barbero?" y cuenta en el cliente.
+- [ ] REM-1. Recordatorio cuando el cliente no tiene cita: aviso local (WorkManager) N días después de su última visita si no ha reservado otra; N lo define el dueño (P2, propuesta).
+- [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
@@ -315,7 +321,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | Gradle | 9.9.1 | 9.9.1 | n |
 | AGP | 9.5.1 | 9.5.1 | n |
 | Kotlin | 2.4.21 | 2.4.21 | n |
-| Compose BOM | 2026.09.00 | 2026.09.00 | n |
+| Compose BOM | 2026.09.00 (Material3 1.4) | 2026.12.00 (Material3 1.5, pide compileSdk 37.1) | n-1 (BOM-1) |
 | Firebase BOM | 35.2.0 | 35.2.0 | n |
 | firebase-tools (CLI) | 15.36.0 | 15.36.0 | n |
 | actions/checkout · setup-java · setup-node · setup-gradle · upload-artifact | v7 · v6 · v7 · v6 · v7 | iguales | n |

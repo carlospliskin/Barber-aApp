@@ -22,8 +22,8 @@
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
       ],
-      "kotlinFiles": 10,
-      "unitTests": 17
+      "kotlinFiles": 11,
+      "unitTests": 19
     },
     {
       "path": ":core:common",
@@ -64,7 +64,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 13,
+      "kotlinFiles": 14,
       "unitTests": 4
     },
     {
@@ -154,7 +154,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 9,
-      "unitTests": 57
+      "unitTests": 60
     },
     {
       "path": ":feature:catalog:data",
@@ -166,7 +166,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 8,
-      "unitTests": 16
+      "unitTests": 17
     },
     {
       "path": ":feature:catalog:presentation",
@@ -179,7 +179,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 35
+      "unitTests": 38
     },
     {
       "path": ":feature:booking:domain",
@@ -190,7 +190,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 14,
-      "unitTests": 116
+      "unitTests": 119
     },
     {
       "path": ":feature:booking:data",
@@ -202,7 +202,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 44
+      "unitTests": 45
     },
     {
       "path": ":feature:booking:presentation",
@@ -215,8 +215,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 21,
-      "unitTests": 79
+      "kotlinFiles": 22,
+      "unitTests": 81
     }
   ],
   "navigation": {
@@ -697,10 +697,6 @@
         {
           "component": "VerifyEmailCard",
           "viewModel": "VerifyEmailViewModel"
-        },
-        {
-          "component": "RedeemInviteCard",
-          "viewModel": "RedeemInviteViewModel"
         }
       ],
       "intents": [
@@ -712,7 +708,6 @@
         "DismissFailure",
         "Join",
         "Leave",
-        "Redeem",
         "Resend",
         "Scanned",
         "SignOut",
@@ -727,9 +722,7 @@
         "ObserveCurrentUserUseCase",
         "ObserveJoinedBarbershopUseCase",
         "ObserveMyAppointmentsUseCase",
-        "RedeemBarberInviteUseCase",
         "ResendVerificationEmailUseCase",
-        "RetrySessionUseCase",
         "SignOutUseCase",
         "SyncRemindersUseCase"
       ]
@@ -879,7 +872,8 @@
         "SelectBarber",
         "SelectDate",
         "SelectService",
-        "SelectSlot"
+        "SelectSlot",
+        "SelectStyle"
       ],
       "useCases": [
         "BookAppointmentUseCase",
@@ -897,6 +891,7 @@
       "viewModelFile": "feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogViewModel.kt",
       "embedded": [],
       "intents": [
+        "AddServiceStyle",
         "BarberNameChanged",
         "CopyDayToAll",
         "DayEndChanged",
@@ -918,6 +913,7 @@
         "ServiceDurationChanged",
         "ServiceNameChanged",
         "ServicePriceChanged",
+        "ServiceStyleInputChanged",
         "SetBarberActive",
         "SetServiceActive",
         "SuggestionToggled",
@@ -925,7 +921,8 @@
         "TimeOffDateChanged",
         "TimeOffEndChanged",
         "TimeOffStartChanged",
-        "TimeOffWholeDayToggled"
+        "TimeOffWholeDayToggled",
+        "ToggleServiceStyle"
       ],
       "useCases": [
         "AddBarberUseCase",
@@ -1594,5 +1591,5 @@
       ]
     }
   ],
-  "rulesTests": 184
+  "rulesTests": 186
 }

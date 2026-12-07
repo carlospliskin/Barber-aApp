@@ -58,6 +58,22 @@ class BookingUseCasesTest {
         assertEquals("10:00", TimeRange.label(slots.first()))
     }
 
+    @Test fun `R-14 la cita guarda el estilo elegido y lo muestra junto al servicio`() = runTest {
+        catalogRepo.stored.value = Catalog(listOf(corte.copy(styles = listOf("Mid fade", "Low fade"))), listOf(luis), 2)
+        val a = (book(request().copy(style = "Mid fade")) as AppResult.Success).value
+        assertEquals("Mid fade", a.style)
+        assertEquals("Corte · Mid fade", a.serviceLabel)
+    }
+
+    @Test fun `R-14 un estilo que el servicio ya no ofrece no se reserva`() = runTest {
+        catalogRepo.stored.value = Catalog(listOf(corte.copy(styles = listOf("Low fade"))), listOf(luis), 2)
+        assertEquals(AppResult.Failure(BookingFailure.StyleUnavailable), book(request().copy(style = "Mid fade")))
+    }
+
+    @Test fun `R-14 sin estilo la etiqueta es solo el servicio`() = runTest {
+        assertEquals("Corte", (book(request()) as AppResult.Success).value.serviceLabel)
+    }
+
     @Test fun `reservar guarda la cita con los datos del catalogo y sus bloques`() = runTest {
         val r = book(request()) as AppResult.Success
         assertEquals(

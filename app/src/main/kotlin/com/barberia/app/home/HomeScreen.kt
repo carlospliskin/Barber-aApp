@@ -55,9 +55,7 @@ import com.barberia.feature.auth.presentation.verify.VerifyEmailCard
 import com.barberia.feature.booking.presentation.client.ClientHomeRoute
 import com.barberia.feature.booking.presentation.owner.ShareCodeCard
 import com.barberia.feature.booking.presentation.owner.ShopLicenseCard
-import com.barberia.feature.booking.presentation.owner.ShopRewardsCard
-import com.barberia.feature.booking.presentation.owner.ShopThemeCard
-import com.barberia.feature.booking.presentation.owner.ShopZoneCard
+import com.barberia.feature.booking.presentation.owner.ShopSettingsSection
 import com.barberia.feature.booking.presentation.today.TodayPanel
 import com.barberia.feature.catalog.presentation.FirstStepsCard
 import com.barberia.feature.vendor.presentation.VendorEntryCard
@@ -186,14 +184,7 @@ private fun Today(isOwner: Boolean, displayName: String, onOpenAgenda: () -> Uni
 private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, onDeleteAccount: () -> Unit, onOpenVendor: () -> Unit) {
     ProfileHeader(mode, state)
     VendorEntryCard(onOpen = onOpenVendor) // bloque 11: solo el proveedor la ve
-    if (mode == AppMode.OWNER) {
-        SectionTitle(stringResource(R.string.home_section_shop))
-        ShopLicenseCard()
-        ShopRewardsCard() // RW-1
-        ShopThemeCard()
-        SectionTitle(stringResource(R.string.home_section_general))
-        ShopZoneCard()
-    }
+    if (mode == AppMode.OWNER) ShopSettingsSection(stringResource(R.string.home_section_shop)) // plan, premios, colores, zona
     SectionTitle(stringResource(R.string.home_section_account))
     AccountActions(viewModel, onDeleteAccount)
 }

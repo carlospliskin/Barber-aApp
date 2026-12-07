@@ -1,23 +1,42 @@
 package com.barberia.core.designsystem.component
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.barberia.core.designsystem.R
 
 /** Flecha de volver (antes era el texto "Volver"). */
@@ -49,24 +68,56 @@ fun BarberTopBar(
 /** Una pestaña de la barra inferior. */
 data class BarberNavItem(val label: String, val icon: ImageVector)
 
-/** Barra inferior con ícono y texto; la pestaña activa lleva la píldora del color de la barbería. */
+/**
+ * Barra inferior flotante (píldora, estilo Material 3 Expressive): la pestaña activa se abre en una cápsula del color
+ * de la barbería con ícono y texto; las demás solo muestran el ícono y su nombre abajo pequeño.
+ */
 @Composable
 fun BarberNavBar(items: List<BarberNavItem>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    NavigationBar(modifier = modifier, containerColor = MaterialTheme.colorScheme.surface) {
-        items.forEachIndexed { i, item ->
-            val active = i == selected
-            NavigationBarItem(
-                selected = active,
-                onClick = { onSelect(i) },
-                icon = { Icon(item.icon, contentDescription = null) },
-                label = { Text(item.label, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                    indicatorColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    val cs = MaterialTheme.colorScheme
+    Box(
+        modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = cs.surfaceContainerHigh,
+            shadowElevation = 8.dp,
+            tonalElevation = 3.dp,
+            modifier = Modifier.selectableGroup()
+        ) {
+            Row(
+                Modifier.padding(6.dp).animateContentSize(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEachIndexed { i, item -> NavPill(item, i == selected) { onSelect(i) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavPill(item: BarberNavItem, active: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val bg by animateColorAsState(if (active) cs.primary else Color.Transparent, label = "navBg")
+    val fg by animateColorAsState(if (active) cs.onPrimary else cs.onSurfaceVariant, label = "navFg")
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(bg)
+            .selectable(selected = active, onClick = onClick, role = Role.Tab)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = if (active) 18.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(item.icon, contentDescription = if (active) null else item.label, tint = fg, modifier = Modifier.size(24.dp))
+        AnimatedVisibility(active) {
+            Text(
+                item.label,
+                color = fg,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 8.dp)
             )
         }
     }
