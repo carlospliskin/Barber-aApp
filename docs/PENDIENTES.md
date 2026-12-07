@@ -20,7 +20,8 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Estilos por servicio (R-14), versión en el inicio de sesión (R-13), barra de abajo flotante (R-15) y Ajustes en lista (R-16) ✅.
 - Estilos con dibujo: galería de 161 cortes por categoría para el dueño (hasta 60 por servicio) y grid con ícono para el cliente, dos filas + "Ver todos" (R-17) ✅.
 - Extras que define el dueño (cera, masaje…; minutos y "ocupa al barbero") que el cliente agrega al reservar (PROD-1) ✅.
-- Ideas nuevas (7 dic): mejorar la agenda del dueño (AG-1), corte sugerido + recordatorio para agendar al cliente sin cita (SUG-1 + REM-1).
+- Agenda del dueño nueva (AG-1: resumen y bloques Ahora / Después / Hecho) y extras visibles en cada cita (PROD-1-b) ✅.
+- Ideas nuevas (7 dic): corte sugerido + recordatorio para agendar al cliente sin cita (SUG-1 + REM-1).
 - Sigue: R-12 (código automático al instalar), REM-1 (recordatorio sin cita, propuesta), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1), RW-2. La tableta (R-2) va al final.
 - Al publicar: desplegar índices de Firestore (VEN-2).
 - CI en verde: tests unitarios, ktlint, reglas de Firestore (190) y tests instrumentados (10).

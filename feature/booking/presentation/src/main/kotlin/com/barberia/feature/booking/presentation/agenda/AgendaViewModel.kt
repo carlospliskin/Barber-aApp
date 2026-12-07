@@ -12,6 +12,7 @@ import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.whatsAppNumber
+import com.barberia.feature.booking.domain.usecase.AgendaSections
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.booking.domain.usecase.DaySummary
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
@@ -20,6 +21,7 @@ import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
 import com.barberia.feature.booking.domain.usecase.NoShowOutcome
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
+import com.barberia.feature.booking.domain.usecase.agendaSections
 import com.barberia.feature.booking.domain.usecase.summarize
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Barber
@@ -60,6 +62,9 @@ data class AgendaState(
     /** Momento en que se calculó la vista; decide qué acciones se ofrecen (U7). */
     val now: Instant = Instant.EPOCH
 ) : UiState {
+    /** AG-1: "Ahora", "Después" y "Hecho" según la hora. */
+    val sections: AgendaSections get() = agendaSections(appointments, now)
+
     /** X2: quedaron citas futuras del penalizado sin cancelar (p. ej. sin red). */
     val hasPendingCancellations: Boolean get() = (penaltyNotice?.failedToCancel ?: 0) > 0
 

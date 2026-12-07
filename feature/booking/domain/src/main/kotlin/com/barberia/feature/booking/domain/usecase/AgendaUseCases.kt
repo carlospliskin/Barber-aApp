@@ -179,7 +179,10 @@ data class DaySummary(
     val earned: Money,
     /** Completadas + pendientes (lo que se espera cobrar si todos llegan). */
     val expected: Money
-)
+) {
+    /** AG-1: lo que falta cobrar de las citas pendientes. */
+    val toCollect: Money get() = Money(expected.cents - earned.cents)
+}
 
 fun summarize(appointments: List<Appointment>): DaySummary {
     val active = appointments.filter { it.status != AppointmentStatus.CANCELLED }
@@ -193,6 +196,20 @@ fun summarize(appointments: List<Appointment>): DaySummary {
         earned = Money(completed.sumOf { it.price.cents }),
         expected = Money((completed + pending).sumOf { it.price.cents })
     )
+}
+
+/**
+ * AG-1: la agenda del dueño en tres bloques. [current]: pendientes que ya empezaron (en curso o sin
+ * marcar); [upcoming]: las que faltan; [done]: atendidas, no llegaron y canceladas.
+ */
+data class AgendaSections(val current: List<Appointment>, val upcoming: List<Appointment>, val done: List<Appointment>)
+
+fun agendaSections(appointments: List<Appointment>, now: java.time.Instant): AgendaSections {
+    val sorted = appointments.sortedBy { it.startsAt }
+    val (booked, closed) = sorted.partition { it.status == AppointmentStatus.BOOKED }
+    val (current, upcoming) = booked.partition { !now.isBefore(it.startsAt) }
+    val done = closed.sortedBy { if (it.status == AppointmentStatus.CANCELLED) 1 else 0 }
+    return AgendaSections(current, upcoming, done)
 }
 
 /** Inicio: el resumen del día y la siguiente cita por atender (la que está en curso cuenta hasta que termina). */

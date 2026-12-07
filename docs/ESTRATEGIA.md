@@ -37,8 +37,8 @@ Frase para retomar con la IA:
 1. **VER-1** (a medias) · Ver en el emulador lo del 7 dic (aviso LIC-2, dibujo en próxima cita/agenda, WhatsApp con nombre).
 2. ~~**PROD-1**~~ ✅ · Extras personalizados. Siguen **PROD-1-b** (mostrar qué extras lleva la cita) y **PROD-2** (agregar al cobrar).
 3. **REM-1 + SUG-1** · Cliente sin cita: tarjeta con corte sugerido (su último estilo o el más pedido) y recordatorio local "¿quieres agendar?" que abre reservar. Falta que Carlos diga los días (propuesta 21).
-3b. **AG-1** · Mejorar la agenda del dueño: antes de codificar, proponer a Carlos 2 o 3 diseños (widget) y que elija.
-3c. **PROD-1-b** · Mostrar los extras de cada cita en la agenda y la próxima cita (chico; hacerlo junto con AG-1).
+3b. ~~**AG-1**~~ ✅ · Agenda del dueño con el diseño A. Queda **AG-2** (huecos libres, P3).
+3c. ~~**PROD-1-b**~~ ✅ · Extras visibles en la agenda y la próxima cita.
 4. **L1 · L2** (Carlos) → luego **VEN-2 · N6-a**.
 5. **R-12** (pide permiso para `installreferrer`) · **Q2** (pide permiso para Maestro).
 6. **REF-1** (falta el visto bueno de Carlos).
@@ -135,3 +135,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | R-17 (60) + estrategia | a0edb28 | Hasta 60 estilos; el cliente ve 2 filas y "Ver los N estilos" por categoría |
 | 2026-12-07 | LIC-2 · R-17-c · U14 · N1-d | 30ac189 · e16cf4e · 107eb4f · ae02056 | Probados con tests y build; falta verlos en el emulador (estaban apagados) |
 | 2026-12-07 | PROD-1 | fa04e1d | Extras del dueño probados en el emulador (Corte + Cera + Masaje = 45 min, $410). Los datos del emulador se habían perdido: se rehicieron (Gina Studio, código AAMZ4Q) y se exportaron a `.firebase/datos-prueba`. VER-1 sigue a medias |
+| 2026-12-07 | AG-1 · PROD-1-b | (este commit) | Agenda del dueño diseño A (Carlos eligió entre 3); probado en el emulador: Ahora → Atendida → Hecho, cobrado y por cobrar al día |

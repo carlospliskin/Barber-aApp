@@ -53,9 +53,9 @@ Encontrados revisando el código ya implementado.
 | R-12 | P1 | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
 | REM-1 | P2 | M | El cliente que no tiene cita no recibe ningún recordatorio para volver. | Al marcar la cita como atendida, programar un aviso local (WorkManager) a N días; se cancela si reserva antes. N en el documento de la barbería. |
 | BOM-1 | P2 | S | Compose BOM en 2026.09.00 (n-1): 2026.11.01+ pide compileSdk 37.1. | Descargar la plataforma 37.1, subir compileSdk y el BOM; probar `assembleQa`. |
-| AG-1 | P2 | M | La agenda del dueño se puede ver mejor. | Definir con Carlos: línea de tiempo por barbero, huecos libres, extras de cada cita, totales. |
+| AG-1 | ✅ | M | La agenda del dueño se podía ver mejor. | Diseño A: resumen en tres números y bloques Ahora / Después / Hecho. Pendiente AG-2 (huecos libres, P3). |
 | SUG-1 | P2 | S | Al cliente sin cita no se le sugiere nada. | Tarjeta en su inicio con su último estilo o el más pedido; abre reservar con el estilo elegido. Junto con REM-1 (aviso "¿quieres agendar?"). |
-| PROD-1-b | P2 | S | La agenda y "Tu próxima cita" no dicen qué extras lleva la cita (solo el total). | Mostrar "+ Cera, Masaje" bajo el servicio; ya vienen en `Appointment.extras`. |
+| PROD-1-b | ✅ | S | La agenda y "Tu próxima cita" no decían qué extras lleva la cita. | Etiquetas en la agenda y "Con …" en la próxima cita. |
 | PROD-2 | P2 | M | El barbero no puede agregar productos al cobrar. | Agregar extras a una cita ya hecha (regla de actualización del personal). |
 | PROD-1-c | P3 | S | Con la sesión vencida, guardar en el catálogo espera sin aviso. | Tiempo límite o escuchar `INVALID_REFRESH_TOKEN` y mandar al login. |
 | VEN-2 | P1 | S | El panel del CEO consulta `licenseHistory` como grupo; en producción hay que desplegar `firestore.indexes.json`. | `firebase deploy --only firestore:indexes` antes de publicar. |

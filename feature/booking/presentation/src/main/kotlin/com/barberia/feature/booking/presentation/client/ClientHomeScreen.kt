@@ -296,6 +296,13 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
                         stringResource(R.string.client_next_with, next.barberName, next.endMinute - next.startMinute),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    // PROD-1-b: los extras que pidió.
+                    if (next.extras.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.booking_extras_line, next.extras.joinToString { it.name }),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 next.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
             }

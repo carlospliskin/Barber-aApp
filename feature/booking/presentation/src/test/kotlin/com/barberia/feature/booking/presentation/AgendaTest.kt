@@ -90,6 +90,13 @@ class AgendaTest {
         clock
     )
 
+    @Test fun `AG-1 la agenda separa lo de ahora de lo que sigue y dice cuanto falta cobrar`() {
+        val s = vm(StaffRole.OWNER).state.value
+        assertEquals(listOf("a1"), s.sections.current.map { it.id }) // 10:00, ya empezó
+        assertEquals(listOf("a2"), s.sections.upcoming.map { it.id })
+        assertEquals(Money(30_000), s.summary.toCollect)
+    }
+
     @Test fun `N1-d la agenda sabe el nombre de la barberia para el aviso por WhatsApp`() {
         assertEquals("Gold", vm(StaffRole.OWNER).state.value.shopName)
     }

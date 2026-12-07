@@ -286,10 +286,11 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] R-17-b. El estilo se guarda por nombre y el ícono se busca por nombre: si el paquete cambia un nombre, ese estilo se queda con la inicial (P3). Los escritos a mano ("Tijera") también salen con la inicial.
 - [x] R-17-c. El dibujo del corte sale en "Tu próxima cita" y en cada cita de la agenda (`BarberHaircutBadge`).
 - [x] PROD-1. Extras que define el dueño (cera, gel, masaje…): pestaña "Extras" del catálogo con nombre, precio, minutos (0 = producto) y "ocupa al barbero" (máx. 30, en el mismo documento del catálogo). El cliente los agrega en "¿Algo más?" al reservar; el resumen muestra la duración y el total. Solo los que ocupan al barbero alargan la cita y los horarios; la cita guarda nombre y precio (máx. 10, las reglas lo validan) y `price` es el total. Probado en el emulador (Corte + Cera + Masaje 15 min = 45 min, $410).
-- [ ] PROD-1-b. La agenda y "Tu próxima cita" muestran el total pero no **qué** extras lleva la cita: el barbero no sabe que debe vender la cera (P2, S).
+- [x] PROD-1-b. La agenda muestra los extras de cada cita como etiquetas y "Tu próxima cita" dice "Con Cera, Masaje capilar".
 - [ ] PROD-1-c. Con la sesión vencida (token inválido) guardar en el catálogo se queda esperando sin aviso: el diálogo no se cierra ni dice nada (P3; visto con el emulador de Auth reiniciado).
 - [ ] PROD-2. El barbero agrega al cobrar productos que el cliente no pidió al reservar (P2, propuesta).
-- [ ] AG-1. Mejorar la vista de agenda del dueño (pedido de Carlos, 7 dic): por definir con él qué cambia (línea de tiempo por barbero, huecos libres, extras de cada cita con PROD-1-b, totales del día) (P2).
+- [x] AG-1. Agenda del dueño, diseño A (elegido por Carlos entre lista, línea de tiempo y columnas): tres números (citas, cobrado, por cobrar), bloques "Ahora" (pendientes que ya empezaron, resaltadas), "Después" y "Hecho", precio a la derecha y extras como etiquetas (`agendaSections`, `DaySummary.toCollect`).
+- [ ] AG-2. Huecos libres entre citas con "+ Agendar" (idea de la línea de tiempo, diseño B) (P3).
 - [ ] SUG-1. Corte sugerido al cliente sin cita: en su inicio, "¿Te toca? Te sugerimos…" con su último estilo o el más pedido de la barbería, y un toque lleva a reservar con ese estilo ya elegido (P2; va junto con REM-1).
 - [ ] REM-1. Recordatorio cuando el cliente no tiene cita: aviso local (WorkManager) N días después de su última visita si no ha reservado otra; N lo define el dueño (P2, propuesta).
 - [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).

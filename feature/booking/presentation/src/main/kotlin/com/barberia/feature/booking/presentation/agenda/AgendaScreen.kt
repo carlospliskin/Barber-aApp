@@ -1,5 +1,6 @@
 package com.barberia.feature.booking.presentation.agenda
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -75,11 +77,19 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
             }
         }
         val s = state.summary
-        Text(
-            pluralStringResource(R.plurals.agenda_count, s.total, s.total) + " · " +
-                stringResource(R.string.agenda_summary, s.completed, s.noShows, s.earned.label, s.expected.label),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        // AG-1: tres números del día de un vistazo.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile(s.total.toString(), stringResource(R.string.agenda_stat_appointments), Modifier.weight(1f))
+            StatTile(s.earned.label, stringResource(R.string.agenda_stat_earned), Modifier.weight(1f))
+            StatTile(s.toCollect.label, stringResource(R.string.agenda_stat_to_collect), Modifier.weight(1f))
+        }
+        if (s.completed + s.noShows > 0) {
+            Text(
+                stringResource(R.string.agenda_summary, s.completed, s.noShows),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         state.penaltyNotice?.let { n ->
             Text(
@@ -93,25 +103,48 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
         if (state.appointments.isEmpty()) {
             Text(stringResource(R.string.agenda_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        state.appointments.forEach {
-            AgendaCard(
-                it,
-                state.busyId == it.id,
-                state.canComplete(it),
-                state.canNoShow(it),
-                state.canCancel(it),
-                state.canUndo(it),
-                state.whatsAppNumber(it),
-                state.shopName,
-                onIntent
-            )
+        val sections = state.sections
+        listOf(
+            R.string.agenda_section_now to sections.current,
+            R.string.agenda_section_next to sections.upcoming,
+            R.string.agenda_section_done to sections.done
+        ).forEach { (title, list) ->
+            if (list.isNotEmpty()) {
+                Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                list.forEach {
+                    AgendaCard(
+                        it,
+                        highlight = list === sections.current,
+                        busy = state.busyId == it.id,
+                        canComplete = state.canComplete(it),
+                        canNoShow = state.canNoShow(it),
+                        canCancel = state.canCancel(it),
+                        canUndo = state.canUndo(it),
+                        whatsApp = state.whatsAppNumber(it),
+                        shopName = state.shopName,
+                        onIntent = onIntent
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
+private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(value, style = MaterialTheme.typography.titleMedium)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun AgendaCard(
     a: Appointment,
+    highlight: Boolean,
     busy: Boolean,
     canComplete: Boolean,
     canNoShow: Boolean,
@@ -121,7 +154,11 @@ private fun AgendaCard(
     shopName: String?,
     onIntent: (AgendaIntent) -> Unit
 ) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = if (highlight) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+    ) {
         Column(Modifier.padding(16.dp)) {
             val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -130,11 +167,26 @@ private fun AgendaCard(
                         "${TimeRange.label(a.startMinute)}–${TimeRange.label(a.endMinute)} · $who",
                         style = MaterialTheme.typography.titleSmall
                     )
-                    Text("${a.serviceLabel} · ${a.barberName} · ${a.price.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${a.serviceLabel} · ${a.barberName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                Text(a.price.label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 8.dp))
                 // R-17-c: el barbero ve de un vistazo el corte que pidió.
                 a.haircut()?.let { cut ->
                     HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, Modifier.padding(start = 8.dp)) }
+                }
+            }
+            // PROD-1-b: qué extras lleva (el barbero sabe qué vender o preparar).
+            if (a.extras.isNotEmpty()) {
+                FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    a.extras.forEach { e ->
+                        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
+                            Text(
+                                stringResource(R.string.agenda_extra, e.name),
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
                 }
             }
             if (a.isWalkIn) {
