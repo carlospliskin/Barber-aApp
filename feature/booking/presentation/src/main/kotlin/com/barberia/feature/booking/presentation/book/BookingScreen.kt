@@ -44,9 +44,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
-import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberHaircutTile
+import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberOptionCard
 import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTileGrid

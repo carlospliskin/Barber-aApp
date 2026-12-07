@@ -1,6 +1,7 @@
 package com.barberia.feature.booking.presentation
 
 import com.barberia.feature.booking.presentation.book.StyleBrowse
+import com.barberia.feature.booking.presentation.common.haircut
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -24,5 +25,23 @@ class StyleBrowseTest {
         assertEquals(listOf("fade", "taper", "clasicos", "largos", "rizado", "urbanos", null), groups.map { it.category?.id })
         assertEquals(listOf("Mid Fade", "Low Fade"), groups.first().styles)
         assertEquals(listOf("Tijera"), groups.last().styles)
+    }
+}
+
+class AppointmentHaircutTest {
+    private fun appt(style: String?) = com.barberia.feature.booking.domain.model.Appointment(
+        "a1", "t1", "u1", "Eva", "b1", "Luis", "s1", "Corte clásico",
+        com.barberia.feature.catalog.domain.model.Money(15_000), java.time.LocalDate.of(2026, 12, 8), 600, 630,
+        com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED, java.time.Instant.parse("2026-12-08T16:00:00Z"),
+        style = style
+    )
+
+    @Test fun `R-17-c la cita con estilo del catalogo trae su dibujo`() {
+        assertEquals("mid_fade", appt("Mid fade").haircut()?.id)
+    }
+
+    @Test fun `R-17-c sin estilo o escrito a mano no hay dibujo`() {
+        assertEquals(null, appt(null).haircut())
+        assertEquals(null, appt("Tijera").haircut())
     }
 }

@@ -27,9 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberHaircutBadge
+import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.haircut
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.whatsAppLink
@@ -119,11 +122,19 @@ private fun AgendaCard(
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(16.dp)) {
             val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
-            Text(
-                "${TimeRange.label(a.startMinute)}–${TimeRange.label(a.endMinute)} · $who",
-                style = MaterialTheme.typography.titleSmall
-            )
-            Text("${a.serviceLabel} · ${a.barberName} · ${a.price.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "${TimeRange.label(a.startMinute)}–${TimeRange.label(a.endMinute)} · $who",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text("${a.serviceLabel} · ${a.barberName} · ${a.price.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                // R-17-c: el barbero ve de un vistazo el corte que pidió.
+                a.haircut()?.let { cut ->
+                    HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, Modifier.padding(start = 8.dp)) }
+                }
+            }
             if (a.isWalkIn) {
                 Text(
                     listOfNotNull(stringResource(R.string.agenda_walkin_tag), a.clientPhone).joinToString(" · "),

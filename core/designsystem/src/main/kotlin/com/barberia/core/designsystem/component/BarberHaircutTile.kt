@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -110,5 +111,16 @@ fun <T> BarberTileGrid(
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+/** R-17-c: el dibujo del corte, chico, para tarjetas (próxima cita, agenda). Mismo fondo crema que la celda. */
+@Composable
+fun BarberHaircutBadge(iconRes: Int, contentDescription: String?, modifier: Modifier = Modifier, size: Dp = 56.dp) {
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(12.dp)).background(HaircutBackground),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(painterResource(iconRes), contentDescription, Modifier.fillMaxWidth().padding(2.dp))
     }
 }

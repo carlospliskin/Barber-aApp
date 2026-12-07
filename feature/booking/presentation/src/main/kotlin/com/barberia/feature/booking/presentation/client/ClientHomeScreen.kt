@@ -48,6 +48,7 @@ import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberDangerButton
 import com.barberia.core.designsystem.component.BarberDateBadge
 import com.barberia.core.designsystem.component.BarberFormDialog
+import com.barberia.core.designsystem.component.BarberHaircutBadge
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberPill
@@ -56,12 +57,14 @@ import com.barberia.core.designsystem.component.BarberSettingsGroup
 import com.barberia.core.designsystem.component.BarberSettingsRow
 import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTextField
+import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.Until
 import com.barberia.feature.booking.presentation.common.dayParts
+import com.barberia.feature.booking.presentation.common.haircut
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.weekdayLabel
@@ -294,6 +297,7 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                next.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
