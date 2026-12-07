@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="184dp"
+    android:height="184dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group android:translateX="0" android:translateY="6">
+        <path
+            android:pathData="M60 18 C80 18 95 33 95 52 L97 61 L91 63 L91 76 C91 84 86 89 78 89 L72 89 L72 116 L44 116 L44 94 C32 88 25 72 25 53 C25 33 40 18 60 18Z"
+            android:fillColor="#E9C7A3" />
+        <group>
+            <clip-path android:pathData="M25 54 C25 33 40 18 60 18 C80 18 95 33 95 42 L86 42 L80 58 L77 74 L62 88 L47 97 C34 90 25.5 74 25 54Z" />
+            <path
+                android:pathData="M0 -10 L120 -10 L120 130 L0 130Z"
+                android:fillColor="#141414" />
+        </group>
+        <path
+            android:pathData="M20.8 63.2 L22.6 60.6 L20.5 59 L22.1 56.6 L18.8 54.9 L20.6 52.7 L18.7 50.6 L21 48.6 L19.5 46.3 L21.6 44.5 L19 41.8 L21.3 40.2 L20.1 37.5 L22.9 36.3 L22.2 33.5 L24.8 32.5 L23.2 29 L25.9 28.1 L25.7 25.2 L28.9 24.9 L29.1 22.2 L32.1 22 L31.7 18.3 L34.7 18.4 L35.5 15.7 L38.6 16.4 L39.7 13.9 L42.6 14.6 L43.4 10.9 L46.2 11.9 L47.8 9.4 L50.5 11 L52.4 8.9 L54.9 10.4 L56.9 7.1 L59.2 8.8 L61.6 6.9 L63.7 9.3 L66.2 7.9 L68.1 10.1 L71.1 7.6 L72.8 10.1 L75.6 9.1 L76.9 12.1 L79.7 11.6 L80.8 14.4 L84.4 13 L85.2 16 L88.2 16 L88.4 19.3 L91.1 19.8 L91.2 22.9 L94.9 22.7 L94.8 25.8 L97.5 26.7 L96.6 30 L99.1 31.2 L98.2 34.2 L101.8 35.1 L100.7 38 L103.1 39.6 L101.3 42.5 L103 42.9 L87 42 L60 52 L27 61Z"
+            android:fillColor="#141414" />
+        <group>
+            <clip-path android:pathData="M25 54 C25 33 40 18 60 18 C80 18 95 33 95 42 L86 42 L80 58 L77 74 L62 88 L47 97 C34 90 25.5 74 25 54Z" />
+            <path
+                android:pathData="M4 50 L6 50 L8 50 L10 50 L12 50 L14 50 L16 50 L18 50 L20 50 L22 50 L24 50 L26 50 L28 50 L30 50 L32 50 L34 50 L36 50 L38 50 L40 50 L42 50 L44 50 L46 50 L48 50 L50 50 L52 50 L54 50 L56 50 L58 50 L60 50 L62 50 L64 50 L66 50 L68 50 L70 50 L72 50 L74 50 L76 50 L78 50 L80 50 L82 50 L84 50 L86 50 L88 50 L90 50 L92 50 L94 50 L96 50 L98 50 L100 50 L102 50 L104 50 L106 50 L108 50 L110 50 L112 50 L114 50 L116 50 L117 130 L4 130Z"
+                android:fillColor="#C9BBA8" />
+        </group>
+        <path
+            android:pathData="M53.5 64 A5.5 5.5 0 1 0 64.5 64 A5.5 5.5 0 1 0 53.5 64Z"
+            android:fillColor="#E9C7A3"
+            android:strokeColor="#141414"
+            android:strokeWidth="1.6"
+            android:strokeAlpha="0.35" />
+        <path
+            android:pathData="M8 50 L17 50"
+            android:strokeColor="#D4562C"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

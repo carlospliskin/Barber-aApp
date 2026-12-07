@@ -282,6 +282,9 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-14. "¿Qué te hacemos?": un servicio tiene estilos (Low/Mid/High fade, Taper, Tijera…) que define el dueño en el catálogo (sugerencias con un toque + "Otro estilo"; máx. 8 de 24 letras). Al reservar, el cliente elige uno o "Lo platico con el barbero"; la cita guarda `style` (las reglas lo validan) y la agenda/próxima cita muestran "Corte clásico · Mid fade". Un estilo que ya no existe se rechaza al reservar.
 - [x] R-15. Barra de abajo moderna: píldora flotante; la pestaña elegida muestra ícono y nombre, las demás solo ícono (con descripción para TalkBack).
 - [x] R-16. Ajustes como lista (ícono, título, resumen) que abre hojas: plan, premios, colores y zona en el dueño; barbería, "¿Eres barbero?" y cuenta en el cliente.
+- [x] R-17. Estilos con dibujo: 161 cortes en 13 categorías (`design/haircuts/haircut_catalog.json` → `scripts/haircuts.py` genera `Haircuts.kt` y `HaircutIcons.kt`). El dueño elige en una galería por categoría (máx. 20 por categoría, grid de 4) y el servicio admite hasta 12 estilos; el cliente los ve como grid de 4 (máx. 3 filas) con la descripción del elegido. Ícono sobre tarjeta crema porque el cabello es negro y el tema es oscuro.
+- [ ] R-17-b. El estilo se guarda por nombre y el ícono se busca por nombre: si el paquete cambia un nombre, ese estilo se queda con la inicial (P3). Los escritos a mano ("Tijera") también salen con la inicial.
+- [ ] R-17-c. Mostrar el dibujo también en "Tu próxima cita" y en la agenda del barbero (P3).
 - [ ] REM-1. Recordatorio cuando el cliente no tiene cita: aviso local (WorkManager) N días después de su última visita si no ha reservado otra; N lo define el dueño (P2, propuesta).
 - [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
 

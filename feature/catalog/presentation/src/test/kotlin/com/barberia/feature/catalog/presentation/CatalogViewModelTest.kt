@@ -10,6 +10,7 @@ import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
 import com.barberia.feature.catalog.domain.model.CatalogFailure
+import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.model.TimeRange
@@ -176,6 +177,18 @@ class CatalogViewModelTest {
         vm.onIntent(CatalogIntent.ServiceStyleInputChanged("Mid Fade"))
         vm.onIntent(CatalogIntent.AddServiceStyle)
         assertEquals(listOf("mid fade"), (vm.state.value.dialog as ServiceForm).styles)
+    }
+
+    @Test fun `R-17 al llegar a 12 estilos no agrega mas y avisa`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewService)
+        Haircuts.all.take(13).forEach { vm.onIntent(CatalogIntent.ToggleServiceStyle(it.name)) }
+        val form = vm.state.value.dialog as ServiceForm
+        assertEquals(12, form.styles.size)
+        assertEquals(setOf(CatalogError.STYLES_INVALID), form.errors)
+        vm.onIntent(CatalogIntent.ToggleServiceStyle(Haircuts.all.first().name))
+        assertEquals(11, (vm.state.value.dialog as ServiceForm).styles.size)
+        assertTrue((vm.state.value.dialog as ServiceForm).errors.isEmpty())
     }
 
     @Test fun `R-14 editar servicio precarga sus estilos`() {

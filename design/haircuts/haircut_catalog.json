@@ -1,0 +1,2531 @@
+{
+  "version": 3,
+  "style": "geometric",
+  "colors": {
+    "hair": "#141414",
+    "s1": "#4A4744",
+    "s2": "#8C8780",
+    "s3": "#C9BBA8",
+    "skin": "#E9C7A3",
+    "accent": "#D4562C",
+    "hi": "#F6E3CF"
+  },
+  "categories": [
+    {
+      "id": "fade",
+      "name": "Cortes Fade",
+      "description": "Desvanecidos: el cabello se va rebajando hacia abajo.",
+      "cuts": [
+        "low_fade",
+        "mid_fade",
+        "high_fade",
+        "skin_fade",
+        "bald_fade",
+        "zero_fade",
+        "drop_fade",
+        "burst_fade",
+        "shadow_fade",
+        "taper_fade",
+        "temple_fade",
+        "brooklyn_fade",
+        "southside_fade",
+        "razor_fade",
+        "mid_skin_fade",
+        "low_skin_fade",
+        "high_skin_fade",
+        "high_drop_fade",
+        "low_drop_fade",
+        "curved_fade"
+      ]
+    },
+    {
+      "id": "taper",
+      "name": "Cortes Taper",
+      "description": "Rebajados suaves que solo trabajan patillas y nuca.",
+      "cuts": [
+        "low_taper",
+        "mid_taper",
+        "high_taper",
+        "classic_taper",
+        "temple_taper",
+        "neck_taper",
+        "tapered_neckline",
+        "blowout_taper",
+        "curly_taper",
+        "afro_taper",
+        "burst_taper",
+        "modern_taper"
+      ]
+    },
+    {
+      "id": "clasicos",
+      "name": "Cortes clásicos",
+      "description": "Cortes de siempre, limpios y fáciles de mantener.",
+      "cuts": [
+        "crew_cut",
+        "buzz_cut",
+        "ivy_league",
+        "french_crop",
+        "caesar_cut",
+        "regulation_cut",
+        "butch_cut",
+        "burr_cut",
+        "induction_cut",
+        "princeton_cut",
+        "executive_contour",
+        "side_part",
+        "classic_scissor",
+        "short_back_sides"
+      ]
+    },
+    {
+      "id": "undercut",
+      "name": "Cortes Undercut",
+      "description": "Arriba largo y lados rapados con un corte marcado, sin transición.",
+      "cuts": [
+        "classic_undercut",
+        "disconnected_undercut",
+        "textured_undercut",
+        "slick_back_undercut",
+        "pompadour_undercut",
+        "side_swept_undercut",
+        "curly_undercut",
+        "long_undercut",
+        "fade_undercut"
+      ]
+    },
+    {
+      "id": "textura",
+      "name": "Cortes con textura",
+      "description": "Puntas irregulares y movimiento; se ven naturales y con volumen.",
+      "cuts": [
+        "textured_crop",
+        "french_textured_crop",
+        "messy_crop",
+        "choppy_crop",
+        "textured_fringe",
+        "textured_quiff",
+        "textured_spiky",
+        "messy_haircut",
+        "short_textured",
+        "layered_crop"
+      ]
+    },
+    {
+      "id": "flequillo",
+      "name": "Cortes con flequillo",
+      "description": "El cabello cae hacia la frente; cambia la forma del frente.",
+      "cuts": [
+        "french_fringe",
+        "caesar_fringe",
+        "korean_fringe",
+        "curtain_fringe",
+        "blunt_fringe",
+        "textured_fringe",
+        "side_swept_fringe",
+        "angular_fringe",
+        "curly_fringe",
+        "messy_fringe",
+        "micro_fringe",
+        "long_fringe"
+      ]
+    },
+    {
+      "id": "volumen",
+      "name": "Cortes con volumen",
+      "description": "Peinados con altura o dirección: copetes, peinados hacia atrás.",
+      "cuts": [
+        "pompadour",
+        "modern_pompadour",
+        "classic_pompadour",
+        "quiff",
+        "modern_quiff",
+        "brush_up",
+        "slick_back",
+        "comb_over",
+        "side_swept",
+        "blowout",
+        "faux_hawk",
+        "spiky_hair",
+        "brushed_back"
+      ]
+    },
+    {
+      "id": "largos",
+      "name": "Medianos y largos",
+      "description": "Cortes con largo atrás o a los lados.",
+      "cuts": [
+        "wolf_cut",
+        "shag_cut",
+        "mullet",
+        "modern_mullet",
+        "classic_mullet",
+        "butterfly_layers",
+        "layered_haircut",
+        "bro_flow",
+        "middle_part",
+        "curtains",
+        "surfer_hair",
+        "long_shag",
+        "shoulder_length",
+        "hockey_flow",
+        "long_slick_back"
+      ]
+    },
+    {
+      "id": "rizado",
+      "name": "Cabello rizado",
+      "description": "Cortes pensados para rizos y afro.",
+      "cuts": [
+        "curly_fade",
+        "curly_taper",
+        "curly_undercut",
+        "curly_crop",
+        "curly_fringe",
+        "curly_mullet",
+        "curly_mohawk",
+        "afro",
+        "low_afro_fade",
+        "high_afro_fade",
+        "tapered_afro",
+        "sponge_curls",
+        "twist_out",
+        "short_curly",
+        "medium_curly_layers"
+      ]
+    },
+    {
+      "id": "ondulado",
+      "name": "Cabello ondulado",
+      "description": "Cortes que aprovechan la onda natural.",
+      "cuts": [
+        "wavy_crop",
+        "wavy_quiff",
+        "wavy_fringe",
+        "wavy_side_part",
+        "wavy_slick_back",
+        "wavy_bro_flow",
+        "wavy_mullet",
+        "wavy_shag",
+        "wavy_taper",
+        "messy_waves"
+      ]
+    },
+    {
+      "id": "urbanos",
+      "name": "Urbanos y modernos",
+      "description": "Estilos de calle, de moda y con diseños.",
+      "cuts": [
+        "edgar_cut",
+        "takuache_cut",
+        "mexican_edgar",
+        "fluffy_hair",
+        "two_block",
+        "kpop_haircut",
+        "korean_two_block",
+        "modern_mohawk",
+        "burst_fade_mohawk",
+        "faux_hawk_fade",
+        "v_shaped",
+        "freestyle_haircut",
+        "design_fade",
+        "hard_part",
+        "lightning_bolt"
+      ]
+    },
+    {
+      "id": "geometricos",
+      "name": "Geométricos y especiales",
+      "description": "Formas marcadas: planos, hongos, asimétricos.",
+      "cuts": [
+        "bowl_cut",
+        "mushroom_cut",
+        "flat_top",
+        "high_top_fade",
+        "asymmetrical",
+        "geometric_crop",
+        "angular_cut",
+        "disconnected_crop",
+        "line_up_cut",
+        "military_flat_top"
+      ]
+    },
+    {
+      "id": "maquina",
+      "name": "Máquina",
+      "description": "Todo con la misma medida de máquina, del #0 al #8.",
+      "cuts": [
+        "number_0",
+        "number_1",
+        "number_2",
+        "number_3",
+        "number_4",
+        "number_5",
+        "number_6",
+        "number_7",
+        "number_8",
+        "skinhead"
+      ]
+    }
+  ],
+  "cuts": [
+    {
+      "id": "low_fade",
+      "name": "Low Fade",
+      "description": "Empieza abajo, cerca de la oreja y la nuca. Discreto: a los lados se sigue viendo cabello.",
+      "length": "Corto",
+      "sides": "Fade bajo",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_low_fade_sm",
+        "large": "cut_low_fade_lg"
+      }
+    },
+    {
+      "id": "mid_fade",
+      "name": "Mid Fade",
+      "description": "Empieza a media altura, entre la oreja y la sien. El punto medio y de los más pedidos.",
+      "length": "Corto",
+      "sides": "Fade medio",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_mid_fade_sm",
+        "large": "cut_mid_fade_lg"
+      }
+    },
+    {
+      "id": "high_fade",
+      "name": "High Fade",
+      "description": "Empieza arriba, a la altura de la sien. Lados muy cortos y mucho contraste.",
+      "length": "Corto",
+      "sides": "Fade alto",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_high_fade_sm",
+        "large": "cut_high_fade_lg"
+      }
+    },
+    {
+      "id": "skin_fade",
+      "name": "Skin Fade",
+      "description": "El desvanecido termina rasurado a piel: abajo no queda rastro de cabello.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_skin_fade_sm",
+        "large": "cut_skin_fade_lg"
+      }
+    },
+    {
+      "id": "bald_fade",
+      "name": "Bald Fade",
+      "description": "Llega a piel en muy poco espacio y desde arriba. Look muy limpio y de alto contraste.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_bald_fade_sm",
+        "large": "cut_bald_fade_lg"
+      }
+    },
+    {
+      "id": "zero_fade",
+      "name": "Zero Fade",
+      "description": "Termina con máquina #0: muy pegado, pero queda una sombra mínima de cabello.",
+      "length": "Corto",
+      "sides": "Fade #0",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_zero_fade_sm",
+        "large": "cut_zero_fade_lg"
+      }
+    },
+    {
+      "id": "drop_fade",
+      "name": "Drop Fade",
+      "description": "La línea del fade baja por detrás de la oreja hacia la nuca, formando una curva.",
+      "length": "Corto",
+      "sides": "Fade curvo",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_drop_fade_sm",
+        "large": "cut_drop_fade_lg"
+      }
+    },
+    {
+      "id": "burst_fade",
+      "name": "Burst Fade",
+      "description": "Se desvanece en semicírculo alrededor de la oreja; la nuca conserva cabello.",
+      "length": "Corto",
+      "sides": "Alrededor de la oreja",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_burst_fade_sm",
+        "large": "cut_burst_fade_lg"
+      }
+    },
+    {
+      "id": "shadow_fade",
+      "name": "Shadow Fade",
+      "description": "Nunca llega a piel: abajo queda una sombra de cabello. Más suave y natural.",
+      "length": "Corto",
+      "sides": "Fade sombra",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_shadow_fade_sm",
+        "large": "cut_shadow_fade_lg"
+      }
+    },
+    {
+      "id": "taper_fade",
+      "name": "Taper Fade",
+      "description": "Solo se rebaja en patillas y nuca; los lados quedan con cabello. El más conservador.",
+      "length": "Corto",
+      "sides": "Taper",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_taper_fade_sm",
+        "large": "cut_taper_fade_lg"
+      }
+    },
+    {
+      "id": "temple_fade",
+      "name": "Temple Fade",
+      "description": "Se desvanece solo en las sienes, junto a la patilla. El resto queda igual.",
+      "length": "Corto",
+      "sides": "Sienes",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_temple_fade_sm",
+        "large": "cut_temple_fade_lg"
+      }
+    },
+    {
+      "id": "brooklyn_fade",
+      "name": "Brooklyn Fade",
+      "description": "Fade en las sienes con el contorno de la frente marcado (line up) y la nuca rebajada.",
+      "length": "Corto",
+      "sides": "Sienes + nuca",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_brooklyn_fade_sm",
+        "large": "cut_brooklyn_fade_lg"
+      }
+    },
+    {
+      "id": "southside_fade",
+      "name": "Southside Fade",
+      "description": "Los lados llevan fade alto, pero la nuca se deja con cabello.",
+      "length": "Corto",
+      "sides": "Fade alto",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_southside_fade_sm",
+        "large": "cut_southside_fade_lg"
+      }
+    },
+    {
+      "id": "razor_fade",
+      "name": "Razor Fade",
+      "description": "Se termina con navaja: piel totalmente lisa y bordes muy definidos.",
+      "length": "Corto",
+      "sides": "Navaja",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_razor_fade_sm",
+        "large": "cut_razor_fade_lg"
+      }
+    },
+    {
+      "id": "mid_skin_fade",
+      "name": "Mid Skin Fade",
+      "description": "Fade a media altura que termina en piel. El más versátil de los skin fade.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_mid_skin_fade_sm",
+        "large": "cut_mid_skin_fade_lg"
+      }
+    },
+    {
+      "id": "low_skin_fade",
+      "name": "Low Skin Fade",
+      "description": "Fade bajo que termina en piel. Limpio sin perder mucho cabello a los lados.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_low_skin_fade_sm",
+        "large": "cut_low_skin_fade_lg"
+      }
+    },
+    {
+      "id": "high_skin_fade",
+      "name": "High Skin Fade",
+      "description": "Fade alto que termina en piel. Lados casi rasurados y arriba destaca.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_high_skin_fade_sm",
+        "large": "cut_high_skin_fade_lg"
+      }
+    },
+    {
+      "id": "high_drop_fade",
+      "name": "High Drop Fade",
+      "description": "Drop fade que empieza alto: la caída detrás de la oreja se nota mucho.",
+      "length": "Corto",
+      "sides": "Fade curvo",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_high_drop_fade_sm",
+        "large": "cut_high_drop_fade_lg"
+      }
+    },
+    {
+      "id": "low_drop_fade",
+      "name": "Low Drop Fade",
+      "description": "Drop fade que empieza bajo: la caída detrás de la oreja es sutil.",
+      "length": "Corto",
+      "sides": "Fade curvo",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_low_drop_fade_sm",
+        "large": "cut_low_drop_fade_lg"
+      }
+    },
+    {
+      "id": "curved_fade",
+      "name": "Curved Fade",
+      "description": "La línea forma un arco suave sobre la oreja, sin esquinas.",
+      "length": "Corto",
+      "sides": "Fade en arco",
+      "categories": [
+        "fade"
+      ],
+      "assets": {
+        "small": "cut_curved_fade_sm",
+        "large": "cut_curved_fade_lg"
+      }
+    },
+    {
+      "id": "low_taper",
+      "name": "Low Taper",
+      "description": "Rebaje suave solo en la parte más baja: patilla y nuca. Casi no se nota.",
+      "length": "Corto",
+      "sides": "Taper bajo",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_low_taper_sm",
+        "large": "cut_low_taper_lg"
+      }
+    },
+    {
+      "id": "mid_taper",
+      "name": "Mid Taper",
+      "description": "El rebaje sube un poco más, hasta la mitad de la oreja. Equilibrado y limpio.",
+      "length": "Corto",
+      "sides": "Taper medio",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_mid_taper_sm",
+        "large": "cut_mid_taper_lg"
+      }
+    },
+    {
+      "id": "high_taper",
+      "name": "High Taper",
+      "description": "El rebaje sube por encima de la oreja, pero sin llegar a piel.",
+      "length": "Corto",
+      "sides": "Taper alto",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_high_taper_sm",
+        "large": "cut_high_taper_lg"
+      }
+    },
+    {
+      "id": "classic_taper",
+      "name": "Classic Taper",
+      "description": "Taper tradicional con raya al lado y arriba peinado. El corte de oficina.",
+      "length": "Corto",
+      "sides": "Taper",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_classic_taper_sm",
+        "large": "cut_classic_taper_lg"
+      }
+    },
+    {
+      "id": "temple_taper",
+      "name": "Temple Taper",
+      "description": "Rebaje suave solo en las sienes, sin llegar a piel.",
+      "length": "Corto",
+      "sides": "Sienes",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_temple_taper_sm",
+        "large": "cut_temple_taper_lg"
+      }
+    },
+    {
+      "id": "neck_taper",
+      "name": "Neck Taper",
+      "description": "Solo se rebaja la nuca, de abajo hacia arriba. Los lados quedan igual.",
+      "length": "Corto",
+      "sides": "Nuca",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_neck_taper_sm",
+        "large": "cut_neck_taper_lg"
+      }
+    },
+    {
+      "id": "tapered_neckline",
+      "name": "Tapered Neckline",
+      "description": "La nuca se deja degradada en vez de cortada en línea recta. Crece más natural.",
+      "length": "Corto",
+      "sides": "Nuca degradada",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_tapered_neckline_sm",
+        "large": "cut_tapered_neckline_lg"
+      }
+    },
+    {
+      "id": "blowout_taper",
+      "name": "Blowout Taper",
+      "description": "Taper en los lados y arriba con volumen secado hacia arriba y atrás.",
+      "length": "Medio",
+      "sides": "Taper",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_blowout_taper_sm",
+        "large": "cut_blowout_taper_lg"
+      }
+    },
+    {
+      "id": "curly_taper",
+      "name": "Curly Taper",
+      "description": "Rizos con volumen arriba y taper limpio en patillas y nuca.",
+      "length": "Medio",
+      "sides": "Taper",
+      "categories": [
+        "taper",
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_curly_taper_sm",
+        "large": "cut_curly_taper_lg"
+      }
+    },
+    {
+      "id": "afro_taper",
+      "name": "Afro Taper",
+      "description": "Afro redondo arriba con taper en patillas y nuca para definir la forma.",
+      "length": "Medio",
+      "sides": "Taper",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_afro_taper_sm",
+        "large": "cut_afro_taper_lg"
+      }
+    },
+    {
+      "id": "burst_taper",
+      "name": "Burst Taper",
+      "description": "Rebaje en semicírculo alrededor de la oreja, más suave que el burst fade.",
+      "length": "Corto",
+      "sides": "Alrededor de la oreja",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_burst_taper_sm",
+        "large": "cut_burst_taper_lg"
+      }
+    },
+    {
+      "id": "modern_taper",
+      "name": "Modern Taper",
+      "description": "Taper medio con arriba texturizado y despeinado. Actual y fácil de peinar.",
+      "length": "Corto",
+      "sides": "Taper",
+      "categories": [
+        "taper"
+      ],
+      "assets": {
+        "small": "cut_modern_taper_sm",
+        "large": "cut_modern_taper_lg"
+      }
+    },
+    {
+      "id": "crew_cut",
+      "name": "Crew Cut",
+      "description": "Arriba corto, un poco más largo al frente, y lados más cortos. Clásico militar.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_crew_cut_sm",
+        "large": "cut_crew_cut_lg"
+      }
+    },
+    {
+      "id": "buzz_cut",
+      "name": "Buzz Cut",
+      "description": "Todo con máquina a la misma medida, corto y parejo.",
+      "length": "Muy corto",
+      "sides": "Máquina",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_buzz_cut_sm",
+        "large": "cut_buzz_cut_lg"
+      }
+    },
+    {
+      "id": "ivy_league",
+      "name": "Ivy League",
+      "description": "Crew cut más largo arriba para poder peinarlo de lado con raya.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_ivy_league_sm",
+        "large": "cut_ivy_league_lg"
+      }
+    },
+    {
+      "id": "french_crop",
+      "name": "French Crop",
+      "description": "Arriba corto peinado hacia adelante con flequillo recto y corto.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_french_crop_sm",
+        "large": "cut_french_crop_lg"
+      }
+    },
+    {
+      "id": "caesar_cut",
+      "name": "Caesar Cut",
+      "description": "Todo corto y parejo con un flequillo horizontal muy corto al frente.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_caesar_cut_sm",
+        "large": "cut_caesar_cut_lg"
+      }
+    },
+    {
+      "id": "regulation_cut",
+      "name": "Regulation Cut",
+      "description": "Versión más larga del crew cut, con raya y lados cortos. Formal.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_regulation_cut_sm",
+        "large": "cut_regulation_cut_lg"
+      }
+    },
+    {
+      "id": "butch_cut",
+      "name": "Butch Cut",
+      "description": "Todo con máquina pareja, un poco más largo que el buzz cut.",
+      "length": "Muy corto",
+      "sides": "Máquina",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_butch_cut_sm",
+        "large": "cut_butch_cut_lg"
+      }
+    },
+    {
+      "id": "burr_cut",
+      "name": "Burr Cut",
+      "description": "Máquina muy corta en toda la cabeza; casi se ve la piel.",
+      "length": "Muy corto",
+      "sides": "Máquina",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_burr_cut_sm",
+        "large": "cut_burr_cut_lg"
+      }
+    },
+    {
+      "id": "induction_cut",
+      "name": "Induction Cut",
+      "description": "El más corto con máquina sin llegar a navaja. Al ras.",
+      "length": "Muy corto",
+      "sides": "Máquina",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_induction_cut_sm",
+        "large": "cut_induction_cut_lg"
+      }
+    },
+    {
+      "id": "princeton_cut",
+      "name": "Princeton Cut",
+      "description": "Como el Ivy League, con un poco más de largo arriba para peinar.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_princeton_cut_sm",
+        "large": "cut_princeton_cut_lg"
+      }
+    },
+    {
+      "id": "executive_contour",
+      "name": "Executive Contour",
+      "description": "Raya al lado, arriba peinado hacia atrás y lados rebajados con taper. Pulido.",
+      "length": "Corto",
+      "sides": "Taper",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_executive_contour_sm",
+        "large": "cut_executive_contour_lg"
+      }
+    },
+    {
+      "id": "side_part",
+      "name": "Side Part",
+      "description": "Raya marcada a un lado y el cabello peinado hacia el otro.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_side_part_sm",
+        "large": "cut_side_part_lg"
+      }
+    },
+    {
+      "id": "classic_scissor",
+      "name": "Classic Scissor Cut",
+      "description": "Todo cortado con tijera: lados cortos pero sin máquina, acabado natural.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_classic_scissor_sm",
+        "large": "cut_classic_scissor_lg"
+      }
+    },
+    {
+      "id": "short_back_sides",
+      "name": "Short Back and Sides",
+      "description": "Atrás y lados cortos, arriba un poco más largo. El clásico británico.",
+      "length": "Corto",
+      "sides": "Cortos",
+      "categories": [
+        "clasicos"
+      ],
+      "assets": {
+        "small": "cut_short_back_sides_sm",
+        "large": "cut_short_back_sides_lg"
+      }
+    },
+    {
+      "id": "classic_undercut",
+      "name": "Classic Undercut",
+      "description": "Arriba largo y lados rapados parejos con un corte marcado, sin transición.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_classic_undercut_sm",
+        "large": "cut_classic_undercut_lg"
+      }
+    },
+    {
+      "id": "disconnected_undercut",
+      "name": "Disconnected Undercut",
+      "description": "Arriba y lados no se conectan: el largo de arriba cae sobre los lados rapados.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_disconnected_undercut_sm",
+        "large": "cut_disconnected_undercut_lg"
+      }
+    },
+    {
+      "id": "textured_undercut",
+      "name": "Textured Undercut",
+      "description": "Undercut con la parte de arriba texturizada y despeinada.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_textured_undercut_sm",
+        "large": "cut_textured_undercut_lg"
+      }
+    },
+    {
+      "id": "slick_back_undercut",
+      "name": "Slick Back Undercut",
+      "description": "Arriba peinado hacia atrás con gel o pomada y lados rapados.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_slick_back_undercut_sm",
+        "large": "cut_slick_back_undercut_lg"
+      }
+    },
+    {
+      "id": "pompadour_undercut",
+      "name": "Pompadour Undercut",
+      "description": "Copete alto al frente y lados rapados. Mucho contraste.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_pompadour_undercut_sm",
+        "large": "cut_pompadour_undercut_lg"
+      }
+    },
+    {
+      "id": "side_swept_undercut",
+      "name": "Side Swept Undercut",
+      "description": "Arriba peinado de lado cayendo hacia la frente, lados rapados.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_side_swept_undercut_sm",
+        "large": "cut_side_swept_undercut_lg"
+      }
+    },
+    {
+      "id": "curly_undercut",
+      "name": "Curly Undercut",
+      "description": "Rizos sueltos arriba y lados rapados que los resaltan.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "undercut",
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_curly_undercut_sm",
+        "large": "cut_curly_undercut_lg"
+      }
+    },
+    {
+      "id": "long_undercut",
+      "name": "Long Undercut",
+      "description": "Arriba muy largo, que se puede recoger o dejar caer; lados rapados.",
+      "length": "Largo",
+      "sides": "Undercut",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_long_undercut_sm",
+        "large": "cut_long_undercut_lg"
+      }
+    },
+    {
+      "id": "fade_undercut",
+      "name": "Fade Undercut",
+      "description": "Undercut con los lados en fade en vez de rapado parejo.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "undercut"
+      ],
+      "assets": {
+        "small": "cut_fade_undercut_sm",
+        "large": "cut_fade_undercut_lg"
+      }
+    },
+    {
+      "id": "textured_crop",
+      "name": "Textured Crop",
+      "description": "Arriba corto con puntas irregulares hacia adelante y flequillo corto.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_textured_crop_sm",
+        "large": "cut_textured_crop_lg"
+      }
+    },
+    {
+      "id": "french_textured_crop",
+      "name": "French Textured Crop",
+      "description": "French crop con flequillo más largo y textura en todo lo de arriba.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_french_textured_crop_sm",
+        "large": "cut_french_textured_crop_lg"
+      }
+    },
+    {
+      "id": "messy_crop",
+      "name": "Messy Crop",
+      "description": "Crop despeinado a propósito, con mechones en distintas direcciones.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_messy_crop_sm",
+        "large": "cut_messy_crop_lg"
+      }
+    },
+    {
+      "id": "choppy_crop",
+      "name": "Choppy Crop",
+      "description": "Crop con cortes marcados y puntas muy disparejas.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_choppy_crop_sm",
+        "large": "cut_choppy_crop_lg"
+      }
+    },
+    {
+      "id": "textured_fringe",
+      "name": "Textured Fringe",
+      "description": "Flequillo con textura cayendo a la frente y lados rebajados.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "textura",
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_textured_fringe_sm",
+        "large": "cut_textured_fringe_lg"
+      }
+    },
+    {
+      "id": "textured_quiff",
+      "name": "Textured Quiff",
+      "description": "Frente levantado hacia arriba con acabado despeinado.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_textured_quiff_sm",
+        "large": "cut_textured_quiff_lg"
+      }
+    },
+    {
+      "id": "textured_spiky",
+      "name": "Textured Spiky Hair",
+      "description": "Puntas levantadas en picos con textura.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_textured_spiky_sm",
+        "large": "cut_textured_spiky_lg"
+      }
+    },
+    {
+      "id": "messy_haircut",
+      "name": "Messy Haircut",
+      "description": "Largo medio despeinado y relajado, sin forma rígida.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_messy_haircut_sm",
+        "large": "cut_messy_haircut_lg"
+      }
+    },
+    {
+      "id": "short_textured",
+      "name": "Short Textured Cut",
+      "description": "Corto con textura ligera; se peina con los dedos.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_short_textured_sm",
+        "large": "cut_short_textured_lg"
+      }
+    },
+    {
+      "id": "layered_crop",
+      "name": "Layered Crop",
+      "description": "Crop por capas, más volumen arriba y flequillo suave.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "textura"
+      ],
+      "assets": {
+        "small": "cut_layered_crop_sm",
+        "large": "cut_layered_crop_lg"
+      }
+    },
+    {
+      "id": "french_fringe",
+      "name": "French Fringe",
+      "description": "Flequillo recto y corto al frente, típico del french crop.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_french_fringe_sm",
+        "large": "cut_french_fringe_lg"
+      }
+    },
+    {
+      "id": "caesar_fringe",
+      "name": "Caesar Fringe",
+      "description": "Flequillo horizontal muy corto, pegado a la frente.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_caesar_fringe_sm",
+        "large": "cut_caesar_fringe_lg"
+      }
+    },
+    {
+      "id": "korean_fringe",
+      "name": "Korean Fringe",
+      "description": "Flequillo largo y suave que cubre la frente, con volumen redondeado.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_korean_fringe_sm",
+        "large": "cut_korean_fringe_lg"
+      }
+    },
+    {
+      "id": "curtain_fringe",
+      "name": "Curtain Fringe",
+      "description": "Flequillo abierto al centro que cae a los lados, como cortinas.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_curtain_fringe_sm",
+        "large": "cut_curtain_fringe_lg"
+      }
+    },
+    {
+      "id": "blunt_fringe",
+      "name": "Blunt Fringe",
+      "description": "Flequillo cortado en línea recta, de un solo nivel.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_blunt_fringe_sm",
+        "large": "cut_blunt_fringe_lg"
+      }
+    },
+    {
+      "id": "side_swept_fringe",
+      "name": "Side Swept Fringe",
+      "description": "Flequillo peinado en diagonal hacia un lado de la frente.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_side_swept_fringe_sm",
+        "large": "cut_side_swept_fringe_lg"
+      }
+    },
+    {
+      "id": "angular_fringe",
+      "name": "Angular Fringe",
+      "description": "Flequillo cortado en ángulo, más largo de un lado.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_angular_fringe_sm",
+        "large": "cut_angular_fringe_lg"
+      }
+    },
+    {
+      "id": "curly_fringe",
+      "name": "Curly Fringe",
+      "description": "Rizos que caen al frente formando flequillo, lados rebajados.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "flequillo",
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_curly_fringe_sm",
+        "large": "cut_curly_fringe_lg"
+      }
+    },
+    {
+      "id": "messy_fringe",
+      "name": "Messy Fringe",
+      "description": "Flequillo despeinado con mechones sueltos.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_messy_fringe_sm",
+        "large": "cut_messy_fringe_lg"
+      }
+    },
+    {
+      "id": "micro_fringe",
+      "name": "Micro Fringe",
+      "description": "Flequillo muy corto, bien arriba de las cejas.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_micro_fringe_sm",
+        "large": "cut_micro_fringe_lg"
+      }
+    },
+    {
+      "id": "long_fringe",
+      "name": "Long Fringe",
+      "description": "Flequillo largo que llega a las cejas o más abajo.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "flequillo"
+      ],
+      "assets": {
+        "small": "cut_long_fringe_sm",
+        "large": "cut_long_fringe_lg"
+      }
+    },
+    {
+      "id": "pompadour",
+      "name": "Pompadour",
+      "description": "Gran copete al frente peinado hacia arriba y atrás.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_pompadour_sm",
+        "large": "cut_pompadour_lg"
+      }
+    },
+    {
+      "id": "modern_pompadour",
+      "name": "Modern Pompadour",
+      "description": "Copete con lados en fade y acabado más natural.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_modern_pompadour_sm",
+        "large": "cut_modern_pompadour_lg"
+      }
+    },
+    {
+      "id": "classic_pompadour",
+      "name": "Classic Pompadour",
+      "description": "Copete alto y brillante con lados peinados, al estilo de los 50.",
+      "length": "Medio",
+      "sides": "Peinados",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_classic_pompadour_sm",
+        "large": "cut_classic_pompadour_lg"
+      }
+    },
+    {
+      "id": "quiff",
+      "name": "Quiff",
+      "description": "El frente se levanta hacia arriba y un poco hacia atrás.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_quiff_sm",
+        "large": "cut_quiff_lg"
+      }
+    },
+    {
+      "id": "modern_quiff",
+      "name": "Modern Quiff",
+      "description": "Quiff con lados en fade y textura arriba.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_modern_quiff_sm",
+        "large": "cut_modern_quiff_lg"
+      }
+    },
+    {
+      "id": "brush_up",
+      "name": "Brush Up",
+      "description": "Todo el frente cepillado hacia arriba.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_brush_up_sm",
+        "large": "cut_brush_up_lg"
+      }
+    },
+    {
+      "id": "slick_back",
+      "name": "Slick Back",
+      "description": "Todo peinado hacia atrás, liso y con brillo.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_slick_back_sm",
+        "large": "cut_slick_back_lg"
+      }
+    },
+    {
+      "id": "comb_over",
+      "name": "Comb Over",
+      "description": "Peinado de lado desde la raya, cruzando la parte de arriba.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_comb_over_sm",
+        "large": "cut_comb_over_lg"
+      }
+    },
+    {
+      "id": "side_swept",
+      "name": "Side Swept",
+      "description": "Cabello peinado hacia un lado con caída natural.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_side_swept_sm",
+        "large": "cut_side_swept_lg"
+      }
+    },
+    {
+      "id": "blowout",
+      "name": "Blowout",
+      "description": "Volumen secado con secadora hacia arriba y atrás.",
+      "length": "Medio",
+      "sides": "Taper",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_blowout_sm",
+        "large": "cut_blowout_lg"
+      }
+    },
+    {
+      "id": "faux_hawk",
+      "name": "Faux Hawk",
+      "description": "El cabello se junta al centro en una cresta, sin rapar los lados.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_faux_hawk_sm",
+        "large": "cut_faux_hawk_lg"
+      }
+    },
+    {
+      "id": "spiky_hair",
+      "name": "Spiky Hair",
+      "description": "Picos levantados con gel o cera por toda la parte de arriba.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_spiky_hair_sm",
+        "large": "cut_spiky_hair_lg"
+      }
+    },
+    {
+      "id": "brushed_back",
+      "name": "Brushed Back",
+      "description": "Peinado hacia atrás pero con volumen y sin efecto mojado.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "volumen"
+      ],
+      "assets": {
+        "small": "cut_brushed_back_sm",
+        "large": "cut_brushed_back_lg"
+      }
+    },
+    {
+      "id": "wolf_cut",
+      "name": "Wolf Cut",
+      "description": "Capas desfiladas con volumen arriba y largo atrás. Entre mullet y shag.",
+      "length": "Largo",
+      "sides": "Capas",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_wolf_cut_sm",
+        "large": "cut_wolf_cut_lg"
+      }
+    },
+    {
+      "id": "shag_cut",
+      "name": "Shag Cut",
+      "description": "Muchas capas desfiladas y despeinadas en todo el cabello.",
+      "length": "Largo",
+      "sides": "Capas",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_shag_cut_sm",
+        "large": "cut_shag_cut_lg"
+      }
+    },
+    {
+      "id": "mullet",
+      "name": "Mullet",
+      "description": "Corto al frente y a los lados, largo atrás.",
+      "length": "Largo atrás",
+      "sides": "Cortos",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_mullet_sm",
+        "large": "cut_mullet_lg"
+      }
+    },
+    {
+      "id": "modern_mullet",
+      "name": "Modern Mullet",
+      "description": "Mullet con lados en fade y arriba con textura.",
+      "length": "Largo atrás",
+      "sides": "Fade",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_modern_mullet_sm",
+        "large": "cut_modern_mullet_lg"
+      }
+    },
+    {
+      "id": "classic_mullet",
+      "name": "Classic Mullet",
+      "description": "El mullet de los 80: frente corto y mucho largo atrás.",
+      "length": "Largo atrás",
+      "sides": "Cortos",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_classic_mullet_sm",
+        "large": "cut_classic_mullet_lg"
+      }
+    },
+    {
+      "id": "butterfly_layers",
+      "name": "Butterfly Layers",
+      "description": "Capas cortas al frente y largas atrás que dan mucho movimiento.",
+      "length": "Largo",
+      "sides": "Capas",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_butterfly_layers_sm",
+        "large": "cut_butterfly_layers_lg"
+      }
+    },
+    {
+      "id": "layered_haircut",
+      "name": "Layered Haircut",
+      "description": "Corte por capas para quitar peso y dar movimiento.",
+      "length": "Largo",
+      "sides": "Capas",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_layered_haircut_sm",
+        "large": "cut_layered_haircut_lg"
+      }
+    },
+    {
+      "id": "bro_flow",
+      "name": "Bro Flow",
+      "description": "Largo medio peinado hacia atrás, cae detrás de las orejas.",
+      "length": "Largo",
+      "sides": "Largo",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_bro_flow_sm",
+        "large": "cut_bro_flow_lg"
+      }
+    },
+    {
+      "id": "middle_part",
+      "name": "Middle Part",
+      "description": "Raya en medio con el cabello cayendo a los dos lados.",
+      "length": "Medio",
+      "sides": "Largo",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_middle_part_sm",
+        "large": "cut_middle_part_lg"
+      }
+    },
+    {
+      "id": "curtains",
+      "name": "Curtains",
+      "description": "Raya en medio con flequillo largo tipo cortina enmarcando la cara.",
+      "length": "Medio",
+      "sides": "Largo",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_curtains_sm",
+        "large": "cut_curtains_lg"
+      }
+    },
+    {
+      "id": "surfer_hair",
+      "name": "Surfer Hair",
+      "description": "Largo, ondulado y despeinado, como secado al sol.",
+      "length": "Largo",
+      "sides": "Largo",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_surfer_hair_sm",
+        "large": "cut_surfer_hair_lg"
+      }
+    },
+    {
+      "id": "long_shag",
+      "name": "Long Shag",
+      "description": "Shag con más largo: capas hasta los hombros.",
+      "length": "Largo",
+      "sides": "Capas",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_long_shag_sm",
+        "large": "cut_long_shag_lg"
+      }
+    },
+    {
+      "id": "shoulder_length",
+      "name": "Shoulder Length Cut",
+      "description": "Cabello parejo hasta los hombros.",
+      "length": "Largo",
+      "sides": "Largo",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_shoulder_length_sm",
+        "large": "cut_shoulder_length_lg"
+      }
+    },
+    {
+      "id": "hockey_flow",
+      "name": "Hockey Flow",
+      "description": "Largo peinado hacia atrás con las puntas volteadas hacia afuera en la nuca.",
+      "length": "Largo",
+      "sides": "Largo",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_hockey_flow_sm",
+        "large": "cut_hockey_flow_lg"
+      }
+    },
+    {
+      "id": "long_slick_back",
+      "name": "Long Slick Back",
+      "description": "Cabello largo peinado completamente hacia atrás, liso.",
+      "length": "Largo",
+      "sides": "Largo",
+      "categories": [
+        "largos"
+      ],
+      "assets": {
+        "small": "cut_long_slick_back_sm",
+        "large": "cut_long_slick_back_lg"
+      }
+    },
+    {
+      "id": "curly_fade",
+      "name": "Curly Fade",
+      "description": "Rizos con volumen arriba y fade en los lados.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_curly_fade_sm",
+        "large": "cut_curly_fade_lg"
+      }
+    },
+    {
+      "id": "curly_crop",
+      "name": "Curly Crop",
+      "description": "Rizos cortos arriba cayendo al frente, lados rebajados.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_curly_crop_sm",
+        "large": "cut_curly_crop_lg"
+      }
+    },
+    {
+      "id": "curly_mullet",
+      "name": "Curly Mullet",
+      "description": "Mullet con rizos: corto al frente y rizos largos atrás.",
+      "length": "Largo atrás",
+      "sides": "Fade",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_curly_mullet_sm",
+        "large": "cut_curly_mullet_lg"
+      }
+    },
+    {
+      "id": "curly_mohawk",
+      "name": "Curly Mohawk",
+      "description": "Franja de rizos al centro con los lados rapados.",
+      "length": "Medio",
+      "sides": "Rapado",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_curly_mohawk_sm",
+        "large": "cut_curly_mohawk_lg"
+      }
+    },
+    {
+      "id": "afro",
+      "name": "Afro",
+      "description": "Rizos naturales con forma redonda y mucho volumen.",
+      "length": "Largo",
+      "sides": "Largo",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_afro_sm",
+        "large": "cut_afro_lg"
+      }
+    },
+    {
+      "id": "low_afro_fade",
+      "name": "Low Afro Fade",
+      "description": "Afro arriba con fade bajo cerca de la oreja y la nuca.",
+      "length": "Medio",
+      "sides": "Fade bajo",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_low_afro_fade_sm",
+        "large": "cut_low_afro_fade_lg"
+      }
+    },
+    {
+      "id": "high_afro_fade",
+      "name": "High Afro Fade",
+      "description": "Afro arriba con fade alto; mucho contraste.",
+      "length": "Medio",
+      "sides": "Fade alto",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_high_afro_fade_sm",
+        "large": "cut_high_afro_fade_lg"
+      }
+    },
+    {
+      "id": "tapered_afro",
+      "name": "Tapered Afro",
+      "description": "Afro que se va haciendo más corto hacia los lados y la nuca.",
+      "length": "Medio",
+      "sides": "Taper",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_tapered_afro_sm",
+        "large": "cut_tapered_afro_lg"
+      }
+    },
+    {
+      "id": "sponge_curls",
+      "name": "Sponge Curls",
+      "description": "Pequeños rizos o twists formados con esponja arriba.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_sponge_curls_sm",
+        "large": "cut_sponge_curls_lg"
+      }
+    },
+    {
+      "id": "twist_out",
+      "name": "Twist Out",
+      "description": "Rizos definidos después de soltar trenzas o twists. Más volumen.",
+      "length": "Medio",
+      "sides": "Taper",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_twist_out_sm",
+        "large": "cut_twist_out_lg"
+      }
+    },
+    {
+      "id": "short_curly",
+      "name": "Short Curly Cut",
+      "description": "Rizos cortos y parejos en toda la cabeza.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_short_curly_sm",
+        "large": "cut_short_curly_lg"
+      }
+    },
+    {
+      "id": "medium_curly_layers",
+      "name": "Medium Curly Layers",
+      "description": "Rizos de largo medio en capas para controlar el volumen.",
+      "length": "Medio",
+      "sides": "Capas",
+      "categories": [
+        "rizado"
+      ],
+      "assets": {
+        "small": "cut_medium_curly_layers_sm",
+        "large": "cut_medium_curly_layers_lg"
+      }
+    },
+    {
+      "id": "wavy_crop",
+      "name": "Wavy Crop",
+      "description": "Crop corto aprovechando la onda natural al frente.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_crop_sm",
+        "large": "cut_wavy_crop_lg"
+      }
+    },
+    {
+      "id": "wavy_quiff",
+      "name": "Wavy Quiff",
+      "description": "Quiff con ondas: frente levantado con movimiento.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_quiff_sm",
+        "large": "cut_wavy_quiff_lg"
+      }
+    },
+    {
+      "id": "wavy_fringe",
+      "name": "Wavy Fringe",
+      "description": "Flequillo ondulado cayendo a la frente.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_fringe_sm",
+        "large": "cut_wavy_fringe_lg"
+      }
+    },
+    {
+      "id": "wavy_side_part",
+      "name": "Wavy Side Part",
+      "description": "Raya al lado con ondas peinadas hacia el otro lado.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_side_part_sm",
+        "large": "cut_wavy_side_part_lg"
+      }
+    },
+    {
+      "id": "wavy_slick_back",
+      "name": "Wavy Slick Back",
+      "description": "Peinado hacia atrás dejando ver la onda.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_slick_back_sm",
+        "large": "cut_wavy_slick_back_lg"
+      }
+    },
+    {
+      "id": "wavy_bro_flow",
+      "name": "Wavy Bro Flow",
+      "description": "Bro flow con ondas, cae suelto detrás de las orejas.",
+      "length": "Largo",
+      "sides": "Largo",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_bro_flow_sm",
+        "large": "cut_wavy_bro_flow_lg"
+      }
+    },
+    {
+      "id": "wavy_mullet",
+      "name": "Wavy Mullet",
+      "description": "Mullet con ondas en la parte larga de atrás.",
+      "length": "Largo atrás",
+      "sides": "Fade",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_mullet_sm",
+        "large": "cut_wavy_mullet_lg"
+      }
+    },
+    {
+      "id": "wavy_shag",
+      "name": "Wavy Shag",
+      "description": "Shag desfilado con ondas por todas partes.",
+      "length": "Largo",
+      "sides": "Capas",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_shag_sm",
+        "large": "cut_wavy_shag_lg"
+      }
+    },
+    {
+      "id": "wavy_taper",
+      "name": "Wavy Taper",
+      "description": "Ondas arriba con taper limpio en patillas y nuca.",
+      "length": "Medio",
+      "sides": "Taper",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_wavy_taper_sm",
+        "large": "cut_wavy_taper_lg"
+      }
+    },
+    {
+      "id": "messy_waves",
+      "name": "Messy Waves",
+      "description": "Ondas sueltas y despeinadas, sin forma rígida.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "ondulado"
+      ],
+      "assets": {
+        "small": "cut_messy_waves_sm",
+        "large": "cut_messy_waves_lg"
+      }
+    },
+    {
+      "id": "edgar_cut",
+      "name": "Edgar Cut",
+      "description": "Flequillo recto y alto en línea perfecta, lados con fade alto a piel.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_edgar_cut_sm",
+        "large": "cut_edgar_cut_lg"
+      }
+    },
+    {
+      "id": "takuache_cut",
+      "name": "Takuache Cut",
+      "description": "Variante del Edgar con arriba esponjado o rizado y fade alto.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_takuache_cut_sm",
+        "large": "cut_takuache_cut_lg"
+      }
+    },
+    {
+      "id": "mexican_edgar",
+      "name": "Mexican Edgar",
+      "description": "Edgar con flequillo recto, lados a piel y contorno muy marcado.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_mexican_edgar_sm",
+        "large": "cut_mexican_edgar_lg"
+      }
+    },
+    {
+      "id": "fluffy_hair",
+      "name": "Fluffy Hair",
+      "description": "Arriba suelto y esponjado con mucho volumen ligero.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_fluffy_hair_sm",
+        "large": "cut_fluffy_hair_lg"
+      }
+    },
+    {
+      "id": "two_block",
+      "name": "Two Block",
+      "description": "Arriba largo que cae sobre lados rapados parejos. Muy coreano.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_two_block_sm",
+        "large": "cut_two_block_lg"
+      }
+    },
+    {
+      "id": "kpop_haircut",
+      "name": "K-Pop Haircut",
+      "description": "Flequillo suave y largo con volumen arriba, estilo idol.",
+      "length": "Medio",
+      "sides": "Tijera",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_kpop_haircut_sm",
+        "large": "cut_kpop_haircut_lg"
+      }
+    },
+    {
+      "id": "korean_two_block",
+      "name": "Korean Two Block",
+      "description": "Two block con flequillo de cortina abierto al centro.",
+      "length": "Medio",
+      "sides": "Undercut",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_korean_two_block_sm",
+        "large": "cut_korean_two_block_lg"
+      }
+    },
+    {
+      "id": "modern_mohawk",
+      "name": "Modern Mohawk",
+      "description": "Franja ancha arriba con textura y lados en fade.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_modern_mohawk_sm",
+        "large": "cut_modern_mohawk_lg"
+      }
+    },
+    {
+      "id": "burst_fade_mohawk",
+      "name": "Burst Fade Mohawk",
+      "description": "Mohicano con burst fade alrededor de la oreja; la nuca conserva cabello.",
+      "length": "Medio",
+      "sides": "Alrededor de la oreja",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_burst_fade_mohawk_sm",
+        "large": "cut_burst_fade_mohawk_lg"
+      }
+    },
+    {
+      "id": "faux_hawk_fade",
+      "name": "Faux Hawk Fade",
+      "description": "Faux hawk con los lados en fade.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_faux_hawk_fade_sm",
+        "large": "cut_faux_hawk_fade_lg"
+      }
+    },
+    {
+      "id": "v_shaped",
+      "name": "V-Shaped Haircut",
+      "description": "Atrás el cabello termina en forma de V en la nuca.",
+      "length": "Medio",
+      "sides": "Rebajado",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_v_shaped_sm",
+        "large": "cut_v_shaped_lg"
+      }
+    },
+    {
+      "id": "freestyle_haircut",
+      "name": "Freestyle Haircut",
+      "description": "Corte con diseños libres hechos con navaja en los lados.",
+      "length": "Corto",
+      "sides": "Fade + diseño",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_freestyle_haircut_sm",
+        "large": "cut_freestyle_haircut_lg"
+      }
+    },
+    {
+      "id": "design_fade",
+      "name": "Design Fade",
+      "description": "Fade con líneas o figuras rasuradas en los lados.",
+      "length": "Corto",
+      "sides": "Fade + diseño",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_design_fade_sm",
+        "large": "cut_design_fade_lg"
+      }
+    },
+    {
+      "id": "hard_part",
+      "name": "Hard Part",
+      "description": "Raya rasurada con navaja que marca la separación.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_hard_part_sm",
+        "large": "cut_hard_part_lg"
+      }
+    },
+    {
+      "id": "lightning_bolt",
+      "name": "Lightning Bolt Design",
+      "description": "Rayo rasurado en el lado de la cabeza.",
+      "length": "Corto",
+      "sides": "Fade + diseño",
+      "categories": [
+        "urbanos"
+      ],
+      "assets": {
+        "small": "cut_lightning_bolt_sm",
+        "large": "cut_lightning_bolt_lg"
+      }
+    },
+    {
+      "id": "bowl_cut",
+      "name": "Bowl Cut",
+      "description": "Forma de tazón: el cabello termina parejo alrededor de la cabeza.",
+      "length": "Medio",
+      "sides": "Rapado abajo",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_bowl_cut_sm",
+        "large": "cut_bowl_cut_lg"
+      }
+    },
+    {
+      "id": "mushroom_cut",
+      "name": "Mushroom Cut",
+      "description": "Como el bowl pero con más volumen redondo, como hongo.",
+      "length": "Medio",
+      "sides": "Rapado abajo",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_mushroom_cut_sm",
+        "large": "cut_mushroom_cut_lg"
+      }
+    },
+    {
+      "id": "flat_top",
+      "name": "Flat Top",
+      "description": "Arriba parado y cortado plano, como mesa.",
+      "length": "Corto",
+      "sides": "Rebajado",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_flat_top_sm",
+        "large": "cut_flat_top_lg"
+      }
+    },
+    {
+      "id": "high_top_fade",
+      "name": "High Top Fade",
+      "description": "Arriba muy alto y plano con fade en los lados.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_high_top_fade_sm",
+        "large": "cut_high_top_fade_lg"
+      }
+    },
+    {
+      "id": "asymmetrical",
+      "name": "Asymmetrical Cut",
+      "description": "Un lado más largo que el otro, a propósito.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_asymmetrical_sm",
+        "large": "cut_asymmetrical_lg"
+      }
+    },
+    {
+      "id": "geometric_crop",
+      "name": "Geometric Crop",
+      "description": "Crop con líneas rectas y esquinas marcadas.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_geometric_crop_sm",
+        "large": "cut_geometric_crop_lg"
+      }
+    },
+    {
+      "id": "angular_cut",
+      "name": "Angular Cut",
+      "description": "Cortes en ángulo que dan una silueta afilada.",
+      "length": "Medio",
+      "sides": "Fade",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_angular_cut_sm",
+        "large": "cut_angular_cut_lg"
+      }
+    },
+    {
+      "id": "disconnected_crop",
+      "name": "Disconnected Crop",
+      "description": "Crop arriba que no se conecta con los lados rapados.",
+      "length": "Corto",
+      "sides": "Undercut",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_disconnected_crop_sm",
+        "large": "cut_disconnected_crop_lg"
+      }
+    },
+    {
+      "id": "line_up_cut",
+      "name": "Line Up Cut",
+      "description": "Contorno de frente, patillas y nuca marcado con navaja.",
+      "length": "Corto",
+      "sides": "Fade",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_line_up_cut_sm",
+        "large": "cut_line_up_cut_lg"
+      }
+    },
+    {
+      "id": "military_flat_top",
+      "name": "Military Flat Top",
+      "description": "Flat top corto con los lados casi rapados.",
+      "length": "Corto",
+      "sides": "Fade a piel",
+      "categories": [
+        "geometricos"
+      ],
+      "assets": {
+        "small": "cut_military_flat_top_sm",
+        "large": "cut_military_flat_top_lg"
+      }
+    },
+    {
+      "id": "number_0",
+      "name": "Number 0 Haircut",
+      "description": "Toda la cabeza con máquina del #0 (aprox. 1.5 mm).",
+      "length": "Muy corto",
+      "sides": "Máquina #0",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_0_sm",
+        "large": "cut_number_0_lg"
+      }
+    },
+    {
+      "id": "number_1",
+      "name": "Number 1 Haircut",
+      "description": "Toda la cabeza con máquina del #1 (aprox. 3 mm).",
+      "length": "Muy corto",
+      "sides": "Máquina #1",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_1_sm",
+        "large": "cut_number_1_lg"
+      }
+    },
+    {
+      "id": "number_2",
+      "name": "Number 2 Haircut",
+      "description": "Toda la cabeza con máquina del #2 (aprox. 6 mm).",
+      "length": "Muy corto",
+      "sides": "Máquina #2",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_2_sm",
+        "large": "cut_number_2_lg"
+      }
+    },
+    {
+      "id": "number_3",
+      "name": "Number 3 Haircut",
+      "description": "Toda la cabeza con máquina del #3 (aprox. 10 mm).",
+      "length": "Muy corto",
+      "sides": "Máquina #3",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_3_sm",
+        "large": "cut_number_3_lg"
+      }
+    },
+    {
+      "id": "number_4",
+      "name": "Number 4 Haircut",
+      "description": "Toda la cabeza con máquina del #4 (aprox. 13 mm).",
+      "length": "Corto",
+      "sides": "Máquina #4",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_4_sm",
+        "large": "cut_number_4_lg"
+      }
+    },
+    {
+      "id": "number_5",
+      "name": "Number 5 Haircut",
+      "description": "Toda la cabeza con máquina del #5 (aprox. 16 mm).",
+      "length": "Corto",
+      "sides": "Máquina #5",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_5_sm",
+        "large": "cut_number_5_lg"
+      }
+    },
+    {
+      "id": "number_6",
+      "name": "Number 6 Haircut",
+      "description": "Toda la cabeza con máquina del #6 (aprox. 19 mm).",
+      "length": "Corto",
+      "sides": "Máquina #6",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_6_sm",
+        "large": "cut_number_6_lg"
+      }
+    },
+    {
+      "id": "number_7",
+      "name": "Number 7 Haircut",
+      "description": "Toda la cabeza con máquina del #7 (aprox. 22 mm).",
+      "length": "Corto",
+      "sides": "Máquina #7",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_7_sm",
+        "large": "cut_number_7_lg"
+      }
+    },
+    {
+      "id": "number_8",
+      "name": "Number 8 Haircut",
+      "description": "Toda la cabeza con máquina del #8 (aprox. 25 mm).",
+      "length": "Corto",
+      "sides": "Máquina #8",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_number_8_sm",
+        "large": "cut_number_8_lg"
+      }
+    },
+    {
+      "id": "skinhead",
+      "name": "Skinhead Cut",
+      "description": "Rapado total con navaja o máquina sin guía.",
+      "length": "Rapado",
+      "sides": "Rapado",
+      "categories": [
+        "maquina"
+      ],
+      "assets": {
+        "small": "cut_skinhead_sm",
+        "large": "cut_skinhead_lg"
+      }
+    }
+  ]
+}

@@ -38,14 +38,18 @@ import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberHaircutTile
 import com.barberia.core.designsystem.component.BarberOptionCard
+import com.barberia.core.designsystem.component.BarberTileGrid
 import com.barberia.core.designsystem.component.BarberTopBar
+import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.weekdayLabel
+import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.TimeRange
 import org.koin.androidx.compose.koinViewModel
 
@@ -190,22 +194,31 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
     }
 }
 
-/** R-14: estilos del servicio (Mid fade, Low fade…); "Lo platico con el barbero" = sin preferencia. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * R-14/R-17: estilos del servicio con su dibujo en un grid de 4 (máx. 12 → tres filas, sin scroll largo).
+ * Al elegir uno se lee su descripción; "Lo platico con el barbero" = sin preferencia.
+ */
 @Composable
 private fun StylePicker(styles: List<String>, selected: String?, onIntent: (BookingIntent) -> Unit) {
-    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.booking_ask_style),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            styles.forEach { style ->
-                BarberChip(style, selected == style, { onIntent(BookingIntent.SelectStyle(style)) })
-            }
-            BarberChip(stringResource(R.string.booking_style_any), selected == null, { onIntent(BookingIntent.SelectStyle(null)) })
+        BarberTileGrid(styles) { style, modifier ->
+            BarberHaircutTile(
+                style,
+                Haircuts.byName(style)?.let { HaircutIcons.small(it.id) },
+                selected == style,
+                { onIntent(BookingIntent.SelectStyle(style)) },
+                modifier
+            )
         }
+        selected?.let(Haircuts::byName)?.let {
+            Text(it.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        BarberChip(stringResource(R.string.booking_style_any), selected == null, { onIntent(BookingIntent.SelectStyle(null)) })
     }
 }
 

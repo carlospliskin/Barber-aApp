@@ -36,8 +36,9 @@ class CatalogEditorTest {
         assertEquals(listOf("Mid fade", "Low fade"), c.services.single().styles)
     }
 
-    @Test fun `R-14 maximo 8 estilos de hasta 24 letras`() {
-        val many = (1..9).map { "Estilo $it" }
+    @Test fun `R-17 maximo 12 estilos de hasta 24 letras (tres filas de cuatro)`() {
+        val many = (1..13).map { "Estilo $it" }
+        assertEquals(12, editor.addService(empty, draft().copy(styles = many.take(12))).ok().services.single().styles.size)
         assertEquals(setOf(CatalogError.STYLES_INVALID), editor.addService(empty, draft().copy(styles = many)).errors())
         val long = listOf("x".repeat(25))
         assertEquals(setOf(CatalogError.STYLES_INVALID), editor.addService(empty, draft().copy(styles = long)).errors())

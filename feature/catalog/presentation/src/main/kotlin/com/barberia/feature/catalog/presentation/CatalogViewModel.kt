@@ -111,6 +111,8 @@ class CatalogViewModel(
                 val style = styleInput.trim().replace(Regex("\\s+"), " ")
                 if (style.isEmpty() || styles.any { it.equals(style, ignoreCase = true) }) {
                     copy(styleInput = "")
+                } else if (styles.size >= ServiceDraft.MAX_STYLES) {
+                    copy(errors = errors + CatalogError.STYLES_INVALID)
                 } else {
                     copy(styles = styles + style, styleInput = "", errors = errors - CatalogError.STYLES_INVALID)
                 }
@@ -118,10 +120,16 @@ class CatalogViewModel(
 
             is CatalogIntent.ToggleServiceStyle -> editService {
                 val present = styles.any { it.equals(intent.style, ignoreCase = true) }
-                copy(
-                    styles = if (present) styles.filterNot { it.equals(intent.style, ignoreCase = true) } else styles + intent.style,
-                    errors = errors - CatalogError.STYLES_INVALID
-                )
+                when {
+                    present -> copy(
+                        styles = styles.filterNot { it.equals(intent.style, ignoreCase = true) },
+                        errors = errors - CatalogError.STYLES_INVALID
+                    )
+
+                    styles.size >= ServiceDraft.MAX_STYLES -> copy(errors = errors + CatalogError.STYLES_INVALID)
+
+                    else -> copy(styles = styles + intent.style)
+                }
             }
 
             is CatalogIntent.SetServiceActive ->

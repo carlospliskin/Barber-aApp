@@ -41,9 +41,13 @@
     <string name="catalog_error_range">Revisa las horas: formato 09:00 y la salida después de la entrada, en pasos de 5 min</string>
     <string name="catalog_error_overlap">Los horarios se enciman</string>
     <string name="catalog_error_time_off_past">Esa fecha ya pasó</string>
-    <string name="catalog_error_styles">Hasta 8 estilos de máximo 24 letras</string>
-    <string name="catalog_styles_title">Estilos (opcional)</string>
-    <string name="catalog_styles_hint">El cliente elige uno al reservar. Toca para agregar o quitar.</string>
+    <string name="catalog_error_styles">Hasta 12 estilos de máximo 24 letras</string>
+    <string name="catalog_styles_title">Estilos (opcional) · %1$d de %2$d</string>
+    <string name="catalog_styles_hint">El cliente elige uno al reservar viendo su dibujo. Toca un estilo para quitarlo.</string>
+    <string name="catalog_styles_gallery">Elegir con íconos</string>
+    <string name="catalog_styles_gallery_title">Estilos de %1$s</string>
+    <string name="catalog_styles_count">%1$d de %2$d elegidos · toca para agregar o quitar</string>
+    <string name="catalog_styles_done">Listo</string>
     <string name="catalog_style_other">Otro estilo</string>
     <string name="catalog_style_add">Agregar</string>
     <string name="catalog_error_date">Escribe la fecha como 24/12/2026</string>

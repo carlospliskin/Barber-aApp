@@ -35,11 +35,8 @@ data class ServiceDraft(val name: String, val durationMinutes: Int, val price: M
         get() = styles.map { it.trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
 
     companion object {
-        const val MAX_STYLES = 8
+        const val MAX_STYLES = 12
         const val MAX_STYLE_LENGTH = 24
-
-        /** Tipos comunes que el dueño agrega con un toque (R-14). */
-        val SUGGESTED_STYLES = listOf("Low fade", "Mid fade", "High fade", "Taper", "Burst fade", "Tijera", "Casquete", "Buzz cut")
     }
 }
 

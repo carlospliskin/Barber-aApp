@@ -1,6 +1,7 @@
 package com.barberia.feature.catalog.presentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -39,7 +40,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,18 +58,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBackButton
+import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDateField
 import com.barberia.core.designsystem.component.BarberFormDialog
+import com.barberia.core.designsystem.component.BarberHaircutTile
 import com.barberia.core.designsystem.component.BarberNotice
+import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTextField
+import com.barberia.core.designsystem.component.BarberTileGrid
 import com.barberia.core.designsystem.component.BarberTimeField
+import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.core.designsystem.component.color
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
+import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.model.ServiceDraft
@@ -415,12 +426,16 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
     }
 }
 
-/** R-14: tipos del servicio. Los elegidos quedan marcados; tocarlos otra vez los quita. */
+/**
+ * R-14/R-17: estilos del servicio. Arriba los elegidos (tocar uno lo quita); "Elegir con íconos" abre la
+ * galería por categoría (máx. 20 por categoría, sin scroll infinito) y "Otro estilo" para los que no estén.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) {
+    var gallery by rememberSaveable { mutableStateOf(false) }
     Text(
-        stringResource(R.string.catalog_styles_title),
+        stringResource(R.string.catalog_styles_title, form.styles.size, ServiceDraft.MAX_STYLES),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(top = 8.dp)
     )
@@ -429,24 +444,68 @@ private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) 
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    val chips = (ServiceDraft.SUGGESTED_STYLES + form.styles).distinctBy { it.lowercase() }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        chips.forEach { style ->
-            val picked = form.styles.any { it.equals(style, ignoreCase = true) }
-            BarberChip(style, picked, { onIntent(CatalogIntent.ToggleServiceStyle(style)) })
+    if (form.styles.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            form.styles.forEach { style ->
+                BarberChip(style, true, { onIntent(CatalogIntent.ToggleServiceStyle(style)) })
+            }
         }
+    }
+    form.errors.textFor(CatalogError.STYLES_INVALID)?.let {
+        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+    OutlinedButton({ gallery = true }, Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.catalog_styles_gallery))
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         BarberTextField(
             form.styleInput,
             { onIntent(CatalogIntent.ServiceStyleInputChanged(it)) },
             stringResource(R.string.catalog_style_other),
-            modifier = Modifier.weight(1f),
-            error = form.errors.textFor(CatalogError.STYLES_INVALID)
+            modifier = Modifier.weight(1f)
         )
         TextButton({ onIntent(CatalogIntent.AddServiceStyle) }, enabled = form.styleInput.isNotBlank()) {
             Text(stringResource(R.string.catalog_style_add))
         }
+    }
+    if (gallery) HaircutGallery(form, onIntent, onClose = { gallery = false })
+}
+
+/** Galería de cortes: una categoría a la vez (chips arriba) y su grid de 4 columnas. */
+@Composable
+private fun HaircutGallery(form: ServiceForm, onIntent: (CatalogIntent) -> Unit, onClose: () -> Unit) {
+    var category by rememberSaveable { mutableIntStateOf(0) }
+    BarberSheet(onClose) {
+        Text(
+            stringResource(R.string.catalog_styles_gallery_title, form.name.ifBlank { stringResource(R.string.catalog_service) }),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            stringResource(R.string.catalog_styles_count, form.styles.size, ServiceDraft.MAX_STYLES),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Haircuts.categories.forEachIndexed { i, cat ->
+                BarberChip(cat.name, i == category, { category = i })
+            }
+        }
+        BarberTileGrid(Haircuts.cutsOf(Haircuts.categories[category])) { cut, modifier ->
+            BarberHaircutTile(
+                cut.name,
+                HaircutIcons.small(cut.id),
+                form.styles.any { it.equals(cut.name, ignoreCase = true) },
+                { onIntent(CatalogIntent.ToggleServiceStyle(cut.name)) },
+                modifier
+            )
+        }
+        form.errors.textFor(CatalogError.STYLES_INVALID)?.let {
+            Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+        BarberButton(stringResource(R.string.catalog_styles_done), onClose, Modifier.fillMaxWidth().padding(top = 16.dp))
     }
 }
 
