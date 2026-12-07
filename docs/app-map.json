@@ -61,7 +61,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 10,
+      "kotlinFiles": 11,
       "unitTests": 4
     },
     {
@@ -152,7 +152,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 14,
-      "unitTests": 105
+      "unitTests": 107
     },
     {
       "path": ":feature:booking:data",
@@ -177,8 +177,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 19,
-      "unitTests": 60
+      "kotlinFiles": 20,
+      "unitTests": 62
     }
   ],
   "navigation": {
@@ -266,6 +266,11 @@
       {
         "from": "HomeDest",
         "to": "ClientsDest",
+        "trigger": "botón en pantalla"
+      },
+      {
+        "from": "HomeDest",
+        "to": "WalkInDest",
         "trigger": "botón en pantalla"
       },
       {
@@ -450,10 +455,6 @@
           "how": "la sesión resuelve **OwnerHome**"
         },
         {
-          "to": "AgendaDest",
-          "how": "tocar el botón que navega"
-        },
-        {
           "to": "WalkInDest",
           "how": "tocar el botón que navega"
         }
@@ -627,30 +628,6 @@
           "viewModel": "ClientHomeViewModel"
         },
         {
-          "component": "FirstStepsCard",
-          "viewModel": "FirstStepsViewModel"
-        },
-        {
-          "component": "ShareCodeCard",
-          "viewModel": "ShareCodeViewModel"
-        },
-        {
-          "component": "ShopLicenseCard",
-          "viewModel": "ShopLicenseViewModel"
-        },
-        {
-          "component": "ShopThemeCard",
-          "viewModel": "ShopThemeViewModel"
-        },
-        {
-          "component": "ShopZoneCard",
-          "viewModel": "ShopZoneViewModel"
-        },
-        {
-          "component": "StaffAccessCard",
-          "viewModel": "StaffAccessViewModel"
-        },
-        {
           "component": "VerifyEmailCard",
           "viewModel": "VerifyEmailViewModel"
         },
@@ -673,28 +650,18 @@
         "Redeem",
         "Resend",
         "Scanned",
-        "Select",
         "SignOut"
       ],
       "useCases": [
         "CancelAppointmentUseCase",
         "CancelReminderUseCase",
-        "ChangeShopThemeUseCase",
-        "ChangeShopZoneUseCase",
         "CheckEmailVerifiedUseCase",
-        "CheckStaffAccessUseCase",
-        "EnsureShareCodeUseCase",
-        "GetBarbershopUseCase",
-        "GetShopLicenseUseCase",
         "JoinBarbershopUseCase",
         "LeaveBarbershopUseCase",
-        "LeaveStaffUseCase",
-        "ObserveCatalogUseCase",
         "ObserveCurrentUserUseCase",
         "ObserveJoinedBarbershopUseCase",
         "ObserveMyAppointmentsUseCase",
         "ObserveMyLoyaltyUseCase",
-        "ObserveShopThemeUseCase",
         "RedeemBarberInviteUseCase",
         "ResendVerificationEmailUseCase",
         "RetrySessionUseCase",

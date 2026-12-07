@@ -138,4 +138,14 @@
     <string name="license_plan_trial">Prueba</string>
     <string name="license_renew_soon">Para no dejar de recibir reservas, escríbenos y activa tu plan anual o de por vida.</string>
     <string name="license_blocked">Tus clientes ya no pueden reservar en la app. Lo que ya estaba agendado sí se atiende. Escríbenos para activar tu plan.</string>
+    <string name="today_hello">Hola, %1$s</string>
+    <string name="today_next_in">Siguiente · en %1$d min</string>
+    <string name="today_next_now">Ahora</string>
+    <string name="today_next_none">No hay más citas por hoy.</string>
+    <string name="today_with">con %1$s</string>
+    <string name="today_agenda">Agenda</string>
+    <string name="today_agenda_sub">citas hoy · %1$d pendientes</string>
+    <string name="today_expected">Esperado hoy</string>
+    <string name="today_earned">%1$s ya cobrado</string>
+    <string name="booking_share_open">QR y compartir</string>
 </resources>

@@ -38,6 +38,7 @@ import com.barberia.feature.booking.presentation.owner.ShareCodeViewModel
 import com.barberia.feature.booking.presentation.owner.ShopLicenseViewModel
 import com.barberia.feature.booking.presentation.owner.ShopThemeViewModel
 import com.barberia.feature.booking.presentation.owner.ShopZoneViewModel
+import com.barberia.feature.booking.presentation.today.TodayViewModel
 import com.barberia.feature.booking.presentation.walkin.WalkInViewModel
 import com.barberia.feature.catalog.domain.usecase.RedeemBarberInviteUseCase
 import java.security.SecureRandom
@@ -69,6 +70,7 @@ val bookingPresentationModule = module {
     viewModelOf(::ShopThemeViewModel) // T1
     factoryOf(::GetShopLicenseUseCase) // Bloque 10
     viewModelOf(::ShopLicenseViewModel)
+    viewModelOf(::TodayViewModel)
     single { PendingShareCode() } // Q-R
 
     // Fase 6: agenda e invitaciones

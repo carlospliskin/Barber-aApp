@@ -86,6 +86,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onBook = { navController.navigate(BookingDest) },
                 onOpenAgenda = { navController.navigate(AgendaDest) },
                 onOpenClients = { navController.navigate(ClientsDest) },
+                onAddWalkIn = { navController.navigate(WalkInDest) },
                 onDeleteAccount = { navController.navigate(DeleteAccountDest) }
             )
         }

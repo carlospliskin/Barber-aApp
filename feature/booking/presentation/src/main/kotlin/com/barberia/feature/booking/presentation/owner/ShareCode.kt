@@ -15,6 +15,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,10 +72,37 @@ class ShareCodeViewModel(observeUser: ObserveCurrentUserUseCase, private val ens
 }
 
 @Composable
-fun ShareCodeCard(modifier: Modifier = Modifier, viewModel: ShareCodeViewModel = koinViewModel()) {
+fun ShareCodeCard(modifier: Modifier = Modifier, compact: Boolean = false, viewModel: ShareCodeViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val code = state.code
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(!compact) }
+    // Inicio nuevo: una línea con el código; el QR se abre al tocar.
+    if (!expanded) {
+        androidx.compose.material3.OutlinedCard(
+            onClick = { expanded = true },
+            modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.booking_share_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        code ?: "······",
+                        style = MaterialTheme.typography.titleLarge,
+                        letterSpacing = 5.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Text(stringResource(R.string.booking_share_open), color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        return
+    }
     val qr = remember(code) { code?.let { qrBitmap(ShareCodes.link(it)) } }
     Card(
         modifier = modifier.fillMaxWidth(),

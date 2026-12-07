@@ -191,6 +191,17 @@ fun summarize(appointments: List<Appointment>): DaySummary {
     )
 }
 
+/** Inicio: el resumen del día y la siguiente cita por atender (la que está en curso cuenta hasta que termina). */
+data class TodayOverview(val summary: DaySummary, val next: Appointment?)
+
+fun todayOverview(appointments: List<Appointment>, now: java.time.Instant): TodayOverview = TodayOverview(
+    summary = summarize(appointments),
+    next = appointments
+        .filter { it.status == AppointmentStatus.BOOKED }
+        .filter { now.isBefore(it.startsAt.plusSeconds((it.endMinute - it.startMinute) * 60L)) }
+        .minByOrNull { it.startsAt }
+)
+
 /**
  * F7-2: deshacer "atendida" o "no llegó" marcado por error. Solo el dueño (lo exigen las reglas y la
  * pantalla solo se lo ofrece a él) y dentro de 15 min. La cita vuelve a BOOKED y la ficha se corrige
