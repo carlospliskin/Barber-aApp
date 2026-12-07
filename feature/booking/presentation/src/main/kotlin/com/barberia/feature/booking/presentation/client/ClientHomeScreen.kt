@@ -38,8 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.BarberTextTabs
+import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.presentation.R
@@ -138,6 +140,7 @@ fun ClientHomeScreen(
         return
     }
     var tab by rememberSaveable { mutableStateOf(ClientTab.HOME) }
+    state.confirmCancel?.let { ConfirmCancelDialog(it, onIntent) }
     val labels = listOf(
         stringResource(R.string.client_tab_home),
         stringResource(R.string.client_tab_appointments),
@@ -323,7 +326,7 @@ private fun AppointmentRow(
 private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean, started: Boolean, onIntent: (ClientHomeIntent) -> Unit) {
     when {
         canCancel -> TextButton(
-            onClick = { onIntent(ClientHomeIntent.Cancel(a.id)) },
+            onClick = { onIntent(ClientHomeIntent.AskCancel(a.id)) },
             enabled = !cancelling,
             contentPadding = PaddingValues(0.dp)
         ) {
@@ -349,3 +352,22 @@ private fun AccountActions(onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
 }
 
 private val DATE = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-MX"))
+
+/** R-5: cancelar no se deshace; se confirma con el botón en rojo y "Conservar" no cambia nada. */
+@Composable
+private fun ConfirmCancelDialog(a: Appointment, onIntent: (ClientHomeIntent) -> Unit) {
+    BarberFormDialog(
+        title = stringResource(R.string.client_cancel_title),
+        onDismiss = { onIntent(ClientHomeIntent.DismissCancel) },
+        confirmText = stringResource(R.string.booking_cancel),
+        onConfirm = { onIntent(ClientHomeIntent.Cancel(a.id)) },
+        dismissText = stringResource(R.string.client_cancel_keep),
+        confirmTone = Tone.DANGER
+    ) {
+        Text(
+            stringResource(R.string.booking_appt_line, a.serviceName, a.date.shortLabel(), TimeRange.label(a.startMinute)),
+            style = MaterialTheme.typography.titleSmall
+        )
+        Text(stringResource(R.string.client_cancel_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

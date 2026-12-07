@@ -38,6 +38,8 @@ data class ClientHomeState(
     val joining: Boolean = false,
     val appointments: List<Appointment> = emptyList(),
     val cancellingId: String? = null,
+    /** R-5: cita que el cliente quiere cancelar; se pide confirmar porque no se deshace. */
+    val confirmCancel: Appointment? = null,
     val failure: BookingFailure? = null,
     /** Hora con la que se decide qué se ofrece (se actualiza al llegar las citas). */
     val now: java.time.Instant = java.time.Instant.EPOCH,
@@ -70,6 +72,10 @@ sealed interface ClientHomeIntent : UiIntent {
     /** Q-R: texto del QR escaneado (o del enlace que abrió la app). */
     data class Scanned(val text: String) : ClientHomeIntent
     data object Leave : ClientHomeIntent
+
+    /** R-5: abre la confirmación; [Cancel] es el "sí" del diálogo. */
+    data class AskCancel(val appointmentId: String) : ClientHomeIntent
+    data object DismissCancel : ClientHomeIntent
     data class Cancel(val appointmentId: String) : ClientHomeIntent
     data object DismissFailure : ClientHomeIntent
 
@@ -163,7 +169,15 @@ class ClientHomeViewModel(
                 }
             }
 
+            is ClientHomeIntent.AskCancel -> {
+                val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return
+                if (currentState.canCancel(appt)) setState { copy(confirmCancel = appt) }
+            }
+
+            ClientHomeIntent.DismissCancel -> setState { copy(confirmCancel = null) }
+
             is ClientHomeIntent.Cancel -> {
+                setState { copy(confirmCancel = null) }
                 val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return
                 val shop = currentState.shop ?: return
                 val uid = currentState.uid ?: return

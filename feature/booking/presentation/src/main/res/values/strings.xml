@@ -169,4 +169,7 @@
         <item quantity="other">Tienes %1$d citas más en Mis citas.</item>
     </plurals>
     <string name="client_shop">Tu barbería</string>
+    <string name="client_cancel_title">¿Cancelar tu cita?</string>
+    <string name="client_cancel_body">El horario se libera para otra persona y no se puede deshacer.</string>
+    <string name="client_cancel_keep">Conservar</string>
 </resources>

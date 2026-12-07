@@ -263,7 +263,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 ### Huecos del rediseño (bloque 12)
 - [x] R-0. El inicio era una columna de botones y tarjetas de ajustes mezcladas → "Hoy" (`TodayViewModel`, `todayOverview`) + pestañas de texto; sin íconos.
 - [x] R-1. Inicio del cliente sin íconos: pestañas Inicio · Mis citas · Ajustes; "Tu próxima cita" grande (hora, servicio, barbero, "en N min / h / días" que se refresca cada minuto) y cancelar en rojo solo si todavía se puede. Probado en el emulador con una cita real.
-- [ ] R-5. Cancelar una cita (cliente) no pide confirmación: un toque la cancela y no se deshace (P2).
+- [x] R-5. Cancelar una cita (cliente) pide confirmación: "¿Cancelar tu cita?" con la cita, "Conservar" y "Cancelar cita" en rojo. Solo se abre si todavía se puede cancelar.
 - [ ] R-2. Tableta: dos paneles (agenda a la izquierda, detalle a la derecha) con `WindowSizeClass` (P2).
 - [ ] R-3. Pantalla escondida en debug con todos los componentes en los 6 temas (P3).
 - [ ] R-4. La tarjeta "Siguiente" se probó con tests; falta verla en el emulador con una cita real de hoy (P3).

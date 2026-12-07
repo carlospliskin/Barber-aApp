@@ -13,7 +13,7 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Bloque 10 (licencias, prueba de 15 días, Básico 3 / Pro 5, anual o de por vida) ✅.
 - Uso (10.5): teclado sin tapar modales, rojo solo para borrar/cancelar, primeros pasos del dueño y horarios con reloj ✅.
 - Inicio nuevo del personal (bloque 12, teléfono) ✅: "Hoy" sin íconos y pestañas Hoy · Clientes · Ajustes.
-- Sigue: tableta (R-2), confirmar antes de cancelar (R-5) y el panel del CEO (bloque 11).
+- Sigue: tableta (R-2) y el panel del CEO (bloque 11).
 - CI en verde: tests unitarios, ktlint, reglas de Firestore (172) y tests instrumentados (10).
 
 ## 1. Lo que te toca a ti (Carlos)
@@ -64,7 +64,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
 | N1-d | S | El aviso por WhatsApp no incluye el nombre de la barbería. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
-| R-5 | S | Pedir confirmación antes de que el cliente cancele una cita. |
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
 | UX-5 | S | Reloj y calendario en el idioma del teléfono (no siempre español). |
 | UX-6 | S | Unificar la fecha de "Agendar cliente" y de la reserva con el calendario nuevo. |

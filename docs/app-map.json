@@ -178,7 +178,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 20,
-      "unitTests": 64
+      "unitTests": 66
     }
   ],
   "navigation": {
@@ -637,9 +637,11 @@
         }
       ],
       "intents": [
+        "AskCancel",
         "Cancel",
         "Check",
         "CodeChanged",
+        "DismissCancel",
         "DismissFailure",
         "Join",
         "Leave",

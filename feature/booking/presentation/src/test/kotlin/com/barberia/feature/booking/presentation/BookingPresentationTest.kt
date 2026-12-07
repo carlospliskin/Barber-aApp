@@ -243,6 +243,36 @@ class BookingPresentationTest {
         assertEquals(AppointmentStatus.CANCELLED, bookings.created.single().status)
     }
 
+    @Test fun `R-5 cancelar pide confirmacion y solo cancela al confirmar`() = runTest {
+        store.save("uid-1", "t1")
+        val vm = clientHome()
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(TimeRange.parse("11:30"))) // faltan 3.5 h: se puede cancelar
+        b.onIntent(BookingIntent.Confirm)
+
+        vm.onIntent(ClientHomeIntent.AskCancel("cita-1"))
+        assertEquals("cita-1", vm.state.value.confirmCancel?.id)
+        assertEquals(AppointmentStatus.BOOKED, bookings.created.single().status) // todavía no
+
+        vm.onIntent(ClientHomeIntent.DismissCancel)
+        assertNull(vm.state.value.confirmCancel)
+        assertEquals(AppointmentStatus.BOOKED, bookings.created.single().status)
+
+        vm.onIntent(ClientHomeIntent.AskCancel("cita-1"))
+        vm.onIntent(ClientHomeIntent.Cancel("cita-1"))
+        assertNull(vm.state.value.confirmCancel)
+        assertEquals(AppointmentStatus.CANCELLED, bookings.created.single().status)
+    }
+
+    @Test fun `R-5 no se pide confirmar una cita que ya no se puede cancelar`() {
+        val vm = clientHome()
+        vm.onIntent(ClientHomeIntent.AskCancel("no-existe"))
+        assertNull(vm.state.value.confirmCancel)
+    }
+
     // ── Reservar ──────────────────────────────────────────────────────────────
     @Test fun `solo ofrece servicios y barberos reservables y 14 dias desde hoy en la zona de la barberia`() {
         store.saved["uid-1"] = "t1"
