@@ -39,6 +39,12 @@ Los niveles 1–4 corren con `./gradlew test`. El 5 con `npm test` en `firebase/
 | 8 | Recordatorios locales, Crashlytics, App Check, versión release | ✅ (App Check se activa con el proyecto real) |
 | 8.5 | Huecos de negocio: el personal agenda clientes sin app (N1) y días libres (N2) | ✅ |
 | 9 | Eliminar cuenta (requisito de Google Play) y publicación | 🟡 eliminar cuenta ✅; publicación espera el proyecto real (L1, L2, PLAY-1) |
+| 10 | Licencias y 15 días gratis (modelo de la farmacia) | ⏳ siguiente · [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md) |
+| 11 | Panel del CEO: barberías, activar, suspender, pagos | ⏳ |
+| 12 | Módulo de componentes + rediseño del inicio (teléfono y tableta) | ⏳ |
+| 13 | Catálogo de cortes con imágenes y foto de referencia | ⏳ |
+| 14 | Preparar el crecimiento: Spark → Blaze | ⏳ |
+| 15 | KMP e iOS | ⏳ al último |
 
 ## Modelo de datos (pensado para gastar poco)
 

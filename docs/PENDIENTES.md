@@ -6,6 +6,8 @@ Resumen de lo que falta, al 6 de diciembre de 2026. El detalle de cada punto (c�
 **Prioridad:** P0 bloquea la publicación · P1 antes de publicar · P2 primeras semanas · P3 cuando haya tiempo.
 **Esfuerzo:** S ≤ 2 h · M medio día a 1 día · L varios días.
 
+Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md).
+
 ## Estado general
 - Fases 0 a 8.5 terminadas. Fase 9: eliminar cuenta ✅; la publicación espera los puntos de abajo.
 - CI en verde: tests unitarios, ktlint, reglas de Firestore (157) y tests instrumentados (10).
