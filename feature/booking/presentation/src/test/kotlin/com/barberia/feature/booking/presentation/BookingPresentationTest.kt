@@ -229,6 +229,24 @@ class BookingPresentationTest {
         assertNull(store.saved["uid-1"])
     }
 
+    @Test fun `LIC-2 si la barberia no recibe reservas se avisa desde el inicio`() = runTest {
+        val vencida = com.barberia.feature.license.domain.ShopLicense(
+            com.barberia.feature.license.domain.LicenseStatus.TRIAL,
+            com.barberia.feature.license.domain.LicensePlan.TRIAL,
+            Instant.parse("2026-11-01T00:00:00Z")
+        )
+        bookings.barbershops["t1"] = gold.copy(license = vencida)
+        store.save("uid-1", "t1")
+        assertFalse(booking().state.value.takesBookings)
+    }
+
+    @Test fun `LIC-2 con licencia vigente no hay aviso`() = runTest {
+        val vigente = com.barberia.feature.license.domain.LicensePolicy.newTrial(Instant.parse("2026-11-10T00:00:00Z"))
+        bookings.barbershops["t1"] = gold.copy(license = vigente)
+        store.save("uid-1", "t1")
+        assertTrue(booking().state.value.takesBookings)
+    }
+
     @Test fun `R-14 el cliente elige estilo y se guarda en la cita`() = runTest {
         catalog.stored.value = Catalog(listOf(corte.copy(styles = listOf("Mid fade", "Low fade")), barba), listOf(luis), 2)
         store.save("uid-1", "t1")

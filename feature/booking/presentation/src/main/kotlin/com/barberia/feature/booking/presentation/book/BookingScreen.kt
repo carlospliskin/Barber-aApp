@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberHaircutTile
 import com.barberia.core.designsystem.component.BarberOptionCard
@@ -142,6 +143,12 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
         if (state.shop != null && (state.services.isEmpty() || state.barbers.isEmpty())) {
             Text(stringResource(R.string.booking_no_catalog), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
+        }
+        if (state.shop != null && !state.takesBookings) {
+            // LIC-2: avisar antes de que elija servicio y horario, no hasta confirmar.
+            BarberNoticeCard(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.booking_error_not_taking), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
+            }
         }
         StepHeader(1, stringResource(R.string.booking_ask_service), done = state.selectedServiceId != null)
         state.services.forEach { s ->

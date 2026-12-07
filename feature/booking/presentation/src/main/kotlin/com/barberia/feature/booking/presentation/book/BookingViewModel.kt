@@ -17,6 +17,7 @@ import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
+import com.barberia.feature.license.domain.LicensePolicy
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -44,6 +45,8 @@ data class BookingState(
     val slotsLoading: Boolean = false,
     val selectedSlot: Int? = null,
     val isBooking: Boolean = false,
+    /** LIC-2: false si la licencia venció o está suspendida; se avisa antes de elegir horario. */
+    val takesBookings: Boolean = true,
     val failure: BookingFailure? = null
 ) : UiState {
     val selectedService: Service? get() = services.find { it.id == selectedServiceId }
@@ -95,7 +98,8 @@ class BookingViewModel(
                 .flatMapLatest { shop ->
                     if (shop == null) return@flatMapLatest emptyFlow()
                     val today = LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate()
-                    setState { copy(shop = shop, dates = (0 until DAYS_SHOWN).map { today.plusDays(it.toLong()) }) }
+                    val takes = shop.license?.let { LicensePolicy.state(it, clock.instant()).allowsBooking } ?: false
+                    setState { copy(shop = shop, takesBookings = takes, dates = (0 until DAYS_SHOWN).map { today.plusDays(it.toLong()) }) }
                     observeCatalog(shop.id).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                 }
                 .collect { c -> setState { copy(services = c.bookableServices, barbers = c.bookableBarbers) } }
