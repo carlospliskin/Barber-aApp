@@ -30,7 +30,14 @@ Frase para retomar con la IA:
 
 - **Hecho:** MVP completo; licencias y prueba de 15 días; panel del CEO; inicio nuevo del personal y del cliente; rediseño de reservar; Ajustes en lista; barra flotante; estilos con dibujo (161 cortes, hasta 60 por servicio); versión en el login.
 - **CI:** tests JVM, ktlint, reglas de Firestore e instrumentados, todo en verde.
+- **Último avance (7 dic):** aviso de "no recibe reservas" antes de elegir horario (LIC-2), dibujo del corte en la próxima cita y la agenda (R-17-c), mensaje correcto al cancelar del personal (U14) y nombre de la barbería en el WhatsApp (N1-d).
 - **Lo que frena publicar:** el proyecto real de Firebase y la llave de firma. Los dos te tocan a ti.
+
+### Siguiente sesión: por dónde empezar
+1. **Verificar en el emulador** lo del 7 dic que solo se probó con tests: el aviso de LIC-2 (con una barbería suspendida desde el panel), el dibujo en la próxima cita y en la agenda, y el WhatsApp con el nombre.
+2. **Si Carlos ya hizo L1/L2:** VEN-2 (índices) y N6-a (Google real).
+3. **Si no:** R-12 (pide permiso para descargar la librería `installreferrer`) o Q2 (Maestro: pide permiso para instalarlo).
+4. **Si Carlos ya decidió:** REM-1 (días del recordatorio) o REF-1 (recomendaciones).
 
 ---
 
