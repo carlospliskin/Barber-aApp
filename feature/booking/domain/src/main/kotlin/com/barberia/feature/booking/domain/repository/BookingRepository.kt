@@ -42,6 +42,12 @@ interface BookingRepository {
     /** N5: guarda la zona horaria de la barbería. */
     suspend fun updateZone(tenantId: String, zone: java.time.ZoneId): BookingResult<Unit>
 
+    /** T1: el dueño cambia los colores de su barbería. */
+    suspend fun updateTheme(tenantId: String, theme: com.barberia.feature.booking.domain.model.ShopTheme): BookingResult<Unit>
+
+    /** T1: tema de la barbería; una lectura y después los cambios que se hagan desde este teléfono. */
+    fun observeTheme(tenantId: String): Flow<com.barberia.feature.booking.domain.model.ShopTheme>
+
     /** R7: reserva [code] para la barbería. `false` si ya lo tiene otra. */
     suspend fun claimShareCode(tenantId: String, code: String): BookingResult<Boolean>
 

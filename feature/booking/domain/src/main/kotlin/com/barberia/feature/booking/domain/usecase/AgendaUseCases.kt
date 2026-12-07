@@ -7,12 +7,14 @@ import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
+import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 class GetBarbershopUseCase(private val bookings: BookingRepository) {
@@ -47,6 +49,23 @@ class ChangeShopZoneUseCase(private val bookings: BookingRepository, private val
             }
         }
     }
+}
+
+/** T1: el dueño elige el tema de su barbería; si es el mismo no se escribe nada. */
+class ChangeShopThemeUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, theme: ShopTheme): BookingResult<Unit> {
+        val current = when (val r = bookings.barbershop(tenantId)) {
+            is AppResult.Success -> r.value?.theme ?: return AppResult.Failure(BookingFailure.NotYours)
+            is AppResult.Failure -> return r
+        }
+        return if (current == theme) AppResult.Success(Unit) else bookings.updateTheme(tenantId, theme)
+    }
+}
+
+/** T1: colores con los que se pinta la app (los de la barbería del usuario o los de por defecto). */
+class ObserveShopThemeUseCase(private val bookings: BookingRepository) {
+    operator fun invoke(tenantId: String?): Flow<ShopTheme> =
+        if (tenantId == null) flowOf(ShopTheme.DEFAULT) else bookings.observeTheme(tenantId)
 }
 
 class ObserveAgendaUseCase(private val bookings: BookingRepository) {

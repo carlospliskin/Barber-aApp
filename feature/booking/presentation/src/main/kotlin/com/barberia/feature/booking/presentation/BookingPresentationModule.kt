@@ -7,6 +7,7 @@ import com.barberia.feature.booking.domain.usecase.BookWalkInUseCase
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.booking.domain.usecase.CancelReminderUseCase
+import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopZoneUseCase
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
@@ -21,16 +22,19 @@ import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
 import com.barberia.feature.booking.presentation.agenda.AgendaViewModel
 import com.barberia.feature.booking.presentation.book.BookingViewModel
 import com.barberia.feature.booking.presentation.client.ClientHomeViewModel
+import com.barberia.feature.booking.presentation.client.PendingShareCode
 import com.barberia.feature.booking.presentation.clients.ClientsViewModel
 import com.barberia.feature.booking.presentation.invite.RedeemInviteViewModel
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
 import com.barberia.feature.booking.presentation.owner.ShareCodeViewModel
+import com.barberia.feature.booking.presentation.owner.ShopThemeViewModel
 import com.barberia.feature.booking.presentation.owner.ShopZoneViewModel
 import com.barberia.feature.booking.presentation.walkin.WalkInViewModel
 import com.barberia.feature.catalog.domain.usecase.RedeemBarberInviteUseCase
@@ -57,7 +61,11 @@ val bookingPresentationModule = module {
     viewModelOf(::BookingViewModel)
     viewModelOf(::ShareCodeViewModel)
     factoryOf(::ChangeShopZoneUseCase) // N5
+    factoryOf(::ChangeShopThemeUseCase) // T1
+    factoryOf(::ObserveShopThemeUseCase)
     viewModelOf(::ShopZoneViewModel)
+    viewModelOf(::ShopThemeViewModel) // T1
+    single { PendingShareCode() } // Q-R
 
     // Fase 6: agenda e invitaciones
     factoryOf(::GetBarbershopUseCase)

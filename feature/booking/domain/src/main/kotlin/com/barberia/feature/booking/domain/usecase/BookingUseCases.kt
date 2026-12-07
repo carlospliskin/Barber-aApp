@@ -294,4 +294,24 @@ object ShareCodes {
     const val LENGTH = ShortCodes.LENGTH
     fun generate(random: Random = Random()): String = ShortCodes.generate(random)
     fun normalize(raw: String): String? = ShortCodes.normalize(raw)
+
+    /** Páginas públicas (GitHub Pages, carpeta `web/`). Si cambia el dominio, cambia aquí. */
+    const val WEB_BASE = "https://carlospliskin.github.io/Barber-aApp"
+
+    /** Enlace que abre `unirse.html`, que muestra el código y abre la app con `barberia://unirse?c=`. */
+    private const val DEEP_LINK = "barberia://unirse"
+
+    /** Q-R: lo que lleva el QR. Con la cámara del teléfono abre la página; con el escáner de la app, el código. */
+    fun link(code: String): String = "$WEB_BASE/unirse.html?c=$code"
+
+    /** Q-R: código de lo escaneado: el enlace del QR, el de la página o el código suelto. Otra cosa → null. */
+    fun fromScan(text: String): String? {
+        val t = text.trim()
+        val prefix = listOf("$WEB_BASE/unirse.html?c=", "$DEEP_LINK?c=").firstOrNull { t.startsWith(it, ignoreCase = true) }
+        return when {
+            prefix != null -> normalize(t.substring(prefix.length).substringBefore('&'))
+            "://" in t || ":" in t -> null
+            else -> normalize(t)
+        }
+    }
 }

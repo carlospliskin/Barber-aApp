@@ -16,8 +16,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,7 +36,11 @@ import com.barberia.feature.booking.presentation.invite.RedeemInviteCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
 import com.barberia.feature.catalog.domain.model.TimeRange
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 @Composable
 fun ClientHomeRoute(
@@ -42,7 +51,26 @@ fun ClientHomeRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     AskNotificationPermissionOnce()
-    ClientHomeScreen(state, viewModel::onIntent, onBook, onSignOut, onDeleteAccount)
+    // Q-R: código que llegó por el enlace de unirse.html; se usa en cuanto hay sesión y todavía no hay barbería.
+    val pending: PendingShareCode = koinInject()
+    val pendingCode by pending.code.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingCode, state.uid, state.loading) {
+        if (pendingCode != null && state.uid != null && !state.loading) {
+            val code = pending.consume() ?: return@LaunchedEffect
+            if (state.shop == null) viewModel.onIntent(ClientHomeIntent.Scanned(code))
+        }
+    }
+    val context = LocalContext.current
+    var scanUnavailable by remember { mutableStateOf(false) }
+    val scan = {
+        scanUnavailable = false
+        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        GmsBarcodeScanning.getClient(context, options).startScan()
+            .addOnSuccessListener { b -> b.rawValue?.let { viewModel.onIntent(ClientHomeIntent.Scanned(it)) } }
+            .addOnFailureListener { scanUnavailable = true }
+        Unit
+    }
+    ClientHomeScreen(state, viewModel::onIntent, onBook, onSignOut, onDeleteAccount, onScan = scan, scanUnavailable = scanUnavailable)
 }
 
 @Composable
@@ -51,7 +79,9 @@ fun ClientHomeScreen(
     onIntent: (ClientHomeIntent) -> Unit,
     onBook: () -> Unit,
     onSignOut: () -> Unit,
-    onDeleteAccount: () -> Unit = {}
+    onDeleteAccount: () -> Unit = {},
+    onScan: () -> Unit = {},
+    scanUnavailable: Boolean = false
 ) {
     Column(
         Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -68,6 +98,9 @@ fun ClientHomeScreen(
                 error = state.failure?.let { stringResource(it.messageRes()) }
             )
             BarberButton(stringResource(R.string.booking_join), { onIntent(ClientHomeIntent.Join) }, isLoading = state.joining)
+            // Q-R: escáner de Google Play services (no pide permiso de cámara).
+            TextButton(onClick = onScan, enabled = !state.joining) { Text(stringResource(R.string.booking_scan_qr)) }
+            if (scanUnavailable) Text(stringResource(R.string.booking_scan_unavailable), color = MaterialTheme.colorScheme.error)
         } else {
             Text(shop.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
             val loyalty: LoyaltyViewModel = koinViewModel()

@@ -1,6 +1,9 @@
 package com.barberia.app.di
 
 import com.barberia.app.home.HomeViewModel
+import com.barberia.app.theme.AppThemeViewModel
+import com.barberia.app.theme.PrefsThemeCache
+import com.barberia.app.theme.ThemeCache
 import com.barberia.feature.auth.data.di.ApplicationScope
 import com.barberia.feature.auth.domain.repository.UserDataEraser
 import com.barberia.feature.auth.domain.usecase.CheckEmailVerifiedUseCase
@@ -23,6 +26,7 @@ import com.barberia.feature.catalog.domain.usecase.ShopCalendar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -31,6 +35,8 @@ import org.koin.dsl.module
 val appModule = module {
     single<CoroutineScope>(ApplicationScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     viewModelOf(::HomeViewModel)
+    single<ThemeCache> { PrefsThemeCache(androidContext()) } // T1
+    viewModelOf(::AppThemeViewModel)
     factory<ShopCalendar> { barbershopCalendar(get(), get()) } // N2-c
     factory<TimeOffAppointments> { BookingTimeOffAppointments(get(), get()) } // N2-b
 }

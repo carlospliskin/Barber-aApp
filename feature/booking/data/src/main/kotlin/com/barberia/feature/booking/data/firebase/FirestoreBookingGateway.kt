@@ -203,6 +203,11 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             .get().await().isEmpty
     }
 
+    override suspend fun updateTheme(tenantId: String, theme: String) = firebaseCall {
+        tenantRef(tenantId).update("theme", theme).await()
+        Unit
+    }
+
     override suspend fun updateTimezone(tenantId: String, timezone: String) = firebaseCall {
         tenantRef(tenantId).update("timezone", timezone).await()
         Unit

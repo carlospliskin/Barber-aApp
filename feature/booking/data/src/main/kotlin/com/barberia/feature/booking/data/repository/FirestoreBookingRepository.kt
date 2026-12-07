@@ -13,18 +13,27 @@ import com.barberia.feature.booking.domain.model.BookingException
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.model.dayId
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 private val DEFAULT_ZONE: ZoneId = ZoneId.of("America/Mexico_City")
 
 internal class FirestoreBookingRepository(private val gateway: BookingGateway) : BookingRepository {
+
+    /** T1: tema por barbería ya leído (o recién cambiado) en esta sesión: cambiarlo se ve al momento y sin otra lectura. */
+    private val themes = MutableStateFlow<Map<String, ShopTheme>>(emptyMap())
 
     override suspend fun dayBookings(tenantId: String, barberId: String, date: LocalDate) = attempt {
         AppointmentMapper.bookedMinutes(gateway.getDay(tenantId, dayId(barberId, date)))
@@ -128,10 +137,22 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
                 id = tenantId,
                 name = t["name"] as? String ?: "",
                 zone = (t["timezone"] as? String)?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: DEFAULT_ZONE,
-                shareCode = t["shareCode"] as? String
-            )
+                shareCode = t["shareCode"] as? String,
+                theme = ShopTheme.fromKey(t["theme"] as? String)
+            ).also { shop -> themes.update { it + (tenantId to shop.theme) } }
         }
     }
+
+    override suspend fun updateTheme(tenantId: String, theme: ShopTheme) = attempt {
+        gateway.updateTheme(tenantId, theme.name)
+        themes.update { it + (tenantId to theme) }
+    }
+
+    override fun observeTheme(tenantId: String): Flow<ShopTheme> = flow {
+        // Sin conexión o sin documento: el tema por defecto (no se guarda, se reintenta la próxima vez).
+        if (tenantId !in themes.value) barbershop(tenantId)
+        emitAll(themes.map { it[tenantId] ?: ShopTheme.DEFAULT })
+    }.distinctUntilChanged()
 
     override suspend fun hasUpcoming(tenantId: String, from: java.time.LocalDate) = attempt {
         gateway.hasBookedFrom(tenantId, from.toString())

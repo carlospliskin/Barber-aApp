@@ -110,6 +110,16 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] N5. El dueño elige la zona horaria (no con citas por venir).
 - [ ] U14. Rechazo al cancelar del personal dice "faltan menos de 2 horas" (P3).
 
+### Marca, temas y QR (diciembre 2026)
+- [x] T1. Tipografía "Atrevido" (Syne + Manrope, dentro de la app) y 6 temas; el dueño elige y lo ven su equipo y sus clientes (`tenants/{id}.theme`, lista blanca en reglas).
+- [x] T1-a. El rojo de error del tema oscuro no llegaba a 4.5:1 sobre negro → `ErrorOnDark`; `PaletteTest` revisa todos los temas.
+- [ ] T1-b. Personal que reserva como cliente en otra barbería ve los colores de la suya (P3).
+- [x] Q-R. QR del código: el dueño lo ve y lo comparte; el cliente lo escanea (Google Code Scanner) o abre `unirse.html` → `barberia://unirse`.
+- [ ] Q-R-a. Publicar `web/unirse.html` (con PLAY-1) y probar el escáner en un teléfono real.
+- [x] Q7. Tests de reglas con fechas fijas que ya pasaron → fechas relativas.
+- [x] U15. El inicio del dueño no se desplazaba (botones fuera de la pantalla).
+- [ ] N6. Registro e inicio con Google (Credential Manager), según los lineamientos de Google (P1, siguiente).
+
 ### Operación
 - [x] C1. Marcar no-show suma al contador y penaliza al llegar al límite. → al 3er no-show, 14 días (P1).
 - [x] C2. Los puntos de lealtad se dan una sola vez por cita completada (idempotente). → la regla solo suma 1 cuando la cita pasa de BOOKED a COMPLETED (P3).
@@ -268,5 +278,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | JUnit | 4.13.2 | 4.13.2 | n |
 | kotlinter (ktlint 1.8) | 5.7.0 | 5.7.0 | n |
 | configure-pages · upload-pages-artifact · deploy-pages | v6 · v5 · v5 | iguales | n |
+| ZXing core (generar QR) | 3.5.4 | 3.5.4 | n |
+| Google Code Scanner | 16.1.0 | 16.1.0 | n |
 
 Cómo revisarlas: `maven-metadata.xml` de Google Maven y Maven Central, ignorando alpha/beta/rc.

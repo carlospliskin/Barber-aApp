@@ -27,7 +27,8 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
 | Q2 | P1 | M | Guardar las pruebas de punta a punta en el repo (Maestro o Compose UI Test) y correrlas en el CI. Hoy se hacen a mano con adb. |
-| L3 | P1 | S | Fuentes de la marca: Playfair Display y DM Sans en `core:designsystem` (el ícono ya está). |
+| N6 | P1 | M | Registro e inicio de sesión con Google (además del correo), según los lineamientos de Google. Para probarlo de verdad hace falta L1. |
+| Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
 
 ## 3. Primeras semanas después de publicar (P2)
 
@@ -54,7 +55,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
 | N1-d | S | El aviso por WhatsApp no incluye el nombre de la barbería. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
-| N6 | M | Iniciar sesión con Google. |
+| T1-b | S | Personal que reserva como cliente en otra barbería ve los colores de la suya. |
 | U14 | S | Al personal, un rechazo al cancelar le dice "faltan menos de 2 horas" (ese límite es solo del cliente). |
 | W3 | S | Avisar si se crea una segunda invitación para un barbero que ya tiene cuenta. |
 | AR4 | M | `core:session` para que las pantallas no dependan de `auth:domain`. |

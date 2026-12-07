@@ -76,8 +76,28 @@ object ShopZones {
     ).map(ZoneId::of)
 }
 
+/**
+ * T1: colores que el dueño elige para su barbería. Los ve todo su equipo y sus clientes.
+ * La lista es la misma que `validTheme` en las reglas de Firestore.
+ */
+enum class ShopTheme {
+    OBSIDIAN,
+    POLE_CLASSIC,
+    POLE_NIGHT,
+    WHISKY,
+    BRITISH_GREEN,
+    WINE;
+
+    companion object {
+        val DEFAULT = OBSIDIAN
+
+        /** Una clave desconocida (versión nueva de la app o dato roto) no rompe: se usa el tema por defecto. */
+        fun fromKey(key: String?): ShopTheme = entries.firstOrNull { it.name == key } ?: DEFAULT
+    }
+}
+
 /** Datos públicos de la barbería que necesita el cliente (R6). */
-data class Barbershop(val id: String, val name: String, val zone: ZoneId, val shareCode: String?)
+data class Barbershop(val id: String, val name: String, val zone: ZoneId, val shareCode: String?, val theme: ShopTheme = ShopTheme.DEFAULT)
 
 data class BookingRequest(
     val tenantId: String,
@@ -113,6 +133,9 @@ sealed interface BookingFailure {
     data object NotYours : BookingFailure
     data object AlreadyClosed : BookingFailure
     data object InvalidCode : BookingFailure
+
+    /** Q-R: se escaneó un QR que no es el de una barbería. */
+    data object NotShareQr : BookingFailure
     data object HasActiveAppointments : BookingFailure
 
     /** A7-d: Spark llegó a su límite del día (p. ej. 20 000 borrados). Mañana se reintenta y sigue donde quedó. */

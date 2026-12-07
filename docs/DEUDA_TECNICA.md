@@ -70,7 +70,10 @@ Encontrados revisando el código ya implementado.
 | N3 | ✅ | M | **Recordatorios de cita** (fase 8). | Notificaciones locales con WorkManager. Push del servidor requiere Blaze (no). |
 | N4 | P2 | M | **Reagendar.** Hoy es cancelar y volver a reservar, y pierde la regla de 2 h. | Caso de uso que haga las dos cosas en una transacción. |
 | N5 | ✅ | S | **Zona horaria fija.** | Tarjeta "Zona horaria" en el inicio del dueño (18 zonas; la regla valida la misma lista y un test las compara). No se cambia con citas por venir: su hora quedaría corrida (1 lectura, índice `status + date`). |
-| N6 | P3 | M | Iniciar sesión con Google. | Credential Manager + Firebase Auth (gratis). |
+| N6 | **P1** | M | **Registrarse e iniciar sesión con Google** (además del correo), según los lineamientos de Google. | Credential Manager + Firebase Auth (gratis en Spark). Probarlo de verdad requiere L1 (ID de cliente web y SHA-1). |
+| T1 | ✅ | M | **Un solo tema y la fuente del sistema** (no era la tipografía pedida). | Tipografía "Atrevido": Syne (títulos) + Manrope (texto), OFL, dentro de la app. 6 temas (Obsidiana y oro por defecto, Poste clásico claro, Poste nocturno, Whisky y cuero, Verde inglés, Vino y carbón). El dueño elige en "Ajustes de la barbería"; se guarda en `tenants/{id}.theme` (regla con lista blanca + test que la compara con `ShopTheme`) y lo ven su equipo y sus clientes. Sin lecturas extra: viene con el documento de la barbería. `PaletteTest` exige contraste WCAG AA en todos. |
+| T1-b | P3 | S | Quien es personal de una barbería y reserva como cliente en **otra** ve los colores de la suya. | Elegir el tema según el modo (dueño/barbero/cliente) en `AppThemeViewModel`. |
+| Q-R | ✅ · parcial | M | **Compartir la barbería con un QR.** | El dueño ve el QR en su tarjeta y lo comparte como imagen (ZXing, en el teléfono). El cliente toca "Escanear QR" (Google Code Scanner, sin permiso de cámara) o abre el enlace: `unirse.html?c=` → `barberia://unirse?c=` → se une solo. **Falta:** publicar `web/unirse.html` (PLAY-1) y probar el escáner con un teléfono real. |
 | — | Fuera | — | Pagos en la app (MercadoPago) y push del servidor. | Requieren Cloud Functions → plan Blaze. Se retoman si se cambia de plan. |
 
 ## 4. Calidad y pruebas
@@ -80,6 +83,8 @@ Encontrados revisando el código ya implementado.
 | Q1 | ✅ | M | **0 tests instrumentados.** | Ver «Resueltos». |
 | Q1-b | ✅ | M | Los tests instrumentados **no corrían en el CI**. | Job `instrumented`: `android-emulator-runner` (API 34) + `firebase emulators:exec` que llama a `scripts/android-tests.sh`. |
 | Q2 | P1 | M | **Las pruebas de punta a punta no están en el repo.** Se hicieron con un script local de adb. | Versionarlas con Maestro (YAML legible) o Compose UI Test; correrlas en CI con un emulador. |
+| Q7 | ✅ | S | **Tests de reglas con fechas fijas** (20 nov y 1 dic de 2026): al pasar esas fechas 5 tests fallaban y el CI se habría puesto en rojo. | Ahora la cita es "dentro de 20 días". |
+| U15 | ✅ | S | **El inicio del dueño no se desplazaba:** con las tarjetas nuevas los botones quedaban fuera de la pantalla. | Se desplaza; arriba lo diario (código, Agenda, Catálogo, Clientes) y abajo "Ajustes de la barbería". |
 | Q3 | ✅ · parcial | S | **ktlint** corre en el CI (kotlinter 5.7.0, reglas en `.editorconfig`). **detekt** espera versión estable para Kotlin 2.4 (hoy solo 2.0.0-alpha). | Retomar detekt cuando salga 2.0 estable. |
 | Q4 | P2 | M | Sin tests de UI (Compose) ni capturas de referencia. | Compose UI Test para formularios críticos (login, reserva). |
 | Q5 | P2 | M | Accesibilidad revisada solo en puntos sueltos (botón flotante, etiquetas de estado). | Revisión completa: contraste, tamaños táctiles, TalkBack en cada pantalla. |
@@ -101,7 +106,7 @@ Encontrados revisando el código ya implementado.
 |---|---|---|---|---|
 | L1 | **P0** | S | **Proyecto real de Firebase** (Spark), `firebase.properties` y publicar reglas e índices. | Pasos en [FIREBASE.md](FIREBASE.md). Lo hace el dueño de la cuenta de Google. |
 | L2 | **P0 · parcial** | S | **Firma de release.** El build ya firma con `keystore.properties` (probado con una llave de prueba). Falta que el dueño cree su llave de subida. | Pasos en [RELEASE.md](RELEASE.md). |
-| L3 | P1 · parcial | S | **Ícono de la app ✅ y fuentes:** no hay `mipmap`, se ve el ícono por defecto. Faltan Playfair Display y DM Sans. | Ícono adaptativo y fuentes en `core:designsystem`. |
+| L3 | ✅ | S | **Ícono de la app y fuentes.** | Ícono adaptativo ✅; fuentes Syne + Manrope en `core:designsystem` (ver T1; reemplazan a Playfair/DM Sans por decisión del dueño). |
 | L4 | ✅ | S | **Crashlytics y Analytics** (fase 8). | Gratis en Spark. Sin datos personales en los eventos. |
 
 ---

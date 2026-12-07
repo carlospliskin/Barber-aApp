@@ -14,6 +14,8 @@ before(async () => {
 after(() => env.cleanup());
 beforeEach(() => env.clearFirestore());
 
+// Día de la cita: siempre en el futuro (antes era una fecha fija que con el tiempo quedó en el pasado).
+const FUTURE = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
 const db = (uid) => env.authenticatedContext(uid, { email: `${uid}@mail.com`, email_verified: true }).firestore();
 const ago = (min) => Timestamp.fromMillis(Date.now() - min * 60_000);
 const inDays = (d) => Timestamp.fromMillis(Date.now() + d * 86_400_000);
@@ -148,10 +150,10 @@ describe("P2 penalizado no reserva", () => {
     if (withClient) b.set(doc(d, `tenants/ana/clients/${uid}`), { ...withClient, lastAppointmentId: "n1" });
     b.set(doc(d, "tenants/ana/appointments/n1"), {
       clientUid: uid, clientName: "Cli", barberId: "b1", barberName: "L", serviceId: "s1", serviceName: "Corte", priceCents: 15000,
-      date: "2026-12-01", startMinute: 600, endMinute: 605, startsAt: Timestamp.fromDate(new Date("2026-12-01T16:00:00Z")),
-      status: "BOOKED", slotKeys: ["600"], dayId: "b1_2026-12-01", createdAt: serverTimestamp(),
+      date: FUTURE, startMinute: 600, endMinute: 605, startsAt: Timestamp.fromDate(new Date(`${FUTURE}T16:00:00Z`)),
+      status: "BOOKED", slotKeys: ["600"], dayId: `b1_${FUTURE}`, createdAt: serverTimestamp(),
     });
-    b.set(doc(d, "tenants/ana/days/b1_2026-12-01"), { booked: { 600: "n1" }, lastOp: "n1", updatedAt: serverTimestamp() });
+    b.set(doc(d, `tenants/ana/days/b1_${FUTURE}`), { booked: { 600: "n1" }, lastOp: "n1", updatedAt: serverTimestamp() });
     return b.commit();
   }
 
@@ -187,15 +189,15 @@ describe("F7-3 al penalizar se cancelan sus citas futuras", () => {
   async function futureWithOtherBarber() {
     await seed("tenants/ana/appointments/f1", {
       clientUid: "cli", clientName: "Cli", barberId: "b2", barberName: "P", serviceId: "s1", serviceName: "Corte", priceCents: 15000,
-      date: "2026-12-01", startMinute: 600, endMinute: 605, startsAt: inDays(5), status: "BOOKED", slotKeys: ["600"], dayId: "b2_2026-12-01", createdAt: new Date(),
+      date: FUTURE, startMinute: 600, endMinute: 605, startsAt: inDays(5), status: "BOOKED", slotKeys: ["600"], dayId: `b2_${FUTURE}`, createdAt: new Date(),
     });
-    await seed("tenants/ana/days/b2_2026-12-01", { booked: { 600: "f1" }, lastOp: "f1", updatedAt: new Date() });
+    await seed(`tenants/ana/days/b2_${FUTURE}`, { booked: { 600: "f1" }, lastOp: "f1", updatedAt: new Date() });
   }
   function cancelAs(uid) {
     const d = db(uid);
     const b = writeBatch(d);
     b.update(doc(d, "tenants/ana/appointments/f1"), { status: "CANCELLED", updatedAt: serverTimestamp() });
-    b.update(doc(d, "tenants/ana/days/b2_2026-12-01"), { "booked.600": deleteField(), lastOp: "f1", updatedAt: serverTimestamp() });
+    b.update(doc(d, `tenants/ana/days/b2_${FUTURE}`), { "booked.600": deleteField(), lastOp: "f1", updatedAt: serverTimestamp() });
     return b.commit();
   }
   const activeOf = (uid) => getDocs(query(collection(db(uid), "tenants/ana/appointments"), where("clientUid", "==", "cli"), where("status", "==", "BOOKED")));

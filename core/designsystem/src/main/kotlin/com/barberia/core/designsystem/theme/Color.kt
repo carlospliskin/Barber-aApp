@@ -23,5 +23,8 @@ object BarberColors {
     val Confirmed = Color(0xFF3A9B6F)
     val Pending = Gold
     val Error = Color(0xFFC44B3A)
+
+    /** Error legible sobre fondos oscuros (4.5:1); `Error` queda para chips y marcas, no para texto. */
+    val ErrorOnDark = Color(0xFFE5675A)
     val NoShow = Color(0xFF7B4FB5)
 }

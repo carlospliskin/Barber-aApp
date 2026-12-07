@@ -15,15 +15,17 @@ before(async () => {
 after(() => env.cleanup());
 beforeEach(() => env.clearFirestore());
 
+// Día de la cita: siempre en el futuro (antes era una fecha fija que con el tiempo quedó en el pasado).
+const FUTURE = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
 const db = (uid) => env.authenticatedContext(uid, { email: `${uid}@mail.com`, email_verified: true }).firestore();
-const DAY = "b1_2026-11-20";
+const DAY = `b1_${FUTURE}`;
 const inDays = (d) => Timestamp.fromMillis(Date.now() + d * 86_400_000);
-// Fecha de cita fija y su inicio real: 2026-11-20 10:00 CDMX = 16:00 UTC (los tests corren antes de esa fecha).
-const STARTS = Timestamp.fromDate(new Date("2026-11-20T16:00:00Z"));
+// Inicio real de la cita: 10:00 CDMX = 16:00 UTC.
+const STARTS = Timestamp.fromDate(new Date(`${FUTURE}T16:00:00Z`));
 
 const appt = (uid, keys, extra = {}) => ({
   clientUid: uid, clientName: "Ana", barberId: "b1", barberName: "Luis", serviceId: "s1", serviceName: "Corte",
-  priceCents: 15000, date: "2026-11-20", startMinute: Number(keys[0]), endMinute: Number(keys.at(-1)) + 5,
+  priceCents: 15000, date: FUTURE, startMinute: Number(keys[0]), endMinute: Number(keys.at(-1)) + 5,
   startsAt: STARTS, status: "BOOKED", slotKeys: keys, dayId: DAY, createdAt: serverTimestamp(), ...extra,
 });
 

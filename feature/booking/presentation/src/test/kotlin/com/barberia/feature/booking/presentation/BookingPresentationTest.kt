@@ -157,6 +157,29 @@ class BookingPresentationTest {
         assertTrue(state.hasStarted(appt.copy(startsAt = start(-1))))
     }
 
+    @Test fun `Q-R al escanear el QR de la barberia se une sola`() {
+        val vm = clientHome()
+        vm.onIntent(ClientHomeIntent.Scanned(com.barberia.feature.booking.domain.usecase.ShareCodes.link("ABC234")))
+        assertEquals("Barber Gold", vm.state.value.shop?.name)
+        assertEquals("t1", store.saved["uid-1"])
+    }
+
+    @Test fun `Q-R un QR que no es de una barberia avisa y no se une`() {
+        val vm = clientHome()
+        vm.onIntent(ClientHomeIntent.Scanned("https://example.com"))
+        assertEquals(BookingFailure.NotShareQr, vm.state.value.failure)
+        assertNull(vm.state.value.shop)
+    }
+
+    @Test fun `Q-R el codigo pendiente (enlace que abrio la app) se usa una sola vez`() {
+        val pending = com.barberia.feature.booking.presentation.client.PendingShareCode()
+        pending.offer("barberia://unirse?c=abc234")
+        assertEquals("ABC234", pending.consume())
+        assertNull(pending.consume())
+        pending.offer("https://example.com")
+        assertNull(pending.consume())
+    }
+
     @Test fun `codigo invalido se muestra sin salir`() {
         val vm = clientHome()
         vm.onIntent(ClientHomeIntent.CodeChanged("ZZZ999"))

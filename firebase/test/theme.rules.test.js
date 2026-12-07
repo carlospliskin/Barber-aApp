@@ -1,0 +1,59 @@
+// T1: el dueño elige el tema de su barbería, solo de la lista (igual que ShopTheme).
+import { readFileSync } from "node:fs";
+import { after, before, beforeEach, describe, test } from "node:test";
+import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+
+let env;
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-rules",
+    firestore: { rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8085 },
+  });
+});
+after(() => env.cleanup());
+beforeEach(() => env.clearFirestore());
+
+const db = (uid) => env.authenticatedContext(uid, { email: `${uid}@mail.com`, email_verified: true }).firestore();
+const seed = (path, data) => env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), path), data));
+const profile = (extra = {}) => ({ displayName: "X", email: "x@mail.com", phone: null, staffTenantId: null, staffRole: null, createdAt: new Date(), ...extra });
+
+async function world() {
+  await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+  await seed("users/luis", profile({ staffTenantId: "ana", staffRole: "BARBER", staffBarberId: "b1", staffInviteCode: "INV234" }));
+  await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date() });
+}
+
+describe("T1 tema de la barbería", () => {
+  test("el dueño elige un tema de la lista", async () => {
+    await world();
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { theme: "POLE_CLASSIC" }));
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { theme: "OBSIDIAN" }));
+  });
+
+  test("un tema fuera de la lista no", async () => {
+    await world();
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { theme: "NEON" }));
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { theme: 3 }));
+  });
+
+  test("un barbero o un cliente no cambian el tema", async () => {
+    await world();
+    await seed("users/eva", profile());
+    await assertFails(updateDoc(doc(db("luis"), "tenants/ana"), { theme: "WINE" }));
+    await assertFails(updateDoc(doc(db("eva"), "tenants/ana"), { theme: "WINE" }));
+  });
+
+  test("el cliente lee el tema con el documento de la barbería", async () => {
+    await world();
+    await seed("users/eva", profile());
+    const snap = await assertSucceeds(getDoc(doc(db("eva"), "tenants/ana")));
+    if (snap.data().theme !== undefined) throw new Error("sin tema elegido no hay campo");
+  });
+
+  test("la barbería puede nacer sin tema o con uno de la lista", async () => {
+    await seed("users/eva", profile({ staffTenantId: "eva", staffRole: "OWNER" }));
+    await assertFails(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", theme: "NEON", createdAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", theme: "WHISKY", createdAt: serverTimestamp() }));
+  });
+});

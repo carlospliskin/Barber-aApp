@@ -65,3 +65,15 @@ Así se prueban los problemas de R8 antes de publicar.
 - Escuchar en vivo solo lo de hoy y con `limit`.
 - Evitar `get()`/`exists()` en reglas: cada uno cuenta como lectura. Por eso `tenants/{id}` usa el uid del dueño.
 - Lo que la app lee de la caché local no se cobra (caché persistente de 50 MB configurada en `core/firebase`).
+
+## Probar a mano con datos que se conservan
+
+```bash
+firebase/node_modules/.bin/firebase emulators:start --only auth,firestore --project demo-barberia \
+  --import=.firebase/datos-prueba --export-on-exit=.firebase/datos-prueba
+scripts/test-emulator.sh ver   # emulador con ventana (sigue fuera de Android Studio)
+```
+
+`.firebase/` no se versiona. Cuentas de prueba locales: `dueno@test.com` (dueño, "Barberia Gold") y `cliente@test.com`,
+las dos con la contraseña `prueba123` (solo existen en el emulador). El correo de verificación no sale: se marca con
+el enlace de `http://localhost:9199/emulator/v1/projects/demo-barberia/oobCodes`.

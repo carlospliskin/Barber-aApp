@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,6 +26,7 @@ import com.barberia.feature.auth.presentation.common.labelRes
 import com.barberia.feature.auth.presentation.verify.VerifyEmailCard
 import com.barberia.feature.booking.presentation.client.ClientHomeRoute
 import com.barberia.feature.booking.presentation.owner.ShareCodeCard
+import com.barberia.feature.booking.presentation.owner.ShopThemeCard
 import com.barberia.feature.booking.presentation.owner.ShopZoneCard
 import org.koin.androidx.compose.koinViewModel
 
@@ -45,7 +48,8 @@ fun HomeRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (!state.loaded) return // X1: no se decide nada (ni se crean códigos) hasta conocer al usuario
     Column(
-        Modifier.fillMaxSize().systemBarsPadding().padding(24.dp),
+        // T1: con las tarjetas de ajustes el contenido ya no cabe: se desplaza.
+        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
         // U8: etiqueta en español (antes mostraba el nombre interno: "barber").
@@ -64,8 +68,6 @@ fun HomeRoute(
             Spacer(Modifier.height(16.dp))
         } else if (mode == AppMode.OWNER) {
             ShareCodeCard()
-            Spacer(Modifier.height(12.dp))
-            ShopZoneCard()
             Spacer(Modifier.height(16.dp))
         } else if (mode == AppMode.BARBER) {
             StaffAccessCard() // A7-b/A16: solo aparece si perdió el acceso
@@ -78,6 +80,16 @@ fun HomeRoute(
             Spacer(Modifier.height(12.dp))
             BarberButton(text = stringResource(R.string.home_clients), onClick = onOpenClients, enabled = !ownerLocked)
             Spacer(Modifier.height(12.dp))
+            if (!ownerLocked) {
+                // Lo que se configura una vez va abajo; arriba, lo de todos los días.
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.home_settings), style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(12.dp))
+                ShopZoneCard()
+                Spacer(Modifier.height(12.dp))
+                ShopThemeCard()
+                Spacer(Modifier.height(24.dp))
+            }
         }
         BarberButton(text = stringResource(R.string.home_sign_out), onClick = { viewModel.onIntent(HomeIntent.SignOut) })
         TextButton(onClick = onDeleteAccount) {

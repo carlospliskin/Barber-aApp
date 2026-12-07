@@ -1,6 +1,6 @@
 <resources>
     <string name="booking_join_title">Encuentra tu barbería</string>
-    <string name="booking_join_hint">Pide a tu barbería su código de 6 letras y escríbelo aquí.</string>
+    <string name="booking_join_hint">Escanea el QR de tu barbería o escribe su código de 6 letras.</string>
     <string name="booking_code">Código de la barbería</string>
     <string name="booking_join">Entrar</string>
     <string name="booking_change_shop">Cambiar de barbería</string>
@@ -25,7 +25,7 @@
     <string name="booking_done">¡Listo! Tu cita quedó reservada.</string>
 
     <string name="booking_share_title">Código para tus clientes</string>
-    <string name="booking_share_hint">Compártelo por WhatsApp: con él tus clientes encuentran tu barbería y reservan.</string>
+    <string name="booking_share_hint">Que tus clientes escaneen el QR o escriban el código para encontrar tu barbería y reservar.</string>
 
     <string name="booking_error_taken">Alguien más tomó ese horario. Elige otro.</string>
     <string name="booking_error_unavailable">Ese horario ya no está disponible.</string>
@@ -98,6 +98,22 @@
     <string name="booking_error_reward_used">No se puede deshacer: ya canjeó un premio contando esa visita.</string>
     <string name="booking_cancel_closed">Ya no se puede cancelar (faltan menos de 2 horas). Si no puedes ir, avisa a la barbería.</string>
     <string name="booking_appt_started">Ya pasó la hora de esta cita.</string>
+    <!-- T1: colores de la barbería -->
+    <!-- Q-R: QR de la barbería -->
+    <string name="booking_error_not_share_qr">Ese QR no es el de una barbería. Pide a tu barbero su código.</string>
+    <string name="booking_scan_qr">Escanear QR</string>
+    <string name="booking_share_qr">Compartir QR</string>
+    <string name="booking_share_qr_text">Reserva en mi barbería con el código %1$s o escanea el QR: %2$s</string>
+    <string name="booking_share_qr_cd">Código QR para unirse a la barbería</string>
+    <string name="booking_scan_unavailable">No se pudo abrir el escáner. Escribe el código.</string>
+    <string name="shop_theme_title">Colores de tu barbería</string>
+    <string name="shop_theme_hint">Tu equipo y tus clientes verán la app con estos colores.</string>
+    <string name="shop_theme_obsidian">Obsidiana y oro</string>
+    <string name="shop_theme_pole_classic">Poste clásico</string>
+    <string name="shop_theme_pole_night">Poste nocturno</string>
+    <string name="shop_theme_whisky">Whisky y cuero</string>
+    <string name="shop_theme_british_green">Verde inglés</string>
+    <string name="shop_theme_wine">Vino y carbón</string>
     <string name="shop_zone_title">Zona horaria de la barbería</string>
     <string name="shop_zone_change">Cambiar zona</string>
     <string name="shop_zone_has_upcoming">Hay citas por venir con la zona actual. Cambia la zona cuando ya no haya citas agendadas.</string>

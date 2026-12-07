@@ -71,6 +71,9 @@ internal interface BookingGateway {
     /** N5: cambia `timezone` de la barbería (las reglas validan la lista). */
     suspend fun updateTimezone(tenantId: String, timezone: String)
 
+    /** T1: cambia `theme` de la barbería (las reglas validan la lista). */
+    suspend fun updateTheme(tenantId: String, theme: String)
+
     /** Crea `shareCodes/{code}` y lo guarda en la barbería. `false` si el código ya existe. */
     suspend fun claimShareCode(tenantId: String, code: String): Boolean
 }

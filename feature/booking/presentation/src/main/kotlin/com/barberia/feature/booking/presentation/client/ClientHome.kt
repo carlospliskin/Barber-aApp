@@ -16,6 +16,7 @@ import com.barberia.feature.booking.domain.usecase.JoinBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
+import com.barberia.feature.booking.domain.usecase.ShareCodes
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import java.time.Clock
@@ -52,6 +53,9 @@ data class ClientHomeState(
 sealed interface ClientHomeIntent : UiIntent {
     data class CodeChanged(val value: String) : ClientHomeIntent
     data object Join : ClientHomeIntent
+
+    /** Q-R: texto del QR escaneado (o del enlace que abrió la app). */
+    data class Scanned(val text: String) : ClientHomeIntent
     data object Leave : ClientHomeIntent
     data class Cancel(val appointmentId: String) : ClientHomeIntent
     data object DismissFailure : ClientHomeIntent
@@ -121,6 +125,12 @@ class ClientHomeViewModel(
                 val today = LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate()
                 val r = leave(uid, shop.id, today)
                 if (r is AppResult.Failure) setState { copy(failure = r.error) }
+            }
+
+            is ClientHomeIntent.Scanned -> {
+                val code = ShareCodes.fromScan(intent.text) ?: return setState { copy(failure = BookingFailure.NotShareQr) }
+                setState { copy(code = code, failure = null) }
+                handleIntent(ClientHomeIntent.Join)
             }
 
             ClientHomeIntent.Join -> {

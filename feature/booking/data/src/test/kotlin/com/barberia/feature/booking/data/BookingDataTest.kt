@@ -10,6 +10,7 @@ import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.Instant
 import java.time.LocalDate
@@ -88,7 +89,10 @@ class BookingDataTest {
             return live
         }
         override suspend fun shareCode(code: String): String? = codes[code]
-        override suspend fun tenant(tenantId: String) = tenant
+        override suspend fun tenant(tenantId: String): Map<String, Any?>? {
+            tenantReads++
+            return tenant
+        }
         var upcomingQuery: String? = null
         var zoneWritten: String? = null
         override suspend fun hasBookedFrom(tenantId: String, fromDate: String): Boolean {
@@ -97,6 +101,11 @@ class BookingDataTest {
         }
         override suspend fun updateTimezone(tenantId: String, timezone: String) {
             zoneWritten = timezone
+        }
+        var themeWritten: String? = null
+        var tenantReads = 0
+        override suspend fun updateTheme(tenantId: String, theme: String) {
+            themeWritten = theme
         }
         var dayQuery: Triple<String, String, String?>? = null
         var dayError: GatewayError? = null
@@ -305,6 +314,30 @@ class BookingDataTest {
         assertEquals("2026-11-16", gw.upcomingQuery)
         assertEquals(AppResult.Success(Unit), repo.updateZone("t", java.time.ZoneId.of("America/Tijuana")))
         assertEquals("America/Tijuana", gw.zoneWritten)
+    }
+
+    @Test fun `T1 el tema se lee del documento y uno desconocido cae en el de por defecto`() = runTest {
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "theme" to "WHISKY")
+        assertEquals(ShopTheme.WHISKY, (repo.barbershop("t") as AppResult.Success).value!!.theme)
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "theme" to "NEON")
+        assertEquals(ShopTheme.OBSIDIAN, (repo.barbershop("t") as AppResult.Success).value!!.theme)
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
+        assertEquals(ShopTheme.OBSIDIAN, (repo.barbershop("t") as AppResult.Success).value!!.theme)
+    }
+
+    @Test fun `T1 el tema se guarda por su nombre y se ve al momento sin otra lectura`() = runTest {
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
+        assertEquals(ShopTheme.OBSIDIAN, repo.observeTheme("t").first())
+        val reads = gw.tenantReads
+        assertEquals(AppResult.Success(Unit), repo.updateTheme("t", ShopTheme.POLE_CLASSIC))
+        assertEquals("POLE_CLASSIC", gw.themeWritten)
+        assertEquals(ShopTheme.POLE_CLASSIC, repo.observeTheme("t").first())
+        assertEquals(reads, gw.tenantReads)
+    }
+
+    @Test fun `T1 sin conexion el tema queda en el de por defecto (la app no se rompe)`() = runTest {
+        gw.tenant = null
+        assertEquals(ShopTheme.OBSIDIAN, repo.observeTheme("x").first())
     }
 
     @Test fun `R7 un codigo ocupado no se puede tomar`() = runTest {

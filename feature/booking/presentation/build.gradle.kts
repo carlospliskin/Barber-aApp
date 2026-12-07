@@ -9,6 +9,8 @@ dependencies {
     implementation(libs.koin.androidx.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.zxing.core) // Q-R: genera el QR en el teléfono, sin servidor
+    implementation(libs.play.services.code.scanner) // Q-R: escáner de Google, sin permiso de cámara
 
     testImplementation(testFixtures(project(":feature:booking:domain")))
     testImplementation(testFixtures(project(":feature:catalog:domain")))
