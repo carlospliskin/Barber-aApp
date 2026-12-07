@@ -21,8 +21,8 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Estilos con dibujo: galería de 161 cortes por categoría para el dueño (hasta 60 por servicio) y grid con ícono para el cliente, dos filas + "Ver todos" (R-17) ✅.
 - Extras que define el dueño (cera, masaje…; minutos y "ocupa al barbero") que el cliente agrega al reservar (PROD-1) ✅.
 - Agenda del dueño nueva (AG-1: resumen y bloques Ahora / Después / Hecho) y extras visibles en cada cita (PROD-1-b) ✅.
-- Cliente sin cita: "¿Ya te toca?" con su último corte y "Reservar lo mismo" (SUG-1) y aviso a los 21 días (REM-1) ✅. Falta que el dueño elija los días (REM-1-b).
-- Sigue: R-12 (código automático al instalar), REM-1-b (días del recordatorio), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1), RW-2. La tableta (R-2) va al final.
+- Cliente sin cita: "¿Ya te toca?" con su último corte y "Reservar lo mismo" (SUG-1) y aviso a los 21 días (REM-1) ✅. 21 días confirmado por Carlos.
+- Sigue: R-12 (código automático al instalar), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1), RW-2. La tableta (R-2) va al final.
 - Al publicar: desplegar índices de Firestore (VEN-2).
 - CI en verde: tests unitarios, ktlint, reglas de Firestore (190) y tests instrumentados (10).
 

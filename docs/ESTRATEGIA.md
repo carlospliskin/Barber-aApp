@@ -36,7 +36,7 @@ Frase para retomar con la IA:
 ### Orden acordado (7 dic, con Carlos)
 1. **VER-1** (a medias) · Ver en el emulador lo del 7 dic (aviso LIC-2, dibujo en próxima cita/agenda, WhatsApp con nombre).
 2. ~~**PROD-1**~~ ✅ · Extras personalizados. Siguen **PROD-1-b** (mostrar qué extras lleva la cita) y **PROD-2** (agregar al cobrar).
-3. ~~**REM-1 + SUG-1**~~ ✅ · "¿Ya te toca?" + "Reservar lo mismo" y aviso a los 21 días. Sigue **REM-1-b** (que el dueño elija los días; confirmar con Carlos si 21 está bien).
+3. ~~**REM-1 + SUG-1**~~ ✅ · "¿Ya te toca?" + "Reservar lo mismo" y aviso a los 21 días. 21 días confirmado por Carlos; REM-1-b (que lo elija el dueño) baja a P3.
 3b. ~~**AG-1**~~ ✅ · Agenda del dueño con el diseño A. Queda **AG-2** (huecos libres, P3).
 3c. ~~**PROD-1-b**~~ ✅ · Extras visibles en la agenda y la próxima cita.
 4. **L1 · L2** (Carlos) → luego **VEN-2 · N6-a**.

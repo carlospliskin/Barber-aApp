@@ -295,7 +295,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] SUG-1-b. Sugerir el estilo más pedido de la barbería a quien nunca ha ido (necesita contarlo sin leer todas las citas) (P3).
 - [ ] SUG-1-c. En un teléfono nuevo o tras borrar datos no hay "último corte" hasta su siguiente cita (se guarda solo en el teléfono) (P3).
 - [x] REM-1. Aviso local "¿Ya te toca?" a los 21 días de su última visita, a las 10:00 de la barbería, si no tiene otra cita (WorkManager, uno por barbería; se quita al reservar). Al tocarlo abre la app con la tarjeta de SUG-1. Probado con tests; en el emulador solo la tarjeta (el aviso necesita esperar los días).
-- [ ] REM-1-b. Que el dueño elija los días (hoy 21 fijo; el texto dice "3 semanas") (P2).
+- [ ] REM-1-b. Que el dueño elija los días (hoy 21 fijo; el texto dice "3 semanas"). Carlos confirmó 21 (7 dic): queda como P3, solo si un dueño lo pide.
 - [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
 
 ### Huecos del bloque 10 (licencias)
