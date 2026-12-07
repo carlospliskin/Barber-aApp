@@ -150,6 +150,7 @@ sealed interface BookingFailure {
     data object BarberUnavailable : BookingFailure
     data object TooManyActive : BookingFailure
     data object CancelTooLate : BookingFailure
+
     /** U14: el personal ya no puede cancelar porque pasó la hora: se marca atendida o «no llegó». */
     data object StaffCancelAfterStart : BookingFailure
     data object NotYours : BookingFailure

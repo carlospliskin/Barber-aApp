@@ -90,6 +90,10 @@ class AgendaTest {
         clock
     )
 
+    @Test fun `N1-d la agenda sabe el nombre de la barberia para el aviso por WhatsApp`() {
+        assertEquals("Gold", vm(StaffRole.OWNER).state.value.shopName)
+    }
+
     @Test fun `A2 el duenio ve a todos y filtra por barbero`() {
         val vm = vm(StaffRole.OWNER)
         assertEquals(monday, vm.state.value.date)

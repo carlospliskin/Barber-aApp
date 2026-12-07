@@ -102,6 +102,7 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
                 state.canCancel(it),
                 state.canUndo(it),
                 state.whatsAppNumber(it),
+                state.shopName,
                 onIntent
             )
         }
@@ -117,6 +118,7 @@ private fun AgendaCard(
     canCancel: Boolean,
     canUndo: Boolean,
     whatsApp: String?,
+    shopName: String?,
     onIntent: (AgendaIntent) -> Unit
 ) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
@@ -155,7 +157,7 @@ private fun AgendaCard(
                             Text(stringResource(R.string.agenda_no_show))
                         }
                     }
-                    if (whatsApp != null) WhatsAppButton(a, whatsApp)
+                    if (whatsApp != null) WhatsAppButton(a, whatsApp, shopName)
                     if (canCancel) {
                         TextButton(onClick = { onIntent(AgendaIntent.Cancel(a.id)) }, enabled = !busy) {
                             Text(stringResource(R.string.booking_cancel), color = MaterialTheme.colorScheme.error)
@@ -188,16 +190,28 @@ private fun AgendaCard(
 
 /** N1-b: abre WhatsApp con el recordatorio escrito; lo envía el personal (gratis, sin servidor). */
 @Composable
-private fun WhatsAppButton(a: Appointment, number: String) {
+private fun WhatsAppButton(a: Appointment, number: String, shopName: String?) {
     val uri = LocalUriHandler.current
-    val message = stringResource(
-        R.string.agenda_whatsapp_message,
-        a.clientName,
-        a.serviceLabel,
-        a.date.shortLabel(),
-        TimeRange.label(a.startMinute),
-        a.barberName
-    )
+    val message = if (shopName.isNullOrBlank()) {
+        stringResource(
+            R.string.agenda_whatsapp_message,
+            a.clientName,
+            a.serviceLabel,
+            a.date.shortLabel(),
+            TimeRange.label(a.startMinute),
+            a.barberName
+        )
+    } else {
+        stringResource(
+            R.string.agenda_whatsapp_message_shop,
+            a.clientName,
+            shopName,
+            a.serviceLabel,
+            a.date.shortLabel(),
+            TimeRange.label(a.startMinute),
+            a.barberName
+        )
+    }
     TextButton(onClick = { runCatching { uri.openUri(whatsAppLink(number, message)) } }) {
         Text(stringResource(R.string.agenda_whatsapp))
     }

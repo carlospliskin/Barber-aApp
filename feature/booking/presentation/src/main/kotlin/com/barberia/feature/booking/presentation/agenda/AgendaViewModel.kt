@@ -42,6 +42,8 @@ import kotlinx.coroutines.flow.map
 
 data class AgendaState(
     val tenantId: String? = null,
+    /** N1-d: para firmar el aviso por WhatsApp. */
+    val shopName: String? = null,
     /** Dueño: puede ver a todos y filtrar. Barbero: solo lo suyo (A2). */
     val canFilter: Boolean = false,
     val barbers: List<Barber> = emptyList(),
@@ -114,10 +116,13 @@ class AgendaViewModel(
                 .distinctUntilChanged()
                 .collect { (tenantId, role, barberId) ->
                     if (tenantId == null || role == null) return@collect
-                    (getBarbershop(tenantId) as? AppResult.Success)?.value?.let { zone = it.zone }
+                    val shop = (getBarbershop(tenantId) as? AppResult.Success)?.value
+                    shop?.let { zone = it.zone }
                     val isOwner = role == StaffRole.OWNER
                     val filter = if (isOwner) null else barberId
-                    setState { copy(tenantId = tenantId, canFilter = isOwner, barberFilter = filter, date = today()) }
+                    setState {
+                        copy(tenantId = tenantId, shopName = shop?.name, canFilter = isOwner, barberFilter = filter, date = today())
+                    }
                     query.value = Query(tenantId, today(), filter)
                 }
         }
