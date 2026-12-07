@@ -148,4 +148,25 @@
     <string name="today_expected">Esperado hoy</string>
     <string name="today_earned">%1$s ya cobrado</string>
     <string name="booking_share_open">QR y compartir</string>
+    <!-- R-1: inicio del cliente sin íconos -->
+    <string name="client_tab_home">Inicio</string>
+    <string name="client_tab_appointments">Mis citas</string>
+    <string name="client_tab_settings">Ajustes</string>
+    <string name="client_hello">Hola</string>
+    <string name="client_next_title">Tu próxima cita</string>
+    <string name="client_next_now">Es ahora</string>
+    <string name="client_next_in_min">En %1$d min</string>
+    <string name="client_next_in_hours">En %1$d h</string>
+    <plurals name="client_next_in_days">
+        <item quantity="one">En %1$d día</item>
+        <item quantity="other">En %1$d días</item>
+    </plurals>
+    <string name="client_next_service">%1$s · con %2$s</string>
+    <string name="client_next_none">Aún no tienes cita.</string>
+    <string name="client_next_none_hint">Elige servicio, barbero y hora en un minuto.</string>
+    <plurals name="client_more_appointments">
+        <item quantity="one">Tienes %1$d cita más en Mis citas.</item>
+        <item quantity="other">Tienes %1$d citas más en Mis citas.</item>
+    </plurals>
+    <string name="client_shop">Tu barbería</string>
 </resources>

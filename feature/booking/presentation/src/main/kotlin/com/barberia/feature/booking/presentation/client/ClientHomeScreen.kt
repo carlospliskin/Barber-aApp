@@ -2,18 +2,24 @@ package com.barberia.feature.booking.presentation.client
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,15 +27,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberTextField
+import com.barberia.core.designsystem.component.BarberTextTabs
 import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
@@ -40,6 +52,10 @@ import com.barberia.feature.catalog.domain.model.TimeRange
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -48,6 +64,7 @@ fun ClientHomeRoute(
     onBook: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit = {},
+    displayName: String = "",
     viewModel: ClientHomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -71,9 +88,32 @@ fun ClientHomeRoute(
             .addOnFailureListener { scanUnavailable = true }
         Unit
     }
-    ClientHomeScreen(state, viewModel::onIntent, onBook, onSignOut, onDeleteAccount, onScan = scan, scanUnavailable = scanUnavailable)
+    // R-1: la cuenta regresiva de la próxima cita se refresca cada minuto.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            viewModel.onIntent(ClientHomeIntent.Tick)
+        }
+    }
+    ClientHomeScreen(
+        state,
+        viewModel::onIntent,
+        onBook,
+        onSignOut,
+        onDeleteAccount,
+        onScan = scan,
+        scanUnavailable = scanUnavailable,
+        displayName = displayName
+    )
 }
 
+private enum class ClientTab { HOME, APPOINTMENTS, SETTINGS }
+
+/**
+ * R-1: inicio del cliente sin íconos, como el del personal. Sin barbería: solo unirse. Con barbería: pestañas de
+ * texto Inicio (próxima cita grande, reservar y puntos) · Mis citas · Ajustes (cambiar de barbería, invitación,
+ * sesión y borrar cuenta, que es lo único en rojo).
+ */
 @Composable
 fun ClientHomeScreen(
     state: ClientHomeState,
@@ -82,84 +122,230 @@ fun ClientHomeScreen(
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit = {},
     onScan: () -> Unit = {},
-    scanUnavailable: Boolean = false
+    scanUnavailable: Boolean = false,
+    displayName: String = ""
 ) {
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        val shop = state.shop
-        if (shop == null) {
-            Text(stringResource(R.string.booking_join_title), style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.booking_join_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            BarberTextField(
-                state.code,
-                { onIntent(ClientHomeIntent.CodeChanged(it)) },
-                stringResource(R.string.booking_code),
-                error = state.failure?.let { stringResource(it.messageRes()) }
-            )
-            BarberButton(stringResource(R.string.booking_join), { onIntent(ClientHomeIntent.Join) }, isLoading = state.joining)
-            // Q-R: escáner de Google Play services (no pide permiso de cámara).
-            TextButton(onClick = onScan, enabled = !state.joining) { Text(stringResource(R.string.booking_scan_qr)) }
-            if (scanUnavailable) Text(stringResource(R.string.booking_scan_unavailable), color = MaterialTheme.colorScheme.tertiary)
-        } else {
-            Text(shop.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-            val loyalty: LoyaltyViewModel = koinViewModel()
-            val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
-            LoyaltyCard(viewModel = loyalty)
-            BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.booking_my_appointments), style = MaterialTheme.typography.titleMedium)
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
-            if (state.appointments.isEmpty()) {
-                Text(stringResource(R.string.booking_no_appointments), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            state.appointments.forEach {
-                AppointmentCard(it, state.cancellingId == it.id, state.canCancel(it), state.hasStarted(it), onIntent)
-            }
-            TextButton(onClick = { onIntent(ClientHomeIntent.Leave) }) { Text(stringResource(R.string.booking_change_shop)) }
+    val shop = state.shop
+    if (shop == null) {
+        Column(
+            Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            JoinContent(state, onIntent, onScan, scanUnavailable)
+            Spacer(Modifier.height(24.dp))
+            AccountActions(onSignOut, onDeleteAccount)
         }
-        RedeemInviteCard()
-        TextButton(onClick = onSignOut) { Text(stringResource(R.string.booking_sign_out)) }
-        TextButton(onClick = onDeleteAccount) {
-            Text(stringResource(R.string.booking_delete_account), color = MaterialTheme.colorScheme.error)
+        return
+    }
+    var tab by rememberSaveable { mutableStateOf(ClientTab.HOME) }
+    val labels = listOf(
+        stringResource(R.string.client_tab_home),
+        stringResource(R.string.client_tab_appointments),
+        stringResource(R.string.client_tab_settings)
+    )
+    Scaffold(
+        bottomBar = {
+            BarberTextTabs(labels, tab.ordinal, { tab = ClientTab.entries[it] }, Modifier.navigationBarsPadding())
+        }
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).statusBarsPadding().verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+            when (tab) {
+                ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook) { tab = ClientTab.APPOINTMENTS }
+
+                ClientTab.APPOINTMENTS -> AppointmentsTab(state, onIntent)
+
+                ClientTab.SETTINGS -> {
+                    Text(
+                        stringResource(R.string.client_shop),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(shop.name, style = MaterialTheme.typography.headlineSmall)
+                    TextButton(onClick = { onIntent(ClientHomeIntent.Leave) }) { Text(stringResource(R.string.booking_change_shop)) }
+                    RedeemInviteCard()
+                    Spacer(Modifier.height(8.dp))
+                    AccountActions(onSignOut, onDeleteAccount)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun AppointmentCard(
+private fun JoinContent(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit, onScan: () -> Unit, scanUnavailable: Boolean) {
+    Spacer(Modifier.height(24.dp))
+    Text(stringResource(R.string.booking_join_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.booking_join_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    BarberTextField(
+        state.code,
+        { onIntent(ClientHomeIntent.CodeChanged(it)) },
+        stringResource(R.string.booking_code),
+        error = state.failure?.let { stringResource(it.messageRes()) }
+    )
+    BarberButton(stringResource(R.string.booking_join), { onIntent(ClientHomeIntent.Join) }, isLoading = state.joining)
+    // Q-R: escáner de Google Play services (no pide permiso de cámara).
+    OutlinedButton(onClick = onScan, enabled = !state.joining, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.booking_scan_qr))
+    }
+    if (scanUnavailable) Text(stringResource(R.string.booking_scan_unavailable), color = MaterialTheme.colorScheme.tertiary)
+    RedeemInviteCard()
+}
+
+@Composable
+private fun HomeTab(
+    state: ClientHomeState,
+    shopName: String,
+    zone: java.time.ZoneId,
+    displayName: String,
+    onIntent: (ClientHomeIntent) -> Unit,
+    onBook: () -> Unit,
+    onOpenAppointments: () -> Unit
+) {
+    Column {
+        Text(
+            shopName.uppercase(),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            letterSpacing = 2.sp
+        )
+        val first = displayName.trim().substringBefore(' ')
+        Text(
+            if (first.isBlank()) stringResource(R.string.client_hello) else stringResource(R.string.today_hello, first),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            LocalDateTime.ofInstant(state.now, zone).format(DATE).replaceFirstChar { it.uppercase() },
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    NextAppointmentCard(state, onIntent)
+    val loyalty: LoyaltyViewModel = koinViewModel()
+    val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
+    BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
+    LoyaltyCard(viewModel = loyalty)
+    val more = state.others.count { it.status == AppointmentStatus.BOOKED && !state.hasStarted(it) }
+    if (more > 0) {
+        TextButton(onClick = onOpenAppointments) {
+            Text(pluralStringResource(R.plurals.client_more_appointments, more, more))
+        }
+    }
+}
+
+@Composable
+private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+    OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(R.string.client_next_title).uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                letterSpacing = 1.5.sp
+            )
+            val next = state.next
+            if (next == null) {
+                Text(stringResource(R.string.client_next_none), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.client_next_none_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                return@Column
+            }
+            Text(
+                TimeRange.label(next.startMinute),
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                stringResource(R.string.client_next_service, next.serviceName, next.barberName),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                "${next.date.shortLabel()} · ${next.price.label}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                untilLabel(state.minutesToNext() ?: 0),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            CancelOrNote(next, state.cancellingId == next.id, state.canCancel(next), state.hasStarted(next), onIntent)
+        }
+    }
+}
+
+@Composable
+private fun untilLabel(mins: Long): String = when {
+    mins <= 0 -> stringResource(R.string.client_next_now)
+    mins < 60 -> stringResource(R.string.client_next_in_min, mins.toInt())
+    mins < 24 * 60 -> stringResource(R.string.client_next_in_hours, ((mins + 59) / 60).toInt())
+    else -> (mins / (24 * 60)).toInt().let { pluralStringResource(R.plurals.client_next_in_days, it, it) }
+}
+
+@Composable
+private fun AppointmentsTab(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+    Text(stringResource(R.string.booking_my_appointments), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    if (state.appointments.isEmpty()) {
+        Text(stringResource(R.string.booking_no_appointments), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    state.appointments.forEachIndexed { i, a ->
+        if (i > 0) HorizontalDivider()
+        AppointmentRow(a, state.cancellingId == a.id, state.canCancel(a), state.hasStarted(a), onIntent)
+    }
+}
+
+@Composable
+private fun AppointmentRow(
     a: Appointment,
     cancelling: Boolean,
     canCancel: Boolean,
     started: Boolean,
     onIntent: (ClientHomeIntent) -> Unit
 ) {
-    Card(
-        Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(
-                stringResource(R.string.booking_appt_line, a.serviceName, a.date.shortLabel(), TimeRange.label(a.startMinute)),
-                style = MaterialTheme.typography.titleSmall
-            )
-            Text(
-                stringResource(R.string.booking_with, a.barberName, a.price.label),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (canCancel) {
-                TextButton(onClick = { onIntent(ClientHomeIntent.Cancel(a.id)) }, enabled = !cancelling) {
-                    Text(stringResource(R.string.booking_cancel), color = MaterialTheme.colorScheme.error)
-                }
-            } else if (a.status == com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED) {
-                Text(
-                    stringResource(if (started) R.string.booking_appt_started else R.string.booking_cancel_closed),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            } else {
-                Text(stringResource(R.string.booking_cancelled), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(
+            stringResource(R.string.booking_appt_line, a.serviceName, a.date.shortLabel(), TimeRange.label(a.startMinute)),
+            style = MaterialTheme.typography.titleSmall
+        )
+        Text(
+            stringResource(R.string.booking_with, a.barberName, a.price.label),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        CancelOrNote(a, cancelling, canCancel, started, onIntent)
     }
 }
+
+/** Cancelar es lo único en rojo (no se deshace); si ya no se puede, se explica en gris. */
+@Composable
+private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean, started: Boolean, onIntent: (ClientHomeIntent) -> Unit) {
+    when {
+        canCancel -> TextButton(
+            onClick = { onIntent(ClientHomeIntent.Cancel(a.id)) },
+            enabled = !cancelling,
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Text(stringResource(R.string.booking_cancel), color = MaterialTheme.colorScheme.error)
+        }
+
+        a.status == AppointmentStatus.BOOKED -> Text(
+            stringResource(if (started) R.string.booking_appt_started else R.string.booking_cancel_closed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        else -> Text(stringResource(R.string.booking_cancelled), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun AccountActions(onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
+    TextButton(onClick = onSignOut) { Text(stringResource(R.string.booking_sign_out)) }
+    TextButton(onClick = onDeleteAccount) {
+        Text(stringResource(R.string.booking_delete_account), color = MaterialTheme.colorScheme.error)
+    }
+}
+
+private val DATE = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-MX"))

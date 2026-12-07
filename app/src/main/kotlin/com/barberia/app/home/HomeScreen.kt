@@ -64,11 +64,16 @@ fun HomeRoute(
     onDeleteAccount: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
     if (mode == AppMode.CLIENT) {
-        ClientHomeRoute(onBook = onBook, onSignOut = { viewModel.onIntent(HomeIntent.SignOut) }, onDeleteAccount = onDeleteAccount)
+        ClientHomeRoute(
+            onBook = onBook,
+            onSignOut = { viewModel.onIntent(HomeIntent.SignOut) },
+            onDeleteAccount = onDeleteAccount,
+            displayName = state.displayName
+        )
         return
     }
-    val state by viewModel.state.collectAsStateWithLifecycle()
     if (!state.loaded) return // X1: no se decide nada (ni se crean códigos) hasta conocer al usuario
     val isOwner = mode == AppMode.OWNER
     // A14: el dueño opera solo con el correo verificado (las reglas también lo exigen).

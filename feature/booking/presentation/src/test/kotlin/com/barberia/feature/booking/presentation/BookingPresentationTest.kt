@@ -79,7 +79,7 @@ class BookingPresentationTest {
     private var n = 0
     private val reminders = com.barberia.feature.booking.domain.testing.FakeReminderScheduler()
 
-    private fun clientHome() = ClientHomeViewModel(
+    private fun clientHome(clock: Clock = this.clock) = ClientHomeViewModel(
         ObserveCurrentUserUseCase(session),
         ObserveJoinedBarbershopUseCase(bookings, store),
         JoinBarbershopUseCase(bookings, store),
@@ -155,6 +155,46 @@ class BookingPresentationTest {
         // una que ya pasó no dice "faltan menos de 2 horas"
         assertFalse(state.hasStarted(appt.copy(startsAt = start(1))))
         assertTrue(state.hasStarted(appt.copy(startsAt = start(-1))))
+    }
+
+    @Test fun `R-1 la proxima cita es la reservada mas cercana que no ha terminado y el resto va aparte`() {
+        val start = { h: Long -> clock.instant().plusSeconds(h * 3600) }
+        val base = com.barberia.feature.booking.domain.model.Appointment(
+            "a1", "t1", "uid-1", "Ana", "b1", "Luis", "s1", "Corte", Money(100), monday, 600, 630,
+            com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED, start(48)
+        )
+        val enCurso = base.copy(id = "curso", startsAt = clock.instant().minusSeconds(10 * 60)) // dura 30 min
+        val terminada = base.copy(id = "fin", startsAt = start(-2))
+        val cancelada = base.copy(
+            id = "cx",
+            status = com.barberia.feature.booking.domain.model.AppointmentStatus.CANCELLED,
+            startsAt = start(1)
+        )
+        val luego = base.copy(id = "luego", startsAt = start(5))
+        val state = clientHome().state.value.copy(appointments = listOf(base, terminada, cancelada, luego, enCurso))
+
+        assertEquals("curso", state.next?.id) // la que está en curso sigue siendo "la próxima" hasta que termina
+        assertEquals(listOf("a1", "fin", "cx", "luego"), state.others.map { it.id })
+        assertEquals(0L, state.minutesToNext()) // ya empezó
+
+        val sinCurso = state.copy(appointments = listOf(base, luego))
+        assertEquals("luego", sinCurso.next?.id)
+        assertEquals(300L, sinCurso.minutesToNext())
+        assertNull(state.copy(appointments = listOf(terminada, cancelada)).next)
+        assertNull(state.copy(appointments = emptyList()).minutesToNext())
+    }
+
+    @Test fun `R-1 Tick actualiza la hora para la cuenta regresiva`() {
+        var now = clock.instant()
+        val moving = object : Clock() {
+            override fun getZone() = ZoneId.of("UTC")
+            override fun withZone(zone: ZoneId?) = this
+            override fun instant() = now
+        }
+        val vm = clientHome(moving)
+        now = now.plusSeconds(120)
+        vm.onIntent(ClientHomeIntent.Tick)
+        assertEquals(now, vm.state.value.now)
     }
 
     @Test fun `Q-R al escanear el QR de la barberia se une sola`() {

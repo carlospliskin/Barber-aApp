@@ -41,7 +41,7 @@ Los niveles 1–4 corren con `./gradlew test`. El 5 con `npm test` en `firebase/
 | 9 | Eliminar cuenta (requisito de Google Play) y publicación | 🟡 eliminar cuenta ✅; publicación espera el proyecto real (L1, L2, PLAY-1) |
 | 10 | Licencias y 15 días gratis (modelo de la farmacia); Básico 3 y Pro 5 barberos, anual o de por vida | ✅ |
 | 10.5 | Uso: teclado sin tapar modales, rojo solo para lo destructivo, primeros pasos del dueño, horarios con reloj | ✅ |
-| 12 | Componentes y rediseño: inicio del personal "Hoy" sin íconos y pestañas de texto | ⏳ teléfono listo; faltan cliente y tableta |
+| 12 | Componentes y rediseño: inicios del personal y del cliente sin íconos, con pestañas de texto | ⏳ personal y cliente listos (teléfono); falta tableta |
 | 11 | Panel del CEO: barberías, activar, suspender, pagos | ⏳ |
 | 12 | Módulo de componentes + rediseño del inicio (teléfono y tableta) | ⏳ |
 | 13 | Catálogo de cortes con imágenes y foto de referencia | ⏳ |
@@ -262,7 +262,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 
 ### Huecos del rediseño (bloque 12)
 - [x] R-0. El inicio era una columna de botones y tarjetas de ajustes mezcladas → "Hoy" (`TodayViewModel`, `todayOverview`) + pestañas de texto; sin íconos.
-- [ ] R-1. El inicio del cliente sigue con el diseño anterior (P2).
+- [x] R-1. Inicio del cliente sin íconos: pestañas Inicio · Mis citas · Ajustes; "Tu próxima cita" grande (hora, servicio, barbero, "en N min / h / días" que se refresca cada minuto) y cancelar en rojo solo si todavía se puede. Probado en el emulador con una cita real.
+- [ ] R-5. Cancelar una cita (cliente) no pide confirmación: un toque la cancela y no se deshace (P2).
 - [ ] R-2. Tableta: dos paneles (agenda a la izquierda, detalle a la derecha) con `WindowSizeClass` (P2).
 - [ ] R-3. Pantalla escondida en debug con todos los componentes en los 6 temas (P3).
 - [ ] R-4. La tarjeta "Siguiente" se probó con tests; falta verla en el emulador con una cita real de hoy (P3).

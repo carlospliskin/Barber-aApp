@@ -18,6 +18,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCas
 import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
 import com.barberia.feature.booking.domain.usecase.ShareCodes
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
+import com.barberia.feature.booking.domain.usecase.todayOverview
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import java.time.Clock
 import java.time.LocalDateTime
@@ -48,6 +49,18 @@ data class ClientHomeState(
 
     /** U12: ya pasó la hora (todavía no la marcan): no se dice "faltan menos de 2 horas". */
     fun hasStarted(a: Appointment) = !now.isBefore(a.startsAt)
+
+    /** R-1: la cita grande del inicio: la reservada más cercana que todavía no termina (misma regla que el personal). */
+    val next: Appointment? get() = todayOverview(appointments, now).next
+
+    /** R-1: el resto de "Mis citas", en el orden en que llegan. */
+    val others: List<Appointment> get() = next.let { n -> appointments.filter { it.id != n?.id } }
+
+    /** R-1: minutos que faltan para la próxima (redondeado hacia arriba); 0 si ya empezó. */
+    fun minutesToNext(): Long? = next?.let { a ->
+        val secs = java.time.Duration.between(now, a.startsAt).seconds
+        if (secs <= 0) 0 else (secs + 59) / 60
+    }
 }
 
 sealed interface ClientHomeIntent : UiIntent {
@@ -59,6 +72,9 @@ sealed interface ClientHomeIntent : UiIntent {
     data object Leave : ClientHomeIntent
     data class Cancel(val appointmentId: String) : ClientHomeIntent
     data object DismissFailure : ClientHomeIntent
+
+    /** R-1: cada minuto, para que "en N min" de la próxima cita no se quede viejo. */
+    data object Tick : ClientHomeIntent
 }
 
 sealed interface ClientHomeEffect : UiEffect
@@ -118,6 +134,8 @@ class ClientHomeViewModel(
             is ClientHomeIntent.CodeChanged -> setState { copy(code = intent.value.uppercase(), failure = null) }
 
             ClientHomeIntent.DismissFailure -> setState { copy(failure = null) }
+
+            ClientHomeIntent.Tick -> setState { copy(now = clock.instant()) }
 
             ClientHomeIntent.Leave -> {
                 val uid = currentState.uid ?: return

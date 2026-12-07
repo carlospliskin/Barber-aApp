@@ -133,8 +133,10 @@ Auth con correo y Google no tiene límite práctico en Spark.
 **Inicio nuevo del personal (hecho, teléfono):** sin íconos (pediste quitarlos): "Hoy" con la siguiente cita, citas
 y dinero esperado del día en números grandes (`BarberTile`), "+ Agendar cliente", "Catálogo", primeros pasos y el
 código en una línea que abre el QR. Abajo, pestañas solo con texto: **Hoy · Clientes · Ajustes** (`BarberTextTabs`).
-Ajustes junta plan, zona, colores y la cuenta. Falta: inicio del cliente, tableta (dos paneles) y la pantalla de catálogo
-de componentes (huecos R-1 a R-3 en PLAN.md).
+Ajustes junta plan, zona, colores y la cuenta.
+**Inicio nuevo del cliente (hecho, teléfono):** pestañas **Inicio · Mis citas · Ajustes**; en Inicio, "Tu próxima cita"
+en grande con la cuenta regresiva, reservar y los puntos. Falta: tableta (dos paneles) y la pantalla de catálogo de
+componentes (huecos R-2 y R-3 en PLAN.md).
 
 
 - Hoy `core:designsystem` tiene el tema (6 paletas, Syne + Manrope) y solo 3 componentes: botón, chip y campo de texto.
