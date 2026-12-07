@@ -233,3 +233,53 @@ describe("R-14: el estilo del servicio en la cita", () => {
     await assertFails(book("eva", "c2", { style: "x".repeat(25) }));
   });
 });
+
+// LIC-1: el límite de barberos activos del plan también en las reglas (Básico 3, Pro y prueba 5).
+// Las reglas cuentan los `active == true` de la lista (máx. 20); bajar o quedarse igual siempre se puede.
+describe("LIC-1: límite de barberos activos según el plan", () => {
+  const barbers = (activos, inactivos = 0) => [
+    ...Array.from({ length: activos }, (_, i) => ({ id: `b${i}`, name: `B${i}`, active: true })),
+    ...Array.from({ length: inactivos }, (_, i) => ({ id: `x${i}`, name: `X${i}`, active: false })),
+  ];
+  const catalog = (version, bs) => ({
+    version, services: [{ id: "s1", name: "Corte", durationMinutes: 30, priceCents: 15000, active: true }],
+    barbers: bs, updatedAt: serverTimestamp(),
+  });
+  const save = (version, bs) => setDoc(doc(db("ana"), "tenants/ana/catalog/main"), catalog(version, bs));
+  const seedCatalog = (version, bs) => seed("tenants/ana/catalog/main", { ...catalog(version, bs), updatedAt: new Date() });
+
+  test("Básico: 3 activos sí, 4 no", async () => {
+    await world(ACTIVE_LIFETIME("BASIC"));
+    await assertSucceeds(save(1, barbers(3)));
+    await seedCatalog(1, barbers(3));
+    await assertFails(save(2, barbers(4)));
+  });
+
+  test("los inactivos no cuentan", async () => {
+    await world(ACTIVE_LIFETIME("BASIC"));
+    await assertSucceeds(save(1, barbers(3, 10)));
+  });
+
+  test("prueba y Pro: 5 activos sí, 6 no", async () => {
+    await world(TRIAL());
+    await assertSucceeds(save(1, barbers(5, 2)));
+    await assertFails(save(1, barbers(6)));
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertFails(save(1, barbers(6)));
+  });
+
+  test("el orden no importa: un activo al final también cuenta", async () => {
+    await world(ACTIVE_LIFETIME("BASIC"));
+    await assertFails(save(1, [...barbers(0, 16), ...barbers(4)]));
+  });
+
+  test("si el plan bajó, puede guardar sin crecer y desactivar, pero no activar más", async () => {
+    await world(ACTIVE_LIFETIME("BASIC"));
+    await seedCatalog(3, barbers(5));
+    await assertSucceeds(save(4, barbers(5)));
+    await seedCatalog(4, barbers(5));
+    await assertSucceeds(save(5, barbers(4, 1)));
+    await seedCatalog(5, barbers(4, 1));
+    await assertFails(save(6, barbers(5)));
+  });
+});

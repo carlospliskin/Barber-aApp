@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 19 | 14 | 71 | 5 | 14 | 618 | 194 |
+| 19 | 14 | 71 | 5 | 14 | 618 | 199 |
 
 ## 1. Módulos y dependencias
 

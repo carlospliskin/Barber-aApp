@@ -60,7 +60,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | Q4 | M | Tests de pantallas con Compose (login y reserva). |
 | Q5 | M | Revisión completa de accesibilidad: contraste, tamaños táctiles y TalkBack. |
 | AR2 | M | Sacar el home de `:app` a su propio módulo. |
-| LIC-1 | M | Límite de barberos también en las reglas (hoy solo la app). |
 | AR3 | M | Dividir `feature:booking` (reservas, agenda, clientes y lealtad) en módulos más chicos. |
 
 ## 4. Cuando haya tiempo (P3)

@@ -49,7 +49,7 @@ Encontrados revisando el código ya implementado.
 
 | ID | Prioridad | Esfuerzo | Falta | Notas |
 |---|---|---|---|---|
-| LIC-1 | P2 | M | **Límite de barberos solo en la app.** Básico 3, Pro 5, prueba 5; `AddBarberUseCase` y `SetBarberActiveUseCase` lo revisan. | Las reglas no cuentan elementos de una lista con `active == true`. Opción: guardar `activeBarbers` en el catálogo, validarlo contra `license.plan` y probarlo en `license.rules.test.js`. |
+| ~~LIC-1~~ ✅ | P2 | M | **Límite de barberos solo en la app.** Cerrado: las reglas cuentan los activos (`activeCount`). Básico 3, Pro 5, prueba 5; `AddBarberUseCase` y `SetBarberActiveUseCase` lo revisan. | Las reglas no cuentan elementos de una lista con `active == true`. Opción: guardar `activeBarbers` en el catálogo, validarlo contra `license.plan` y probarlo en `license.rules.test.js`. |
 | R-12 | P1 | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
 | REM-1 | ✅ | M | El cliente que no tiene cita no recibía ningún recordatorio para volver. | Aviso local a los 21 días de su última visita (SUG-1 guarda la visita en el teléfono). Falta REM-1-b: que el dueño elija los días. |
 | REM-1-b | P3 | S | Los días del recordatorio son fijos (21; Carlos lo confirmó el 7 dic). | Campo en el documento de la barbería + regla + ajuste en "Premios"; el texto del aviso debe decir los días. |

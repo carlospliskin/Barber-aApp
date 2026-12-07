@@ -305,7 +305,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
 - [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.
-- [ ] LIC-1. El límite de barberos solo lo revisa la app: las reglas no pueden contar barberos activos en una lista (P2; posible: guardar `activeBarbers` en el catálogo y validarlo).
+- [x] LIC-1. El límite de barberos también en las reglas: `activeCount` cuenta los `active == true` del catálogo uno por uno (máx. 20, las reglas no recorren listas) y no deja crecer más allá de `license.maxBarbers`. Quedarse igual o bajar siempre se puede (si el plan bajó, el dueño no se traba). Sin campos nuevos ni cambios en la app; 5 tests en `license.rules.test.js`.
 - [x] LIC-2. El aviso "no está recibiendo reservas" sale arriba de reservar, antes de elegir servicio y horario (`takesBookings` con la licencia que ya trae la barbería).
 - [x] LIC-3. Contacto del CEO en `config/vendor` (nombre + WhatsApp; lo lee cualquiera con sesión, solo el CEO lo escribe desde el panel). El aviso urgente de licencia muestra "Escribir a {nombre} por WhatsApp" con el mensaje listo. Solo se lee cuando el aviso es urgente.
 - [ ] LIC-4. Barberías creadas antes del bloque 10 no tienen licencia y quedan sin reservas: en producción no hay ninguna; en el emulador se les pone con REST (ver FIREBASE.md) (P3).

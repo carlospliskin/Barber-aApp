@@ -95,7 +95,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 |---|---|---|
 | [ ] | ESC-0 | Pasar a Blaze con alerta de presupuesto (el código no cambia) |
 | [ ] | ESC-1 | Medir lecturas por pantalla en el emulador antes de cada bloque grande |
-| [ ] | LIC-1 | Límite de barberos también en las reglas (`activeBarbers` en el catálogo) |
+| [x] | LIC-1 | Límite de barberos también en las reglas (`activeBarbers` en el catálogo) |
 | [ ] | VEN-3 | Paginar el panel del CEO |
 | [ ] | F7-5 | Lista de clientes con búsqueda y paginación |
 | [ ] | CUT-2 | Foto de referencia con la cámara, guardada solo en el teléfono (subirla pide Storage, que necesita Blaze) |

@@ -95,7 +95,7 @@ Cómo cobrar al principio, sin pasarela:
 - Transferencia, OXXO o un link de pago. Tú activas en el panel y anotas el pago.
 - **Importante con Google Play:** la app **no** debe tener botón ni link para pagar. Eso obligaría a usar la facturación de
   Play, que cobra comisión. Se vende por fuera (WhatsApp, sitio, visita) y la app solo muestra el estado y "contacta a tu proveedor".
-- Los planes se guardan en `license.plan`. El límite de barberos se revisa en la app (dominio); en las reglas falta (LIC-1).
+- Los planes se guardan en `license.plan`. El límite de barberos se revisa en la app (dominio); también en las reglas (LIC-1, `activeCount`).
 
 ## ¿La capa gratuita alcanza para 100 barberías?
 

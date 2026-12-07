@@ -254,14 +254,48 @@ service cloud.firestore {
           && data.updatedAt == request.time;
       }
 
+      // LIC-1: las reglas no recorren listas; con 20 barberos como máximo se cuentan uno por uno.
+      function activeCount(b) {
+        let n = b.size();
+        return (n > 0 && b[0].get('active', false) == true ? 1 : 0) +
+          (n > 1 && b[1].get('active', false) == true ? 1 : 0) +
+          (n > 2 && b[2].get('active', false) == true ? 1 : 0) +
+          (n > 3 && b[3].get('active', false) == true ? 1 : 0) +
+          (n > 4 && b[4].get('active', false) == true ? 1 : 0) +
+          (n > 5 && b[5].get('active', false) == true ? 1 : 0) +
+          (n > 6 && b[6].get('active', false) == true ? 1 : 0) +
+          (n > 7 && b[7].get('active', false) == true ? 1 : 0) +
+          (n > 8 && b[8].get('active', false) == true ? 1 : 0) +
+          (n > 9 && b[9].get('active', false) == true ? 1 : 0) +
+          (n > 10 && b[10].get('active', false) == true ? 1 : 0) +
+          (n > 11 && b[11].get('active', false) == true ? 1 : 0) +
+          (n > 12 && b[12].get('active', false) == true ? 1 : 0) +
+          (n > 13 && b[13].get('active', false) == true ? 1 : 0) +
+          (n > 14 && b[14].get('active', false) == true ? 1 : 0) +
+          (n > 15 && b[15].get('active', false) == true ? 1 : 0) +
+          (n > 16 && b[16].get('active', false) == true ? 1 : 0) +
+          (n > 17 && b[17].get('active', false) == true ? 1 : 0) +
+          (n > 18 && b[18].get('active', false) == true ? 1 : 0) +
+          (n > 19 && b[19].get('active', false) == true ? 1 : 0);
+      }
+
+      // Crecer de activos solo hasta el plan; quedarse igual o bajar siempre (si el plan bajó, no se traba).
+      function withinPlan(after, before) {
+        let now = activeCount(after.barbers);
+        return now <= before
+          || now <= getAfter(/databases/$(database)/documents/tenants/$(tenantId)).data.license.maxBarbers;
+      }
+
       allow get: if signedIn() && docId == 'main';
       allow list: if false;
       allow create: if isSelf(tenantId) && emailVerified() && docId == 'main'
         && validCatalog(request.resource.data)
+        && withinPlan(request.resource.data, 0)
         && request.resource.data.version == 1;
       // C9: solo se guarda sobre la versión que se leyó (versión + 1).
       allow update: if isSelf(tenantId) && emailVerified()
         && validCatalog(request.resource.data)
+        && withinPlan(request.resource.data, activeCount(resource.data.get('barbers', [])))
         && request.resource.data.version == resource.data.version + 1;
       allow delete: if isSelf(tenantId); // A7
     }
