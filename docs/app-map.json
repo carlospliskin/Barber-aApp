@@ -190,7 +190,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 133
+      "unitTests": 138
     },
     {
       "path": ":feature:booking:data",
@@ -202,7 +202,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 13,
-      "unitTests": 48
+      "unitTests": 49
     },
     {
       "path": ":feature:booking:presentation",
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 97
+      "unitTests": 99
     }
   ],
   "navigation": {
@@ -805,15 +805,20 @@
       "intents": [
         "Cancel",
         "Complete",
+        "ConfirmAddExtras",
+        "DismissAddExtras",
         "DismissFailure",
         "FilterBarber",
         "NextDay",
         "NoShow",
+        "OpenAddExtras",
         "PreviousDay",
         "Today",
+        "ToggleDraftExtra",
         "Undo"
       ],
       "useCases": [
+        "AddExtrasUseCase",
         "CancelByStaffUseCase",
         "GetBarbershopUseCase",
         "MarkCompletedUseCase",
@@ -954,6 +959,14 @@
       "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
       "uses": [
         "CatalogEditor",
+        "CatalogRepository"
+      ]
+    },
+    {
+      "name": "AddExtrasUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository",
         "CatalogRepository"
       ]
     },
@@ -1613,5 +1626,5 @@
       ]
     }
   ],
-  "rulesTests": 190
+  "rulesTests": 194
 }

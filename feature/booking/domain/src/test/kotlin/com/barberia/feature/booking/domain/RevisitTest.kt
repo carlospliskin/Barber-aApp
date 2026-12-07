@@ -35,27 +35,36 @@ class RevisitTest {
     @Test fun `se guarda la cita mas reciente que no se cancelo ni falto`() = runBlocking {
         val store = FakeLastVisitStore()
         val remember = RememberLastVisitUseCase(store)
-        remember("u1", "t1", listOf(appt("a", today.plusDays(1)), appt("b", today.plusDays(3), AppointmentStatus.CANCELLED)))
+        remember("u1", "t1", today, listOf(appt("a", today.plusDays(1)), appt("b", today.plusDays(3), AppointmentStatus.CANCELLED)))
         assertEquals("a", store.get("u1", "t1")?.appointmentId)
         assertEquals("Mid fade", store.get("u1", "t1")?.style)
-        // una lista vacía (ya pasó la fecha) no borra lo guardado
-        remember("u1", "t1", emptyList())
+        // ya pasó su fecha: la lista viene vacía y lo guardado se conserva
+        remember("u1", "t1", today.plusDays(2), emptyList())
         assertEquals("a", store.get("u1", "t1")?.appointmentId)
     }
 
     @Test fun `si la guardada se cancela se olvida`() = runBlocking {
         val store = FakeLastVisitStore()
         val remember = RememberLastVisitUseCase(store)
-        remember("u1", "t1", listOf(appt("a", today.plusDays(1))))
-        remember("u1", "t1", listOf(appt("a", today.plusDays(1), AppointmentStatus.CANCELLED)))
+        remember("u1", "t1", today, listOf(appt("a", today.plusDays(1))))
+        remember("u1", "t1", today, listOf(appt("a", today.plusDays(1), AppointmentStatus.CANCELLED)))
         assertNull(store.get("u1", "t1"))
     }
 
-    @Test fun `no se reemplaza por una mas vieja`() = runBlocking {
+    @Test fun `SUG-1-d una futura que ya no sale en Mis citas se cancelo y se olvida`() = runBlocking {
         val store = FakeLastVisitStore()
-        store.save("u1", "t1", visit("x", today.plusDays(5)))
-        RememberLastVisitUseCase(store)("u1", "t1", listOf(appt("a", today.plusDays(1))))
-        assertEquals("x", store.get("u1", "t1")?.appointmentId)
+        val remember = RememberLastVisitUseCase(store)
+        remember("u1", "t1", today, listOf(appt("a", today.plusDays(1))))
+        remember("u1", "t1", today, emptyList()) // "Mis citas" solo trae las reservadas: la cancelada desaparece
+        assertNull(store.get("u1", "t1"))
+    }
+
+    @Test fun `la de hoy que ya no sale se conserva (pudo ser atendida)`() = runBlocking {
+        val store = FakeLastVisitStore()
+        val remember = RememberLastVisitUseCase(store)
+        remember("u1", "t1", today, listOf(appt("a", today)))
+        remember("u1", "t1", today, emptyList())
+        assertEquals("a", store.get("u1", "t1")?.appointmentId)
     }
 
     @Test fun `la sugerencia sale si ya paso su ultima visita y no tiene cita`() {

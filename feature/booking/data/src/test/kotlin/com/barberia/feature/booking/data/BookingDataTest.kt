@@ -98,6 +98,10 @@ class BookingDataTest {
         override suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>) {
             lastCancel = keys
         }
+        var addedExtras: Triple<String, List<Map<String, Any>>, Long>? = null
+        override suspend fun addExtras(tenantId: String, apptId: String, extras: List<Map<String, Any>>, priceCents: Long) {
+            addedExtras = Triple(apptId, extras, priceCents)
+        }
         var lastFrom: String? = null
         var tenant: Map<String, Any?>? = null
         val codes = mutableMapOf("ABC234" to "t")
@@ -177,6 +181,14 @@ class BookingDataTest {
 
     private val gw = FakeGateway()
     private val repo = FirestoreBookingRepository(gw)
+
+    @Test fun `PROD-2 agregar extras manda la lista completa y el total`() = runTest {
+        val extras = listOf(
+            com.barberia.feature.booking.domain.model.BookedExtra("Cera", com.barberia.feature.catalog.domain.model.Money(18_000))
+        )
+        repo.addExtras(cita, extras, com.barberia.feature.catalog.domain.model.Money(33_000))
+        assertEquals(Triple(cita.id, listOf(mapOf<String, Any>("name" to "Cera", "priceCents" to 18_000L)), 33_000L), gw.addedExtras)
+    }
 
     @Test fun `bloques ocupados del dia como minutos`() = runTest {
         gw.day = mapOf("booked" to mapOf("600" to "a1", "605" to "a1", "basura" to "x"))

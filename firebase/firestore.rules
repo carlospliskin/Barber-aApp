@@ -391,9 +391,23 @@ service cloud.firestore {
           || (client.lastAppointmentId == apptId && client.updatedAt == request.time);
       }
 
+      // PROD-2: su barbero o el dueño agregan productos al cobrar. Solo se agregan (no se quitan ni se baja
+      // el precio), hasta 10, y mientras la cita siga reservada.
+      function addsExtras() {
+        let before = resource.data.get('extras', []);
+        let after = request.resource.data.extras;
+        return resource.data.status == 'BOOKED'
+          && isStaffFor(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['extras', 'priceCents', 'updatedAt'])
+          && after is list && after.size() <= 10 && after.size() > before.size()
+          && after.hasAll(before)
+          && request.resource.data.priceCents is int
+          && request.resource.data.priceCents > resource.data.priceCents;
+      }
+
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (anonymizes() || undoesMark() || (resource.data.status == 'BOOKED'
+        && (anonymizes() || undoesMark() || addsExtras() || (resource.data.status == 'BOOKED'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
           // Cancelar (libera bloques en el mismo batch). Cliente hasta 2 h antes; personal cuando sea (A5).

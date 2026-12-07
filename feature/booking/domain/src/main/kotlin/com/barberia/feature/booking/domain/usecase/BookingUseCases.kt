@@ -78,6 +78,24 @@ class GetAvailableSlotsUseCase(
     }
 }
 
+/** PROD-2: su barbero o el dueño agregan productos a la cita al cobrar (se puede repetir: 2 ceras). */
+class AddExtrasUseCase(private val catalog: CatalogRepository, private val bookings: BookingRepository) {
+    suspend operator fun invoke(appointment: Appointment, extraIds: List<String>): BookingResult<Unit> {
+        if (appointment.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        if (extraIds.isEmpty()) return AppResult.Success(Unit)
+        val c = when (val r = catalog.current(appointment.tenantId)) {
+            is AppResult.Success -> r.value
+            is AppResult.Failure -> return r
+        }
+        val added = extraIds.map { id ->
+            c.bookableExtras.find { it.id == id } ?: return AppResult.Failure(BookingFailure.ExtraUnavailable)
+        }
+        val all = appointment.extras + added.map { BookedExtra(it.name, it.price) }
+        if (all.size > BookAppointmentUseCase.MAX_EXTRAS_PER_BOOKING) return AppResult.Failure(BookingFailure.ExtraUnavailable)
+        return bookings.addExtras(appointment, all, Money(appointment.price.cents + added.sumOf { it.price.cents }))
+    }
+}
+
 class BookAppointmentUseCase(
     private val catalog: CatalogRepository,
     private val bookings: BookingRepository,

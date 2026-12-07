@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.feature.booking.domain.model.Appointment
@@ -38,6 +39,7 @@ import com.barberia.feature.booking.presentation.common.haircut
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.whatsAppLink
+import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.TimeRange
 import org.koin.androidx.compose.koinViewModel
 
@@ -103,6 +105,7 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
         if (state.appointments.isEmpty()) {
             Text(stringResource(R.string.agenda_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        AddExtrasDialog(state, onIntent)
         val sections = state.sections
         listOf(
             R.string.agenda_section_now to sections.current,
@@ -120,11 +123,39 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
                         canNoShow = state.canNoShow(it),
                         canCancel = state.canCancel(it),
                         canUndo = state.canUndo(it),
+                        canAddExtras = state.canAddExtras(it),
                         whatsApp = state.whatsAppNumber(it),
                         shopName = state.shopName,
                         onIntent = onIntent
                     )
                 }
+            }
+        }
+    }
+}
+
+/** PROD-2: elegir los productos que se agregan a la cita; el total nuevo se ve antes de confirmar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddExtrasDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val a = state.addingExtrasTo ?: return
+    val chosen = state.extras.filter { it.id in state.draftExtraIds }
+    val total = Money(a.price.cents + chosen.sumOf { it.price.cents })
+    BarberFormDialog(
+        title = stringResource(R.string.agenda_add_extra_title, a.clientName),
+        onDismiss = { onIntent(AgendaIntent.DismissAddExtras) },
+        confirmText = stringResource(R.string.agenda_add_extra_confirm, total.label),
+        onConfirm = { onIntent(AgendaIntent.ConfirmAddExtras) },
+        dismissText = stringResource(R.string.agenda_add_extra_cancel),
+        confirmEnabled = chosen.isNotEmpty()
+    ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.extras.forEach { e ->
+                BarberChip(
+                    stringResource(R.string.agenda_extra_option, e.name, e.price.label),
+                    e.id in state.draftExtraIds,
+                    { onIntent(AgendaIntent.ToggleDraftExtra(e.id)) }
+                )
             }
         }
     }
@@ -150,6 +181,7 @@ private fun AgendaCard(
     canNoShow: Boolean,
     canCancel: Boolean,
     canUndo: Boolean,
+    canAddExtras: Boolean,
     whatsApp: String?,
     shopName: String?,
     onIntent: (AgendaIntent) -> Unit
@@ -197,7 +229,7 @@ private fun AgendaCard(
                 )
             }
             when (a.status) {
-                AppointmentStatus.BOOKED -> Row {
+                AppointmentStatus.BOOKED -> FlowRow {
                     // U7: solo se ofrece cuando ya se puede (antes daba error).
                     if (canComplete) {
                         TextButton(onClick = { onIntent(AgendaIntent.Complete(a.id)) }, enabled = !busy) {
@@ -207,6 +239,12 @@ private fun AgendaCard(
                     if (canNoShow) {
                         TextButton(onClick = { onIntent(AgendaIntent.NoShow(a.id)) }, enabled = !busy) {
                             Text(stringResource(R.string.agenda_no_show))
+                        }
+                    }
+                    // PROD-2: productos que se venden al cobrar
+                    if (canAddExtras) {
+                        TextButton(onClick = { onIntent(AgendaIntent.OpenAddExtras(a.id)) }, enabled = !busy) {
+                            Text(stringResource(R.string.agenda_add_extra))
                         }
                     }
                     if (whatsApp != null) WhatsAppButton(a, whatsApp, shopName)

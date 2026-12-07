@@ -35,7 +35,7 @@ Frase para retomar con la IA:
 
 ### Orden acordado (7 dic, con Carlos)
 1. ~~**VER-1**~~ ✅ · En el emulador: aviso LIC-2 con la barbería suspendida (y se va al reanudarla), dibujo del corte en "Tu próxima cita" y en la agenda, y "Avisar por WhatsApp" abre `wa.me`. El texto del mensaje (con el nombre) solo con tests: el emulador no tiene WhatsApp y Chrome pide aceptar sus términos (queda en N1-b, teléfono real).
-2. ~~**PROD-1**~~ ✅ · Extras personalizados. Siguen **PROD-1-b** (mostrar qué extras lleva la cita) y **PROD-2** (agregar al cobrar).
+2. ~~**PROD-1 · PROD-1-b · PROD-2**~~ ✅ · Extras personalizados, visibles en la cita y "+ Producto" al cobrar.
 3. ~~**REM-1 + SUG-1**~~ ✅ · "¿Ya te toca?" + "Reservar lo mismo" y aviso a los 21 días. 21 días confirmado por Carlos; REM-1-b (que lo elija el dueño) baja a P3.
 3b. ~~**AG-1**~~ ✅ · Agenda del dueño con el diseño A. Queda **AG-2** (huecos libres, P3).
 3c. ~~**PROD-1-b**~~ ✅ · Extras visibles en la agenda y la próxima cita.
@@ -138,3 +138,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | AG-1 · PROD-1-b | 8163ffa | Agenda del dueño diseño A (Carlos eligió entre 3); probado en el emulador: Ahora → Atendida → Hecho, cobrado y por cobrar al día |
 | 2026-12-07 | SUG-1 · REM-1 | e700338 | Corte sugerido y recordatorio a 21 días, sin lecturas extra; probado en el emulador adelantando el reloj al 9 dic |
 | 2026-12-07 | VER-1 | (docs) | Verificado en el emulador: LIC-2, dibujo en próxima cita y agenda, botón de WhatsApp. Datos de prueba exportados |
+| 2026-12-07 | PROD-2 · SUG-1-d | (este commit) | "+ Producto" en la agenda probado en el emulador con las reglas reales ($150 → $330 con Cera; el cliente lo ve). Último corte cancelado ya no se sugiere |

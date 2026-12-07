@@ -156,7 +156,7 @@ class ClientHomeViewModel(
     private suspend fun revisit(list: List<Appointment>) {
         val uid = currentState.uid ?: return
         val shop = currentState.shop ?: return
-        rememberLastVisit(uid, shop.id, list)
+        rememberLastVisit(uid, shop.id, LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate(), list)
         val last = observeLastVisit(uid, shop.id).first()
         setState { copy(lastVisit = last) }
         syncRevisit(shop.id, shop.zone, last, list)

@@ -11,13 +11,16 @@ import java.time.LocalDate
 /** Cita ↔ mapa con exactamente los campos que exigen las reglas (`slotKeys`, `dayId`, `startsAt`). */
 internal object AppointmentMapper {
 
+    fun extraToMap(e: com.barberia.feature.booking.domain.model.BookedExtra): Map<String, Any> =
+        mapOf("name" to e.name, "priceCents" to e.price.cents)
+
     fun toMap(a: Appointment): Map<String, Any?> = listOfNotNull<Pair<String, Any>>(
         a.clientPhone?.let { "clientPhone" to it }, // N1: solo citas sin cuenta
         a.style?.let { "style" to it }, // R-14: solo si eligió estilo
         // PROD-1: solo si agregó extras
         a.extras.takeIf {
             it.isNotEmpty()
-        }?.let { list -> "extras" to list.map { mapOf("name" to it.name, "priceCents" to it.price.cents) } }
+        }?.let { list -> "extras" to list.map(::extraToMap) }
     ).toMap() + mapOf(
         "clientUid" to a.clientUid,
         "clientName" to a.clientName,

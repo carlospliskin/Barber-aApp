@@ -82,6 +82,11 @@
     <string name="agenda_section_next">Después</string>
     <string name="agenda_section_done">Hecho</string>
     <string name="agenda_extra">+ %1$s</string>
+    <string name="agenda_add_extra">+ Producto</string>
+    <string name="agenda_add_extra_title">Agregar a la cita de %1$s</string>
+    <string name="agenda_add_extra_confirm">Agregar · total %1$s</string>
+    <string name="agenda_add_extra_cancel">Cancelar</string>
+    <string name="agenda_extra_option">%1$s · %2$s</string>
     <string name="agenda_complete">Atendida</string>
     <string name="agenda_no_show">No llegó</string>
     <string name="agenda_status_completed">✓ Atendida</string>

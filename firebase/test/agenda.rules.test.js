@@ -197,3 +197,37 @@ describe("W4 el personal no esconde un no-show cancelando", () => {
     await assertFails(b.commit());
   });
 });
+
+describe("PROD-2: el personal agrega productos al cobrar", () => {
+  const add = (uid, id, data) => updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), { ...data, updatedAt: serverTimestamp() });
+  const cera = { name: "Cera", priceCents: 18000 };
+
+  test("su barbero y el dueño agregan extras y suben el precio", async () => {
+    await world();
+    await assertSucceeds(add("luis", "a1", { extras: [cera], priceCents: 33000 }));
+    await assertSucceeds(add("ana", "a2", { extras: [cera], priceCents: 33000 }));
+  });
+
+  test("otro barbero o el cliente no", async () => {
+    await world();
+    await assertFails(add("pepe", "a1", { extras: [cera], priceCents: 33000 }));
+    await assertFails(add("cli", "a1", { extras: [cera], priceCents: 33000 }));
+  });
+
+  test("no baja el precio, no quita extras, no pasa de 10 y no toca otra cosa", async () => {
+    await world();
+    await assertFails(add("luis", "a1", { extras: [cera], priceCents: 100 }));
+    await assertFails(add("luis", "a1", { extras: Array.from({ length: 11 }, () => cera), priceCents: 99000 }));
+    await assertFails(add("luis", "a1", { extras: [cera], priceCents: 33000, serviceName: "Otro" }));
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), "tenants/ana/appointments/a1"), { extras: [cera, cera] }));
+    await assertFails(add("luis", "a1", { extras: [cera], priceCents: 33000 }));
+  });
+
+  test("una cita ya cerrada no cambia", async () => {
+    await world();
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), "tenants/ana/appointments/a1"), { status: "COMPLETED" }));
+    await assertFails(add("luis", "a1", { extras: [cera], priceCents: 33000 }));
+  });
+});

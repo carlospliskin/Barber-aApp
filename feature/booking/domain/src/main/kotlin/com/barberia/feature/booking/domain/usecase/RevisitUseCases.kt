@@ -12,13 +12,17 @@ import kotlinx.coroutines.flow.first
 
 /**
  * SUG-1: guarda la cita más reciente que cuenta como visita. "Mis citas" solo trae de hoy en adelante,
- * así que se guarda mientras se ve; una lista vacía no borra nada. Si la guardada se cancela, se olvida.
+ * así que se guarda mientras se ve; una lista vacía no la borra si ya pasó. SUG-1-d: "Mis citas" solo trae
+ * las reservadas, así que una guardada de días futuros que ya no sale (o sale cancelada) se canceló: se olvida.
+ * La de hoy se conserva: pudo dejar de salir por estar atendida.
  */
 class RememberLastVisitUseCase(private val store: LastVisitStore) {
-    suspend operator fun invoke(uid: String, tenantId: String, appointments: List<Appointment>) {
+    suspend operator fun invoke(uid: String, tenantId: String, today: java.time.LocalDate, appointments: List<Appointment>) {
         val stored = store.observe(uid, tenantId).first()
         val candidate = appointments.filter(Revisit::counts).maxByOrNull { it.startsAt }?.let(LastVisit::of)
-        val storedGone = stored != null && appointments.any { it.id == stored.appointmentId && !Revisit.counts(it) }
+        val listed = stored?.let { s -> appointments.find { it.id == s.appointmentId } }
+        val storedGone = stored != null &&
+            ((listed != null && !Revisit.counts(listed)) || (listed == null && stored.date.isAfter(today)))
         when {
             storedGone -> store.save(uid, tenantId, candidate)
 

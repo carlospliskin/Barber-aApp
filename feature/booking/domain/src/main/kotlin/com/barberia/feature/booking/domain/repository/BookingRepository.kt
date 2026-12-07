@@ -30,6 +30,13 @@ interface BookingRepository {
     /** Marca la cita como cancelada y libera sus bloques, de forma atómica. */
     suspend fun cancel(appointment: Appointment): BookingResult<Unit>
 
+    /** PROD-2: el personal agrega productos al cobrar (lista completa y nuevo total). */
+    suspend fun addExtras(
+        appointment: Appointment,
+        extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,
+        price: com.barberia.feature.catalog.domain.model.Money
+    ): BookingResult<Unit>
+
     /** R4: citas del cliente desde [from], ordenadas (no todo el historial). */
     fun observeUpcoming(tenantId: String, clientUid: String, from: LocalDate): Flow<List<Appointment>>
 

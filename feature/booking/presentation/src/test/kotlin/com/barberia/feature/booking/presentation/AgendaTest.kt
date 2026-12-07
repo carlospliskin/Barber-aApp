@@ -41,6 +41,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -58,7 +59,10 @@ class AgendaTest {
     private val clock = Clock.fixed(Instant.parse("2026-11-16T17:00:00Z"), ZoneId.of("UTC")) // lunes 11:00 CDMX
     private val monday = LocalDate.of(2026, 11, 16)
     private val bookings = FakeBookingRepository().apply { barbershops["t1"] = Barbershop("t1", "Gold", zone, null) }
-    private val catalog = FakeCatalogRepository(Catalog(emptyList(), listOf(Barber("b1", "Luis"), Barber("b2", "Pepe")), 1))
+    private val cera = com.barberia.feature.catalog.domain.model.Extra("x1", "Cera", Money(18_000))
+    private val catalog = FakeCatalogRepository(
+        Catalog(emptyList(), listOf(Barber("b1", "Luis"), Barber("b2", "Pepe")), 1, extras = listOf(cera))
+    )
 
     private fun appt(id: String, barber: String, startMin: Int, startsAt: String) = Appointment(
         id, "t1", "cli", "Ana", barber, barber, "s1", "Corte", Money(15_000), monday, startMin, startMin + 30,
@@ -87,8 +91,31 @@ class AgendaTest {
             com.barberia.feature.booking.domain.model.LoyaltyPolicy(),
             clock
         ),
+        com.barberia.feature.booking.domain.usecase.AddExtrasUseCase(catalog, bookings),
         clock
     )
+
+    @Test fun `PROD-2 el personal agrega productos a una cita y suben el total`() {
+        val vm = vm(StaffRole.OWNER)
+        assertEquals(listOf(cera), vm.state.value.extras)
+        vm.onIntent(AgendaIntent.OpenAddExtras("a2"))
+        assertEquals("a2", vm.state.value.addingExtrasTo?.id)
+        vm.onIntent(AgendaIntent.ToggleDraftExtra("x1"))
+        vm.onIntent(AgendaIntent.ConfirmAddExtras)
+        assertNull(vm.state.value.addingExtrasTo)
+        val a2 = vm.state.value.appointments.first { it.id == "a2" }
+        assertEquals(listOf("Cera"), a2.extras.map { it.name })
+        assertEquals(Money(33_000), a2.price)
+    }
+
+    @Test fun `PROD-2 solo se ofrece en citas reservadas y si hay extras`() {
+        val vm = vm(StaffRole.OWNER)
+        val a2 = vm.state.value.appointments.first { it.id == "a2" }
+        assertTrue(vm.state.value.canAddExtras(a2))
+        assertFalse(vm.state.value.canAddExtras(a2.copy(status = AppointmentStatus.COMPLETED)))
+        catalog.stored.value = catalog.stored.value.copy(extras = emptyList())
+        assertFalse(vm.state.value.canAddExtras(a2))
+    }
 
     @Test fun `AG-1 la agenda separa lo de ahora de lo que sigue y dice cuanto falta cobrar`() {
         val s = vm(StaffRole.OWNER).state.value

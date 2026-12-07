@@ -81,6 +81,19 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override suspend fun addExtras(
+        appointment: Appointment,
+        extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,
+        price: com.barberia.feature.catalog.domain.model.Money
+    ) = attempt {
+        gateway.addExtras(
+            appointment.tenantId,
+            appointment.id,
+            extras.map { AppointmentMapper.extraToMap(it) },
+            price.cents
+        )
+    }
+
     override fun observeUpcoming(tenantId: String, clientUid: String, from: LocalDate): Flow<List<Appointment>> =
         gateway.observeUpcoming(tenantId, clientUid, from.toString()).map { docs ->
             docs.mapNotNull { (id, data) -> AppointmentMapper.fromMap(id, tenantId, data) }

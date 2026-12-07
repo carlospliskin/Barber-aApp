@@ -2,6 +2,7 @@ package com.barberia.feature.booking.presentation
 
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
+import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
 import com.barberia.feature.booking.domain.usecase.BookAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.BookWalkInUseCase
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
@@ -103,6 +104,7 @@ val bookingPresentationModule = module {
 
     // Fase 8: recordatorios
     factoryOf(::SyncRemindersUseCase)
+    factoryOf(::AddExtrasUseCase)
     factoryOf(::RememberLastVisitUseCase)
     factoryOf(::ObserveLastVisitUseCase)
     factoryOf(::SyncRevisitReminderUseCase)

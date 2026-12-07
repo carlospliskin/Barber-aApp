@@ -12,6 +12,7 @@ import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.whatsAppNumber
+import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
 import com.barberia.feature.booking.domain.usecase.AgendaSections
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.booking.domain.usecase.DaySummary
@@ -25,6 +26,7 @@ import com.barberia.feature.booking.domain.usecase.agendaSections
 import com.barberia.feature.booking.domain.usecase.summarize
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Barber
+import com.barberia.feature.catalog.domain.model.Extra
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import java.time.Clock
 import java.time.Instant
@@ -49,6 +51,12 @@ data class AgendaState(
     /** Dueño: puede ver a todos y filtrar. Barbero: solo lo suyo (A2). */
     val canFilter: Boolean = false,
     val barbers: List<Barber> = emptyList(),
+    /** PROD-2: productos que el personal puede agregar al cobrar. */
+    val extras: List<Extra> = emptyList(),
+    /** PROD-2: cita a la que se le están agregando productos (diálogo abierto). */
+    val addingExtrasTo: Appointment? = null,
+    /** PROD-2: ids elegidos en el diálogo (se puede repetir un producto tocándolo de nuevo tras agregar). */
+    val draftExtraIds: List<String> = emptyList(),
     val barberFilter: String? = null,
     val date: LocalDate? = null,
     val appointments: List<Appointment> = emptyList(),
@@ -64,6 +72,9 @@ data class AgendaState(
 ) : UiState {
     /** AG-1: "Ahora", "Después" y "Hecho" según la hora. */
     val sections: AgendaSections get() = agendaSections(appointments, now)
+
+    /** PROD-2: solo citas reservadas y si la barbería tiene extras. */
+    fun canAddExtras(a: Appointment) = a.status == AppointmentStatus.BOOKED && extras.isNotEmpty()
 
     /** X2: quedaron citas futuras del penalizado sin cancelar (p. ej. sin red). */
     val hasPendingCancellations: Boolean get() = (penaltyNotice?.failedToCancel ?: 0) > 0
@@ -92,6 +103,10 @@ sealed interface AgendaIntent : UiIntent {
     data class Cancel(val id: String) : AgendaIntent
     data class Undo(val id: String) : AgendaIntent
     data object DismissFailure : AgendaIntent
+    data class OpenAddExtras(val id: String) : AgendaIntent
+    data class ToggleDraftExtra(val extraId: String) : AgendaIntent
+    data object ConfirmAddExtras : AgendaIntent
+    data object DismissAddExtras : AgendaIntent
 }
 
 sealed interface AgendaEffect : UiEffect
@@ -108,6 +123,7 @@ class AgendaViewModel(
     private val noShow: MarkNoShowUseCase,
     private val cancel: CancelByStaffUseCase,
     private val undo: UndoMarkUseCase,
+    private val addExtras: AddExtrasUseCase,
     private val clock: Clock
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
@@ -133,7 +149,7 @@ class AgendaViewModel(
         }
         launchInScope {
             query.flatMapLatest { q -> if (q == null) emptyFlow() else observeCatalog(q.tenantId).catch { } }
-                .collect { c -> setState { copy(barbers = c.barbers) } }
+                .collect { c -> setState { copy(barbers = c.barbers, extras = c.bookableExtras) } }
         }
         launchInScope {
             // F7-2-c/U7: con la agenda abierta, la hora avanza sola (aparece "Atendida", se va "Deshacer").
@@ -212,6 +228,32 @@ class AgendaViewModel(
             }
 
             AgendaIntent.DismissFailure -> setState { copy(failure = null, penaltyNotice = null) }
+
+            is AgendaIntent.OpenAddExtras -> {
+                val a = currentState.appointments.find { it.id == intent.id } ?: return
+                if (currentState.canAddExtras(a)) setState { copy(addingExtrasTo = a, draftExtraIds = emptyList()) }
+            }
+
+            is AgendaIntent.ToggleDraftExtra -> setState {
+                copy(
+                    draftExtraIds = if (intent.extraId in
+                        draftExtraIds
+                    ) {
+                        draftExtraIds - intent.extraId
+                    } else {
+                        draftExtraIds + intent.extraId
+                    }
+                )
+            }
+
+            AgendaIntent.DismissAddExtras -> setState { copy(addingExtrasTo = null, draftExtraIds = emptyList()) }
+
+            AgendaIntent.ConfirmAddExtras -> {
+                val a = currentState.addingExtrasTo ?: return
+                val ids = currentState.draftExtraIds
+                setState { copy(addingExtrasTo = null, draftExtraIds = emptyList()) }
+                act(a.id) { addExtras(it, ids) }
+            }
         }
     }
 
