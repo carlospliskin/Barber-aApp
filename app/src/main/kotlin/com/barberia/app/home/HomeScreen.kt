@@ -75,6 +75,7 @@ fun HomeRoute(
     mode: AppMode,
     onOpenCatalog: () -> Unit,
     onBook: () -> Unit,
+    onBookAgain: (com.barberia.feature.booking.domain.model.LastVisit) -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
     onOpenVendor: () -> Unit = {},
@@ -86,6 +87,7 @@ fun HomeRoute(
     if (mode == AppMode.CLIENT) {
         ClientHomeRoute(
             onBook = onBook,
+            onBookAgain = onBookAgain,
             onSignOut = { viewModel.onIntent(HomeIntent.SignOut) },
             onDeleteAccount = onDeleteAccount,
             displayName = state.displayName

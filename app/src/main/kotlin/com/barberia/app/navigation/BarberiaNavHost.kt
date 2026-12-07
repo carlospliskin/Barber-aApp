@@ -22,6 +22,7 @@ import com.barberia.feature.auth.presentation.session.SessionIntent
 import com.barberia.feature.auth.presentation.session.SessionViewModel
 import com.barberia.feature.auth.presentation.session.SplashScreen
 import com.barberia.feature.booking.presentation.agenda.AgendaRoute
+import com.barberia.feature.booking.presentation.book.BookingPrefill
 import com.barberia.feature.booking.presentation.book.BookingRoute
 import com.barberia.feature.booking.presentation.clients.ClientsRoute
 import com.barberia.feature.booking.presentation.walkin.WalkInRoute
@@ -46,7 +47,8 @@ import org.koin.androidx.compose.koinViewModel
 
 @Serializable data object CatalogDest
 
-@Serializable data object BookingDest
+/** SUG-1: con servicio (y estilo y barbero) para "Reservar lo mismo"; vacío para reservar normal. */
+@Serializable data class BookingDest(val serviceId: String? = null, val style: String? = null, val barberId: String? = null)
 
 @Serializable data object AgendaDest
 
@@ -87,7 +89,8 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             HomeRoute(
                 mode = entry.toRoute<HomeDest>().mode,
                 onOpenCatalog = { navController.navigate(CatalogDest) },
-                onBook = { navController.navigate(BookingDest) },
+                onBook = { navController.navigate(BookingDest()) },
+                onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
                 onOpenAgenda = { navController.navigate(AgendaDest) },
                 onOpenClients = { navController.navigate(ClientsDest) },
                 onOpenVendor = { navController.navigate(VendorDest) },
@@ -102,8 +105,13 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             AgendaRoute(onBack = { navController.popBackStack() }, onAddWalkIn = { navController.navigate(WalkInDest) })
         }
         composable<WalkInDest> { WalkInRoute(onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() }) }
-        composable<BookingDest> {
-            BookingRoute(onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() })
+        composable<BookingDest> { entry ->
+            val dest = entry.toRoute<BookingDest>()
+            BookingRoute(
+                onDone = { navController.popBackStack() },
+                onBack = { navController.popBackStack() },
+                prefill = dest.serviceId?.let { BookingPrefill(it, dest.style, dest.barberId) }
+            )
         }
         composable<CatalogDest> { CatalogRoute(onBack = { navController.popBackStack() }) }
     }

@@ -36,7 +36,7 @@ Frase para retomar con la IA:
 ### Orden acordado (7 dic, con Carlos)
 1. **VER-1** (a medias) · Ver en el emulador lo del 7 dic (aviso LIC-2, dibujo en próxima cita/agenda, WhatsApp con nombre).
 2. ~~**PROD-1**~~ ✅ · Extras personalizados. Siguen **PROD-1-b** (mostrar qué extras lleva la cita) y **PROD-2** (agregar al cobrar).
-3. **REM-1 + SUG-1** · Cliente sin cita: tarjeta con corte sugerido (su último estilo o el más pedido) y recordatorio local "¿quieres agendar?" que abre reservar. Falta que Carlos diga los días (propuesta 21).
+3. ~~**REM-1 + SUG-1**~~ ✅ · "¿Ya te toca?" + "Reservar lo mismo" y aviso a los 21 días. Sigue **REM-1-b** (que el dueño elija los días; confirmar con Carlos si 21 está bien).
 3b. ~~**AG-1**~~ ✅ · Agenda del dueño con el diseño A. Queda **AG-2** (huecos libres, P3).
 3c. ~~**PROD-1-b**~~ ✅ · Extras visibles en la agenda y la próxima cita.
 4. **L1 · L2** (Carlos) → luego **VEN-2 · N6-a**.
@@ -136,3 +136,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | LIC-2 · R-17-c · U14 · N1-d | 30ac189 · e16cf4e · 107eb4f · ae02056 | Probados con tests y build; falta verlos en el emulador (estaban apagados) |
 | 2026-12-07 | PROD-1 | fa04e1d | Extras del dueño probados en el emulador (Corte + Cera + Masaje = 45 min, $410). Los datos del emulador se habían perdido: se rehicieron (Gina Studio, código AAMZ4Q) y se exportaron a `.firebase/datos-prueba`. VER-1 sigue a medias |
 | 2026-12-07 | AG-1 · PROD-1-b | 8163ffa | Agenda del dueño diseño A (Carlos eligió entre 3); probado en el emulador: Ahora → Atendida → Hecho, cobrado y por cobrar al día |
+| 2026-12-07 | SUG-1 · REM-1 | (este commit) | Corte sugerido y recordatorio a 21 días, sin lecturas extra; probado en el emulador adelantando el reloj al 9 dic |

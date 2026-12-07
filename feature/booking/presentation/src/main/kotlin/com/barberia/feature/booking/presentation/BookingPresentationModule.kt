@@ -23,11 +23,14 @@ import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
+import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
+import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
 import com.barberia.feature.booking.presentation.agenda.AgendaViewModel
 import com.barberia.feature.booking.presentation.book.BookingViewModel
@@ -100,6 +103,9 @@ val bookingPresentationModule = module {
 
     // Fase 8: recordatorios
     factoryOf(::SyncRemindersUseCase)
+    factoryOf(::RememberLastVisitUseCase)
+    factoryOf(::ObserveLastVisitUseCase)
+    factoryOf(::SyncRevisitReminderUseCase)
     factoryOf(::CancelReminderUseCase)
     viewModelOf(::LoyaltyViewModel)
 

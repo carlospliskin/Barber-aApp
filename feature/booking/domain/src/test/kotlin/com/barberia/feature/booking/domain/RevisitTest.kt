@@ -1,0 +1,91 @@
+package com.barberia.feature.booking.domain
+
+import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.LastVisit
+import com.barberia.feature.booking.domain.model.Revisit
+import com.barberia.feature.booking.domain.testing.FakeLastVisitStore
+import com.barberia.feature.booking.domain.testing.FakeRevisitScheduler
+import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
+import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
+import com.barberia.feature.catalog.domain.model.Money
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** SUG-1 + REM-1: corte sugerido y recordatorio para volver, sin lecturas extra (lo guarda el teléfono). */
+class RevisitTest {
+    private val zone = ZoneId.of("America/Mexico_City")
+    private val clock = Clock.fixed(Instant.parse("2026-12-07T18:00:00Z"), zone) // lun 7 dic, 12:00 CDMX
+    private val today = LocalDate.of(2026, 12, 7)
+
+    private fun appt(id: String, date: LocalDate, status: AppointmentStatus = AppointmentStatus.BOOKED, style: String? = "Mid fade") =
+        Appointment(
+            id, "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), date, 600, 630, status,
+            date.atTime(10, 0).atZone(zone).toInstant(), style = style
+        )
+
+    private fun visit(id: String, date: LocalDate) = LastVisit(id, "s1", "Corte", "Mid fade", "b1", "Luis", date)
+
+    @Test fun `se guarda la cita mas reciente que no se cancelo ni falto`() = runBlocking {
+        val store = FakeLastVisitStore()
+        val remember = RememberLastVisitUseCase(store)
+        remember("u1", "t1", listOf(appt("a", today.plusDays(1)), appt("b", today.plusDays(3), AppointmentStatus.CANCELLED)))
+        assertEquals("a", store.get("u1", "t1")?.appointmentId)
+        assertEquals("Mid fade", store.get("u1", "t1")?.style)
+        // una lista vacía (ya pasó la fecha) no borra lo guardado
+        remember("u1", "t1", emptyList())
+        assertEquals("a", store.get("u1", "t1")?.appointmentId)
+    }
+
+    @Test fun `si la guardada se cancela se olvida`() = runBlocking {
+        val store = FakeLastVisitStore()
+        val remember = RememberLastVisitUseCase(store)
+        remember("u1", "t1", listOf(appt("a", today.plusDays(1))))
+        remember("u1", "t1", listOf(appt("a", today.plusDays(1), AppointmentStatus.CANCELLED)))
+        assertNull(store.get("u1", "t1"))
+    }
+
+    @Test fun `no se reemplaza por una mas vieja`() = runBlocking {
+        val store = FakeLastVisitStore()
+        store.save("u1", "t1", visit("x", today.plusDays(5)))
+        RememberLastVisitUseCase(store)("u1", "t1", listOf(appt("a", today.plusDays(1))))
+        assertEquals("x", store.get("u1", "t1")?.appointmentId)
+    }
+
+    @Test fun `la sugerencia sale si ya paso su ultima visita y no tiene cita`() {
+        val last = visit("a", today.minusDays(20))
+        assertEquals(20L, Revisit.suggest(last, emptyList(), today)?.daysSince)
+        assertNull(Revisit.suggest(last, listOf(appt("n", today.plusDays(2))), today)) // ya reservó
+        assertNull(Revisit.suggest(visit("a", today), emptyList(), today)) // hoy mismo, no
+        assertNull(Revisit.suggest(null, emptyList(), today))
+        // una cancelada no cuenta como "ya tiene cita"
+        assertEquals(20L, Revisit.suggest(last, listOf(appt("n", today.plusDays(2), AppointmentStatus.CANCELLED)), today)?.daysSince)
+    }
+
+    @Test fun `el recordatorio es a los 21 dias a las 10 de la manana de la barberia`() {
+        val sync = SyncRevisitReminderUseCase(FakeRevisitScheduler(), clock)
+        val s = FakeRevisitScheduler()
+        SyncRevisitReminderUseCase(s, clock)("t1", zone, visit("a", today.minusDays(1)), emptyList())
+        assertEquals(today.plusDays(20).atTime(10, 0).atZone(zone).toInstant(), s.scheduled?.first)
+        assertEquals(Revisit.DAYS, 21L)
+        sync("t1", zone, null, emptyList())
+    }
+
+    @Test fun `con cita reservada, sin visita o con la fecha ya pasada se cancela el recordatorio`() {
+        val s = FakeRevisitScheduler()
+        val sync = SyncRevisitReminderUseCase(s, clock)
+        sync("t1", zone, visit("a", today.minusDays(1)), listOf(appt("n", today.plusDays(2))))
+        assertNull(s.scheduled)
+        sync("t1", zone, null, emptyList())
+        assertNull(s.scheduled)
+        sync("t1", zone, visit("a", today.minusDays(30)), emptyList())
+        assertNull(s.scheduled)
+        assertEquals(3, s.cancelled)
+    }
+}

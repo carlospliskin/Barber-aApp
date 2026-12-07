@@ -198,6 +198,12 @@
     </plurals>
     <string name="client_next_service">%1$s · con %2$s</string>
     <string name="client_next_with">con %1$s · %2$d min</string>
+    <string name="client_suggest_title">¿Ya te toca?</string>
+    <plurals name="client_suggest_text">
+        <item quantity="one">Tu último: %1$s con %2$s, hace %3$d día.</item>
+        <item quantity="other">Tu último: %1$s con %2$s, hace %3$d días.</item>
+    </plurals>
+    <string name="client_suggest_book">Reservar lo mismo</string>
     <string name="client_next_none">Aún no tienes cita.</string>
     <string name="client_next_none_hint">Elige servicio, barbero y hora en un minuto.</string>
     <plurals name="client_more_appointments">

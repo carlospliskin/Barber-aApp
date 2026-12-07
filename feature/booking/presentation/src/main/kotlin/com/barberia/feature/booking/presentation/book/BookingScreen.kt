@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,8 +64,10 @@ import com.barberia.feature.catalog.domain.model.TimeRange
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, viewModel: BookingViewModel = koinViewModel()) {
+fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill? = null, viewModel: BookingViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // SUG-1: "Reservar lo mismo" llega con servicio, estilo y barbero.
+    LaunchedEffect(prefill) { prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId)) } }
     CollectEffects(viewModel.effects) { if (it == BookingEffect.Booked) onDone() }
     BookingScreen(state, viewModel::onIntent, onBack)
 }

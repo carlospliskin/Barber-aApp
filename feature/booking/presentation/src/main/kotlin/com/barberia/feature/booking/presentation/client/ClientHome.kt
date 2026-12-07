@@ -10,14 +10,20 @@ import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingPolicy
+import com.barberia.feature.booking.domain.model.CutSuggestion
+import com.barberia.feature.booking.domain.model.LastVisit
+import com.barberia.feature.booking.domain.model.Revisit
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.CancelReminderUseCase
 import com.barberia.feature.booking.domain.usecase.JoinBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
+import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ShareCodes
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
+import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.todayOverview
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import java.time.Clock
@@ -26,6 +32,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -43,8 +50,14 @@ data class ClientHomeState(
     val failure: BookingFailure? = null,
     /** Hora con la que se decide qué se ofrece (se actualiza al llegar las citas). */
     val now: java.time.Instant = java.time.Instant.EPOCH,
-    val cancelWindow: java.time.Duration = java.time.Duration.ofHours(2)
+    val cancelWindow: java.time.Duration = java.time.Duration.ofHours(2),
+    /** SUG-1: su último corte en esta barbería (lo guarda el teléfono). */
+    val lastVisit: LastVisit? = null
 ) : UiState {
+    /** SUG-1: "¿Ya te toca?" cuando no tiene cita reservada. */
+    val suggestion: CutSuggestion?
+        get() = shop?.let { Revisit.suggest(lastVisit, appointments, LocalDateTime.ofInstant(now, it.zone).toLocalDate()) }
+
     /** B7: el cliente cancela hasta 2 h antes; después ya no se le ofrece (antes daba error al tocar). */
     fun canCancel(a: Appointment) =
         a.status == com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED && now.isBefore(a.startsAt.minus(cancelWindow))
@@ -96,7 +109,10 @@ class ClientHomeViewModel(
     private val clock: Clock,
     private val syncReminders: SyncRemindersUseCase,
     private val cancelReminder: CancelReminderUseCase,
-    policy: BookingPolicy
+    policy: BookingPolicy,
+    private val rememberLastVisit: RememberLastVisitUseCase,
+    private val observeLastVisit: ObserveLastVisitUseCase,
+    private val syncRevisit: SyncRevisitReminderUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
     ClientHomeState(now = clock.instant(), cancelWindow = java.time.Duration.ofHours(policy.cancelHoursBefore))
 ) {
@@ -131,8 +147,19 @@ class ClientHomeViewModel(
                 .collect { list ->
                     setState { copy(appointments = list, now = clock.instant()) }
                     syncReminders(list) // R3: también en un teléfono nuevo o tras reinstalar
+                    revisit(list)
                 }
         }
+    }
+
+    /** SUG-1 + REM-1: guarda el último corte, lo muestra y (re)programa el "¿ya te toca?". */
+    private suspend fun revisit(list: List<Appointment>) {
+        val uid = currentState.uid ?: return
+        val shop = currentState.shop ?: return
+        rememberLastVisit(uid, shop.id, list)
+        val last = observeLastVisit(uid, shop.id).first()
+        setState { copy(lastVisit = last) }
+        syncRevisit(shop.id, shop.zone, last, list)
     }
 
     override suspend fun handleIntent(intent: ClientHomeIntent) {

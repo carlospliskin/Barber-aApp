@@ -79,6 +79,8 @@ class BookingPresentationTest {
     private val session = FakeSessionRepository(SessionState.SignedIn(user()))
     private var n = 0
     private val reminders = com.barberia.feature.booking.domain.testing.FakeReminderScheduler()
+    private val lastVisits = com.barberia.feature.booking.domain.testing.FakeLastVisitStore()
+    private val revisits = com.barberia.feature.booking.domain.testing.FakeRevisitScheduler()
 
     private fun clientHome(clock: Clock = this.clock) = ClientHomeViewModel(
         ObserveCurrentUserUseCase(session),
@@ -90,7 +92,10 @@ class BookingPresentationTest {
         clock,
         com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase(reminders, clock),
         com.barberia.feature.booking.domain.usecase.CancelReminderUseCase(reminders),
-        policy
+        policy,
+        com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase(lastVisits),
+        com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase(lastVisits),
+        com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase(revisits, clock)
     )
 
     private fun booking() = BookingViewModel(
@@ -245,6 +250,63 @@ class BookingPresentationTest {
         bookings.barbershops["t1"] = gold.copy(license = vigente)
         store.save("uid-1", "t1")
         assertTrue(booking().state.value.takesBookings)
+    }
+
+    // ── SUG-1 + REM-1: corte sugerido y recordatorio para volver ───────────────
+    private fun lastVisit(daysAgo: Long) = com.barberia.feature.booking.domain.model.LastVisit(
+        "old",
+        "s1",
+        "Corte",
+        "Mid fade",
+        "b1",
+        "Luis",
+        monday.minusDays(daysAgo)
+    )
+
+    @Test fun `SUG-1 sin cita se sugiere su ultimo corte y se programa el recordatorio`() = runTest {
+        store.save("uid-1", "t1")
+        lastVisits.save("uid-1", "t1", lastVisit(20))
+        val s = clientHome().state.value
+        assertEquals(20L, s.suggestion?.daysSince)
+        assertEquals("Mid fade", s.suggestion?.last?.style)
+        // 21 días después de la visita (mañana) a las 10:00 de la barbería
+        assertEquals(monday.plusDays(1).atTime(10, 0).atZone(zone).toInstant(), revisits.scheduled?.first)
+    }
+
+    @Test fun `SUG-1 con cita reservada no se sugiere nada, se guarda como ultima visita y se quita el recordatorio`() = runTest {
+        store.save("uid-1", "t1")
+        lastVisits.save("uid-1", "t1", lastVisit(20))
+        bookings.book(
+            com.barberia.feature.booking.domain.model.Appointment(
+                "a1", "t1", "uid-1", "Ana", "b1", "Luis", "s2", "Barba", Money(9_000), monday, 600, 660,
+                com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED, clock.instant().plusSeconds(7200)
+            )
+        )
+        val s = clientHome().state.value
+        assertNull(s.suggestion)
+        assertNull(revisits.scheduled)
+        assertEquals("a1", lastVisits.get("uid-1", "t1")?.appointmentId)
+    }
+
+    @Test fun `SUG-1 reservar de nuevo llega con servicio, estilo y barbero elegidos`() = runTest {
+        catalog.stored.value = Catalog(listOf(corte.copy(styles = listOf("Mid fade")), barba), listOf(luis), 2)
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.Prefill("s1", "Mid fade", "b1"))
+        assertEquals("s1", b.state.value.selectedServiceId)
+        assertEquals("Mid fade", b.state.value.selectedStyle)
+        assertEquals("b1", b.state.value.selectedBarberId)
+    }
+
+    @Test fun `SUG-1 si el estilo o el barbero ya no existen se elige solo el servicio`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.Prefill("s1", "Mohicano", "b9"))
+        assertEquals("s1", b.state.value.selectedServiceId)
+        assertNull(b.state.value.selectedStyle)
+        assertNull(b.state.value.selectedBarberId)
+        b.onIntent(BookingIntent.Prefill("s9", null, null)) // servicio que ya no existe: no se elige nada
+        assertEquals("s1", b.state.value.selectedServiceId)
     }
 
     // ── PROD-1: extras ────────────────────────────────────────────────────────

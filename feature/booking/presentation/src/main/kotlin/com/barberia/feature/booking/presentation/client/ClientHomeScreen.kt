@@ -61,6 +61,8 @@ import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.CutSuggestion
+import com.barberia.feature.booking.domain.model.LastVisit
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.Until
 import com.barberia.feature.booking.presentation.common.dayParts
@@ -71,6 +73,7 @@ import com.barberia.feature.booking.presentation.common.weekdayLabel
 import com.barberia.feature.booking.presentation.invite.RedeemInviteCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
+import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.TimeRange
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
@@ -86,6 +89,7 @@ import org.koin.compose.koinInject
 @Composable
 fun ClientHomeRoute(
     onBook: () -> Unit,
+    onBookAgain: (LastVisit) -> Unit = {},
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit = {},
     displayName: String = "",
@@ -127,7 +131,8 @@ fun ClientHomeRoute(
         onDeleteAccount,
         onScan = scan,
         scanUnavailable = scanUnavailable,
-        displayName = displayName
+        displayName = displayName,
+        onBookAgain = onBookAgain
     )
 }
 
@@ -147,7 +152,8 @@ fun ClientHomeScreen(
     onDeleteAccount: () -> Unit = {},
     onScan: () -> Unit = {},
     scanUnavailable: Boolean = false,
-    displayName: String = ""
+    displayName: String = "",
+    onBookAgain: (LastVisit) -> Unit = {}
 ) {
     val shop = state.shop
     if (shop == null) {
@@ -188,8 +194,12 @@ fun ClientHomeScreen(
         ) {
             state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
             when (tab) {
-                ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook) { tab = ClientTab.APPOINTMENTS }
+                ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook, onBookAgain) {
+                    tab = ClientTab.APPOINTMENTS
+                }
+
                 ClientTab.APPOINTMENTS -> AppointmentsTab(state, onIntent)
+
                 ClientTab.SETTINGS -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount)
             }
         }
@@ -224,6 +234,7 @@ private fun HomeTab(
     displayName: String,
     onIntent: (ClientHomeIntent) -> Unit,
     onBook: () -> Unit,
+    onBookAgain: (LastVisit) -> Unit,
     onOpenAppointments: () -> Unit
 ) {
     Column {
@@ -244,7 +255,7 @@ private fun HomeTab(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-    NextAppointmentCard(state, onIntent)
+    NextAppointmentCard(state, onIntent, onBookAgain)
     val loyalty: LoyaltyViewModel = koinViewModel()
     val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
     BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
@@ -262,7 +273,7 @@ private fun HomeTab(
  * falta en una pastilla y el total; cancelar es un botón rojo de ancho completo (antes, texto chico).
  */
 @Composable
-private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit, onBookAgain: (LastVisit) -> Unit) {
     OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             val next = state.next
@@ -275,6 +286,11 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
                     modifier = Modifier.weight(1f)
                 )
                 if (next != null) BarberPill(untilLabel(state.minutesToNext() ?: 0))
+            }
+            val suggestion = state.suggestion
+            if (next == null && suggestion != null) {
+                SuggestionContent(suggestion, onBookAgain)
+                return@Column
             }
             if (next == null) {
                 Text(stringResource(R.string.client_next_none), style = MaterialTheme.typography.titleLarge)
@@ -434,4 +450,31 @@ private fun ClientSettings(shopName: String, onIntent: (ClientHomeIntent) -> Uni
     Spacer(Modifier.height(8.dp))
     AccountActions(onSignOut, onDeleteAccount)
     if (invite) BarberSheet(onDismiss = { invite = false }) { RedeemInviteCard() }
+}
+
+/** SUG-1: sin cita, "¿Ya te toca?" con su último corte y un botón que llega a reservar con todo elegido. */
+@Composable
+private fun SuggestionContent(suggestion: CutSuggestion, onBookAgain: (LastVisit) -> Unit) {
+    val last = suggestion.last
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.client_suggest_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                pluralStringResource(
+                    R.plurals.client_suggest_text,
+                    suggestion.daysSince.toInt(),
+                    last.label,
+                    last.barberName,
+                    suggestion.daysSince.toInt()
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        last.style?.let(Haircuts::byName)?.let { cut ->
+            HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, Modifier.padding(start = 12.dp), size = 64.dp) }
+        }
+    }
+    OutlinedButton(onClick = { onBookAgain(last) }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.client_suggest_book))
+    }
 }

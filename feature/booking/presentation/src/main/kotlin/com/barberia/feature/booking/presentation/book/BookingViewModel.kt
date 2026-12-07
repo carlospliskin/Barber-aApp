@@ -31,7 +31,12 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
+/** SUG-1: "reservar de nuevo" llega con lo de su último corte. */
+data class BookingPrefill(val serviceId: String, val style: String?, val barberId: String?)
+
 data class BookingState(
+    /** SUG-1: se aplica cuando llega el catálogo. */
+    val pendingPrefill: BookingPrefill? = null,
     val shop: Barbershop? = null,
     val clientUid: String? = null,
     val clientName: String = "",
@@ -71,6 +76,9 @@ data class BookingState(
 
 sealed interface BookingIntent : UiIntent {
     data class SelectService(val id: String) : BookingIntent
+
+    /** SUG-1: elegir de una vez servicio, estilo y barbero (lo que exista todavía). */
+    data class Prefill(val serviceId: String, val style: String?, val barberId: String?) : BookingIntent
     data class SelectStyle(val style: String?) : BookingIntent
     data class ToggleExtra(val id: String) : BookingIntent
     data class SelectBarber(val id: String) : BookingIntent
@@ -120,7 +128,7 @@ class BookingViewModel(
                             barbers = c.bookableBarbers,
                             extras = extras,
                             selectedExtraIds = selectedExtraIds.filterTo(mutableSetOf()) { id -> extras.any { it.id == id } }
-                        )
+                        ).withPrefill()
                     }
                 }
         }
@@ -131,6 +139,11 @@ class BookingViewModel(
             // B16: cualquier cambio de servicio, barbero o día invalida la hora elegida.
             is BookingIntent.SelectService -> select {
                 copy(selectedServiceId = intent.id, selectedStyle = selectedStyle.takeIf { intent.id == selectedServiceId })
+            }
+
+            is BookingIntent.Prefill -> {
+                setState { copy(pendingPrefill = BookingPrefill(intent.serviceId, intent.style, intent.barberId)).withPrefill() }
+                loadSlots()
             }
 
             is BookingIntent.SelectStyle -> setState { copy(selectedStyle = intent.style) }
@@ -165,6 +178,21 @@ class BookingViewModel(
 
             BookingIntent.Confirm -> confirm()
         }
+    }
+
+    /** SUG-1: con el catálogo a la mano, elige lo que todavía exista; si el servicio ya no existe, nada. */
+    private fun BookingState.withPrefill(): BookingState {
+        val p = pendingPrefill ?: return this
+        if (services.isEmpty()) return this
+        val service = services.find { it.id == p.serviceId } ?: return copy(pendingPrefill = null)
+        return copy(
+            pendingPrefill = null,
+            selectedServiceId = service.id,
+            selectedStyle = p.style?.takeIf { it in service.styles },
+            selectedBarberId = p.barberId?.takeIf { id -> barbers.any { it.id == id } } ?: selectedBarberId,
+            selectedSlot = null,
+            slots = emptyList()
+        )
     }
 
     private suspend fun select(change: BookingState.() -> BookingState) {

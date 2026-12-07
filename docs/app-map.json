@@ -189,8 +189,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 14,
-      "unitTests": 127
+      "kotlinFiles": 18,
+      "unitTests": 133
     },
     {
       "path": ":feature:booking:data",
@@ -201,8 +201,8 @@
         ":core:firebase-testing",
         ":feature:booking:domain"
       ],
-      "kotlinFiles": 11,
-      "unitTests": 46
+      "kotlinFiles": 13,
+      "unitTests": 48
     },
     {
       "path": ":feature:booking:presentation",
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 93
+      "unitTests": 97
     }
   ],
   "navigation": {
@@ -293,11 +293,6 @@
       {
         "from": "HomeDest",
         "to": "CatalogDest",
-        "trigger": "botón en pantalla"
-      },
-      {
-        "from": "HomeDest",
-        "to": "BookingDest",
         "trigger": "botón en pantalla"
       },
       {
@@ -527,16 +522,7 @@
     },
     {
       "route": "BookingDest",
-      "steps": [
-        {
-          "to": "HomeDest",
-          "how": "la sesión resuelve **OwnerHome**"
-        },
-        {
-          "to": "BookingDest",
-          "how": "tocar el botón que navega"
-        }
-      ]
+      "steps": null
     },
     {
       "route": "CatalogDest",
@@ -721,10 +707,13 @@
         "LeaveBarbershopUseCase",
         "ObserveCurrentUserUseCase",
         "ObserveJoinedBarbershopUseCase",
+        "ObserveLastVisitUseCase",
         "ObserveMyAppointmentsUseCase",
+        "RememberLastVisitUseCase",
         "ResendVerificationEmailUseCase",
         "SignOutUseCase",
-        "SyncRemindersUseCase"
+        "SyncRemindersUseCase",
+        "SyncRevisitReminderUseCase"
       ]
     },
     {
@@ -869,6 +858,7 @@
       "intents": [
         "Confirm",
         "DismissFailure",
+        "Prefill",
         "SelectBarber",
         "SelectDate",
         "SelectService",
@@ -1237,6 +1227,11 @@
       ]
     },
     {
+      "name": "ObserveLastVisitUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RevisitUseCases.kt",
+      "uses": []
+    },
+    {
       "name": "ObserveMyAppointmentsUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1299,6 +1294,11 @@
       "uses": [
         "AuthRepository"
       ]
+    },
+    {
+      "name": "RememberLastVisitUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RevisitUseCases.kt",
+      "uses": []
     },
     {
       "name": "RemoveTimeOffUseCase",
@@ -1421,6 +1421,11 @@
     {
       "name": "SyncRemindersUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/ReminderUseCases.kt",
+      "uses": []
+    },
+    {
+      "name": "SyncRevisitReminderUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RevisitUseCases.kt",
       "uses": []
     },
     {

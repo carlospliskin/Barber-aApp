@@ -291,8 +291,11 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] PROD-2. El barbero agrega al cobrar productos que el cliente no pidió al reservar (P2, propuesta).
 - [x] AG-1. Agenda del dueño, diseño A (elegido por Carlos entre lista, línea de tiempo y columnas): tres números (citas, cobrado, por cobrar), bloques "Ahora" (pendientes que ya empezaron, resaltadas), "Después" y "Hecho", precio a la derecha y extras como etiquetas (`agendaSections`, `DaySummary.toCollect`).
 - [ ] AG-2. Huecos libres entre citas con "+ Agendar" (idea de la línea de tiempo, diseño B) (P3).
-- [ ] SUG-1. Corte sugerido al cliente sin cita: en su inicio, "¿Te toca? Te sugerimos…" con su último estilo o el más pedido de la barbería, y un toque lleva a reservar con ese estilo ya elegido (P2; va junto con REM-1).
-- [ ] REM-1. Recordatorio cuando el cliente no tiene cita: aviso local (WorkManager) N días después de su última visita si no ha reservado otra; N lo define el dueño (P2, propuesta).
+- [x] SUG-1. Sin cita reservada, el inicio del cliente dice "¿Ya te toca?" con su último corte (servicio, estilo, barbero y hace cuántos días) y "Reservar lo mismo" abre reservar con servicio, estilo y barbero elegidos (lo que ya no exista se omite). El último corte lo guarda el teléfono al ver sus citas (`LastVisitStore`, DataStore): 0 lecturas extra.
+- [ ] SUG-1-b. Sugerir el estilo más pedido de la barbería a quien nunca ha ido (necesita contarlo sin leer todas las citas) (P3).
+- [ ] SUG-1-c. En un teléfono nuevo o tras borrar datos no hay "último corte" hasta su siguiente cita (se guarda solo en el teléfono) (P3).
+- [x] REM-1. Aviso local "¿Ya te toca?" a los 21 días de su última visita, a las 10:00 de la barbería, si no tiene otra cita (WorkManager, uno por barbería; se quita al reservar). Al tocarlo abre la app con la tarjeta de SUG-1. Probado con tests; en el emulador solo la tarjeta (el aviso necesita esperar los días).
+- [ ] REM-1-b. Que el dueño elija los días (hoy 21 fijo; el texto dice "3 semanas") (P2).
 - [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
 
 ### Huecos del bloque 10 (licencias)
