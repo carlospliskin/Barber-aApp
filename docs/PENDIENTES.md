@@ -89,7 +89,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | A16-f | Borrar la caché al cerrar sesión: verificado solo de forma indirecta; falta comprobarlo en un teléfono. |
 | N1-b | El botón de WhatsApp abre el enlace correcto; falta probarlo en un teléfono con WhatsApp instalado. |
 | Q3 | ktlint ya corre; detekt espera una versión estable compatible con Kotlin 2.4. |
-| VER-1 | Aviso LIC-2, dibujo en la próxima cita/agenda y WhatsApp con el nombre: probados con tests; falta verlos en el emulador (los datos de prueba se rehicieron el 7 dic). |
 | C17 | Editar el catálogo sin red falla con aviso. Aceptado para el lanzamiento. |
 
 ## Fuera del plan Spark
