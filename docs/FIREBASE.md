@@ -35,7 +35,8 @@ las reglas reales. Viven en `src/androidTest` de `feature/*/data` y usan `core:f
 
 ```bash
 (cd firebase && npm run emulators)   # en otra terminal
-scripts/test-emulator.sh start       # emulador oculto para Android Studio (adb privado 5038)
+scripts/test-emulator.sh ver todos  # 3 teléfonos con ventana: cliente 5700, dueño 5702, barbero 5704 (adb privado 5038)
+scripts/test-emulator.sh start       # sin ventana (lo usan los tests)
 scripts/android-tests.sh             # instala y corre en emulator-5700 (ANDROID_SERIAL / ADB_SERVER_PORT para otro)
 scripts/test-emulator.sh stop
 ```

@@ -71,6 +71,9 @@ internal interface BookingGateway {
     /** N5: cambia `timezone` de la barbería (las reglas validan la lista). */
     suspend fun updateTimezone(tenantId: String, timezone: String)
 
+    /** RW-1: cambia `rewards` (enabled, visits, reward); las reglas validan los límites. */
+    suspend fun updateRewards(tenantId: String, rewards: Map<String, Any?>)
+
     /** T1: cambia `theme` de la barbería (las reglas validan la lista). */
     suspend fun updateTheme(tenantId: String, theme: String)
 

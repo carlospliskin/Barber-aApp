@@ -32,8 +32,8 @@ App Android nativa (Kotlin + Compose) para barberías, con Firebase en plan **Sp
 (cd firebase && npm test)               # reglas de Firestore en el emulador
 (cd firebase && npm run emulators)      # Auth 9199 · Firestore 8085 · UI 4005
 python3 scripts/app_map.py              # regenerar el mapa (el CI falla si está desactualizado)
-scripts/test-emulator.sh start          # emulador de pruebas ligero y OCULTO para Android Studio (adb privado 5038)
-scripts/test-emulator.sh ver            # igual, pero con ventana para ir viendo la app
+scripts/test-emulator.sh ver todos      # 3 emuladores CON ventana: cliente, dueño y barbero (adb privado 5038)
+scripts/test-emulator.sh start          # igual pero sin ventana (tests)
 scripts/android-tests.sh                # tests instrumentados (SDK real + reglas) en ese emulador; requiere Firebase
 scripts/test-emulator.sh stop
 ```
@@ -47,6 +47,7 @@ scripts/test-emulator.sh stop
 ## Entorno local (Mac de Carlos)
 - Puertos 9099 y 8080 los usa otro proyecto: no cambiar los de `firebase.json`.
 - Los emuladores Android `Rinde_*` son de otro proyecto. Para probar esta app usa uno propio
-  (`Medium_Phone_API_36.0`) y enciéndelo SIEMPRE con `scripts/test-emulator.sh`: sin ventana, ligero y registrado en un
-  adb privado (5038, serial `emulator-5700`) para que no aparezca en Android Studio. Con ese adb: `adb -P 5038 -s emulator-5700 …`.
+  (`Medium_Phone_API_36.0` = cliente, `Barberia_Dueno`, `Barberia_Barbero`; hasta 3 a la vez) y enciéndelos SIEMPRE con
+  `scripts/test-emulator.sh ver todos`: con ventana (Carlos quiere verlos) y en un adb privado (5038; seriales
+  `emulator-5700` cliente, `-5702` dueño, `-5704` barbero). Con ese adb: `adb -P 5038 -s emulator-5700 …`.
   No uses `connectedAndroidTest` (instala en todos los dispositivos): usa `scripts/android-tests.sh`.

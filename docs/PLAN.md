@@ -266,6 +266,11 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-5. Cancelar una cita (cliente) pide confirmación: "¿Cancelar tu cita?" con la cita, "Conservar" y "Cancelar cita" en rojo. Solo se abre si todavía se puede cancelar.
 - [ ] R-2. Tableta: dos paneles (agenda a la izquierda, detalle a la derecha) con `WindowSizeClass` (P2).
 - [ ] R-3. Pantalla escondida en debug con todos los componentes en los 6 temas (P3).
+- [x] R-6. Navegación con íconos (Carlos: el "Volver" de texto y las pestañas de solo texto no se veían bien): flecha `BarberBackButton` / `BarberTopBar` y barra inferior `BarberNavBar` con ícono + texto (Hoy · Clientes · Ajustes y Inicio · Mis citas · Ajustes). Íconos de `material-icons-core`.
+- [x] R-7. Reservar: el cliente no veía el costo al elegir la hora. Resumen fijo abajo con servicio, barbero, día, hora y **Total**, y el botón de confirmar siempre a la vista.
+- [x] RW-1. Premios por visitas definidos por cada dueño (`tenants/{t}.rewards`: encendido, 3–30 visitas, premio ≤ 40 letras). Ajustes → "Premios por visitas". El cliente ve "Visitas: X de N para {premio}"; canjear y deshacer usan la meta de la barbería (reglas incluidas). Probado en los emuladores.
+- [ ] RW-2. Si el dueño cambia la meta, los premios ya ganados se recalculan con la nueva (nunca negativos). Avisarlo en la tarjeta (P3).
+- [x] EMU-1. Emuladores de prueba visibles: `scripts/test-emulator.sh ver todos` enciende 3 teléfonos con ventana (cliente 5700, dueño 5702, barbero 5704), fuera del adb de Android Studio.
 - [ ] R-4. La tarjeta "Siguiente" se probó con tests; falta verla en el emulador con una cita real de hoy (P3).
 
 ### Huecos del bloque 10 (licencias)

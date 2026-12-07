@@ -169,12 +169,20 @@ service cloud.firestore {
         return t in ['OBSIDIAN', 'POLE_CLASSIC', 'POLE_NIGHT', 'WHISKY', 'BRITISH_GREEN', 'WINE'];
       }
 
+      // RW-1: programa de lealtad (igual que ShopRewards en el dominio).
+      function validRewards(r) {
+        return r is map && r.keys().hasOnly(['enabled', 'visits', 'reward'])
+          && r.enabled is bool && r.visits is int && r.visits >= 3 && r.visits <= 30
+          && r.reward is string && r.reward.size() <= 40;
+      }
+
       function validTenant(data) {
-        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license'])
+        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license', 'rewards'])
           && isText(data.name, 1, 80)
           && data.ownerUid == tenantId
           && validZone(data.timezone)
-          && (!('theme' in data) || validTheme(data.theme));
+          && (!('theme' in data) || validTheme(data.theme))
+          && (!('rewards' in data) || validRewards(data.rewards));
       }
 
       // get sí (para reservar en una barbería conocida); list no: un script podría leer todas y gastar la cuota (H5).
@@ -191,7 +199,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['license'])
         && licenciaValida(request.resource.data.license);
       allow update: if isSelf(tenantId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme', 'rewards'])
         && validTenant(request.resource.data)
         // R7: solo un código que apunte a esta barbería
         && (!('shareCode' in request.resource.data.diff(resource.data).affectedKeys())
@@ -510,6 +518,11 @@ service cloud.firestore {
           );
       }
 
+      // RW-1: el programa de lealtad de la barbería (sin campo: 10 visitas, encendido). Un get más, solo al canjear o deshacer.
+      function shopRewards() {
+        return get(/databases/$(database)/documents/tenants/$(tenantId)).data.get('rewards', {'enabled': true, 'visits': 10});
+      }
+
       // F7-2: deshacer (solo el dueño): la cita vuelve a BOOKED en el mismo batch y se resta lo que sumó.
       function undoesMark(d) {
         let before = get(apptPath(d)).data;
@@ -523,7 +536,7 @@ service cloud.firestore {
               && d.completed == prev('completed') - 1
               && d.noShows == prev('noShows')
               && d.penaltyUntil == prevPenalty()
-              && d.rewardsUsed * 10 <= d.completed) // no si ya canjeó un premio con esa visita
+              && d.rewardsUsed * shopRewards().visits <= d.completed) // no si ya canjeó un premio con esa visita
             ||
             (before.status == 'NO_SHOW'
               && d.completed == prev('completed')
@@ -533,12 +546,13 @@ service cloud.firestore {
           );
       }
 
-      // P4: canjear un premio (cada 10 visitas). F7-8: solo el dueño.
+      // P4: canjear un premio (cada N visitas, RW-1: N y si está encendido los define el dueño). F7-8: solo el dueño.
       function redeemsReward(d) {
         return resource != null && isSelf(tenantId)
           && d.completed == prev('completed') && d.noShows == prev('noShows') && d.penaltyUntil == prevPenalty()
           && d.rewardsUsed == prev('rewardsUsed') + 1
-          && d.rewardsUsed * 10 <= d.completed;
+          && shopRewards().enabled == true
+          && d.rewardsUsed * shopRewards().visits <= d.completed;
       }
 
       // P5: solo el dueño perdona: quita la penalización y reinicia los no-shows.

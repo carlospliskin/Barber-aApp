@@ -207,6 +207,11 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             .get().await().isEmpty
     }
 
+    override suspend fun updateRewards(tenantId: String, rewards: Map<String, Any?>) = firebaseCall {
+        tenantRef(tenantId).update("rewards", rewards).await()
+        Unit
+    }
+
     override suspend fun updateTheme(tenantId: String, theme: String) = firebaseCall {
         tenantRef(tenantId).update("theme", theme).await()
         Unit

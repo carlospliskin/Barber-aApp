@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,8 +43,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberFormDialog
+import com.barberia.core.designsystem.component.BarberNavBar
+import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberTextField
-import com.barberia.core.designsystem.component.BarberTextTabs
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
@@ -148,7 +153,15 @@ fun ClientHomeScreen(
     )
     Scaffold(
         bottomBar = {
-            BarberTextTabs(labels, tab.ordinal, { tab = ClientTab.entries[it] }, Modifier.navigationBarsPadding())
+            BarberNavBar(
+                listOf(
+                    BarberNavItem(labels[0], Icons.Filled.Home),
+                    BarberNavItem(labels[1], Icons.Filled.DateRange),
+                    BarberNavItem(labels[2], Icons.Filled.Settings)
+                ),
+                tab.ordinal,
+                { tab = ClientTab.entries[it] }
+            )
         }
     ) { padding ->
         Column(

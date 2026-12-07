@@ -217,7 +217,9 @@ class UndoMarkUseCase(private val bookings: BookingRepository, private val polic
         val uid = appointment.clientUid
         if (uid != null && status == AppointmentStatus.COMPLETED) {
             val c = (bookings.client(appointment.tenantId, uid) as? AppResult.Success)?.value
-            if (c != null && c.rewardsUsed * policy.visitsPerReward > c.completed - 1) {
+            // RW-1: la meta es la de la barbería (las reglas también la leen de ahí).
+            val visits = (bookings.barbershop(appointment.tenantId) as? AppResult.Success)?.value?.rewards?.visits ?: policy.visitsPerReward
+            if (c != null && c.rewardsUsed * visits > c.completed - 1) {
                 return AppResult.Failure(BookingFailure.RewardAlreadyUsed)
             }
         }

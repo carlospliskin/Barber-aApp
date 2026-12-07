@@ -3,8 +3,30 @@ package com.barberia.feature.booking.domain.model
 import java.time.Duration
 import java.time.Instant
 
-/** Reglas de lealtad y penalización (deben coincidir con firestore.rules: 10, 3, 14). */
-data class LoyaltyPolicy(val visitsPerReward: Int = 10, val noShowsForPenalty: Int = 3, val penaltyDays: Long = 14)
+/**
+ * Reglas de lealtad y penalización (deben coincidir con firestore.rules: 3 faltas, 14 días).
+ * RW-1: las visitas por premio las define cada barbería ([ShopRewards]); 10 si no eligió.
+ */
+data class LoyaltyPolicy(val visitsPerReward: Int = 10, val noShowsForPenalty: Int = 3, val penaltyDays: Long = 14) {
+    fun forShop(rewards: ShopRewards): LoyaltyPolicy = copy(visitsPerReward = rewards.visits)
+}
+
+/**
+ * RW-1: programa de lealtad de una barbería, lo define el dueño: cuántas visitas y qué premio.
+ * `reward` vacío = "corte gratis". Las reglas de Firestore repiten los límites (3–30 visitas, 40 letras).
+ */
+data class ShopRewards(val enabled: Boolean = true, val visits: Int = 10, val reward: String = "") {
+    val isValid: Boolean get() = visits in MIN_VISITS..MAX_VISITS && reward.trim().length <= MAX_REWARD
+
+    fun normalized(): ShopRewards = copy(reward = reward.trim())
+
+    companion object {
+        const val MIN_VISITS = 3
+        const val MAX_VISITS = 30
+        const val MAX_REWARD = 40
+        val DEFAULT = ShopRewards()
+    }
+}
 
 /** Ficha del cliente en una barbería: `tenants/{t}/clients/{uid}`. */
 data class ClientRecord(
@@ -15,7 +37,7 @@ data class ClientRecord(
     val rewardsUsed: Int,
     val penaltyUntil: Instant?
 ) {
-    fun availableRewards(p: LoyaltyPolicy): Int = completed / p.visitsPerReward - rewardsUsed
+    fun availableRewards(p: LoyaltyPolicy): Int = (completed / p.visitsPerReward - rewardsUsed).coerceAtLeast(0)
 
     fun visitsTowardNext(p: LoyaltyPolicy): Int = completed % p.visitsPerReward
 

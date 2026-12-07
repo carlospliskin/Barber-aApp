@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -27,8 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.app.R
+import com.barberia.core.designsystem.component.BarberNavBar
+import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberNotice
-import com.barberia.core.designsystem.component.BarberTextTabs
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.auth.domain.model.AppMode
@@ -38,6 +43,7 @@ import com.barberia.feature.auth.presentation.verify.VerifyEmailCard
 import com.barberia.feature.booking.presentation.client.ClientHomeRoute
 import com.barberia.feature.booking.presentation.owner.ShareCodeCard
 import com.barberia.feature.booking.presentation.owner.ShopLicenseCard
+import com.barberia.feature.booking.presentation.owner.ShopRewardsCard
 import com.barberia.feature.booking.presentation.owner.ShopThemeCard
 import com.barberia.feature.booking.presentation.owner.ShopZoneCard
 import com.barberia.feature.booking.presentation.today.TodayPanel
@@ -92,12 +98,20 @@ fun HomeRoute(
     Scaffold(
         bottomBar = {
             if (!ownerLocked) {
-                BarberTextTabs(
-                    labels = labels,
+                BarberNavBar(
+                    items = tabs.mapIndexed { i, t ->
+                        BarberNavItem(
+                            labels[i],
+                            when (t) {
+                                HomeTab.TODAY -> Icons.Filled.Home
+                                HomeTab.CLIENTS -> Icons.Filled.Person
+                                HomeTab.SETTINGS -> Icons.Filled.Settings
+                            }
+                        )
+                    },
                     selected = tab,
                     // Clientes abre su pantalla; no es una pestaña de aquí.
-                    onSelect = { i -> if (tabs[i] == HomeTab.CLIENTS) onOpenClients() else tab = i },
-                    modifier = Modifier.navigationBarsPadding()
+                    onSelect = { i -> if (tabs[i] == HomeTab.CLIENTS) onOpenClients() else tab = i }
                 )
             }
         },
@@ -155,6 +169,7 @@ private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, 
     if (mode == AppMode.OWNER) {
         Text(stringResource(R.string.home_settings), style = MaterialTheme.typography.titleLarge)
         ShopLicenseCard()
+        ShopRewardsCard() // RW-1
         ShopZoneCard()
         ShopThemeCard()
         Spacer(Modifier.height(8.dp))

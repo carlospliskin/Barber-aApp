@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberDateField
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberNotice
@@ -90,7 +91,7 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.catalog_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.catalog_back)) } },
+                navigationIcon = { BarberBackButton(onBack) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },

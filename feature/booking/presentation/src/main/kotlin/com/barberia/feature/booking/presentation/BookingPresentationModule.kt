@@ -7,6 +7,7 @@ import com.barberia.feature.booking.domain.usecase.BookWalkInUseCase
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.booking.domain.usecase.CancelReminderUseCase
+import com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopZoneUseCase
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
@@ -36,6 +37,7 @@ import com.barberia.feature.booking.presentation.invite.RedeemInviteViewModel
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
 import com.barberia.feature.booking.presentation.owner.ShareCodeViewModel
 import com.barberia.feature.booking.presentation.owner.ShopLicenseViewModel
+import com.barberia.feature.booking.presentation.owner.ShopRewardsViewModel
 import com.barberia.feature.booking.presentation.owner.ShopThemeViewModel
 import com.barberia.feature.booking.presentation.owner.ShopZoneViewModel
 import com.barberia.feature.booking.presentation.today.TodayViewModel
@@ -67,6 +69,8 @@ val bookingPresentationModule = module {
     factoryOf(::ChangeShopThemeUseCase) // T1
     factoryOf(::ObserveShopThemeUseCase)
     viewModelOf(::ShopZoneViewModel)
+    factoryOf(::ChangeShopRewardsUseCase) // RW-1
+    viewModelOf(::ShopRewardsViewModel)
     viewModelOf(::ShopThemeViewModel) // T1
     factoryOf(::GetShopLicenseUseCase) // Bloque 10
     viewModelOf(::ShopLicenseViewModel)

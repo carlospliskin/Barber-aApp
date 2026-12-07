@@ -28,6 +28,7 @@ fun BookingFailure.messageRes(): Int = when (this) {
     BookingFailure.RewardAlreadyUsed -> R.string.booking_error_reward_used
     BookingFailure.InvalidClient -> R.string.booking_error_invalid_client
     BookingFailure.InvalidZone -> R.string.booking_error_invalid_zone
+    BookingFailure.InvalidRewards -> R.string.booking_error_invalid_rewards
     BookingFailure.DailyLimit -> R.string.booking_error_daily_limit
     BookingFailure.NotTakingBookings -> R.string.booking_error_not_taking
     else -> R.string.booking_error_unknown

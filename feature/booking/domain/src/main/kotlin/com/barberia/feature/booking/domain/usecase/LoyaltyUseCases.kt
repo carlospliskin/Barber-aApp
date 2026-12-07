@@ -5,15 +5,18 @@ import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
+import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class RedeemRewardUseCase(private val bookings: BookingRepository, private val loyalty: LoyaltyPolicy) {
-    /** P4: canjea un premio si el cliente tiene alguno disponible. */
-    suspend operator fun invoke(tenantId: String, clientUid: String): BookingResult<Unit> {
+    /** P4: canjea un premio si el cliente tiene alguno disponible (RW-1: con la meta de su barbería). */
+    suspend operator fun invoke(tenantId: String, clientUid: String, rewards: ShopRewards = ShopRewards.DEFAULT): BookingResult<Unit> {
+        if (!rewards.enabled) return AppResult.Failure(BookingFailure.NoRewardAvailable)
+        val policy = loyalty.forShop(rewards)
         val r = bookings.updateClient(tenantId, clientUid) { c ->
-            if (c.availableRewards(loyalty) <= 0) {
+            if (c.availableRewards(policy) <= 0) {
                 AppResult.Failure(BookingFailure.NoRewardAvailable)
             } else {
                 AppResult.Success(c.copy(rewardsUsed = c.rewardsUsed + 1))
@@ -41,4 +44,17 @@ class ObserveClientsUseCase(private val bookings: BookingRepository) {
 class ObserveMyLoyaltyUseCase(private val bookings: BookingRepository) {
     /** P6: la ficha del cliente en su barbería (1 lectura + cambios). */
     operator fun invoke(tenantId: String, uid: String): Flow<ClientRecord?> = bookings.observeClient(tenantId, uid)
+}
+
+/** RW-1: el dueño define su programa de lealtad. Lo mismo no escribe (cero escrituras de más). */
+class ChangeShopRewardsUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, rewards: ShopRewards): BookingResult<Unit> {
+        val wanted = rewards.normalized()
+        if (!wanted.isValid) return AppResult.Failure(BookingFailure.InvalidRewards)
+        val current = when (val r = bookings.barbershop(tenantId)) {
+            is AppResult.Success -> r.value?.rewards ?: return AppResult.Failure(BookingFailure.NotYours)
+            is AppResult.Failure -> return r
+        }
+        return if (current == wanted) AppResult.Success(Unit) else bookings.updateRewards(tenantId, wanted)
+    }
 }

@@ -130,9 +130,9 @@ Auth con correo y Google no tiene límite práctico en Spark.
 
 **Avance (6 dic 2026):** `core:designsystem` ya tiene `Tone` (info / aviso ámbar / peligro rojo), `BarberNotice`,
 `BarberNoticeCard`, `BarberFormDialog` (no queda bajo el teclado) y `BarberTimeField` / `BarberDateField` (sin teclado).
-**Inicio nuevo del personal (hecho, teléfono):** sin íconos (pediste quitarlos): "Hoy" con la siguiente cita, citas
+**Inicio nuevo del personal (hecho, teléfono):** tarjetas sin íconos; la navegación sí los lleva (6 dic: la flecha de volver y la barra inferior con ícono + texto se ven mejor): "Hoy" con la siguiente cita, citas
 y dinero esperado del día en números grandes (`BarberTile`), "+ Agendar cliente", "Catálogo", primeros pasos y el
-código en una línea que abre el QR. Abajo, pestañas solo con texto: **Hoy · Clientes · Ajustes** (`BarberTextTabs`).
+código en una línea que abre el QR. Abajo, barra con íconos: **Hoy · Clientes · Ajustes** (`BarberNavBar`).
 Ajustes junta plan, zona, colores y la cuenta.
 **Inicio nuevo del cliente (hecho, teléfono):** pestañas **Inicio · Mis citas · Ajustes**; en Inicio, "Tu próxima cita"
 en grande con la cuenta regresiva, reservar y los puntos. Falta: tableta (dos paneles) y la pantalla de catálogo de

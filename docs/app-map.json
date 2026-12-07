@@ -61,7 +61,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 11,
+      "kotlinFiles": 12,
       "unitTests": 4
     },
     {
@@ -152,7 +152,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 14,
-      "unitTests": 107
+      "unitTests": 116
     },
     {
       "path": ":feature:booking:data",
@@ -164,7 +164,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 41
+      "unitTests": 43
     },
     {
       "path": ":feature:booking:presentation",
@@ -177,8 +177,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 20,
-      "unitTests": 66
+      "kotlinFiles": 21,
+      "unitTests": 73
     }
   ],
   "navigation": {
@@ -699,6 +699,7 @@
       ],
       "useCases": [
         "ForgivePenaltyUseCase",
+        "GetBarbershopUseCase",
         "ObserveClientsUseCase",
         "ObserveCurrentUserUseCase",
         "RedeemRewardUseCase"
@@ -903,6 +904,13 @@
       "name": "CancelReminderUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/ReminderUseCases.kt",
       "uses": []
+    },
+    {
+      "name": "ChangeShopRewardsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
     },
     {
       "name": "ChangeShopThemeUseCase",
@@ -1399,5 +1407,5 @@
       ]
     }
   ],
-  "rulesTests": 172
+  "rulesTests": 177
 }

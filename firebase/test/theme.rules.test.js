@@ -58,3 +58,30 @@ describe("T1 tema de la barbería", () => {
     await assertSucceeds(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", theme: "WHISKY", createdAt: serverTimestamp(), license: TRIAL() }));
   });
 });
+
+describe("RW-1 programa de lealtad de la barbería", () => {
+  test("el dueño define visitas (3–30), premio (≤40) y si está encendido", async () => {
+    await world();
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { rewards: { enabled: true, visits: 5, reward: "Barba gratis" } }));
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { rewards: { enabled: false, visits: 30, reward: "" } }));
+  });
+
+  test("fuera de rango, de más campos o de otro tipo no", async () => {
+    await world();
+    const bad = [
+      { enabled: true, visits: 2, reward: "" },
+      { enabled: true, visits: 31, reward: "" },
+      { enabled: true, visits: 10, reward: "x".repeat(41) },
+      { enabled: "si", visits: 10, reward: "" },
+      { enabled: true, visits: 10, reward: "", gratis: true },
+      { enabled: true, visits: 10.5, reward: "" },
+    ];
+    for (const rewards of bad) await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { rewards }));
+  });
+
+  test("solo el dueño", async () => {
+    await world();
+    await assertFails(updateDoc(doc(db("luis"), "tenants/ana"), { rewards: { enabled: true, visits: 5, reward: "" } }));
+    await assertFails(updateDoc(doc(db("eva"), "tenants/ana"), { rewards: { enabled: true, visits: 5, reward: "" } }));
+  });
+});

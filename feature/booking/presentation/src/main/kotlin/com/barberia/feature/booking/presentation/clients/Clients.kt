@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -32,7 +33,9 @@ import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
+import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
+import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.presentation.R
@@ -57,10 +60,13 @@ data class ClientsState(
     val busyUid: String? = null,
     val failure: BookingFailure? = null,
     val now: Instant = Instant.EPOCH,
-    val loyalty: LoyaltyPolicy = LoyaltyPolicy()
+    val loyalty: LoyaltyPolicy = LoyaltyPolicy(),
+    /** RW-1: programa de lealtad de esta barbería. */
+    val shopRewards: ShopRewards = ShopRewards.DEFAULT
 ) : UiState {
+    val rewardsEnabled: Boolean get() = shopRewards.enabled
     fun isPenalized(c: ClientRecord) = c.isPenalized(now)
-    fun rewards(c: ClientRecord) = c.availableRewards(loyalty)
+    fun rewards(c: ClientRecord) = if (rewardsEnabled) c.availableRewards(loyalty.forShop(shopRewards)) else 0
 }
 
 sealed interface ClientsIntent : UiIntent {
@@ -76,6 +82,7 @@ sealed interface ClientsEffect : UiEffect
 class ClientsViewModel(
     observeUser: ObserveCurrentUserUseCase,
     observeClients: ObserveClientsUseCase,
+    private val getShop: GetBarbershopUseCase,
     private val redeem: RedeemRewardUseCase,
     private val forgive: ForgivePenaltyUseCase,
     loyalty: LoyaltyPolicy,
@@ -89,6 +96,9 @@ class ClientsViewModel(
                 .distinctUntilChanged()
                 .flatMapLatest { t ->
                     setState { copy(tenantId = t) }
+                    // RW-1: una lectura del documento de la barbería para saber su meta y su premio.
+                    val rewards = t?.let { (getShop(it) as? AppResult.Success)?.value?.rewards } ?: ShopRewards.DEFAULT
+                    setState { copy(shopRewards = rewards) }
                     // El catch va adentro: un error no corta las actualizaciones siguientes.
                     if (t == null) emptyFlow() else observeClients(t).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                 }
@@ -98,7 +108,7 @@ class ClientsViewModel(
 
     override suspend fun handleIntent(intent: ClientsIntent) {
         when (intent) {
-            is ClientsIntent.Redeem -> act(intent.uid) { t -> redeem(t, intent.uid) }
+            is ClientsIntent.Redeem -> act(intent.uid) { t -> redeem(t, intent.uid, currentState.shopRewards) }
             is ClientsIntent.Forgive -> act(intent.uid) { t -> forgive(t, intent.uid) }
             ClientsIntent.DismissFailure -> setState { copy(failure = null) }
         }
@@ -124,7 +134,7 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.booking_back)) }
+            BarberBackButton(onBack)
             Text(stringResource(R.string.clients_title), style = MaterialTheme.typography.titleLarge)
         }
         state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }

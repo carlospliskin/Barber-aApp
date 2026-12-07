@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberTextField
@@ -221,7 +222,7 @@ fun WalkInScreen(state: WalkInState, onIntent: (WalkInIntent) -> Unit, onBack: (
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.booking_back)) }
+            BarberBackButton(onBack)
             Text(stringResource(R.string.walkin_title), style = MaterialTheme.typography.titleLarge)
         }
         Text(stringResource(R.string.walkin_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)

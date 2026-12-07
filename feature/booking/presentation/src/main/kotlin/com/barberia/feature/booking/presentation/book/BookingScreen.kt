@@ -6,25 +6,29 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.messageRes
@@ -39,17 +43,75 @@ fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, viewModel: BookingViewM
     BookingScreen(state, viewModel::onIntent, onBack)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BookingScreen(state: BookingState, onIntent: (BookingIntent) -> Unit, onBack: () -> Unit) {
+    Scaffold(
+        topBar = { BarberTopBar(state.shop?.name ?: stringResource(R.string.booking_title), onBack) },
+        bottomBar = { Summary(state, onIntent) }
+    ) { padding ->
+        BookingSteps(state, onIntent, Modifier.padding(padding))
+    }
+}
+
+/** Lo que eligió el cliente, con el total siempre a la vista, y el botón de confirmar. */
+@Composable
+private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
+    val service = state.selectedService ?: return
+    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("${service.name} · ${service.durationMinutes} min", style = MaterialTheme.typography.titleSmall)
+                    val barber = state.barbers.find { it.id == state.selectedBarberId }?.name
+                    val date = state.selectedDate
+                    val slot = state.selectedSlot
+                    val detail = listOfNotNull(
+                        barber?.let { stringResource(R.string.booking_summary_with, it) },
+                        date?.shortLabel(),
+                        slot?.let { TimeRange.label(it) }
+                    ).joinToString(" · ")
+                    if (detail.isNotEmpty()) Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        stringResource(R.string.booking_total),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        service.price.label,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            val slot = state.selectedSlot
+            val date = state.selectedDate
+            BarberButton(
+                if (slot != null && date != null) {
+                    stringResource(R.string.booking_confirm, date.shortLabel(), TimeRange.label(slot))
+                } else {
+                    stringResource(R.string.booking_pick_time)
+                },
+                { onIntent(BookingIntent.Confirm) },
+                enabled = slot != null && date != null,
+                isLoading = state.isBooking
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit, modifier: Modifier) {
     Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.booking_back)) }
-            Text(state.shop?.name ?: stringResource(R.string.booking_title), style = MaterialTheme.typography.titleLarge)
-        }
         if (state.shop != null && (state.services.isEmpty() || state.barbers.isEmpty())) {
             Text(stringResource(R.string.booking_no_catalog), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
@@ -103,15 +165,6 @@ fun BookingScreen(state: BookingState, onIntent: (BookingIntent) -> Unit, onBack
             }
         }
         state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
-        val slot = state.selectedSlot
-        val date = state.selectedDate
-        if (slot != null && date != null) {
-            BarberButton(
-                stringResource(R.string.booking_confirm, date.shortLabel(), TimeRange.label(slot)),
-                { onIntent(BookingIntent.Confirm) },
-                isLoading = state.isBooking
-            )
-        }
     }
 }
 

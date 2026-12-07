@@ -52,6 +52,7 @@ class LoyaltyPresentationTest {
     private fun clientsVm() = ClientsViewModel(
         ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER).copy(staffTenantId = "t1")))),
         ObserveClientsUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
         RedeemRewardUseCase(repo, loyalty),
         ForgivePenaltyUseCase(repo),
         loyalty,
@@ -90,5 +91,88 @@ class LoyaltyPresentationTest {
         assertEquals(10, s.visitsPerReward)
         assertEquals(now.plusSeconds(86_400), s.penalizedUntil)
         assertFalse(s.canBook) // U10: se avisa antes de entrar a reservar
+    }
+
+    // ── RW-1: el programa lo define cada dueño ───────────────────────────────
+    private val shopRewards = com.barberia.feature.booking.domain.model.ShopRewards(visits = 5, reward = "Barba gratis")
+
+    @Test fun `RW-1 el duenio ve y canjea premios con su propia meta`() {
+        repo.barbershops["t1"] = repo.barbershops["t1"]!!.copy(rewards = shopRewards)
+        val vm = clientsVm()
+        val ana = vm.state.value.clients.first { it.uid == "c1" }
+        assertEquals(2, vm.state.value.rewards(ana)) // 12 visitas / 5
+        vm.onIntent(ClientsIntent.Redeem("c1"))
+        vm.onIntent(ClientsIntent.Redeem("c1"))
+        assertEquals(2, repo.clients["c1"]!!.rewardsUsed)
+    }
+
+    @Test fun `RW-1 con el programa apagado no se ofrecen premios`() {
+        repo.barbershops["t1"] = repo.barbershops["t1"]!!.copy(rewards = shopRewards.copy(enabled = false))
+        val vm = clientsVm()
+        assertFalse(vm.state.value.rewardsEnabled)
+        assertEquals(0, vm.state.value.rewards(vm.state.value.clients.first { it.uid == "c1" }))
+    }
+
+    @Test fun `RW-1 el cliente ve la meta y el premio de su barberia`() {
+        repo.barbershops["t1"] = repo.barbershops["t1"]!!.copy(rewards = shopRewards)
+        val s = loyaltyVm().state.value
+        assertEquals(5, s.visitsPerReward)
+        assertEquals(2, s.visitsTowardNext)
+        assertEquals("Barba gratis", s.reward)
+        assertTrue(s.rewardsEnabled)
+    }
+
+    @Test fun `RW-1 con el programa apagado el cliente no ve visitas pero si su penalizacion`() {
+        repo.barbershops["t1"] = repo.barbershops["t1"]!!.copy(rewards = shopRewards.copy(enabled = false))
+        val s = loyaltyVm().state.value
+        assertFalse(s.rewardsEnabled)
+        assertTrue(s.visible) // la penalización se sigue avisando
+        assertEquals(now.plusSeconds(86_400), s.penalizedUntil)
+    }
+
+    private fun loyaltyVm() = LoyaltyViewModel(
+        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user().copy(uid = "c2")))),
+        ObserveJoinedBarbershopUseCase(repo, FakeJoinedStore().apply { saved["c2"] = "t1" }),
+        ObserveMyLoyaltyUseCase(repo),
+        loyalty,
+        clock
+    )
+
+    private fun rewardsVm() = com.barberia.feature.booking.presentation.owner.ShopRewardsViewModel(
+        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER).copy(staffTenantId = "t1")))),
+        com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase(repo)
+    )
+
+    @Test fun `RW-1 el duenio edita su programa y lo guarda`() {
+        val vm = rewardsVm()
+        assertEquals(com.barberia.feature.booking.domain.model.ShopRewards.DEFAULT, vm.state.value.draft)
+        assertFalse(vm.state.value.dirty)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.VisitsChanged(-5))
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.RewardChanged("Barba gratis"))
+        assertEquals(5, vm.state.value.draft.visits)
+        assertTrue(vm.state.value.dirty)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.Save)
+        assertEquals(shopRewards, repo.barbershops["t1"]!!.rewards)
+        assertFalse(vm.state.value.dirty)
+        assertTrue(vm.state.value.saved)
+    }
+
+    @Test fun `RW-1 las visitas no bajan de 3 ni suben de 30`() {
+        val vm = rewardsVm()
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.VisitsChanged(-50))
+        assertEquals(3, vm.state.value.draft.visits)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.VisitsChanged(+100))
+        assertEquals(30, vm.state.value.draft.visits)
+    }
+
+    @Test fun `RW-1 apagar el programa y el premio demasiado largo no se guarda`() {
+        val vm = rewardsVm()
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.EnabledChanged(false))
+        assertFalse(vm.state.value.draft.enabled)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.RewardChanged("x".repeat(41)))
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.Save)
+        assertEquals(BookingFailure.InvalidRewards, vm.state.value.failure)
+        assertTrue(repo.barbershops["t1"]!!.rewards.enabled)
     }
 }

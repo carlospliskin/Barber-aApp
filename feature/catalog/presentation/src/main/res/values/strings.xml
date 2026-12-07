@@ -1,6 +1,5 @@
 <resources>
     <string name="catalog_title">Catálogo</string>
-    <string name="catalog_back">Volver</string>
     <string name="catalog_tab_services">Servicios</string>
     <string name="catalog_tab_barbers">Barberos</string>
     <string name="catalog_add_service">Agregar servicio</string>

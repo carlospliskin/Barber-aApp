@@ -14,7 +14,6 @@
     <string name="booking_sign_out">Cerrar sesión</string>
 
     <string name="booking_title">Reservar</string>
-    <string name="booking_back">Volver</string>
     <string name="booking_step_service">1. Servicio</string>
     <string name="booking_step_barber">2. Barbero</string>
     <string name="booking_step_day">3. Día</string>
@@ -78,8 +77,9 @@
     <string name="clients_penalized">Penalizado hasta el %1$s</string>
     <string name="clients_redeem">Canjear premio</string>
     <string name="clients_forgive">Quitar penalización</string>
-    <string name="loyalty_progress">Visitas: %1$d de %2$d para tu corte gratis</string>
-    <string name="loyalty_reward">Tienes %1$d corte(s) gratis. Pídelo en tu próxima visita.</string>
+    <string name="loyalty_progress">Visitas: %1$d de %2$d para %3$s</string>
+    <string name="loyalty_default_reward">corte gratis</string>
+    <string name="loyalty_reward">Ya ganaste %2$s (%1$d). Pídelo en tu próxima visita.</string>
     <string name="loyalty_penalized">Por faltas sin avisar no puedes reservar hasta el %1$s.</string>
     <string name="booking_error_penalized">Por faltas sin avisar no puedes reservar por ahora.</string>
     <string name="booking_error_no_reward">Este cliente no tiene premios disponibles.</string>
@@ -168,6 +168,19 @@
         <item quantity="one">Tienes %1$d cita más en Mis citas.</item>
         <item quantity="other">Tienes %1$d citas más en Mis citas.</item>
     </plurals>
+    <string name="booking_total">Total</string>
+    <string name="booking_summary_with">con %1$s</string>
+    <string name="booking_pick_time">Elige día y hora</string>
+    <string name="rewards_title">Premios por visitas</string>
+    <string name="rewards_on">Tus clientes juntan visitas para un premio.</string>
+    <string name="rewards_off">Apagado: tus clientes no juntan visitas.</string>
+    <string name="rewards_visits_label">Cada cuántas visitas</string>
+    <string name="rewards_visits_suffix">visitas</string>
+    <string name="rewards_reward_label">Premio (ej. corte gratis, 20% de descuento)</string>
+    <string name="rewards_preview">Tus clientes verán: «%1$d visitas para %2$s».</string>
+    <string name="rewards_save">Guardar premios</string>
+    <string name="rewards_saved">Guardado.</string>
+    <string name="booking_error_invalid_rewards">Elige de 3 a 30 visitas y un premio de hasta 40 letras.</string>
     <string name="client_shop">Tu barbería</string>
     <string name="client_cancel_title">¿Cancelar tu cita?</string>
     <string name="client_cancel_body">El horario se libera para otra persona y no se puede deshacer.</string>

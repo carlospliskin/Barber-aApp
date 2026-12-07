@@ -13,6 +13,7 @@ import com.barberia.feature.booking.domain.model.BookingException
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.model.dayId
 import com.barberia.feature.booking.domain.repository.BookingRepository
@@ -142,7 +143,8 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
                 zone = (t["timezone"] as? String)?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: DEFAULT_ZONE,
                 shareCode = t["shareCode"] as? String,
                 theme = ShopTheme.fromKey(t["theme"] as? String),
-                license = licenseOf(t["license"])
+                license = licenseOf(t["license"]),
+                rewards = rewardsOf(t["rewards"])
             ).also { shop -> themes.update { it + (tenantId to shop.theme) } }
         }
     }
@@ -156,6 +158,24 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         val status = (m["status"] as? String)?.let { s -> LicenseStatus.entries.find { it.name == s } } ?: return null
         val plan = (m["plan"] as? String)?.let { p -> LicensePlan.entries.find { it.name == p } } ?: return null
         return ShopLicense(status, plan, m["expiresAt"] as? java.time.Instant)
+    }
+
+    /** RW-1: sin campo o con datos fuera de rango, el programa de siempre (10 visitas, corte gratis). */
+    private fun rewardsOf(raw: Any?): ShopRewards {
+        val m = raw as? Map<*, *> ?: return ShopRewards.DEFAULT
+        val r = ShopRewards(
+            enabled = m["enabled"] as? Boolean ?: true,
+            visits = (m["visits"] as? Number)?.toInt() ?: ShopRewards.DEFAULT.visits,
+            reward = m["reward"] as? String ?: ""
+        )
+        return if (r.isValid) r else ShopRewards.DEFAULT
+    }
+
+    override suspend fun updateRewards(tenantId: String, rewards: ShopRewards) = attempt {
+        gateway.updateRewards(
+            tenantId,
+            mapOf("enabled" to rewards.enabled, "visits" to rewards.visits.toLong(), "reward" to rewards.reward)
+        )
     }
 
     override suspend fun updateTheme(tenantId: String, theme: ShopTheme) = attempt {

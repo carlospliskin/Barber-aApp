@@ -172,6 +172,18 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    var rewardsWrites = 0
+
+    override suspend fun updateRewards(
+        tenantId: String,
+        rewards: com.barberia.feature.booking.domain.model.ShopRewards
+    ): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        rewardsWrites++
+        barbershops[tenantId] = barbershops.getValue(tenantId).copy(rewards = rewards)
+        return AppResult.Success(Unit)
+    }
+
     var themeWrites = 0
     private val themes = MutableStateFlow<Map<String, com.barberia.feature.booking.domain.model.ShopTheme>>(emptyMap())
 

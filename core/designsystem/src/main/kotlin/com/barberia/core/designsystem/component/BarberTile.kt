@@ -57,28 +57,3 @@ fun BarberTile(
         }
     }
 }
-
-/** Barra inferior **solo con texto**: la pestaña activa va en negritas con una raya del color de la barbería. */
-@Composable
-fun BarberTextTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Row(
-        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceAround
-    ) {
-        labels.forEachIndexed { i, label ->
-            val active = i == selected
-            androidx.compose.material3.TextButton(onClick = { onSelect(i) }) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        label,
-                        style = if (active) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-                        color = if (active) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    if (active) {
-                        Box(Modifier.padding(top = 4.dp).height(2.dp).width(24.dp).background(MaterialTheme.colorScheme.primary))
-                    }
-                }
-            }
-        }
-    }
-}

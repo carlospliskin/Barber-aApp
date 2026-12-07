@@ -104,7 +104,9 @@ data class Barbershop(
     val shareCode: String?,
     val theme: ShopTheme = ShopTheme.DEFAULT,
     /** Bloque 10: null = barbería anterior a las licencias (no recibe reservas). */
-    val license: com.barberia.feature.license.domain.ShopLicense? = null
+    val license: com.barberia.feature.license.domain.ShopLicense? = null,
+    /** RW-1: programa de lealtad que eligió el dueño. */
+    val rewards: ShopRewards = ShopRewards.DEFAULT
 )
 
 data class BookingRequest(
@@ -154,6 +156,9 @@ sealed interface BookingFailure {
 
     /** N5: zona horaria fuera de [ShopZones.ALLOWED]. */
     data object InvalidZone : BookingFailure
+
+    /** RW-1: visitas fuera de 3–30 o premio de más de 40 letras. */
+    data object InvalidRewards : BookingFailure
     data object TooEarly : BookingFailure
 
     /** P2: penalizado por no-shows hasta [until]. */

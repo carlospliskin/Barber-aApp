@@ -118,6 +118,18 @@ describe("P4 / P5 premios y penalización (personal)", () => {
     await assertFails(owner(stats({ completed: 9, rewardsUsed: 1 })));
   });
 
+  test("RW-1 la meta de visitas es la que eligió el dueño", async () => {
+    await world({ completed: 5 });
+    await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date(), license: TRIAL(), rewards: { enabled: true, visits: 5, reward: "Barba gratis" } });
+    await assertSucceeds(owner(stats({ completed: 5, rewardsUsed: 1 })));
+  });
+
+  test("RW-1 con el programa apagado no se canjea", async () => {
+    await world({ completed: 10 });
+    await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date(), license: TRIAL(), rewards: { enabled: false, visits: 10, reward: "" } });
+    await assertFails(owner(stats({ completed: 10, rewardsUsed: 1 })));
+  });
+
   test("P5 el dueño quita la penalización (y reinicia los no-shows)", async () => {
     await world({ noShows: 3, penaltyUntil: inDays(10) });
     await assertSucceeds(owner(stats({ noShows: 0, penaltyUntil: null })));

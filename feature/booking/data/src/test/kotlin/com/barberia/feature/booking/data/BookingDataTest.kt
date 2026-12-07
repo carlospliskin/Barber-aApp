@@ -10,6 +10,7 @@ import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.license.domain.LicensePlan
@@ -106,6 +107,10 @@ class BookingDataTest {
             zoneWritten = timezone
         }
         var themeWritten: String? = null
+        var rewardsWritten: Map<String, Any?>? = null
+        override suspend fun updateRewards(tenantId: String, rewards: Map<String, Any?>) {
+            rewardsWritten = rewards
+        }
         var tenantReads = 0
         override suspend fun updateTheme(tenantId: String, theme: String) {
             themeWritten = theme
@@ -336,6 +341,25 @@ class BookingDataTest {
         assertEquals("POLE_CLASSIC", gw.themeWritten)
         assertEquals(ShopTheme.POLE_CLASSIC, repo.observeTheme("t").first())
         assertEquals(reads, gw.tenantReads)
+    }
+
+    @Test fun `RW-1 el programa de lealtad se lee del documento y sin campo es el de siempre`() = runTest {
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
+        assertEquals(ShopRewards.DEFAULT, (repo.barbershop("t") as AppResult.Success).value!!.rewards)
+        gw.tenant = mapOf(
+            "name" to "Gold",
+            "timezone" to "America/Mexico_City",
+            "rewards" to mapOf("enabled" to false, "visits" to 6L, "reward" to "Barba gratis")
+        )
+        assertEquals(ShopRewards(false, 6, "Barba gratis"), (repo.barbershop("t") as AppResult.Success).value!!.rewards)
+        // dato roto: vuelve al de siempre en vez de dividir entre cero
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "rewards" to mapOf("visits" to 0L))
+        assertEquals(ShopRewards.DEFAULT, (repo.barbershop("t") as AppResult.Success).value!!.rewards)
+    }
+
+    @Test fun `RW-1 el programa se guarda como mapa`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.updateRewards("t", ShopRewards(true, 5, "Corte gratis")))
+        assertEquals(mapOf("enabled" to true, "visits" to 5L, "reward" to "Corte gratis"), gw.rewardsWritten)
     }
 
     @Test fun `Bloque 10 la licencia se lee del documento de la barberia`() = runTest {

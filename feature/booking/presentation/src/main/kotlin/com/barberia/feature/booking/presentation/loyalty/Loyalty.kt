@@ -21,6 +21,7 @@ import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
+import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.presentation.R
@@ -41,7 +42,10 @@ data class LoyaltyState(
     val visitsTowardNext: Int = 0,
     val visitsPerReward: Int = 10,
     val rewardsAvailable: Int = 0,
-    val penalizedUntil: Instant? = null
+    val penalizedUntil: Instant? = null,
+    /** RW-1: lo define el dueño; vacío = "corte gratis". */
+    val reward: String = "",
+    val rewardsEnabled: Boolean = true
 ) : UiState {
     /** U10: con penalización vigente no se entra al flujo de reserva. */
     val canBook: Boolean get() = penalizedUntil == null
@@ -66,15 +70,26 @@ class LoyaltyViewModel(
                 .flatMapLatest { uid -> if (uid == null) emptyFlow() else observeJoined(uid).map { uid to it } }
                 .flatMapLatest { (uid, joined) ->
                     val shop = (joined as? AppResult.Success)?.value
-                    if (shop == null) flowOf(null) else observeMine(shop.id, uid).catch { } // sin tarjeta, sin cortar
+                    if (shop == null) {
+                        flowOf(null)
+                    } else {
+                        observeMine(shop.id, uid).catch { }.map { it to shop.rewards } // sin tarjeta, sin cortar
+                    }
                 }
-                .collect { c ->
+                .collect { pair ->
+                    val c = pair?.first
+                    val rewards = pair?.second ?: ShopRewards.DEFAULT
+                    val p = loyalty.forShop(rewards)
+                    val penalized = c?.penaltyUntil?.takeIf { c.isPenalized(clock.instant()) }
                     setState {
                         copy(
-                            visible = true,
-                            visitsTowardNext = c?.visitsTowardNext(loyalty) ?: 0,
-                            rewardsAvailable = c?.availableRewards(loyalty) ?: 0,
-                            penalizedUntil = c?.penaltyUntil?.takeIf { c.isPenalized(clock.instant()) }
+                            visible = rewards.enabled || penalized != null,
+                            visitsPerReward = p.visitsPerReward,
+                            visitsTowardNext = c?.visitsTowardNext(p) ?: 0,
+                            rewardsAvailable = if (rewards.enabled) c?.availableRewards(p) ?: 0 else 0,
+                            penalizedUntil = penalized,
+                            reward = rewards.reward,
+                            rewardsEnabled = rewards.enabled
                         )
                     }
                 }
@@ -93,8 +108,9 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
             s.penalizedUntil?.let {
                 Text(stringResource(R.string.loyalty_penalized, it.dayLabel()), color = MaterialTheme.colorScheme.tertiary)
             }
+            if (!s.rewardsEnabled) return@Column
             Text(
-                stringResource(R.string.loyalty_progress, s.visitsTowardNext, s.visitsPerReward),
+                stringResource(R.string.loyalty_progress, s.visitsTowardNext, s.visitsPerReward, s.rewardLabel()),
                 style = MaterialTheme.typography.titleSmall
             )
             LinearProgressIndicator(
@@ -102,8 +118,14 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             )
             if (s.rewardsAvailable > 0) {
-                Text(stringResource(R.string.loyalty_reward, s.rewardsAvailable), color = MaterialTheme.colorScheme.primary)
+                Text(
+                    stringResource(R.string.loyalty_reward, s.rewardsAvailable, s.rewardLabel()),
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
     }
 }
+
+@Composable
+private fun LoyaltyState.rewardLabel(): String = reward.ifBlank { stringResource(R.string.loyalty_default_reward) }
