@@ -289,6 +289,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] PROD-1-b. La agenda y "Tu próxima cita" muestran el total pero no **qué** extras lleva la cita: el barbero no sabe que debe vender la cera (P2, S).
 - [ ] PROD-1-c. Con la sesión vencida (token inválido) guardar en el catálogo se queda esperando sin aviso: el diálogo no se cierra ni dice nada (P3; visto con el emulador de Auth reiniciado).
 - [ ] PROD-2. El barbero agrega al cobrar productos que el cliente no pidió al reservar (P2, propuesta).
+- [ ] AG-1. Mejorar la vista de agenda del dueño (pedido de Carlos, 7 dic): por definir con él qué cambia (línea de tiempo por barbero, huecos libres, extras de cada cita con PROD-1-b, totales del día) (P2).
+- [ ] SUG-1. Corte sugerido al cliente sin cita: en su inicio, "¿Te toca? Te sugerimos…" con su último estilo o el más pedido de la barbería, y un toque lleva a reservar con ese estilo ya elegido (P2; va junto con REM-1).
 - [ ] REM-1. Recordatorio cuando el cliente no tiene cita: aviso local (WorkManager) N días después de su última visita si no ha reservado otra; N lo define el dueño (P2, propuesta).
 - [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
 
