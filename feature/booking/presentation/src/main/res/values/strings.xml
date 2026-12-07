@@ -24,6 +24,8 @@
     <string name="booking_ask_time">¿A qué hora?</string>
     <string name="booking_ask_style">¿Qué estilo?</string>
     <string name="booking_style_any">Lo platico con el barbero</string>
+    <string name="booking_style_all">Ver los %1$d estilos</string>
+    <string name="booking_style_others">Otros</string>
     <string name="booking_error_style">Ese estilo ya no está disponible. Elige otro.</string>
     <string name="booking_minutes">%1$d min</string>
     <string name="booking_today">Hoy</string>

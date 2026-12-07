@@ -8,6 +8,7 @@ App Android nativa (Kotlin + Compose) para barberías, con Firebase en plan **Sp
    "dónde le muevo". Versión máquina: [docs/app-map.json](docs/app-map.json).
 2. [docs/PLAN.md](docs/PLAN.md) — fases, huecos (abiertos y cerrados) y versiones. Resumen de lo que falta: [docs/PENDIENTES.md](docs/PENDIENTES.md).
    Pendientes priorizados (P0–P3): [docs/DEUDA_TECNICA.md](docs/DEUDA_TECNICA.md).
+   **Para retomar:** [docs/ESTRATEGIA.md](docs/ESTRATEGIA.md) (olas, siguiente punto y bitácora).
    Orden de los bloques 10–15 (licencias, panel del CEO, rediseño, cortes, KMP): [docs/HOJA_DE_RUTA.md](docs/HOJA_DE_RUTA.md).
 3. [ARCHITECTURE.md](ARCHITECTURE.md) — reglas de capas, MVI y SOLID.
 4. [docs/FIREBASE.md](docs/FIREBASE.md) — emuladores, puertos, reglas y build QA.

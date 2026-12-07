@@ -215,8 +215,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 22,
-      "unitTests": 82
+      "kotlinFiles": 23,
+      "unitTests": 85
     }
   ],
   "navigation": {

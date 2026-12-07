@@ -1,6 +1,7 @@
 package com.barberia.feature.booking.presentation.book
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,8 +26,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +47,7 @@ import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberHaircutTile
 import com.barberia.core.designsystem.component.BarberOptionCard
+import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTileGrid
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HaircutIcons
@@ -195,30 +203,71 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
 }
 
 /**
- * R-14/R-17: estilos del servicio con su dibujo en un grid de 4 (máx. 12 → tres filas, sin scroll largo).
- * Al elegir uno se lee su descripción; "Lo platico con el barbero" = sin preferencia.
+ * R-14/R-17: estilos del servicio con su dibujo. Se ven dos filas de cuatro; si hay más, "Ver los N estilos"
+ * abre una hoja por categoría (sin scroll infinito). "Lo platico con el barbero" = sin preferencia.
  */
 @Composable
 private fun StylePicker(styles: List<String>, selected: String?, onIntent: (BookingIntent) -> Unit) {
+    var all by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.booking_ask_style),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        BarberTileGrid(styles) { style, modifier ->
-            BarberHaircutTile(
-                style,
-                Haircuts.byName(style)?.let { HaircutIcons.small(it.id) },
-                selected == style,
-                { onIntent(BookingIntent.SelectStyle(style)) },
-                modifier
-            )
-        }
+        StyleGrid(StyleBrowse.preview(styles, selected), selected) { onIntent(BookingIntent.SelectStyle(it)) }
         selected?.let(Haircuts::byName)?.let {
             Text(it.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        BarberChip(stringResource(R.string.booking_style_any), selected == null, { onIntent(BookingIntent.SelectStyle(null)) })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            BarberChip(stringResource(R.string.booking_style_any), selected == null, { onIntent(BookingIntent.SelectStyle(null)) })
+            if (styles.size > StyleBrowse.PREVIEW) {
+                TextButton({ all = true }) { Text(stringResource(R.string.booking_style_all, styles.size)) }
+            }
+        }
+    }
+    if (all) {
+        AllStylesSheet(styles, selected, onClose = { all = false }) {
+            onIntent(BookingIntent.SelectStyle(it))
+            all = false
+        }
+    }
+}
+
+@Composable
+private fun StyleGrid(styles: List<String>, selected: String?, onPick: (String) -> Unit) {
+    BarberTileGrid(styles) { style, modifier ->
+        BarberHaircutTile(
+            style,
+            Haircuts.byName(style)?.let { HaircutIcons.small(it.id) },
+            selected == style,
+            { onPick(style) },
+            modifier
+        )
+    }
+}
+
+/** Todos los estilos del servicio, una categoría a la vez. Elegir uno cierra la hoja. */
+@Composable
+private fun AllStylesSheet(styles: List<String>, selected: String?, onClose: () -> Unit, onPick: (String) -> Unit) {
+    val groups = remember(styles) { StyleBrowse.groups(styles) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val current = groups.getOrNull(tab) ?: return
+    BarberSheet(onClose) {
+        Text(stringResource(R.string.booking_ask_style), style = MaterialTheme.typography.titleLarge)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            groups.forEachIndexed { i, g ->
+                BarberChip(
+                    "${g.category?.name ?: stringResource(R.string.booking_style_others)} · ${g.styles.size}",
+                    i == tab,
+                    { tab = i }
+                )
+            }
+        }
+        StyleGrid(current.styles, selected, onPick)
     }
 }
 

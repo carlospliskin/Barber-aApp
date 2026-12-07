@@ -1,0 +1,123 @@
+# Estrategia: de aquí a publicar y crecer
+
+Fecha: 7 de diciembre de 2026. Este documento sirve para **retomar el trabajo en cualquier momento**, aunque se haya
+cortado la sesión a la mitad. Junta lo que falta de [PENDIENTES.md](PENDIENTES.md), [PLAN.md](PLAN.md),
+[DEUDA_TECNICA.md](DEUDA_TECNICA.md) y [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md) y lo ordena en **olas**.
+
+## Cómo retomar (léelo primero)
+
+1. `git log --oneline -5` y `gh run list --limit 3`: ver el último commit y si el CI quedó en verde.
+2. `git status --short`: si hay cambios sin commit, son de un punto a medias. Revisa la **Bitácora** (abajo) para saber cuál.
+3. Busca en este archivo el primer `[ ]` de la ola en curso. Ese es el siguiente punto.
+4. Para cada punto, lo de siempre (CLAUDE.md):
+   - test que falla → código → `./gradlew test lintKotlin`
+   - reglas: `(cd firebase && npm test)`
+   - probarlo en los emuladores (`scripts/test-emulator.sh ver todos`; app QA `com.barberia.app.qa`)
+   - `python3 scripts/app_map.py`
+   - marcar `[x]` aquí y en PLAN.md
+   - un commit por punto, push y CI en verde
+5. Al terminar o al cortar: escribe una línea en la **Bitácora** con la fecha, el punto y el commit.
+
+Frase para retomar con la IA:
+> "Lee docs/ESTRATEGIA.md, revisa la bitácora y el CI, y sigue con el siguiente punto pendiente de la ola en curso."
+
+**Reglas para que nada se pierda:**
+- Un punto = un commit. Nunca dejar dos puntos mezclados sin commit.
+- Si un punto es grande (L), partirlo en pasos con commit cada uno (por ejemplo, dominio, luego datos, luego UI).
+- Lo que se descubra en el camino va a PLAN.md como hueco `[ ]` con prioridad, no se arregla "de pasada".
+
+## Dónde estamos
+
+- **Hecho:** MVP completo; licencias y prueba de 15 días; panel del CEO; inicio nuevo del personal y del cliente; rediseño de reservar; Ajustes en lista; barra flotante; estilos con dibujo (161 cortes, hasta 60 por servicio); versión en el login.
+- **CI:** tests JVM, ktlint, reglas de Firestore e instrumentados, todo en verde.
+- **Lo que frena publicar:** el proyecto real de Firebase y la llave de firma. Los dos te tocan a ti.
+
+---
+
+## Ola 1 · Publicar en Google Play (P0/P1)
+
+Meta: un AAB firmado en la **pista de prueba interna** de Play, contra el Firebase real.
+
+| ✓ | ID | Quién | Qué | Depende de |
+|---|---|---|---|---|
+| [ ] | L1 | Carlos | Crear el proyecto real (Spark), `firebase.properties`; luego `firebase deploy --only firestore --project <id>` | — |
+| [ ] | VEN-2 | Claude | Con L1: desplegar índices y comprobar que el panel del CEO suma ingresos | L1 |
+| [ ] | N6-a | Carlos | `webClientId` y huellas SHA-1 (debug y subida) en Firebase; probar Google real | L1, L2 |
+| [ ] | L2 | Carlos | Llave de subida (`keytool`) y `keystore.properties` | — |
+| [ ] | PLAY-1 | Carlos + Claude | Responsable y correo; Claude ajusta las páginas; Carlos activa GitHub Pages y llena «Seguridad de los datos» | — |
+| [ ] | Q-R-a | Claude | Publicar `web/unirse.html` con PLAY-1; probar el QR con un teléfono real | PLAY-1 |
+| [ ] | R-12 | Claude | Install Referrer: el cliente que instala desde el QR entra ya unido a la barbería | — |
+| [ ] | Q2 | Claude | Pruebas de punta a punta guardadas (Maestro) para reservar, agendar y estilos; corren en CI | — |
+| [ ] | V3 | Carlos | App Check (Play Integrity) en modo monitor una semana, luego exigirlo | L1 |
+| [ ] | X3 | Carlos | Ícono de marca (hoy son tijeras provisionales) | — |
+
+Orden sugerido: L1 y L2 primero, porque desbloquean casi todo. Mientras tanto, Claude avanza R-12 y Q2, que no dependen de nada.
+
+## Ola 2 · Que los clientes vuelvan (lo que vende) (P2)
+
+Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender la app.
+
+| ✓ | ID | Qué | Decisión pendiente tuya |
+|---|---|---|---|
+| [ ] | REM-1 | Recordatorio sin cita: aviso local N días después de la última visita; se cancela si reserva | ¿N por defecto? (propuesta: 21 días, el dueño lo cambia) |
+| [ ] | LIC-2 | Avisar al cliente **antes** de elegir horario si la barbería no recibe reservas | — |
+| [ ] | N4 | Reagendar en un paso (hoy es cancelar y volver a reservar) | — |
+| [ ] | R-17-c | Dibujo del estilo en "Tu próxima cita" y en la agenda del barbero | — |
+| [ ] | F7-9 | Reintentar claro al marcar atendida/no-show sin red | — |
+| [ ] | REF-1 | Recomendaciones: dueño→dueño (mes gratis a ambos al primer pago); cliente→cliente (sello extra a ambos) | ¿Aprobado así? |
+| [ ] | RW-2 | Premios recalculados al cambiar la meta, con aviso | — |
+
+## Ola 3 · Calidad y mantenimiento (P2)
+
+| ✓ | ID | Qué |
+|---|---|---|
+| [ ] | BOM-1 | Compose BOM 2026.12.00: descargar la plataforma 37.1 (pide tu permiso) y subir compileSdk |
+| [ ] | Q4 | Tests de pantallas con Compose (login, reserva, galería de estilos) |
+| [ ] | Q5 | Accesibilidad: contraste, tamaños táctiles y TalkBack (los íconos de cortes ya llevan nombre) |
+| [ ] | Q6 | Revisión automática de versiones n/n-1 (Renovate o script) |
+| [ ] | AR2 · AR3 · AR4 | Sacar el inicio de `:app`; dividir `feature:booking`; `core:session` |
+
+## Ola 4 · Crecer sin sustos (cuando haya clientes que pagan)
+
+| ✓ | ID | Qué |
+|---|---|---|
+| [ ] | ESC-0 | Pasar a Blaze con alerta de presupuesto (el código no cambia) |
+| [ ] | ESC-1 | Medir lecturas por pantalla en el emulador antes de cada bloque grande |
+| [ ] | LIC-1 | Límite de barberos también en las reglas (`activeBarbers` en el catálogo) |
+| [ ] | VEN-3 | Paginar el panel del CEO |
+| [ ] | F7-5 | Lista de clientes con búsqueda y paginación |
+| [ ] | CUT-2 | Foto de referencia con la cámara, guardada solo en el teléfono (subirla pide Storage, que necesita Blaze) |
+
+## Ola 5 · Tableta (R-2, R-3)
+
+Dos paneles con `WindowSizeClass` (agenda a la izquierda, detalle a la derecha) y pantalla de componentes en debug.
+Primero una maqueta para que la apruebes y después el código.
+
+## Ola 6 · KMP e iOS (al último)
+
+Orden: domain → mvi → designsystem → presentation → data → app iOS.
+- El catálogo de cortes ya está listo para eso: `design/haircuts/haircut_catalog.json` es la fuente, y el paquete trae los assets de iOS.
+- Firebase en iOS: `firebase-kotlin-sdk` (GitLive) o `expect/actual`.
+
+## Cuando haya tiempo (P3)
+
+Los P3 de [PENDIENTES.md](PENDIENTES.md) §4 se hacen como "relleno" entre olas, uno por commit:
+F7-2-b, F7-4, F7-7, N1-c, N1-d, N2-d, UX-5, UX-6, T1-b, N6-b, U14, W3, VEN-1, R-17-b.
+
+## Decisiones que esperan tu respuesta
+
+| Tema | Propuesta | Estado |
+|---|---|---|
+| REM-1 | 21 días por defecto, configurable por el dueño | Por decidir |
+| REF-1 | Mes gratis dueño↔dueño; sello extra cliente↔cliente; sin juegos de azar | Por decidir |
+| BOM-1 | Descargar la plataforma Android 37.1 | "Ahora no" (7 dic) |
+| Blaze | Al primer cliente que paga, con alerta de presupuesto | Por decidir |
+| Precios | Básico $1,990/año o $4,990 de por vida; Pro $3,490 o $8,490; Fundador 50 % | Propuesta en HOJA_DE_RUTA |
+
+## Bitácora
+
+| Fecha | Punto | Commit | Nota |
+|---|---|---|---|
+| 2026-12-07 | R-13..R-16 | 6f4fc9a | Versión en el login, barra flotante, Ajustes en lista, estilos por servicio |
+| 2026-12-07 | R-17 | 733429a | Estilos con dibujo: 161 cortes, galería por categoría |
+| 2026-12-07 | R-17 (60) + estrategia | bec5438 | Hasta 60 estilos; el cliente ve 2 filas y "Ver los N estilos" por categoría |
