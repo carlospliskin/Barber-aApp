@@ -150,6 +150,13 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     }
 
     // Bloque 10: siempre del servidor (no de la caché de temas): decide si se puede reservar.
+    override suspend fun vendorContact() = attempt {
+        gateway.vendorConfig()?.let { m ->
+            com.barberia.feature.license.domain.VendorContact(m["name"] as? String ?: "", m["whatsapp"] as? String ?: "")
+                .takeIf { it.isValid }
+        }
+    }
+
     override suspend fun license(tenantId: String) = attempt { gateway.tenant(tenantId)?.let { licenseOf(it["license"]) } }
 
     /** Bloque 10: lo que la app no entiende (plan o estado desconocidos) cuenta como sin licencia. */

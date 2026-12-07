@@ -3,6 +3,7 @@ package com.barberia.feature.booking.presentation.client
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -42,16 +44,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberDangerButton
+import com.barberia.core.designsystem.component.BarberDateBadge
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
+import com.barberia.core.designsystem.component.BarberPill
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.Until
+import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
+import com.barberia.feature.booking.presentation.common.weekdayLabel
 import com.barberia.feature.booking.presentation.invite.RedeemInviteCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
@@ -59,6 +67,7 @@ import com.barberia.feature.catalog.domain.model.TimeRange
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -253,52 +262,72 @@ private fun HomeTab(
     }
 }
 
+/**
+ * R-8: la cita grande del inicio. Fecha en bloque a la izquierda, hora grande y servicio a la derecha, cuánto
+ * falta en una pastilla y el total; cancelar es un botón rojo de ancho completo (antes, texto chico).
+ */
 @Composable
 private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(R.string.client_next_title).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 1.5.sp
-            )
+    OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             val next = state.next
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.client_next_title).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    letterSpacing = 1.5.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                if (next != null) BarberPill(untilLabel(state.minutesToNext() ?: 0))
+            }
             if (next == null) {
                 Text(stringResource(R.string.client_next_none), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.client_next_none_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 return@Column
             }
-            Text(
-                TimeRange.label(next.startMinute),
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                stringResource(R.string.client_next_service, next.serviceName, next.barberName),
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                "${next.date.shortLabel()} · ${next.price.label}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                untilLabel(state.minutesToNext() ?: 0),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp)
-            )
+            val today = state.shop?.let { LocalDate.ofInstant(state.now, it.zone) } ?: next.date
+            val parts = next.date.dayParts(today)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BarberDateBadge(parts.weekdayLabel(), parts.day, parts.month)
+                Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                    Text(
+                        TimeRange.label(next.startMinute),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(next.serviceName, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.client_next_with, next.barberName, next.endMinute - next.startMinute),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.booking_total),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    next.price.label,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             CancelOrNote(next, state.cancellingId == next.id, state.canCancel(next), state.hasStarted(next), onIntent)
         }
     }
 }
 
 @Composable
-private fun untilLabel(mins: Long): String = when {
-    mins <= 0 -> stringResource(R.string.client_next_now)
-    mins < 60 -> stringResource(R.string.client_next_in_min, mins.toInt())
-    mins < 24 * 60 -> stringResource(R.string.client_next_in_hours, ((mins + 59) / 60).toInt())
-    else -> (mins / (24 * 60)).toInt().let { pluralStringResource(R.plurals.client_next_in_days, it, it) }
+private fun untilLabel(mins: Long): String = when (val u = Until.of(mins)) {
+    Until.Now -> stringResource(R.string.client_next_now)
+    is Until.Minutes -> stringResource(R.string.client_next_in_min, u.n)
+    is Until.Hours -> stringResource(R.string.client_next_in_hours, u.n)
+    is Until.Days -> pluralStringResource(R.plurals.client_next_in_days, u.n, u.n)
 }
 
 @Composable
@@ -338,13 +367,11 @@ private fun AppointmentRow(
 @Composable
 private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean, started: Boolean, onIntent: (ClientHomeIntent) -> Unit) {
     when {
-        canCancel -> TextButton(
-            onClick = { onIntent(ClientHomeIntent.AskCancel(a.id)) },
-            enabled = !cancelling,
-            contentPadding = PaddingValues(0.dp)
-        ) {
-            Text(stringResource(R.string.booking_cancel), color = MaterialTheme.colorScheme.error)
-        }
+        canCancel -> BarberDangerButton(
+            stringResource(R.string.booking_cancel),
+            { onIntent(ClientHomeIntent.AskCancel(a.id)) },
+            enabled = !cancelling
+        )
 
         a.status == AppointmentStatus.BOOKED -> Text(
             stringResource(if (started) R.string.booking_appt_started else R.string.booking_cancel_closed),
@@ -358,10 +385,10 @@ private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean
 
 @Composable
 private fun AccountActions(onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
-    TextButton(onClick = onSignOut) { Text(stringResource(R.string.booking_sign_out)) }
-    TextButton(onClick = onDeleteAccount) {
-        Text(stringResource(R.string.booking_delete_account), color = MaterialTheme.colorScheme.error)
+    OutlinedButton(onClick = onSignOut, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
+        Text(stringResource(R.string.booking_sign_out), style = MaterialTheme.typography.titleMedium)
     }
+    BarberDangerButton(stringResource(R.string.booking_delete_account), onDeleteAccount) // R-9: rojo y grande
 }
 
 private val DATE = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-MX"))

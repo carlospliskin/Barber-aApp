@@ -4,6 +4,7 @@ import com.barberia.core.common.AppResult
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicensePolicy
 import com.barberia.feature.license.domain.LicenseTerm
+import com.barberia.feature.license.domain.VendorContact
 import java.time.Clock
 import java.time.ZoneId
 
@@ -52,5 +53,19 @@ class ResumeLicenseUseCase(private val repo: VendorRepository, private val clock
     suspend operator fun invoke(shop: VendorShop, note: String = ""): VendorResult<Unit> {
         val license = shop.license?.let { VendorBoard.resume(it, clock.instant()) } ?: return AppResult.Failure(VendorFailure.CannotResume)
         return repo.apply(shop.id, license, VendorRecord(PaymentKind.RESUME, note.trim()))
+    }
+}
+
+/** LIC-3: el contacto que el CEO tiene guardado (para editarlo en el panel). */
+class GetVendorContactUseCase(private val repo: VendorRepository) {
+    suspend operator fun invoke(): VendorResult<VendorContact?> = repo.contact()
+}
+
+/** LIC-3: guarda el contacto normalizado (52 + 10 dígitos); inválido no gasta escritura. */
+class SaveVendorContactUseCase(private val repo: VendorRepository) {
+    suspend operator fun invoke(contact: VendorContact): VendorResult<Unit> {
+        val clean = contact.normalized()
+        if (!clean.isValid) return AppResult.Failure(VendorFailure.InvalidContact)
+        return repo.saveContact(clean)
     }
 }

@@ -16,6 +16,7 @@ import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.ShopLicense
+import com.barberia.feature.license.domain.VendorContact
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -93,6 +94,9 @@ class BookingDataTest {
             return live
         }
         override suspend fun shareCode(code: String): String? = codes[code]
+        var vendorConfig: Map<String, Any?>? = null
+        override suspend fun vendorConfig(): Map<String, Any?>? = vendorConfig
+
         override suspend fun tenant(tenantId: String): Map<String, Any?>? {
             tenantReads++
             return tenant
@@ -360,6 +364,15 @@ class BookingDataTest {
     @Test fun `RW-1 el programa se guarda como mapa`() = runTest {
         assertEquals(AppResult.Success(Unit), repo.updateRewards("t", ShopRewards(true, 5, "Corte gratis")))
         assertEquals(mapOf("enabled" to true, "visits" to 5L, "reward" to "Corte gratis"), gw.rewardsWritten)
+    }
+
+    @Test fun `LIC-3 el contacto del CEO se lee de config vendor y si es invalido no se muestra`() = runTest {
+        gw.vendorConfig = mapOf("name" to "Carlos", "whatsapp" to "525512345678")
+        assertEquals(AppResult.Success(VendorContact("Carlos", "525512345678")), repo.vendorContact())
+        gw.vendorConfig = mapOf("name" to "Carlos", "whatsapp" to "123")
+        assertEquals(AppResult.Success(null), repo.vendorContact())
+        gw.vendorConfig = null
+        assertEquals(AppResult.Success(null), repo.vendorContact())
     }
 
     @Test fun `Bloque 10 la licencia se lee del documento de la barberia`() = runTest {

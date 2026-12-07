@@ -1,16 +1,29 @@
 package com.barberia.feature.booking.presentation.loyalty
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -113,10 +126,7 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
                 stringResource(R.string.loyalty_progress, s.visitsTowardNext, s.visitsPerReward, s.rewardLabel()),
                 style = MaterialTheme.typography.titleSmall
             )
-            LinearProgressIndicator(
-                progress = { s.visitsTowardNext / s.visitsPerReward.toFloat() },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
-            )
+            Stamps(s.visitsTowardNext, s.visitsPerReward)
             if (s.rewardsAvailable > 0) {
                 Text(
                     stringResource(R.string.loyalty_reward, s.rewardsAvailable, s.rewardLabel()),
@@ -129,3 +139,36 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
 
 @Composable
 private fun LoyaltyState.rewardLabel(): String = reward.ifBlank { stringResource(R.string.loyalty_default_reward) }
+
+/** R-8: una tarjeta de sellos (un círculo por visita); con metas largas, barra. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Stamps(done: Int, total: Int) {
+    val cs = MaterialTheme.colorScheme
+    if (total > MAX_STAMPS) {
+        LinearProgressIndicator(
+            progress = { done / total.toFloat() },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            drawStopIndicator = {}
+        )
+        return
+    }
+    FlowRow(
+        Modifier.padding(top = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        repeat(total) { i ->
+            val filled = i < done
+            Box(
+                Modifier.size(28.dp).clip(CircleShape)
+                    .then(if (filled) Modifier.background(cs.primary) else Modifier.border(2.dp, cs.outline, CircleShape)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (filled) Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = cs.onPrimary)
+            }
+        }
+    }
+}
+
+private const val MAX_STAMPS = 15

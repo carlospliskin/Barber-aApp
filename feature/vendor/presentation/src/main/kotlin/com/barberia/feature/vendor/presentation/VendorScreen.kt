@@ -105,6 +105,7 @@ fun VendorScreen(state: VendorState, onIntent: (VendorIntent) -> Unit, onBack: (
                 if (i > 0) HorizontalDivider()
                 ShopRow(shop, state.reasons[shop.id], state, onIntent)
             }
+            VendorContactCard(Modifier.padding(top = 12.dp)) // LIC-3
         }
     }
     when (val d = state.dialog) {
@@ -291,5 +292,6 @@ fun VendorFailure.messageRes() = when (this) {
     VendorFailure.InvalidPayment -> R.string.vendor_error_payment
     VendorFailure.CannotResume -> R.string.vendor_error_resume
     VendorFailure.NoLicense -> R.string.vendor_no_license
+    VendorFailure.InvalidContact -> R.string.vendor_error_contact
     VendorFailure.Unknown -> R.string.vendor_error_unknown
 }

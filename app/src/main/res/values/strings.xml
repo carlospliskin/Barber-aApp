@@ -7,6 +7,9 @@
     <string name="home_sign_out">Cerrar sesión</string>
     <string name="home_delete_account">Eliminar mi cuenta</string>
     <string name="home_settings">Ajustes de la barbería</string>
+    <string name="home_section_shop">Tu barbería</string>
+    <string name="home_section_general">General</string>
+    <string name="home_section_account">Cuenta</string>
     <string name="home_tab_today">Hoy</string>
     <string name="home_tab_settings">Ajustes</string>
     <string name="home_walkin">+ Agendar cliente</string>

@@ -1,6 +1,8 @@
 package com.barberia.feature.booking.presentation.common
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.presentation.R
 import java.time.LocalDate
@@ -38,6 +40,26 @@ private val DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.forLanguageTag
 
 fun LocalDate.shortLabel(): String = format(DAY).replaceFirstChar { it.uppercase() }
 
+enum class RelativeDay { TODAY, TOMORROW }
+
+/** R-8: partes del día para mostrarlo como calendario ("Mié" · "9" · "dic"); hoy y mañana van marcados. */
+data class DayParts(val weekday: String, val day: String, val month: String, val relative: RelativeDay?)
+
+private val ES = Locale.forLanguageTag("es-MX")
+private val WEEKDAY = DateTimeFormatter.ofPattern("EEE", ES)
+private val MONTH = DateTimeFormatter.ofPattern("MMM", ES)
+
+fun LocalDate.dayParts(today: LocalDate): DayParts = DayParts(
+    weekday = format(WEEKDAY).trimEnd('.').replaceFirstChar { it.uppercase() },
+    day = dayOfMonth.toString(),
+    month = format(MONTH).trimEnd('.'),
+    relative = when (this) {
+        today -> RelativeDay.TODAY
+        today.plusDays(1) -> RelativeDay.TOMORROW
+        else -> null
+    }
+)
+
 /** A16-e: falla real de un Flow (booking o catálogo); "sin conexión" solo si no se sabe más. */
 fun Throwable.asBookingFailure(): BookingFailure = when (this) {
     is com.barberia.feature.booking.domain.model.BookingException -> failure
@@ -54,3 +76,34 @@ fun Throwable.asBookingFailure(): BookingFailure = when (this) {
 /** N1-b: enlace `wa.me` con el mensaje ya escrito (el personal solo toca "enviar"). */
 fun whatsAppLink(number: String, message: String): String =
     "https://wa.me/$number?text=" + java.net.URLEncoder.encode(message, Charsets.UTF_8).replace("+", "%20")
+
+/** "Hoy" o "Mañana" en vez del día de la semana cuando aplica. */
+@Composable
+fun DayParts.weekdayLabel(): String = when (relative) {
+    RelativeDay.TODAY -> stringResource(R.string.booking_today)
+    RelativeDay.TOMORROW -> stringResource(R.string.booking_tomorrow)
+    null -> weekday
+}
+
+/** R-4: cuánto falta para una cita, en la unidad que se lee mejor ("en 10 h" en vez de "en 591 min"). */
+sealed interface Until {
+    data object Now : Until
+
+    data class Minutes(val n: Int) : Until
+
+    data class Hours(val n: Int) : Until
+
+    data class Days(val n: Int) : Until
+
+    companion object {
+        private const val HOUR = 60L
+        private const val DAY = 24 * HOUR
+
+        fun of(minutes: Long): Until = when {
+            minutes <= 0 -> Now
+            minutes < HOUR -> Minutes(minutes.toInt())
+            minutes < DAY -> Hours(((minutes + HOUR - 1) / HOUR).toInt())
+            else -> Days((minutes / DAY).toInt())
+        }
+    }
+}

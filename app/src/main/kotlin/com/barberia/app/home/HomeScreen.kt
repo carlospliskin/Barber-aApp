@@ -1,16 +1,22 @@
 package com.barberia.app.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -26,14 +32,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.app.R
+import com.barberia.core.designsystem.component.BarberDangerButton
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberNotice
+import com.barberia.core.designsystem.component.BarberPill
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.auth.domain.model.AppMode
@@ -126,9 +138,9 @@ fun HomeRoute(
         ) {
             when {
                 ownerLocked -> {
-                    Account(mode, state)
+                    ProfileHeader(mode, state)
                     VerifyEmailCard()
-                    SignOut(viewModel, onDeleteAccount)
+                    AccountActions(viewModel, onDeleteAccount)
                 }
 
                 tabs[tab] == HomeTab.SETTINGS -> Settings(mode, state, viewModel, onDeleteAccount, onOpenVendor)
@@ -166,39 +178,68 @@ private fun Today(isOwner: Boolean, displayName: String, onOpenAgenda: () -> Uni
     }
 }
 
+/**
+ * R-9: Ajustes por secciones. Arriba quién eres; luego lo de la barbería (plan, premios, colores), lo general
+ * (zona) y al final la cuenta, con botones de ancho completo (eliminar en rojo, grande).
+ */
 @Composable
 private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, onDeleteAccount: () -> Unit, onOpenVendor: () -> Unit) {
+    ProfileHeader(mode, state)
     VendorEntryCard(onOpen = onOpenVendor) // bloque 11: solo el proveedor la ve
     if (mode == AppMode.OWNER) {
-        Text(stringResource(R.string.home_settings), style = MaterialTheme.typography.titleLarge)
+        SectionTitle(stringResource(R.string.home_section_shop))
         ShopLicenseCard()
         ShopRewardsCard() // RW-1
-        ShopZoneCard()
         ShopThemeCard()
-        Spacer(Modifier.height(8.dp))
+        SectionTitle(stringResource(R.string.home_section_general))
+        ShopZoneCard()
     }
-    Account(mode, state)
-    SignOut(viewModel, onDeleteAccount)
+    SectionTitle(stringResource(R.string.home_section_account))
+    AccountActions(viewModel, onDeleteAccount)
 }
 
 @Composable
-private fun Account(mode: AppMode, state: HomeState) {
-    Column {
-        // U8: etiqueta en español (antes mostraba el nombre interno: "barber").
-        Text(stringResource(mode.labelRes()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text(state.displayName, style = MaterialTheme.typography.headlineSmall)
-        Text(state.email, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!state.emailVerified && mode != AppMode.OWNER) BarberNotice(stringResource(R.string.home_check_email), tone = Tone.WARNING)
-    }
-}
-
-@Composable
-private fun SignOut(viewModel: HomeViewModel, onDeleteAccount: () -> Unit) {
-    OutlinedButton(onClick = { viewModel.onIntent(HomeIntent.SignOut) }, modifier = Modifier.padding(top = 4.dp)) {
-        Text(stringResource(R.string.home_sign_out))
+private fun AccountActions(viewModel: HomeViewModel, onDeleteAccount: () -> Unit) {
+    OutlinedButton(
+        onClick = { viewModel.onIntent(HomeIntent.SignOut) },
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth().height(50.dp)
+    ) {
+        Text(stringResource(R.string.home_sign_out), style = MaterialTheme.typography.titleMedium)
     }
     // Borrar la cuenta no se deshace: rojo.
-    TextButton(onClick = onDeleteAccount) {
-        Text(stringResource(R.string.home_delete_account), color = MaterialTheme.colorScheme.error)
+    BarberDangerButton(stringResource(R.string.home_delete_account), onDeleteAccount)
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        letterSpacing = 1.5.sp,
+        modifier = Modifier.padding(top = 12.dp)
+    )
+}
+
+@Composable
+private fun ProfileHeader(mode: AppMode, state: HomeState) {
+    val cs = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(56.dp).clip(CircleShape).background(cs.primary), contentAlignment = Alignment.Center) {
+            Text(
+                state.displayName.trim().take(1).uppercase(),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = cs.onPrimary
+            )
+        }
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text(state.displayName, style = MaterialTheme.typography.titleLarge)
+            Text(state.email, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        }
+        // U8: etiqueta en español (antes mostraba el nombre interno: "barber").
+        BarberPill(stringResource(mode.labelRes()))
     }
+    if (!state.emailVerified && mode != AppMode.OWNER) BarberNotice(stringResource(R.string.home_check_email), tone = Tone.WARNING)
 }

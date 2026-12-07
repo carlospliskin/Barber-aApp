@@ -60,22 +60,34 @@ class SessionAndModeTest {
 
     @Test fun `el selector muestra los modos del usuario sin pedirlo desde la pantalla (hueco 3)`() {
         val repo = FakeSessionRepository(SessionState.SignedIn(user(StaffRole.BARBER)))
-        val vm = ModeSelectorViewModel(ObserveCurrentUserUseCase(repo), SelectModeUseCase(repo))
+        val vm = modeVm(repo)
         assertEquals("Ana Pérez", vm.state.value.displayName)
         assertEquals(listOf(AppMode.BARBER, AppMode.CLIENT), vm.state.value.modes)
     }
 
     @Test fun `elegir modo lo guarda localmente`() {
         val repo = FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER)))
-        val vm = ModeSelectorViewModel(ObserveCurrentUserUseCase(repo), SelectModeUseCase(repo))
+        val vm = modeVm(repo)
         vm.onIntent(ModeSelectorIntent.Select(AppMode.OWNER))
         assertEquals(AppMode.OWNER, repo.modeFlow.value)
         assertFalse(vm.state.value.isSaving)
     }
 
+    private fun modeVm(repo: FakeSessionRepository) = ModeSelectorViewModel(
+        ObserveCurrentUserUseCase(repo),
+        SelectModeUseCase(repo),
+        com.barberia.feature.auth.domain.usecase.SignOutUseCase(auth, repo)
+    )
+
+    @Test fun `R-10 volver desde el selector de modo cierra la sesion para regresar al inicio`() {
+        val repo = FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER)))
+        modeVm(repo).onIntent(ModeSelectorIntent.Back)
+        assertEquals(listOf("signOut"), auth.calls)
+    }
+
     @Test fun `modo no permitido muestra el error`() {
         val repo = FakeSessionRepository(SessionState.SignedIn(user(StaffRole.BARBER)))
-        val vm = ModeSelectorViewModel(ObserveCurrentUserUseCase(repo), SelectModeUseCase(repo))
+        val vm = modeVm(repo)
         vm.onIntent(ModeSelectorIntent.Select(AppMode.OWNER))
         assertEquals(AuthFailure.ModeNotAllowed, vm.state.value.failure)
     }

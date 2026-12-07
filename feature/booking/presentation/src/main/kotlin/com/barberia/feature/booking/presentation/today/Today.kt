@@ -29,6 +29,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.TodayOverview
 import com.barberia.feature.booking.domain.usecase.todayOverview
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.Until
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -174,7 +175,12 @@ private fun NextCard(s: TodayState) {
             }
             val mins = s.minutesToNext ?: 0
             Text(
-                if (mins == 0L) stringResource(R.string.today_next_now) else stringResource(R.string.today_next_in, mins),
+                when (val u = Until.of(mins)) {
+                    Until.Now -> stringResource(R.string.today_next_now)
+                    is Until.Minutes -> stringResource(R.string.today_next_in, u.n)
+                    is Until.Hours -> stringResource(R.string.today_next_in_hours, u.n)
+                    is Until.Days -> stringResource(R.string.today_next_in_days, u.n)
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

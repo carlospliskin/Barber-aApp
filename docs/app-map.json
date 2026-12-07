@@ -64,7 +64,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 12,
+      "kotlinFiles": 13,
       "unitTests": 4
     },
     {
@@ -72,8 +72,8 @@
       "folder": "feature/license/domain",
       "layer": "Kotlin puro",
       "dependsOn": [],
-      "kotlinFiles": 1,
-      "unitTests": 15
+      "kotlinFiles": 2,
+      "unitTests": 18
     },
     {
       "path": ":feature:vendor:domain",
@@ -84,7 +84,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 3,
-      "unitTests": 11
+      "unitTests": 14
     },
     {
       "path": ":feature:vendor:data",
@@ -95,7 +95,7 @@
         ":feature:vendor:domain"
       ],
       "kotlinFiles": 1,
-      "unitTests": 5
+      "unitTests": 6
     },
     {
       "path": ":feature:vendor:presentation",
@@ -107,8 +107,8 @@
         ":feature:auth:domain",
         ":feature:vendor:domain"
       ],
-      "kotlinFiles": 3,
-      "unitTests": 7
+      "kotlinFiles": 4,
+      "unitTests": 10
     },
     {
       "path": ":feature:auth:domain",
@@ -143,7 +143,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 41
+      "unitTests": 42
     },
     {
       "path": ":feature:catalog:domain",
@@ -202,7 +202,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 43
+      "unitTests": 44
     },
     {
       "path": ":feature:booking:presentation",
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 21,
-      "unitTests": 73
+      "unitTests": 79
     }
   ],
   "navigation": {
@@ -653,11 +653,13 @@
       "viewModelFile": "feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/mode/ModeSelector.kt",
       "embedded": [],
       "intents": [
+        "Back",
         "Select"
       ],
       "useCases": [
         "ObserveCurrentUserUseCase",
-        "SelectModeUseCase"
+        "SelectModeUseCase",
+        "SignOutUseCase"
       ]
     },
     {
@@ -776,7 +778,12 @@
       "file": "feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorScreen.kt",
       "viewModel": "VendorViewModel",
       "viewModelFile": "feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorViewModel.kt",
-      "embedded": [],
+      "embedded": [
+        {
+          "component": "VendorContactCard",
+          "viewModel": "VendorContactViewModel"
+        }
+      ],
       "intents": [
         "AmountChanged",
         "AskSuspend",
@@ -784,20 +791,25 @@
         "ConfirmActivate",
         "ConfirmSuspend",
         "DismissFailure",
+        "NameChanged",
         "NoteChanged",
         "OpenActivate",
         "PlanChanged",
         "Refresh",
         "Resume",
+        "Save",
         "SelectFilter",
-        "TermChanged"
+        "TermChanged",
+        "WhatsappChanged"
       ],
       "useCases": [
         "ActivateLicenseUseCase",
+        "GetVendorContactUseCase",
         "IsVendorUseCase",
         "LoadVendorPanelUseCase",
         "ObserveCurrentUserUseCase",
         "ResumeLicenseUseCase",
+        "SaveVendorContactUseCase",
         "SuspendLicenseUseCase"
       ]
     },
@@ -1112,6 +1124,20 @@
       ]
     },
     {
+      "name": "GetVendorContactUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
+      "name": "GetVendorContactUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
+      ]
+    },
+    {
       "name": "IsVendorUseCase",
       "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
       "uses": [
@@ -1305,6 +1331,13 @@
       ]
     },
     {
+      "name": "SaveVendorContactUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
+      ]
+    },
+    {
       "name": "SelectModeUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
@@ -1439,6 +1472,16 @@
       ]
     },
     {
+      "path": "/config/{id}",
+      "ops": [
+        "get",
+        "list ✗",
+        "delete ✗",
+        "create",
+        "update"
+      ]
+    },
+    {
       "path": "/{path=**}/licenseHistory/{id}",
       "ops": [
         "list"
@@ -1551,5 +1594,5 @@
       ]
     }
   ],
-  "rulesTests": 180
+  "rulesTests": 184
 }

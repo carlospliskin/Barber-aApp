@@ -56,6 +56,7 @@ sealed interface VendorFailure {
     data object InvalidPayment : VendorFailure
     data object CannotResume : VendorFailure
     data object NoLicense : VendorFailure
+    data object InvalidContact : VendorFailure
     data object Unknown : VendorFailure
 }
 

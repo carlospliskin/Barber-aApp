@@ -52,7 +52,7 @@ Encontrados revisando el código ya implementado.
 |---|---|---|---|---|
 | LIC-1 | P2 | M | **Límite de barberos solo en la app.** Básico 3, Pro 5, prueba 5; `AddBarberUseCase` y `SetBarberActiveUseCase` lo revisan. | Las reglas no cuentan elementos de una lista con `active == true`. Opción: guardar `activeBarbers` en el catálogo, validarlo contra `license.plan` y probarlo en `license.rules.test.js`. |
 | LIC-2 | P2 | S | El cliente ve «no está recibiendo reservas» hasta que confirma. | `Barbershop.license` ya llega con la barbería: mostrar el aviso en el paso de horarios. |
-| LIC-3 | P1 | S | Los avisos de licencia no dicen cómo contactar al CEO. | Con el bloque 11: guardar el contacto en un documento público de configuración. |
+| R-12 | P1 | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
 | VEN-2 | P1 | S | El panel del CEO consulta `licenseHistory` como grupo; en producción hay que desplegar `firestore.indexes.json`. | `firebase deploy --only firestore:indexes` antes de publicar. |
 | VEN-1 | P3 | S | La entrada al panel solo está en Ajustes del personal. | Agregarla también en Ajustes del cliente si el proveedor no es dueño. |
 | A7 | ✅ | M | **Eliminar cuenta y datos** (obligatorio en Google Play). | Ver «Resueltos». |

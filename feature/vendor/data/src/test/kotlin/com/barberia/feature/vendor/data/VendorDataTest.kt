@@ -5,6 +5,7 @@ import com.barberia.core.firebase.GatewayError
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.ShopLicense
+import com.barberia.feature.license.domain.VendorContact
 import com.barberia.feature.vendor.domain.PaymentKind
 import com.barberia.feature.vendor.domain.VendorFailure
 import com.barberia.feature.vendor.domain.VendorPayment
@@ -34,6 +35,13 @@ class VendorDataTest {
         override suspend fun apply(tenantId: String, license: Map<String, Any?>, entry: Map<String, Any?>) {
             error?.let { throw it }
             written = Triple(tenantId, license, entry)
+        }
+
+        var config: Map<String, Any?>? = null
+        override suspend fun vendorConfig(): Map<String, Any?>? = config
+        override suspend fun saveVendorConfig(data: Map<String, Any?>) {
+            error?.let { throw it }
+            config = data
         }
     }
 
@@ -94,5 +102,13 @@ class VendorDataTest {
         assertEquals(AppResult.Failure(VendorFailure.NotAllowed), repo.shops())
         gw.error = GatewayError.Network()
         assertEquals(AppResult.Failure(VendorFailure.NoConnection), repo.isVendor("x"))
+    }
+
+    @Test fun `LIC-3 el contacto se guarda como mapa y se lee de vuelta`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.saveContact(VendorContact("Carlos", "525512345678")))
+        assertEquals(mapOf("name" to "Carlos", "whatsapp" to "525512345678"), gw.config)
+        assertEquals(AppResult.Success(VendorContact("Carlos", "525512345678")), repo.contact())
+        gw.config = null
+        assertEquals(AppResult.Success(null), repo.contact())
     }
 }

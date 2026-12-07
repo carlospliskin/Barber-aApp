@@ -18,6 +18,13 @@
     <string name="booking_step_barber">2. Barbero</string>
     <string name="booking_step_day">3. Día</string>
     <string name="booking_step_time">4. Hora</string>
+    <string name="booking_ask_service">¿Qué te hacemos?</string>
+    <string name="booking_ask_barber">¿Con quién?</string>
+    <string name="booking_ask_day">¿Qué día?</string>
+    <string name="booking_ask_time">¿A qué hora?</string>
+    <string name="booking_minutes">%1$d min</string>
+    <string name="booking_today">Hoy</string>
+    <string name="booking_tomorrow">Mañana</string>
     <string name="booking_no_slots">No hay horarios ese día. Prueba otro día o barbero.</string>
     <string name="booking_no_catalog">Esta barbería todavía no tiene servicios o barberos con horario.</string>
     <string name="booking_confirm">Confirmar %1$s a las %2$s</string>
@@ -103,7 +110,12 @@
     <string name="booking_error_not_share_qr">Ese QR no es el de una barbería. Pide a tu barbero su código.</string>
     <string name="booking_scan_qr">Escanear QR</string>
     <string name="booking_share_qr">Compartir QR</string>
-    <string name="booking_share_qr_text">Reserva en mi barbería con el código %1$s o escanea el QR: %2$s</string>
+    <string name="booking_share_whatsapp">Enviar por WhatsApp</string>
+    <string name="booking_share_poster">Cartel para imprimir o estados</string>
+    <string name="booking_share_copy">Copiar enlace</string>
+    <string name="booking_poster_title">Escanea y reserva tu cita</string>
+    <string name="booking_poster_hint">o escribe este código en la app</string>
+    <string name="booking_share_qr_text">Ya puedes reservar tu cita en mi barbería desde el celular. Abre este enlace: %2$s (o escribe el código %1$s en la app)</string>
     <string name="booking_share_qr_cd">Código QR para unirse a la barbería</string>
     <string name="booking_scan_unavailable">No se pudo abrir el escáner. Escribe el código.</string>
     <string name="shop_theme_title">Colores de tu barbería</string>
@@ -136,10 +148,14 @@
     <string name="license_plan_basic">Plan Básico</string>
     <string name="license_plan_pro">Plan Pro</string>
     <string name="license_plan_trial">Prueba</string>
+    <string name="license_contact_whatsapp">Escribir a %1$s por WhatsApp</string>
+    <string name="license_contact_message">Hola, quiero activar el plan de mi barbería en la app.</string>
     <string name="license_renew_soon">Para no dejar de recibir reservas, escríbenos y activa tu plan anual o de por vida.</string>
     <string name="license_blocked">Tus clientes ya no pueden reservar en la app. Lo que ya estaba agendado sí se atiende. Escríbenos para activar tu plan.</string>
     <string name="today_hello">Hola, %1$s</string>
     <string name="today_next_in">Siguiente · en %1$d min</string>
+    <string name="today_next_in_hours">Siguiente · en %1$d h</string>
+    <string name="today_next_in_days">Siguiente · en %1$d d</string>
     <string name="today_next_now">Ahora</string>
     <string name="today_next_none">No hay más citas por hoy.</string>
     <string name="today_with">con %1$s</string>
@@ -162,6 +178,7 @@
         <item quantity="other">En %1$d días</item>
     </plurals>
     <string name="client_next_service">%1$s · con %2$s</string>
+    <string name="client_next_with">con %1$s · %2$d min</string>
     <string name="client_next_none">Aún no tienes cita.</string>
     <string name="client_next_none_hint">Elige servicio, barbero y hora en un minuto.</string>
     <plurals name="client_more_appointments">

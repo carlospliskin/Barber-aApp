@@ -6,6 +6,7 @@ import com.barberia.core.firebase.firebaseCall
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.ShopLicense
+import com.barberia.feature.license.domain.VendorContact
 import com.barberia.feature.vendor.domain.PaymentKind
 import com.barberia.feature.vendor.domain.VendorFailure
 import com.barberia.feature.vendor.domain.VendorPayment
@@ -29,6 +30,12 @@ interface VendorGateway {
 
     /** Batch: `tenants/{t}.license` + un renglón nuevo en `licenseHistory` (con `by` y `at` del servidor). */
     suspend fun apply(tenantId: String, license: Map<String, Any?>, entry: Map<String, Any?>)
+
+    /** LIC-3: `config/vendor`. */
+    suspend fun vendorConfig(): Map<String, Any?>?
+
+    /** LIC-3: escribe `config/vendor` con `updatedAt` del servidor (las reglas lo exigen). */
+    suspend fun saveVendorConfig(data: Map<String, Any?>)
 }
 
 internal class FirestoreVendorGateway(private val db: FirebaseFirestore, private val uid: () -> String?) : VendorGateway {
@@ -41,6 +48,13 @@ internal class FirestoreVendorGateway(private val db: FirebaseFirestore, private
     override suspend fun history(since: Instant) = firebaseCall {
         db.collectionGroup("licenseHistory").whereGreaterThanOrEqualTo("at", Timestamp(since.epochSecond, since.nano))
             .get().await().documents.mapNotNull { d -> d.reference.parent.parent?.id?.let { it to d.data.orEmpty().instants() } }
+    }
+
+    override suspend fun vendorConfig() = firebaseCall { db.collection("config").document("vendor").get().await().data }
+
+    override suspend fun saveVendorConfig(data: Map<String, Any?>) = firebaseCall {
+        db.collection("config").document("vendor").set(data + ("updatedAt" to FieldValue.serverTimestamp())).await()
+        Unit
     }
 
     override suspend fun apply(tenantId: String, license: Map<String, Any?>, entry: Map<String, Any?>) = firebaseCall {
@@ -108,6 +122,14 @@ class FirestoreVendorRepository(private val gateway: VendorGateway) : VendorRepo
         val status = LicenseStatus.entries.find { it.name == m["status"] } ?: return null
         val plan = LicensePlan.entries.find { it.name == m["plan"] } ?: return null
         return ShopLicense(status, plan, m["expiresAt"] as? Instant)
+    }
+
+    override suspend fun contact() = attempt {
+        gateway.vendorConfig()?.let { VendorContact(it["name"] as? String ?: "", it["whatsapp"] as? String ?: "") }?.takeIf { it.isValid }
+    }
+
+    override suspend fun saveContact(contact: VendorContact) = attempt {
+        gateway.saveVendorConfig(mapOf("name" to contact.name, "whatsapp" to contact.whatsapp))
     }
 
     private suspend fun <T> attempt(block: suspend () -> T): VendorResult<T> = try {

@@ -1,7 +1,9 @@
 package com.barberia.feature.auth.presentation.mode
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.core.mvi.MviViewModel
@@ -28,6 +31,7 @@ import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.auth.domain.usecase.SelectModeUseCase
+import com.barberia.feature.auth.domain.usecase.SignOutUseCase
 import com.barberia.feature.auth.presentation.R
 import com.barberia.feature.auth.presentation.common.labelRes
 import com.barberia.feature.auth.presentation.common.messageRes
@@ -42,13 +46,19 @@ data class ModeSelectorState(
 
 sealed interface ModeSelectorIntent : UiIntent {
     data class Select(val mode: AppMode) : ModeSelectorIntent
+
+    /** R-10: la flecha (o el botón atrás) regresa al inicio de sesión; aquí aún no se eligió nada. */
+    data object Back : ModeSelectorIntent
 }
 
 sealed interface ModeSelectorEffect : UiEffect
 
 /** Elegir modo es local (no gasta escrituras en Firestore); la navegación la hace la sesión. */
-class ModeSelectorViewModel(observeUser: ObserveCurrentUserUseCase, private val selectMode: SelectModeUseCase) :
-    MviViewModel<ModeSelectorState, ModeSelectorIntent, ModeSelectorEffect>(ModeSelectorState()) {
+class ModeSelectorViewModel(
+    observeUser: ObserveCurrentUserUseCase,
+    private val selectMode: SelectModeUseCase,
+    private val signOut: SignOutUseCase
+) : MviViewModel<ModeSelectorState, ModeSelectorIntent, ModeSelectorEffect>(ModeSelectorState()) {
 
     init {
         launchInScope {
@@ -65,6 +75,8 @@ class ModeSelectorViewModel(observeUser: ObserveCurrentUserUseCase, private val 
                 val result = selectMode(intent.mode)
                 setState { copy(isSaving = false, failure = (result as? AppResult.Failure)?.error) }
             }
+
+            ModeSelectorIntent.Back -> signOut()
         }
     }
 }
@@ -77,10 +89,16 @@ fun ModeSelectorRoute(viewModel: ModeSelectorViewModel = koinViewModel()) {
 
 @Composable
 fun ModeSelectorScreen(state: ModeSelectorState, onIntent: (ModeSelectorIntent) -> Unit) {
-    Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().padding(24.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
+    BackHandler { onIntent(ModeSelectorIntent.Back) }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()) {
+        BarberBackButton({ onIntent(ModeSelectorIntent.Back) }, Modifier.padding(4.dp))
+        ModeOptions(state, onIntent)
+    }
+}
+
+@Composable
+private fun ModeOptions(state: ModeSelectorState, onIntent: (ModeSelectorIntent) -> Unit) {
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text(stringResource(R.string.auth_greeting, state.displayName), style = MaterialTheme.typography.headlineMedium)
         Text(
             stringResource(R.string.auth_choose_mode),

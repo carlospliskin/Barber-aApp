@@ -15,9 +15,10 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Inicios nuevos del personal y del cliente (bloque 12, teléfono) ✅ con barra inferior de íconos y flecha de volver.
 - Premios por visitas definidos por cada dueño (RW-1) ✅; el cliente ve el total al reservar (R-7) ✅.
 - Panel del CEO (bloque 11, teléfono) ✅: lista con filtros, activar/renovar con pago, suspender y reanudar.
-- Sigue: LIC-3 (contacto del CEO en avisos), R-4, RW-2. La tableta (R-2) va al final.
+- Rediseño de reservar, próxima cita, Ajustes y compartir (R-8..R-11) y WhatsApp del CEO en los avisos (LIC-3) ✅.
+- Sigue: R-12 (código automático al instalar), REF-1 (recomendaciones, por decidir), RW-2. La tableta (R-2) va al final.
 - Al publicar: desplegar índices de Firestore (VEN-2).
-- CI en verde: tests unitarios, ktlint, reglas de Firestore (180) y tests instrumentados (10).
+- CI en verde: tests unitarios, ktlint, reglas de Firestore (184) y tests instrumentados (10).
 
 ## 1. Lo que te toca a ti (Carlos)
 
@@ -37,7 +38,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
 | Q2 | P1 | M | Guardar las pruebas de punta a punta en el repo (Maestro o Compose UI Test) y correrlas en el CI. Hoy se hacen a mano con adb. |
-| LIC-3 | P1 | S | Teléfono o WhatsApp del CEO en los avisos de licencia (con el panel, bloque 11). |
 | Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
 
 ## 3. Primeras semanas después de publicar (P2)

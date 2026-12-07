@@ -15,6 +15,7 @@ import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
+import com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase
 import com.barberia.feature.booking.domain.usecase.JoinBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
@@ -73,6 +74,7 @@ val bookingPresentationModule = module {
     viewModelOf(::ShopRewardsViewModel)
     viewModelOf(::ShopThemeViewModel) // T1
     factoryOf(::GetShopLicenseUseCase) // Bloque 10
+    factoryOf(::GetVendorContactUseCase) // LIC-3
     viewModelOf(::ShopLicenseViewModel)
     viewModelOf(::TodayViewModel)
     single { PendingShareCode() } // Q-R

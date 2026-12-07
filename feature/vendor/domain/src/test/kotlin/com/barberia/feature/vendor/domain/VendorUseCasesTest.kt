@@ -5,6 +5,7 @@ import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.LicenseTerm
 import com.barberia.feature.license.domain.ShopLicense
+import com.barberia.feature.license.domain.VendorContact
 import com.barberia.feature.vendor.domain.testing.FakeVendorRepository
 import java.time.Clock
 import java.time.Duration
@@ -78,5 +79,21 @@ class VendorUseCasesTest {
         val old = trial.copy(license = ShopLicense(LicenseStatus.REVOKED, LicensePlan.PRO, now.minusSeconds(60)))
         assertEquals(AppResult.Failure(VendorFailure.CannotResume), ResumeLicenseUseCase(repo, clock)(old))
         assertEquals(AppResult.Failure(VendorFailure.NoLicense), SuspendLicenseUseCase(repo)(trial.copy(license = null)))
+    }
+
+    @Test fun `LIC-3 el CEO guarda su contacto normalizado`() = runTest {
+        val r = SaveVendorContactUseCase(repo)(VendorContact(" Carlos ", "55 1234 5678"))
+        assertEquals(AppResult.Success(Unit), r)
+        assertEquals(VendorContact("Carlos", "525512345678"), repo.contact)
+    }
+
+    @Test fun `LIC-3 un contacto invalido no se guarda`() = runTest {
+        assertEquals(AppResult.Failure(VendorFailure.InvalidContact), SaveVendorContactUseCase(repo)(VendorContact("Carlos", "123")))
+        assertEquals(null, repo.contact)
+    }
+
+    @Test fun `LIC-3 el panel trae el contacto guardado`() = runTest {
+        repo.contact = VendorContact("Carlos", "525512345678")
+        assertEquals(AppResult.Success(repo.contact), GetVendorContactUseCase(repo)())
     }
 }

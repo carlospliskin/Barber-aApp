@@ -97,6 +97,19 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // LIC-3: contacto del CEO para los avisos de licencia. Lo lee cualquiera con sesión; solo el CEO lo escribe.
+    match /config/{id} {
+      allow get: if signedIn() && id == 'vendor';
+      allow list, delete: if false;
+      allow create, update: if id == 'vendor' && isVendor()
+        && request.resource.data.keys().hasOnly(['name', 'whatsapp', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.matches('^[0-9]{12,15}$')
+        && request.resource.data.updatedAt == request.time;
+    }
+
     // Bloque 11: el panel del CEO suma lo cobrado con una sola consulta de grupo (licenseHistory de todas las barberías).
     match /{path=**}/licenseHistory/{id} {
       allow list: if isVendor();

@@ -36,6 +36,9 @@ interface BookingRepository {
     /** Bloque 10: licencia de la barbería tal como está ahora en la nube (1 lectura); null = no tiene. */
     suspend fun license(tenantId: String): BookingResult<com.barberia.feature.license.domain.ShopLicense?>
 
+    /** LIC-3: contacto del CEO (`config/vendor`, 1 lectura). null = no lo ha puesto o no es válido. */
+    suspend fun vendorContact(): BookingResult<com.barberia.feature.license.domain.VendorContact?>
+
     /** R6: nombre, zona horaria y código de la barbería (1 lectura). */
     suspend fun barbershop(tenantId: String): BookingResult<Barbershop?>
 

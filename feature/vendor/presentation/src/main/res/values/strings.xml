@@ -47,6 +47,13 @@
     <string name="vendor_suspend_title">¿Suspender %1$s?</string>
     <string name="vendor_suspend_body">Deja de recibir reservas nuevas. Lo ya agendado sigue. Puedes reanudarla mientras no venza.</string>
     <string name="vendor_error_connection">Sin conexión. Intenta de nuevo.</string>
+    <string name="vendor_contact_title">Tu contacto para los dueños</string>
+    <string name="vendor_contact_hint">Sale en el aviso de licencia con un botón de WhatsApp para que te escriban.</string>
+    <string name="vendor_contact_name">Nombre</string>
+    <string name="vendor_contact_whatsapp">WhatsApp (10 dígitos)</string>
+    <string name="vendor_contact_save">Guardar contacto</string>
+    <string name="vendor_contact_saved">Guardado. Los dueños ya pueden escribirte.</string>
+    <string name="vendor_error_contact">Revisa el nombre (hasta 40 letras) y el WhatsApp (10 dígitos).</string>
     <string name="vendor_error_not_allowed">No tienes permiso de proveedor.</string>
     <string name="vendor_error_payment">Monto de 0 a 1,000,000 pesos (solo números) y nota de hasta 200 letras.</string>
     <string name="vendor_error_resume">No se puede reanudar: ya venció. Actívala con un plan.</string>

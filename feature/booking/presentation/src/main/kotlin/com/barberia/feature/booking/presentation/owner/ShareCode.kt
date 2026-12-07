@@ -1,15 +1,18 @@
 package com.barberia.feature.booking.presentation.owner
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,10 +25,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -34,23 +39,35 @@ import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
+import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ShareCodes
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.copyLink
 import com.barberia.feature.booking.presentation.common.messageRes
+import com.barberia.feature.booking.presentation.common.posterBitmap
 import com.barberia.feature.booking.presentation.common.qrBitmap
 import com.barberia.feature.booking.presentation.common.shareQr
+import com.barberia.feature.booking.presentation.common.shareWhatsApp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
 
-data class ShareCodeState(val code: String? = null, val failure: BookingFailure? = null) : UiState
+data class ShareCodeState(
+    val code: String? = null,
+    /** R-11: va en el cartel que el dueño imprime o sube a sus estados. */
+    val shopName: String? = null,
+    val failure: BookingFailure? = null
+) : UiState
 
 sealed interface ShareCodeIntent : UiIntent
 sealed interface ShareCodeEffect : UiEffect
 
 /** R7: el dueño ve (y si no existe, se crea) el código de su barbería. */
-class ShareCodeViewModel(observeUser: ObserveCurrentUserUseCase, private val ensure: EnsureShareCodeUseCase) :
-    MviViewModel<ShareCodeState, ShareCodeIntent, ShareCodeEffect>(ShareCodeState()) {
+class ShareCodeViewModel(
+    observeUser: ObserveCurrentUserUseCase,
+    private val ensure: EnsureShareCodeUseCase,
+    private val getBarbershop: GetBarbershopUseCase
+) : MviViewModel<ShareCodeState, ShareCodeIntent, ShareCodeEffect>(ShareCodeState()) {
 
     init {
         launchInScope {
@@ -60,6 +77,7 @@ class ShareCodeViewModel(observeUser: ObserveCurrentUserUseCase, private val ens
                 .distinctUntilChanged()
                 .collect { tenantId ->
                     if (tenantId == null) return@collect
+                    (getBarbershop(tenantId) as? AppResult.Success)?.value?.let { setState { copy(shopName = it.name) } }
                     when (val r = ensure(tenantId)) {
                         is AppResult.Success -> setState { copy(code = r.value, failure = null) }
                         is AppResult.Failure -> setState { copy(failure = r.error) }
@@ -104,32 +122,61 @@ fun ShareCodeCard(modifier: Modifier = Modifier, compact: Boolean = false, viewM
         return
     }
     val qr = remember(code) { code?.let { qrBitmap(ShareCodes.link(it)) } }
+    ShareOptions(state, qr, modifier)
+}
+
+/**
+ * R-11: lo que más funciona para que lleguen clientes: el QR grande (lo escanean con la cámara en el local),
+ * mandarlo directo por WhatsApp y un cartel listo para imprimir o subir a estados.
+ */
+@Composable
+private fun ShareOptions(state: ShareCodeState, qr: android.graphics.Bitmap?, modifier: Modifier) {
+    val context = LocalContext.current
+    val code = state.code
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Text(stringResource(R.string.booking_share_title), style = MaterialTheme.typography.titleMedium)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    code ?: "······",
-                    style = MaterialTheme.typography.headlineLarge,
-                    letterSpacing = 6.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
+            qr?.let {
+                Image(
+                    bitmap = it.asImageBitmap(),
+                    contentDescription = stringResource(R.string.booking_share_qr_cd),
+                    modifier = Modifier.size(200.dp).clip(RoundedCornerShape(16.dp))
                 )
-                qr?.let {
-                    Image(
-                        bitmap = it.asImageBitmap(),
-                        contentDescription = stringResource(R.string.booking_share_qr_cd),
-                        modifier = Modifier.size(104.dp).clip(RoundedCornerShape(10.dp))
-                    )
-                }
             }
-            Text(stringResource(R.string.booking_share_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                code ?: "······",
+                style = MaterialTheme.typography.headlineLarge,
+                letterSpacing = 6.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                stringResource(R.string.booking_share_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
             if (code != null && qr != null) {
-                val text = stringResource(R.string.booking_share_qr_text, code, ShareCodes.link(code))
-                TextButton(onClick = { shareQr(context, qr, text) }) { Text(stringResource(R.string.booking_share_qr)) }
+                val link = ShareCodes.link(code)
+                val message = stringResource(R.string.booking_share_qr_text, code, link)
+                val posterTitle = stringResource(R.string.booking_poster_title)
+                val posterHint = stringResource(R.string.booking_poster_hint)
+                BarberButton(stringResource(R.string.booking_share_whatsapp), { shareWhatsApp(context, message) })
+                OutlinedButton(
+                    onClick = {
+                        val poster = posterBitmap(qr, state.shopName.orEmpty(), code, posterTitle, posterHint)
+                        shareQr(context, poster, message)
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                ) { Text(stringResource(R.string.booking_share_poster), style = MaterialTheme.typography.titleMedium) }
+                TextButton(onClick = { copyLink(context, link) }) { Text(stringResource(R.string.booking_share_copy)) }
             }
             state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         }

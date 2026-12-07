@@ -271,14 +271,20 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] RW-1. Premios por visitas definidos por cada dueño (`tenants/{t}.rewards`: encendido, 3–30 visitas, premio ≤ 40 letras). Ajustes → "Premios por visitas". El cliente ve "Visitas: X de N para {premio}"; canjear y deshacer usan la meta de la barbería (reglas incluidas). Probado en los emuladores.
 - [ ] RW-2. Si el dueño cambia la meta, los premios ya ganados se recalculan con la nueva (nunca negativos). Avisarlo en la tarjeta (P3).
 - [x] EMU-1. Emuladores de prueba visibles: `scripts/test-emulator.sh ver todos` enciende 3 teléfonos con ventana (cliente 5700, dueño 5702, barbero 5704), fuera del adb de Android Studio.
-- [ ] R-4. La tarjeta "Siguiente" se probó con tests; falta verla en el emulador con una cita real de hoy (P3).
+- [x] R-4. La tarjeta "Siguiente" vista en el emulador con una cita de hoy: decía "en 591 min" → ahora "en 10 h" (`Until`, mismo cálculo para cliente y personal).
+- [x] R-8. Reservar más claro: cada paso es una pregunta con número/palomita; servicios como tarjetas (nombre, minutos, precio); barberos con inicial en círculo; días como calendario (Hoy, Mañana, Mié 9 dic). La hora se quedó igual. "Tu próxima cita": fecha en bloque, hora grande, total, cuánto falta en pastilla y "Cancelar cita" como botón rojo de ancho completo. Premios como sellos (un círculo por visita).
+- [x] R-9. Ajustes por secciones: perfil arriba (inicial, nombre, correo, rol), "Tu barbería" (plan, premios, colores), "General" (zona) y "Cuenta" (cerrar sesión y eliminar en rojo, ambos de ancho completo). Igual en Ajustes del cliente.
+- [x] R-10. Tras entrar con Google, "Hola, …" (elegir modo) no tenía cómo regresar → flecha y botón atrás cierran la sesión y vuelven al inicio.
+- [x] R-11. Compartir la barbería: QR grande, "Enviar por WhatsApp" (directo si está instalado), "Cartel para imprimir o estados" (imagen 1080×1350 con nombre, QR y código) y "Copiar enlace". La página `unirse.html` manda el código en el *referrer* de Google Play.
+- [ ] R-12. Leer el *referrer* de Google Play al instalar (Install Referrer API) para unir al cliente a la barbería sin escribir el código (P1; requiere la librería `installreferrer`).
+- [ ] REF-1. Programa de recomendaciones (dueño recomienda dueño; cliente recomienda cliente). Por decidir con Carlos (P2).
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
 - [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.
 - [ ] LIC-1. El límite de barberos solo lo revisa la app: las reglas no pueden contar barberos activos en una lista (P2; posible: guardar `activeBarbers` en el catálogo y validarlo).
 - [ ] LIC-2. El cliente se entera de que la barbería no recibe reservas hasta que confirma; mostrarlo antes de elegir horario (P2).
-- [ ] LIC-3. Los avisos dicen «contacta a tu proveedor» sin teléfono ni WhatsApp del CEO (P1, con el bloque 11).
+- [x] LIC-3. Contacto del CEO en `config/vendor` (nombre + WhatsApp; lo lee cualquiera con sesión, solo el CEO lo escribe desde el panel). El aviso urgente de licencia muestra "Escribir a {nombre} por WhatsApp" con el mensaje listo. Solo se lee cuando el aviso es urgente.
 - [ ] LIC-4. Barberías creadas antes del bloque 10 no tienen licencia y quedan sin reservas: en producción no hay ninguna; en el emulador se les pone con REST (ver FIREBASE.md) (P3).
 - [x] LIC-5. El panel del CEO (activar, suspender, anotar pagos): bloque 11, módulos `feature/vendor/*`. Ajustes → "Panel del proveedor" (solo si existe `vendors/{uid}`).
 

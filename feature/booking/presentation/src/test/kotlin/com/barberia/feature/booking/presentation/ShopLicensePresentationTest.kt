@@ -40,8 +40,22 @@ class ShopLicensePresentationTest {
 
     private fun vm(role: StaffRole = StaffRole.OWNER) = ShopLicenseViewModel(
         ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(role)))),
-        GetShopLicenseUseCase(repo, Clock.fixed(now, ZoneOffset.UTC))
+        GetShopLicenseUseCase(repo, Clock.fixed(now, ZoneOffset.UTC)),
+        com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase(repo)
     )
+
+    @Test fun `LIC-3 con el aviso urgente trae el WhatsApp del CEO`() {
+        repo.licenses["uid-1"] = LicensePolicy.newTrial(now.minusSeconds(14L * 86_400))
+        repo.vendorContact = com.barberia.feature.license.domain.VendorContact("Carlos", "525512345678")
+        assertEquals("525512345678", vm().state.value.contact?.whatsapp)
+    }
+
+    @Test fun `LIC-3 si todo esta bien no gasta la lectura del contacto`() {
+        repo.licenses["uid-1"] = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null)
+        repo.vendorContact = com.barberia.feature.license.domain.VendorContact("Carlos", "525512345678")
+        assertNull(vm().state.value.contact)
+        assertEquals(0, repo.vendorContactReads)
+    }
 
     @Test fun `el duenio ve su prueba y los dias que quedan`() {
         val trial = LicensePolicy.newTrial(now.minusSeconds(10L * 86_400))

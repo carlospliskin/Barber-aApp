@@ -2,6 +2,7 @@ package com.barberia.feature.vendor.domain.testing
 
 import com.barberia.core.common.AppResult
 import com.barberia.feature.license.domain.ShopLicense
+import com.barberia.feature.license.domain.VendorContact
 import com.barberia.feature.vendor.domain.VendorFailure
 import com.barberia.feature.vendor.domain.VendorPayment
 import com.barberia.feature.vendor.domain.VendorRecord
@@ -33,6 +34,16 @@ class FakeVendorRepository : VendorRepository {
         failure?.let { return AppResult.Failure(it) }
         applied[tenantId] = license to record
         shops.replaceAll { if (it.id == tenantId) it.copy(license = license) else it }
+        return AppResult.Success(Unit)
+    }
+
+    var contact: VendorContact? = null
+
+    override suspend fun contact(): VendorResult<VendorContact?> = failure?.let { AppResult.Failure(it) } ?: AppResult.Success(contact)
+
+    override suspend fun saveContact(contact: VendorContact): VendorResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        this.contact = contact
         return AppResult.Success(Unit)
     }
 }

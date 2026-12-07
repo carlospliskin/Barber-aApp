@@ -176,3 +176,34 @@ describe("Bloque 11: el CEO (vendors/)", () => {
     await assertSucceeds(b.commit());
   });
 });
+
+describe("LIC-3: el contacto del CEO (config/vendor)", () => {
+  const contact = { name: "Carlos", whatsapp: "525512345678", updatedAt: serverTimestamp() };
+
+  test("cualquier usuario con sesión lo lee; sin sesión no", async () => {
+    await world();
+    await seed("config/vendor", { name: "Carlos", whatsapp: "525512345678", updatedAt: new Date() });
+    await assertSucceeds(getDoc(doc(db("ana"), "config/vendor")));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "config/vendor")));
+  });
+
+  test("solo el CEO lo escribe", async () => {
+    await world();
+    await assertSucceeds(setDoc(doc(db("ceo"), "config/vendor"), contact));
+    await assertFails(setDoc(doc(db("ana"), "config/vendor"), contact));
+  });
+
+  test("con datos válidos: nombre de 1 a 40 y WhatsApp de 12 a 15 dígitos", async () => {
+    await world();
+    const d = db("ceo");
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, whatsapp: "55-1234" }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, name: "" }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, extra: true }));
+    await assertFails(setDoc(doc(d, "config/otro"), contact));
+  });
+
+  test("nadie lista la colección", async () => {
+    await world();
+    await assertFails(getDocs(collection(db("ceo"), "config")));
+  });
+});

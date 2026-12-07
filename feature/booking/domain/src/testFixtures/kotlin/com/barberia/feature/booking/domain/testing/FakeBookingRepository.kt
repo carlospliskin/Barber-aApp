@@ -72,6 +72,13 @@ class FakeBookingRepository : BookingRepository {
     /** Bloque 10: sin entrada, una licencia de por vida (los tests de antes no hablan de licencias). */
     val licenses = mutableMapOf<String, ShopLicense?>()
 
+    var vendorContact: com.barberia.feature.license.domain.VendorContact? = null
+    var vendorContactReads = 0
+    override suspend fun vendorContact(): BookingResult<com.barberia.feature.license.domain.VendorContact?> {
+        vendorContactReads++
+        return AppResult.Success(vendorContact)
+    }
+
     override suspend fun license(tenantId: String): BookingResult<ShopLicense?> = barbershopFailure?.let { AppResult.Failure(it) }
         ?: AppResult.Success(if (tenantId in licenses) licenses[tenantId] else ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null))
     var claims = 0

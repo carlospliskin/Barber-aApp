@@ -1,9 +1,11 @@
 package com.barberia.feature.vendor.presentation
 
 import com.barberia.feature.vendor.domain.ActivateLicenseUseCase
+import com.barberia.feature.vendor.domain.GetVendorContactUseCase
 import com.barberia.feature.vendor.domain.IsVendorUseCase
 import com.barberia.feature.vendor.domain.LoadVendorPanelUseCase
 import com.barberia.feature.vendor.domain.ResumeLicenseUseCase
+import com.barberia.feature.vendor.domain.SaveVendorContactUseCase
 import com.barberia.feature.vendor.domain.SuspendLicenseUseCase
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
@@ -17,4 +19,7 @@ val vendorPresentationModule = module {
     factoryOf(::ResumeLicenseUseCase)
     viewModelOf(::VendorViewModel)
     viewModelOf(::VendorAccessViewModel)
+    factoryOf(::GetVendorContactUseCase) // LIC-3
+    factoryOf(::SaveVendorContactUseCase)
+    viewModelOf(::VendorContactViewModel)
 }

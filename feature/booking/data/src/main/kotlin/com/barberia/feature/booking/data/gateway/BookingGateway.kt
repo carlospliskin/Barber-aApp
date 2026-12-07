@@ -65,6 +65,9 @@ internal interface BookingGateway {
     /** Documento `tenants/{id}` o null. */
     suspend fun tenant(tenantId: String): Map<String, Any?>?
 
+    /** LIC-3: documento `config/vendor` (contacto del CEO). */
+    suspend fun vendorConfig(): Map<String, Any?>?
+
     /** N5: ¿alguna cita BOOKED con `date >= fromDate`? Límite 1 (índice compuesto status + date). */
     suspend fun hasBookedFrom(tenantId: String, fromDate: String): Boolean
 

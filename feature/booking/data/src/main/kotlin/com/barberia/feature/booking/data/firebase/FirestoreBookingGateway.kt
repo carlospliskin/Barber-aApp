@@ -191,6 +191,10 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         db.collection("shareCodes").document(code).get().await().getString("tenantId")
     }
 
+    override suspend fun vendorConfig(): Map<String, Any?>? = firebaseCall {
+        db.collection("config").document("vendor").get().await().data
+    }
+
     override suspend fun tenant(tenantId: String): Map<String, Any?>? = firebaseCall {
         tenantRef(tenantId).get().await().data?.let { data ->
             // Bloque 10: la fecha de la licencia sale de aquí como Instant (el repositorio no conoce Firebase)

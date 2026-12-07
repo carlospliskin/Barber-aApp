@@ -1,5 +1,6 @@
 package com.barberia.feature.booking.presentation.owner
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,11 +13,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -24,10 +28,12 @@ import com.barberia.core.mvi.UiState
 import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
+import com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseState
 import com.barberia.feature.license.domain.ShopLicense
+import com.barberia.feature.license.domain.VendorContact
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -37,15 +43,23 @@ import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
 
 /** [status] null = no se muestra (no es el dueño o no se pudo leer: no se asusta a nadie sin red). */
-data class ShopLicenseState(val license: ShopLicense? = null, val status: LicenseState? = null) : UiState
+data class ShopLicenseState(
+    val license: ShopLicense? = null,
+    val status: LicenseState? = null,
+    /** LIC-3: WhatsApp del CEO; solo se pide cuando el aviso es urgente. */
+    val contact: VendorContact? = null
+) : UiState
 
 sealed interface ShopLicenseIntent : UiIntent
 
 sealed interface ShopLicenseEffect : UiEffect
 
 /** Bloque 10: el dueño ve su plan, cuánto le queda y, si hace falta, el aviso para activarlo. */
-class ShopLicenseViewModel(observeUser: ObserveCurrentUserUseCase, private val getLicense: GetShopLicenseUseCase) :
-    MviViewModel<ShopLicenseState, ShopLicenseIntent, ShopLicenseEffect>(ShopLicenseState()) {
+class ShopLicenseViewModel(
+    observeUser: ObserveCurrentUserUseCase,
+    private val getLicense: GetShopLicenseUseCase,
+    private val getContact: GetVendorContactUseCase
+) : MviViewModel<ShopLicenseState, ShopLicenseIntent, ShopLicenseEffect>(ShopLicenseState()) {
 
     init {
         launchInScope {
@@ -56,7 +70,13 @@ class ShopLicenseViewModel(observeUser: ObserveCurrentUserUseCase, private val g
                 .collect { tenantId ->
                     // 1 lectura al abrir el inicio del dueño
                     when (val r = getLicense(tenantId)) {
-                        is AppResult.Success -> setState { copy(license = r.value.license, status = r.value.state) }
+                        is AppResult.Success -> {
+                            setState { copy(license = r.value.license, status = r.value.state) }
+                            if (r.value.state.needsAttention) {
+                                (getContact() as? AppResult.Success)?.value?.let { setState { copy(contact = it) } }
+                            }
+                        }
+
                         is AppResult.Failure -> setState { ShopLicenseState() }
                     }
                 }
@@ -102,6 +122,7 @@ fun ShopLicenseCard(modifier: Modifier = Modifier, urgentSlot: Boolean = false, 
                     stringResource(if (status.allowsBooking) R.string.license_renew_soon else R.string.license_blocked),
                     style = MaterialTheme.typography.bodyMedium
                 )
+                state.contact?.let { contact -> ContactButton(contact) }
             }
         }
     }
@@ -134,4 +155,16 @@ private fun LicensePlan?.nameRes(): Int = when (this) {
     LicensePlan.BASIC -> R.string.license_plan_basic
     LicensePlan.PRO -> R.string.license_plan_pro
     LicensePlan.TRIAL, null -> R.string.license_plan_trial
+}
+
+/** LIC-3: un toque abre WhatsApp con el CEO y un mensaje ya escrito. */
+@Composable
+private fun ContactButton(contact: VendorContact) {
+    val context = LocalContext.current
+    val message = stringResource(R.string.license_contact_message)
+    Spacer(Modifier.height(12.dp))
+    BarberButton(stringResource(R.string.license_contact_whatsapp, contact.name), {
+        val open = Intent(Intent.ACTION_VIEW, contact.whatsappLink(message).toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(open) }
+    })
 }

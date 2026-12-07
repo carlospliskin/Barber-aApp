@@ -336,6 +336,11 @@ private suspend fun licensedOrFailure(bookings: BookingRepository, tenantId: Str
 /** Bloque 10: la licencia y cómo está ahora (para la tarjeta "Tu plan" y los avisos). */
 data class ShopLicenseInfo(val license: ShopLicense?, val state: LicenseState)
 
+/** LIC-3: a quién escribirle para activar el plan. Solo se lee cuando el aviso es urgente. */
+class GetVendorContactUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke() = bookings.vendorContact()
+}
+
 /** Bloque 10: cómo está la licencia (aviso al dueño, mensaje al cliente). */
 class GetShopLicenseUseCase(private val bookings: BookingRepository, private val clock: Clock) {
     suspend operator fun invoke(tenantId: String): BookingResult<ShopLicenseInfo> = when (val l = bookings.license(tenantId)) {

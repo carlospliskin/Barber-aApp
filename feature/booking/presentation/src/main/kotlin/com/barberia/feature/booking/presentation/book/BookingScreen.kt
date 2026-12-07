@@ -1,6 +1,8 @@
 package com.barberia.feature.booking.presentation.book
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,11 +11,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -22,17 +29,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberOptionCard
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
+import com.barberia.feature.booking.presentation.common.weekdayLabel
 import com.barberia.feature.catalog.domain.model.TimeRange
 import org.koin.androidx.compose.koinViewModel
 
@@ -105,6 +118,7 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
     }
 }
 
+/** R-8: cada paso como pregunta, con opciones grandes; la hora se queda como estaba (le gustó a Carlos). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit, modifier: Modifier) {
@@ -116,29 +130,31 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
             Text(stringResource(R.string.booking_no_catalog), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
         }
-        Step(stringResource(R.string.booking_step_service)) {
-            state.services.forEach { s ->
-                BarberChip(
-                    text = "${s.name} · ${s.durationMinutes} min · ${s.price.label}",
-                    selected = s.id == state.selectedServiceId,
-                    onClick = { onIntent(BookingIntent.SelectService(s.id)) }
-                )
+        StepHeader(1, stringResource(R.string.booking_ask_service), done = state.selectedServiceId != null)
+        state.services.forEach { s ->
+            BarberOptionCard(
+                title = s.name,
+                subtitle = stringResource(R.string.booking_minutes, s.durationMinutes),
+                trailing = s.price.label,
+                selected = s.id == state.selectedServiceId,
+                onClick = { onIntent(BookingIntent.SelectService(s.id)) }
+            )
+        }
+        StepHeader(2, stringResource(R.string.booking_ask_barber), done = state.selectedBarberId != null)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(state.barbers, key = { it.id }) { b ->
+                BarberAvatarOption(b.name, b.id == state.selectedBarberId, { onIntent(BookingIntent.SelectBarber(b.id)) })
             }
         }
-        Step(stringResource(R.string.booking_step_barber)) {
-            state.barbers.forEach { b ->
-                BarberChip(
-                    text = b.name,
-                    selected = b.id == state.selectedBarberId,
-                    onClick = { onIntent(BookingIntent.SelectBarber(b.id)) }
-                )
-            }
-        }
-        Text(stringResource(R.string.booking_step_day), style = MaterialTheme.typography.titleMedium)
+        StepHeader(3, stringResource(R.string.booking_ask_day), done = state.selectedDate != null)
+        val today = state.dates.firstOrNull()
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.dates) { d ->
-                BarberChip(
-                    text = d.shortLabel(),
+                val parts = d.dayParts(today ?: d)
+                BarberDayTile(
+                    weekday = parts.weekdayLabel(),
+                    day = parts.day,
+                    month = parts.month,
                     selected = d == state.selectedDate,
                     onClick = { onIntent(BookingIntent.SelectDate(d)) },
                     enabled = state.isSelectable(d) // U2
@@ -146,7 +162,7 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
             }
         }
         if (state.selectedDate != null && state.selectedServiceId != null && state.selectedBarberId != null) {
-            Text(stringResource(R.string.booking_step_time), style = MaterialTheme.typography.titleMedium)
+            StepHeader(4, stringResource(R.string.booking_ask_time), done = state.selectedSlot != null)
             when {
                 state.slotsLoading -> CircularProgressIndicator()
 
@@ -168,9 +184,26 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Número del paso en un círculo (palomita cuando ya se eligió) y la pregunta. */
 @Composable
-private fun Step(title: String, content: @Composable () -> Unit) {
-    Text(title, style = MaterialTheme.typography.titleMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+private fun StepHeader(number: Int, title: String, done: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(if (done) cs.primary else cs.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            if (done) {
+                Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = cs.onPrimary)
+            } else {
+                Text("$number", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+            }
+        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 10.dp)
+        )
+    }
 }
