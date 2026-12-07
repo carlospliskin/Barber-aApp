@@ -14,8 +14,10 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Uso (10.5): teclado sin tapar modales, rojo solo para borrar/cancelar, primeros pasos del dueño y horarios con reloj ✅.
 - Inicios nuevos del personal y del cliente (bloque 12, teléfono) ✅ con barra inferior de íconos y flecha de volver.
 - Premios por visitas definidos por cada dueño (RW-1) ✅; el cliente ve el total al reservar (R-7) ✅.
-- Sigue: el panel del CEO (bloque 11). La tableta (R-2) va al final.
-- CI en verde: tests unitarios, ktlint, reglas de Firestore (172) y tests instrumentados (10).
+- Panel del CEO (bloque 11, teléfono) ✅: lista con filtros, activar/renovar con pago, suspender y reanudar.
+- Sigue: LIC-3 (contacto del CEO en avisos), R-4, RW-2. La tableta (R-2) va al final.
+- Al publicar: desplegar índices de Firestore (VEN-2).
+- CI en verde: tests unitarios, ktlint, reglas de Firestore (180) y tests instrumentados (10).
 
 ## 1. Lo que te toca a ti (Carlos)
 

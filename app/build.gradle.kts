@@ -117,6 +117,9 @@ dependencies {
     implementation(project(":feature:booking:domain"))
     implementation(project(":feature:booking:data"))
     implementation(project(":feature:booking:presentation"))
+    implementation(project(":feature:vendor:domain"))
+    implementation(project(":feature:vendor:data"))
+    implementation(project(":feature:vendor:presentation"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

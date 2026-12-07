@@ -42,7 +42,7 @@ Los niveles 1–4 corren con `./gradlew test`. El 5 con `npm test` en `firebase/
 | 10 | Licencias y 15 días gratis (modelo de la farmacia); Básico 3 y Pro 5 barberos, anual o de por vida | ✅ |
 | 10.5 | Uso: teclado sin tapar modales, rojo solo para lo destructivo, primeros pasos del dueño, horarios con reloj | ✅ |
 | 12 | Componentes y rediseño: inicios del personal y del cliente sin íconos, con pestañas de texto | ⏳ personal y cliente listos (teléfono); falta tableta |
-| 11 | Panel del CEO: barberías, activar, suspender, pagos | ⏳ |
+| 11 | Panel del CEO: barberías, activar, suspender, pagos | ✅ (teléfono) |
 | 12 | Módulo de componentes + rediseño del inicio (teléfono y tableta) | ⏳ |
 | 13 | Catálogo de cortes con imágenes y foto de referencia | ⏳ |
 | 14 | Preparar el crecimiento: Spark → Blaze | ⏳ |
@@ -280,7 +280,13 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] LIC-2. El cliente se entera de que la barbería no recibe reservas hasta que confirma; mostrarlo antes de elegir horario (P2).
 - [ ] LIC-3. Los avisos dicen «contacta a tu proveedor» sin teléfono ni WhatsApp del CEO (P1, con el bloque 11).
 - [ ] LIC-4. Barberías creadas antes del bloque 10 no tienen licencia y quedan sin reservas: en producción no hay ninguna; en el emulador se les pone con REST (ver FIREBASE.md) (P3).
-- [ ] LIC-5. El panel del CEO (activar, suspender, anotar pagos): bloque 11. Hoy se hace a mano desde la consola.
+- [x] LIC-5. El panel del CEO (activar, suspender, anotar pagos): bloque 11, módulos `feature/vendor/*`. Ajustes → "Panel del proveedor" (solo si existe `vendors/{uid}`).
+
+### Huecos del bloque 11 (panel del CEO)
+- [x] VEN-0. Probado en el emulador del dueño (Gina como proveedor): activar Básico 1 año con $1,200 y nota, suspender (con confirmación en rojo) y reanudar; los números del mes se actualizan.
+- [ ] VEN-1. La entrada al panel solo está en Ajustes del personal (dueño/barbero); un proveedor que solo sea cliente no la ve (P3).
+- [ ] VEN-2. Producción: desplegar `firestore.indexes.json` (exención del índice de grupo `licenseHistory.at`) antes de usar el panel, o la consulta de ingresos falla (P1 al publicar).
+- [ ] VEN-3. El panel lee todas las barberías en cada "Actualizar" (1 lectura por barbería); con cientos convendrá paginar (P3).
 
 ### Limitaciones por usar solo Spark (decisiones conscientes)
 - Sin Cloud Functions no hay **push del servidor** → recordatorios con notificaciones **locales** (WorkManager) y avisos en vivo con listeners mientras la app está abierta.

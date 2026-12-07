@@ -6,7 +6,7 @@ prueba de punta a punta en el emulador, mapa al día, commit y CI en verde.
 | # | Bloque | Por qué va en este orden | Tamaño |
 |---|---|---|---|
 | 10 | **Licencias y 15 días gratis** (LIC) | Sin esto no se puede cobrar. Toca reglas y datos: mejor antes de rediseñar | M |
-| 11 | **Panel del CEO** (CEO) | Activar, suspender y ver barberías desde el teléfono, sin la consola | M |
+| 11 ✅ | **Panel del CEO** (CEO) | Activar, suspender y ver barberías desde el teléfono, sin la consola | M |
 | 12 | **Módulo de componentes + rediseño del inicio, pensado para tableta** (UI) | El inicio nuevo se arma con componentes ya listos; tableta Android desde el diseño | L |
 | 13 | **Catálogo de cortes con imágenes y la cámara** (CUT) | Gusta en la venta; no bloquea nada | M |
 | 14 | **Preparar el crecimiento: Spark → Blaze** (ESC) | Se activa cuando haya clientes que pagan | S |
@@ -41,6 +41,8 @@ La farmacia (MedikApp) ya lo resolvió en Spark, sin Cloud Functions ni custom c
 - Las barberías ya creadas (solo de prueba) reciben la licencia con un script del emulador. En producción aún no hay ninguna.
 
 ## 11 · Panel del CEO
+
+> ✅ Hecho en teléfono (módulos `feature/vendor/*`). Pendientes: VEN-1..3 en PLAN.md.
 
 También como la farmacia: `vendors/{uid}` se crea **solo desde la consola de Firebase** (la app no puede). Si tu cuenta
 tiene ese documento, la app te muestra la sección **Barberías**:

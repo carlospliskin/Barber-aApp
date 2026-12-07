@@ -13,6 +13,8 @@ import com.barberia.feature.booking.data.di.bookingDataModule
 import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
+import com.barberia.feature.vendor.data.vendorDataModule
+import com.barberia.feature.vendor.presentation.vendorPresentationModule
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -46,7 +48,9 @@ class BarberiaApplication : Application() {
                 catalogDataModule,
                 catalogPresentationModule,
                 bookingDataModule,
-                bookingPresentationModule
+                bookingPresentationModule,
+                vendorDataModule,
+                vendorPresentationModule
             )
         }
     }

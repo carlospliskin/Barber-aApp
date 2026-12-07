@@ -17,7 +17,10 @@
         ":feature:booking:presentation",
         ":feature:catalog:data",
         ":feature:catalog:domain",
-        ":feature:catalog:presentation"
+        ":feature:catalog:presentation",
+        ":feature:vendor:data",
+        ":feature:vendor:domain",
+        ":feature:vendor:presentation"
       ],
       "kotlinFiles": 10,
       "unitTests": 17
@@ -71,6 +74,41 @@
       "dependsOn": [],
       "kotlinFiles": 1,
       "unitTests": 15
+    },
+    {
+      "path": ":feature:vendor:domain",
+      "folder": "feature/vendor/domain",
+      "layer": "Kotlin puro",
+      "dependsOn": [
+        ":core:common",
+        ":feature:license:domain"
+      ],
+      "kotlinFiles": 3,
+      "unitTests": 11
+    },
+    {
+      "path": ":feature:vendor:data",
+      "folder": "feature/vendor/data",
+      "layer": "Android",
+      "dependsOn": [
+        ":core:firebase",
+        ":feature:vendor:domain"
+      ],
+      "kotlinFiles": 1,
+      "unitTests": 5
+    },
+    {
+      "path": ":feature:vendor:presentation",
+      "folder": "feature/vendor/presentation",
+      "layer": "Android + Compose",
+      "dependsOn": [
+        ":core:designsystem",
+        ":core:mvi",
+        ":feature:auth:domain",
+        ":feature:vendor:domain"
+      ],
+      "kotlinFiles": 3,
+      "unitTests": 7
     },
     {
       "path": ":feature:auth:domain",
@@ -221,6 +259,10 @@
         "screen": "ClientsRoute"
       },
       {
+        "route": "VendorDest",
+        "screen": "VendorRoute"
+      },
+      {
         "route": "AgendaDest",
         "screen": "AgendaRoute"
       },
@@ -270,6 +312,11 @@
       },
       {
         "from": "HomeDest",
+        "to": "VendorDest",
+        "trigger": "botón en pantalla"
+      },
+      {
+        "from": "HomeDest",
         "to": "WalkInDest",
         "trigger": "botón en pantalla"
       },
@@ -285,6 +332,11 @@
       },
       {
         "from": "ClientsDest",
+        "to": "(atrás)",
+        "trigger": "volver"
+      },
+      {
+        "from": "VendorDest",
         "to": "(atrás)",
         "trigger": "volver"
       },
@@ -430,6 +482,19 @@
         },
         {
           "to": "ClientsDest",
+          "how": "tocar el botón que navega"
+        }
+      ]
+    },
+    {
+      "route": "VendorDest",
+      "steps": [
+        {
+          "to": "HomeDest",
+          "how": "la sesión resuelve **OwnerHome**"
+        },
+        {
+          "to": "VendorDest",
           "how": "tocar el botón que navega"
         }
       ]
@@ -706,6 +771,37 @@
       ]
     },
     {
+      "route": "VendorDest",
+      "screen": "VendorRoute",
+      "file": "feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorScreen.kt",
+      "viewModel": "VendorViewModel",
+      "viewModelFile": "feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorViewModel.kt",
+      "embedded": [],
+      "intents": [
+        "AmountChanged",
+        "AskSuspend",
+        "CloseDialog",
+        "ConfirmActivate",
+        "ConfirmSuspend",
+        "DismissFailure",
+        "NoteChanged",
+        "OpenActivate",
+        "PlanChanged",
+        "Refresh",
+        "Resume",
+        "SelectFilter",
+        "TermChanged"
+      ],
+      "useCases": [
+        "ActivateLicenseUseCase",
+        "IsVendorUseCase",
+        "LoadVendorPanelUseCase",
+        "ObserveCurrentUserUseCase",
+        "ResumeLicenseUseCase",
+        "SuspendLicenseUseCase"
+      ]
+    },
+    {
       "route": "AgendaDest",
       "screen": "AgendaRoute",
       "file": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/agenda/AgendaScreen.kt",
@@ -838,6 +934,13 @@
     }
   ],
   "useCases": [
+    {
+      "name": "ActivateLicenseUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
+      ]
+    },
     {
       "name": "AddBarberUseCase",
       "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
@@ -1009,6 +1112,13 @@
       ]
     },
     {
+      "name": "IsVendorUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
+      ]
+    },
+    {
       "name": "JoinBarbershopUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1028,6 +1138,13 @@
       "uses": [
         "AuthRepository",
         "SessionRepository"
+      ]
+    },
+    {
+      "name": "LoadVendorPanelUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
       ]
     },
     {
@@ -1167,6 +1284,13 @@
       ]
     },
     {
+      "name": "ResumeLicenseUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
+      ]
+    },
+    {
       "name": "RetrySessionUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
@@ -1241,6 +1365,13 @@
       ]
     },
     {
+      "name": "SuspendLicenseUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
+      ]
+    },
+    {
       "name": "SyncRemindersUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/ReminderUseCases.kt",
       "uses": []
@@ -1289,6 +1420,13 @@
         "InviteRepository"
       ],
       "file": "feature/catalog/data/src/main/kotlin/com/barberia/feature/catalog/data/repository/FirestoreInviteRepository.kt"
+    },
+    {
+      "implementation": "FirestoreVendorRepository",
+      "implements": [
+        "VendorRepository"
+      ],
+      "file": "feature/vendor/data/src/main/kotlin/com/barberia/feature/vendor/data/VendorData.kt"
     }
   ],
   "firestore": [
@@ -1298,6 +1436,12 @@
         "get",
         "list ✗",
         "write ✗"
+      ]
+    },
+    {
+      "path": "/{path=**}/licenseHistory/{id}",
+      "ops": [
+        "list"
       ]
     },
     {
@@ -1407,5 +1551,5 @@
       ]
     }
   ],
-  "rulesTests": 178
+  "rulesTests": 180
 }

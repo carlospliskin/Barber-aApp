@@ -48,6 +48,7 @@ import com.barberia.feature.booking.presentation.owner.ShopThemeCard
 import com.barberia.feature.booking.presentation.owner.ShopZoneCard
 import com.barberia.feature.booking.presentation.today.TodayPanel
 import com.barberia.feature.catalog.presentation.FirstStepsCard
+import com.barberia.feature.vendor.presentation.VendorEntryCard
 import org.koin.androidx.compose.koinViewModel
 
 private enum class HomeTab { TODAY, CLIENTS, SETTINGS }
@@ -66,6 +67,7 @@ fun HomeRoute(
     onBook: () -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
+    onOpenVendor: () -> Unit = {},
     onAddWalkIn: () -> Unit,
     onDeleteAccount: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
@@ -129,7 +131,7 @@ fun HomeRoute(
                     SignOut(viewModel, onDeleteAccount)
                 }
 
-                tabs[tab] == HomeTab.SETTINGS -> Settings(mode, state, viewModel, onDeleteAccount)
+                tabs[tab] == HomeTab.SETTINGS -> Settings(mode, state, viewModel, onDeleteAccount, onOpenVendor)
 
                 else -> Today(isOwner, state.displayName, onOpenAgenda, onAddWalkIn, onOpenCatalog)
             }
@@ -165,7 +167,8 @@ private fun Today(isOwner: Boolean, displayName: String, onOpenAgenda: () -> Uni
 }
 
 @Composable
-private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, onDeleteAccount: () -> Unit) {
+private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, onDeleteAccount: () -> Unit, onOpenVendor: () -> Unit) {
+    VendorEntryCard(onOpen = onOpenVendor) // bloque 11: solo el proveedor la ve
     if (mode == AppMode.OWNER) {
         Text(stringResource(R.string.home_settings), style = MaterialTheme.typography.titleLarge)
         ShopLicenseCard()

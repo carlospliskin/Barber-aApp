@@ -25,6 +25,7 @@ import com.barberia.feature.booking.presentation.book.BookingRoute
 import com.barberia.feature.booking.presentation.clients.ClientsRoute
 import com.barberia.feature.booking.presentation.walkin.WalkInRoute
 import com.barberia.feature.catalog.presentation.CatalogRoute
+import com.barberia.feature.vendor.presentation.VendorRoute
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 
@@ -51,6 +52,8 @@ import org.koin.androidx.compose.koinViewModel
 @Serializable data object WalkInDest
 
 @Serializable data object ClientsDest
+
+@Serializable data object VendorDest
 
 @Serializable data object DeleteAccountDest
 
@@ -86,12 +89,14 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onBook = { navController.navigate(BookingDest) },
                 onOpenAgenda = { navController.navigate(AgendaDest) },
                 onOpenClients = { navController.navigate(ClientsDest) },
+                onOpenVendor = { navController.navigate(VendorDest) },
                 onAddWalkIn = { navController.navigate(WalkInDest) },
                 onDeleteAccount = { navController.navigate(DeleteAccountDest) }
             )
         }
         composable<DeleteAccountDest> { DeleteAccountRoute(onBack = { navController.popBackStack() }) }
         composable<ClientsDest> { ClientsRoute(onBack = { navController.popBackStack() }) }
+        composable<VendorDest> { VendorRoute(onBack = { navController.popBackStack() }) } // bloque 11
         composable<AgendaDest> {
             AgendaRoute(onBack = { navController.popBackStack() }, onAddWalkIn = { navController.navigate(WalkInDest) })
         }

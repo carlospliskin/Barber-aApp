@@ -97,6 +97,11 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Bloque 11: el panel del CEO suma lo cobrado con una sola consulta de grupo (licenseHistory de todas las barberías).
+    match /{path=**}/licenseHistory/{id} {
+      allow list: if isVendor();
+    }
+
     // ── users/{uid} ──────────────────────────────────────────────────────────
     match /users/{uid} {
       function validProfile(data) {

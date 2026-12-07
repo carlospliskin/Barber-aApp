@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { addDoc, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { addDoc, collection, collectionGroup, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { ACTIVE_LIFETIME, DAY, EXPIRED_TRIAL, TRIAL } from "./licenses.js";
 
 let env;
@@ -155,5 +155,24 @@ describe("Bloque 11: el CEO (vendors/)", () => {
     await assertSucceeds(getDoc(doc(db("ana"), `tenants/ana/licenseHistory/${ref.id}`)));
     await assertFails(getDoc(doc(db("eva"), `tenants/ana/licenseHistory/${ref.id}`)));
     await assertFails(updateDoc(doc(db("ceo"), `tenants/ana/licenseHistory/${ref.id}`), { amount: 1 }));
+  });
+
+  test("el panel lee el historial de todas las barberías en una consulta; solo el CEO", async () => {
+    await world();
+    await seed("tenants/ana/licenseHistory/h1", { status: "ACTIVE", plan: "PRO", maxBarbers: 5, expiresAt: null, term: "LIFETIME", note: "", by: "ceo", at: new Date(), amount: 3500 });
+    const since = new Date(Date.now() - 30 * DAY);
+    await assertSucceeds(getDocs(query(collectionGroup(db("ceo"), "licenseHistory"), where("at", ">=", since))));
+    await assertFails(getDocs(query(collectionGroup(db("ana"), "licenseHistory"), where("at", ">=", since))));
+    await assertFails(getDocs(query(collectionGroup(db("eva"), "licenseHistory"), where("at", ">=", since))));
+  });
+
+  test("activar y anotar el pago van juntos (como la app)", async () => {
+    await world();
+    const d = db("ceo");
+    const b = writeBatch(d);
+    const license = { status: "ACTIVE", plan: "BASIC", maxBarbers: 3, expiresAt: new Date(Date.now() + 365 * DAY) };
+    b.update(doc(d, "tenants/ana"), { license });
+    b.set(doc(collection(d, "tenants/ana/licenseHistory")), { ...license, term: "YEAR", note: "OXXO", by: "ceo", at: serverTimestamp(), amount: 1200 });
+    await assertSucceeds(b.commit());
   });
 });
