@@ -37,6 +37,7 @@ import com.barberia.feature.auth.domain.model.FieldError
 import com.barberia.feature.auth.presentation.R
 import com.barberia.feature.auth.presentation.common.messageRes
 import com.barberia.feature.auth.presentation.common.textFor
+import com.barberia.feature.auth.presentation.google.GoogleSignInSection
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
@@ -55,13 +56,14 @@ fun LoginRoute(onOpenRegister: () -> Unit, viewModel: LoginViewModel = koinViewM
         }
     }
     Box(Modifier.fillMaxSize()) {
-        LoginScreen(state = state, onIntent = viewModel::onIntent)
+        LoginScreen(state = state, onIntent = viewModel::onIntent, google = { GoogleSignInSection(enabled = !state.isLoading) })
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
     }
 }
 
+/** [google]: la sección "Continuar con Google" (N6); vacía en previews. */
 @Composable
-fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit) {
+fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Composable () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -116,6 +118,7 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit) {
             onClick = { onIntent(LoginIntent.Submit) },
             isLoading = state.isLoading
         )
+        google()
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { onIntent(LoginIntent.GoToRegister) }) {
             Text(stringResource(R.string.auth_no_account))
@@ -126,5 +129,5 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit) {
 @Preview
 @Composable
 private fun LoginPreview() = BarberTheme {
-    LoginScreen(LoginState(email = "ana@", fieldErrors = setOf(FieldError.EMAIL_INVALID))) {}
+    LoginScreen(LoginState(email = "ana@", fieldErrors = setOf(FieldError.EMAIL_INVALID)), onIntent = {})
 }

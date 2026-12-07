@@ -16,8 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -31,17 +33,25 @@ import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.model.FieldError
+import com.barberia.feature.auth.domain.model.SignInMethod
 import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.usecase.DeleteAccountUseCase
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.feature.auth.domain.usecase.ReauthProof
 import com.barberia.feature.auth.presentation.R
 import com.barberia.feature.auth.presentation.common.messageRes
 import com.barberia.feature.auth.presentation.common.splitValidation
+import com.barberia.feature.auth.presentation.google.GoogleToken
+import com.barberia.feature.auth.presentation.google.GoogleTokenSource
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 data class DeleteAccountState(
     val email: String = "",
     val isOwner: Boolean = false,
+    /** N6: entró con Google: confirma con Google en vez de contraseña. */
+    val usesGoogle: Boolean = false,
     val password: String = "",
     val understood: Boolean = false,
     val deleting: Boolean = false,
@@ -55,6 +65,9 @@ sealed interface DeleteAccountIntent : UiIntent {
     data class PasswordChanged(val value: String) : DeleteAccountIntent
     data object UnderstoodToggled : DeleteAccountIntent
     data object Confirm : DeleteAccountIntent
+
+    /** N6: respuesta de Google al confirmar (la pide la pantalla). */
+    data class GoogleConfirmed(val token: GoogleToken) : DeleteAccountIntent
 }
 
 sealed interface DeleteAccountEffect : UiEffect
@@ -66,7 +79,11 @@ class DeleteAccountViewModel(observeUser: ObserveCurrentUserUseCase, private val
     init {
         launchInScope {
             observeUser().collect { u ->
-                if (u != null) setState { copy(email = u.email, isOwner = u.staffRole == StaffRole.OWNER) }
+                if (u != null) {
+                    setState {
+                        copy(email = u.email, isOwner = u.staffRole == StaffRole.OWNER, usesGoogle = u.signInMethod == SignInMethod.GOOGLE)
+                    }
+                }
             }
         }
     }
@@ -78,14 +95,20 @@ class DeleteAccountViewModel(observeUser: ObserveCurrentUserUseCase, private val
 
             DeleteAccountIntent.UnderstoodToggled -> setState { copy(understood = !understood) }
 
-            DeleteAccountIntent.Confirm -> confirm()
+            DeleteAccountIntent.Confirm -> confirm(ReauthProof.Password(currentState.password))
+
+            is DeleteAccountIntent.GoogleConfirmed -> when (val t = intent.token) {
+                is GoogleToken.Ok -> confirm(ReauthProof.Google(t.idToken))
+                GoogleToken.Cancelled -> Unit
+                GoogleToken.Unavailable -> setState { copy(failure = AuthFailure.GoogleUnavailable) }
+            }
         }
     }
 
-    private suspend fun confirm() {
+    private suspend fun confirm(proof: ReauthProof) {
         if (!currentState.canConfirm) return
         setState { copy(deleting = true, fieldErrors = emptySet(), failure = null) }
-        val r = deleteAccount(currentState.password)
+        val r = deleteAccount(proof)
         setState {
             when (r) {
                 is AppResult.Success -> copy(deleting = false, password = "")
@@ -102,11 +125,21 @@ class DeleteAccountViewModel(observeUser: ObserveCurrentUserUseCase, private val
 @Composable
 fun DeleteAccountRoute(onBack: () -> Unit, viewModel: DeleteAccountViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    DeleteAccountScreen(state, viewModel::onIntent, onBack)
+    val google: GoogleTokenSource = koinInject()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    DeleteAccountScreen(state, viewModel::onIntent, onBack, onConfirmWithGoogle = {
+        scope.launch { viewModel.onIntent(DeleteAccountIntent.GoogleConfirmed(google.request(context))) }
+    })
 }
 
 @Composable
-fun DeleteAccountScreen(state: DeleteAccountState, onIntent: (DeleteAccountIntent) -> Unit, onBack: () -> Unit) {
+fun DeleteAccountScreen(
+    state: DeleteAccountState,
+    onIntent: (DeleteAccountIntent) -> Unit,
+    onBack: () -> Unit,
+    onConfirmWithGoogle: () -> Unit = {}
+) {
     Column(
         Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -130,18 +163,20 @@ fun DeleteAccountScreen(state: DeleteAccountState, onIntent: (DeleteAccountInten
             Checkbox(checked = state.understood, onCheckedChange = null)
             Text(stringResource(R.string.delete_account_understood))
         }
-        BarberTextField(
-            state.password,
-            { onIntent(DeleteAccountIntent.PasswordChanged(it)) },
-            stringResource(R.string.delete_account_password),
-            isPassword = true,
-            enabled = !state.deleting,
-            error = state.fieldErrors.firstOrNull()?.let { stringResource(it.messageRes()) }
-        )
+        if (!state.usesGoogle) {
+            BarberTextField(
+                state.password,
+                { onIntent(DeleteAccountIntent.PasswordChanged(it)) },
+                stringResource(R.string.delete_account_password),
+                isPassword = true,
+                enabled = !state.deleting,
+                error = state.fieldErrors.firstOrNull()?.let { stringResource(it.messageRes()) }
+            )
+        }
         state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
         BarberButton(
-            stringResource(R.string.delete_account_confirm),
-            { onIntent(DeleteAccountIntent.Confirm) },
+            stringResource(if (state.usesGoogle) R.string.delete_account_confirm_google else R.string.delete_account_confirm),
+            { if (state.usesGoogle) onConfirmWithGoogle() else onIntent(DeleteAccountIntent.Confirm) },
             enabled = state.canConfirm,
             isLoading = state.deleting
         )

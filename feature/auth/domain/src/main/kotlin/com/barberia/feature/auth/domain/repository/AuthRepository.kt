@@ -13,6 +13,12 @@ typealias AuthResult<T> = AppResult<AuthFailure, T>
 /** Operaciones de cuenta. No devuelve el usuario: la sesión se observa en [SessionRepository]. */
 interface AuthRepository {
     suspend fun signIn(email: String, password: String): AuthResult<Unit>
+
+    /** N6: entra (o crea la cuenta) con el token de Google. Si no hay perfil, la sesión queda en NeedsProfile. */
+    suspend fun signInWithGoogle(idToken: String): AuthResult<Unit>
+
+    /** N6: crea el perfil (y la barbería si es dueño) de quien ya tiene sesión pero no perfil. */
+    suspend fun completeProfile(completion: ProfileCompletion): AuthResult<Unit>
     suspend fun registerOwner(registration: OwnerRegistration): AuthResult<Unit>
     suspend fun registerClient(registration: ClientRegistration): AuthResult<Unit>
     suspend fun sendPasswordReset(email: String): AuthResult<Unit>
@@ -26,6 +32,9 @@ interface AuthRepository {
 
     /** A7: Firebase pide un inicio de sesión reciente para borrar la cuenta; además confirma que es el dueño. */
     suspend fun reauthenticate(password: String): AuthResult<Unit>
+
+    /** N6/A7: lo mismo para quien entró con Google. */
+    suspend fun reauthenticateWithGoogle(idToken: String): AuthResult<Unit>
 
     /** A7: borra el perfil `users/{uid}` y la cuenta de Firebase Auth (la sesión se cierra sola). */
     suspend fun deleteAccount(): AuthResult<Unit>
@@ -59,3 +68,9 @@ interface SessionRepository {
 data class OwnerRegistration(val email: String, val password: String, val ownerName: String, val businessName: String, val phone: String?)
 
 data class ClientRegistration(val email: String, val password: String, val name: String, val phone: String)
+
+/** N6: datos que faltan para quien entró con Google (el correo ya viene verificado de Google). */
+sealed interface ProfileCompletion {
+    data class Client(val name: String, val phone: String) : ProfileCompletion
+    data class Owner(val ownerName: String, val businessName: String, val phone: String?) : ProfileCompletion
+}

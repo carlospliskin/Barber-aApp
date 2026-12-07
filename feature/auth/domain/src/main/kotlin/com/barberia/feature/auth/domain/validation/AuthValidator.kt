@@ -37,6 +37,18 @@ object AuthValidator {
         addAll(phone(phone))
     }
 
+    /** N6: completar el perfil (sin correo ni contraseña: vienen de Google). */
+    fun clientProfile(name: String, phone: String): Set<FieldError> = buildSet {
+        if (name.isBlank()) add(FieldError.NAME_REQUIRED)
+        addAll(phone(phone))
+    }
+
+    fun ownerProfile(ownerName: String, businessName: String, phone: String?): Set<FieldError> = buildSet {
+        if (ownerName.isBlank()) add(FieldError.NAME_REQUIRED)
+        if (businessName.isBlank()) add(FieldError.BUSINESS_NAME_REQUIRED)
+        if (!phone.isNullOrBlank()) addAll(phone(phone))
+    }
+
     fun normalizePhone(value: String): String {
         val digits = value.filter { it.isDigit() }
         return if (value.trim().startsWith("+")) "+$digits" else digits

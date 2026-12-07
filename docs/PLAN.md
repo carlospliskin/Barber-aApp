@@ -118,7 +118,12 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] Q-R-a. Publicar `web/unirse.html` (con PLAY-1) y probar el escáner en un teléfono real.
 - [x] Q7. Tests de reglas con fechas fijas que ya pasaron → fechas relativas.
 - [x] U15. El inicio del dueño no se desplazaba (botones fuera de la pantalla).
-- [ ] N6. Registro e inicio con Google (Credential Manager), según los lineamientos de Google (P1, siguiente).
+- [x] N6. Registro e inicio con Google (Credential Manager + Firebase Auth), además del correo. Botón con la marca de Google
+  (oscuro/claro según el tema). Si la cuenta de Google no tiene perfil, la sesión queda en `NeedsProfile` → "Completa tu registro"
+  (cliente o dueño). Para borrar la cuenta se confirma con Google en vez de contraseña. Contra el emulador se usa un token de prueba.
+- [ ] N6-a. Probar Google de verdad: necesita L1 + `webClientId` en `firebase.properties` y las huellas SHA-1 (debug y subida) en Firebase (tú).
+- [ ] N6-b. Quien se registró con correo **sin verificarlo** y luego entra con Google con el mismo correo pierde su contraseña
+  (Firebase deja solo Google, por seguridad). Avisarlo en la pantalla o documentarlo en la ayuda (P3).
 
 ### Operación
 - [x] C1. Marcar no-show suma al contador y penaliza al llegar al límite. → al 3er no-show, 14 días (P1).
@@ -280,5 +285,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | configure-pages · upload-pages-artifact · deploy-pages | v6 · v5 · v5 | iguales | n |
 | ZXing core (generar QR) | 3.5.4 | 3.5.4 | n |
 | Google Code Scanner | 16.1.0 | 16.1.0 | n |
+| androidx.credentials (+ play-services-auth) | 1.6.0 | 1.6.0 | n |
+| Google Identity (googleid) | 1.2.1 | 1.2.1 | n |
 
 Cómo revisarlas: `maven-metadata.xml` de Google Maven y Maven Central, ignorando alpha/beta/rc.

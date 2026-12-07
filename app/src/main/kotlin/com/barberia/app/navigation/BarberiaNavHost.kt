@@ -13,6 +13,7 @@ import com.barberia.app.home.HomeRoute
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.SessionDestination
 import com.barberia.feature.auth.presentation.account.DeleteAccountRoute
+import com.barberia.feature.auth.presentation.google.CompleteProfileRoute
 import com.barberia.feature.auth.presentation.login.LoginRoute
 import com.barberia.feature.auth.presentation.mode.ModeSelectorRoute
 import com.barberia.feature.auth.presentation.register.RegisterRoute
@@ -36,6 +37,8 @@ import org.koin.androidx.compose.koinViewModel
 @Serializable data object RegisterDest
 
 @Serializable data object ModeSelectionDest
+
+@Serializable data object CompleteProfileDest
 
 @Serializable data class HomeDest(val mode: AppMode)
 
@@ -75,6 +78,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         composable<LoginDest> { LoginRoute(onOpenRegister = { navController.navigate(RegisterDest) }) }
         composable<RegisterDest> { RegisterRoute(onClose = { navController.popBackStack() }) }
         composable<ModeSelectionDest> { ModeSelectorRoute() }
+        composable<CompleteProfileDest> { CompleteProfileRoute() }
         composable<HomeDest> { entry ->
             HomeRoute(
                 mode = entry.toRoute<HomeDest>().mode,
@@ -106,6 +110,7 @@ private fun NavHostController.navigateToSession(destination: SessionDestination)
         SessionDestination.BarberHome -> HomeDest(AppMode.BARBER)
         SessionDestination.ClientHome -> HomeDest(AppMode.CLIENT)
         SessionDestination.Offline -> OfflineDest
+        SessionDestination.CompleteProfile -> CompleteProfileDest
     }
     navigate(route) {
         popUpTo(graph.id) { inclusive = true }

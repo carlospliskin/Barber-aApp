@@ -2,6 +2,8 @@ package com.barberia.feature.auth.presentation.di
 
 import com.barberia.feature.auth.presentation.account.DeleteAccountViewModel
 import com.barberia.feature.auth.presentation.account.StaffAccessViewModel
+import com.barberia.feature.auth.presentation.google.CompleteProfileViewModel
+import com.barberia.feature.auth.presentation.google.GoogleSignInViewModel
 import com.barberia.feature.auth.presentation.login.LoginViewModel
 import com.barberia.feature.auth.presentation.mode.ModeSelectorViewModel
 import com.barberia.feature.auth.presentation.register.RegisterViewModel
@@ -18,4 +20,7 @@ val authPresentationModule = module {
     viewModelOf(::VerifyEmailViewModel)
     viewModelOf(::DeleteAccountViewModel)
     viewModelOf(::StaffAccessViewModel)
+    // N6: Google
+    viewModelOf(::GoogleSignInViewModel)
+    viewModelOf(::CompleteProfileViewModel)
 }

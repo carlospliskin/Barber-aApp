@@ -5,13 +5,26 @@ import kotlinx.coroutines.flow.Flow
 // Interfaces chicas sobre los SDK (ISP + DIP). El repositorio se prueba con fakes en la JVM;
 // solo las implementaciones de `firebase/` tocan Firebase.
 
-internal data class AccountInfo(val uid: String, val email: String?, val displayName: String?, val emailVerified: Boolean)
+internal data class AccountInfo(
+    val uid: String,
+    val email: String?,
+    val displayName: String?,
+    val emailVerified: Boolean,
+    /** N6: la cuenta entra con Google (no tiene contraseña). */
+    val google: Boolean = false
+)
 
 internal interface AuthGateway {
     /** uid del usuario con sesión, o null. Emite al iniciar y al cambiar. */
     val uidChanges: Flow<String?>
     fun currentAccount(): AccountInfo?
     suspend fun signIn(email: String, password: String)
+
+    /** N6: entra con el token de Google (crea la cuenta de Firebase si no existe). */
+    suspend fun signInWithGoogle(idToken: String)
+
+    /** N6/A7: inicio de sesión reciente con Google (para borrar la cuenta). */
+    suspend fun reauthenticateWithGoogle(idToken: String)
 
     /** Crea la cuenta y deja la sesión iniciada. Devuelve el uid. */
     suspend fun createUser(email: String, password: String): String

@@ -34,17 +34,19 @@ import com.barberia.feature.auth.domain.model.FieldError
 import com.barberia.feature.auth.presentation.R
 import com.barberia.feature.auth.presentation.common.messageRes
 import com.barberia.feature.auth.presentation.common.textFor
+import com.barberia.feature.auth.presentation.google.GoogleSignInSection
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun RegisterRoute(onClose: () -> Unit, viewModel: RegisterViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffects(viewModel.effects) { if (it == RegisterEffect.Close) onClose() }
-    RegisterScreen(state, viewModel::onIntent)
+    RegisterScreen(state, viewModel::onIntent, google = { GoogleSignInSection(enabled = !state.isLoading) })
 }
 
+/** [google]: registro con Google (N6); el tipo de cuenta se elige después, al completar el perfil. */
 @Composable
-fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit) {
+fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, google: @Composable () -> Unit = {}) {
     val enabled = !state.isLoading
     Column(
         Modifier
@@ -125,6 +127,7 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit) {
         }
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_register), { onIntent(RegisterIntent.Submit) }, isLoading = state.isLoading)
+        google()
         TextButton(onClick = { onIntent(RegisterIntent.Back) }) { Text(stringResource(R.string.auth_back)) }
     }
 }
@@ -132,5 +135,5 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit) {
 @Preview
 @Composable
 private fun RegisterPreview() = BarberTheme {
-    RegisterScreen(RegisterState(type = AccountType.OWNER, fieldErrors = setOf(FieldError.BUSINESS_NAME_REQUIRED))) {}
+    RegisterScreen(RegisterState(type = AccountType.OWNER, fieldErrors = setOf(FieldError.BUSINESS_NAME_REQUIRED)), onIntent = {})
 }

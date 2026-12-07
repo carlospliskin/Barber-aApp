@@ -1,5 +1,6 @@
 package com.barberia.app.di
 
+import com.barberia.app.BuildConfig
 import com.barberia.app.home.HomeViewModel
 import com.barberia.app.theme.AppThemeViewModel
 import com.barberia.app.theme.PrefsThemeCache
@@ -8,9 +9,11 @@ import com.barberia.feature.auth.data.di.ApplicationScope
 import com.barberia.feature.auth.domain.repository.UserDataEraser
 import com.barberia.feature.auth.domain.usecase.CheckEmailVerifiedUseCase
 import com.barberia.feature.auth.domain.usecase.CheckStaffAccessUseCase
+import com.barberia.feature.auth.domain.usecase.CompleteProfileUseCase
 import com.barberia.feature.auth.domain.usecase.DeleteAccountUseCase
 import com.barberia.feature.auth.domain.usecase.LeaveStaffUseCase
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.feature.auth.domain.usecase.ObservePendingProfileUseCase
 import com.barberia.feature.auth.domain.usecase.ObserveSessionDestinationUseCase
 import com.barberia.feature.auth.domain.usecase.RegisterClientUseCase
 import com.barberia.feature.auth.domain.usecase.RegisterOwnerUseCase
@@ -19,7 +22,11 @@ import com.barberia.feature.auth.domain.usecase.RetrySessionUseCase
 import com.barberia.feature.auth.domain.usecase.SelectModeUseCase
 import com.barberia.feature.auth.domain.usecase.SendPasswordResetUseCase
 import com.barberia.feature.auth.domain.usecase.SignInUseCase
+import com.barberia.feature.auth.domain.usecase.SignInWithGoogleUseCase
 import com.barberia.feature.auth.domain.usecase.SignOutUseCase
+import com.barberia.feature.auth.presentation.google.CredentialManagerTokenSource
+import com.barberia.feature.auth.presentation.google.EmulatorGoogleTokenSource
+import com.barberia.feature.auth.presentation.google.GoogleTokenSource
 import com.barberia.feature.booking.domain.usecase.EraseUserDataUseCase
 import com.barberia.feature.catalog.domain.repository.TimeOffAppointments
 import com.barberia.feature.catalog.domain.usecase.ShopCalendar
@@ -39,6 +46,14 @@ val appModule = module {
     viewModelOf(::AppThemeViewModel)
     factory<ShopCalendar> { barbershopCalendar(get(), get()) } // N2-c
     factory<TimeOffAppointments> { BookingTimeOffAppointments(get(), get()) } // N2-b
+    // N6: contra el emulador de Firebase no hay Google real: un token de prueba que el emulador acepta.
+    single<GoogleTokenSource> {
+        if (BuildConfig.FIREBASE_EMULATOR_HOST.isNotBlank()) {
+            EmulatorGoogleTokenSource()
+        } else {
+            CredentialManagerTokenSource(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+        }
+    }
 }
 
 /** Casos de uso de auth: el dominio es Kotlin puro y no depende de Koin, por eso se registran aquí. */
@@ -60,5 +75,9 @@ val authDomainModule = module {
     factoryOf(::CheckStaffAccessUseCase)
     factoryOf(::LeaveStaffUseCase)
     factoryOf(::EraseUserDataUseCase)
+    // N6: Google
+    factoryOf(::SignInWithGoogleUseCase)
+    factoryOf(::CompleteProfileUseCase)
+    factoryOf(::ObservePendingProfileUseCase)
     factory<UserDataEraser> { BookingUserDataEraser(get()) }
 }

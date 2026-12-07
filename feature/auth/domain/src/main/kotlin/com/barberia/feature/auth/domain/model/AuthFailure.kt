@@ -14,6 +14,12 @@ sealed interface AuthFailure {
     /** A7-d: el plan gratuito llegó a su límite del día; se reintenta mañana y sigue donde quedó. */
     data object DailyLimit : AuthFailure
     data object NotSignedIn : AuthFailure
+
+    /** N6: Google no dio una cuenta (sin Play services, sin cuentas o sin red). */
+    data object GoogleUnavailable : AuthFailure
+
+    /** N6: se pidió confirmar con un método que no es el de la cuenta (contraseña vs. Google). */
+    data object WrongReauth : AuthFailure
     data object ModeNotAllowed : AuthFailure
     data class Unknown(val detail: String? = null) : AuthFailure
 }

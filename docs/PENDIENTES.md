@@ -1,6 +1,6 @@
 # Pendientes
 
-Resumen de lo que falta, al 17 de noviembre de 2026. El detalle de cada punto (cómo resolverlo y cómo probarlo) está en
+Resumen de lo que falta, al 6 de diciembre de 2026. El detalle de cada punto (cómo resolverlo y cómo probarlo) está en
 [DEUDA_TECNICA.md](DEUDA_TECNICA.md); el historial, en [PLAN.md](PLAN.md).
 
 **Prioridad:** P0 bloquea la publicación · P1 antes de publicar · P2 primeras semanas · P3 cuando haya tiempo.
@@ -8,7 +8,7 @@ Resumen de lo que falta, al 17 de noviembre de 2026. El detalle de cada punto (c
 
 ## Estado general
 - Fases 0 a 8.5 terminadas. Fase 9: eliminar cuenta ✅; la publicación espera los puntos de abajo.
-- CI en verde: tests unitarios, ktlint, reglas de Firestore (152) y tests instrumentados (10).
+- CI en verde: tests unitarios, ktlint, reglas de Firestore (157) y tests instrumentados (10).
 
 ## 1. Lo que te toca a ti (Carlos)
 
@@ -19,6 +19,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | L1 | **P0** | Crear el proyecto real de Firebase (plan Spark), llenar `firebase.properties` y publicar reglas e índices. | [FIREBASE.md](FIREBASE.md) |
 | L2 | **P0** | Crear tu llave de subida (`keytool`) y llenar `keystore.properties`. El build ya firma con ella. | [RELEASE.md](RELEASE.md) |
 | PLAY-1 | **P0** | Decirme responsable y correo de contacto para las páginas de privacidad y borrado; activar GitHub Pages y publicarlas; llenar el formulario «Seguridad de los datos» en Play Console. | [RELEASE.md](RELEASE.md) |
+| N6-a | P1 | Después de L1: poner `webClientId` (ID de cliente web de OAuth, en Firebase → Authentication → Google) en `firebase.properties` y registrar las huellas SHA-1 de debug y de la llave de subida. Sin eso el botón de Google dice "no disponible". | [FIREBASE.md](FIREBASE.md) |
 | V3 | **P0** | Después de L1: activar App Check (Play Integrity) en modo monitor una semana y luego exigirlo. | [RELEASE.md](RELEASE.md) |
 | X3 | P2 | Conseguir el ícono de marca (hoy son unas tijeras provisionales). | — |
 
@@ -27,7 +28,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
 | Q2 | P1 | M | Guardar las pruebas de punta a punta en el repo (Maestro o Compose UI Test) y correrlas en el CI. Hoy se hacen a mano con adb. |
-| N6 | P1 | M | Registro e inicio de sesión con Google (además del correo), según los lineamientos de Google. Para probarlo de verdad hace falta L1. |
 | Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
 
 ## 3. Primeras semanas después de publicar (P2)
@@ -56,6 +56,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | N1-d | S | El aviso por WhatsApp no incluye el nombre de la barbería. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
 | T1-b | S | Personal que reserva como cliente en otra barbería ve los colores de la suya. |
+| N6-b | S | Cuenta de correo sin verificar + entrar con Google con el mismo correo: Firebase deja solo Google. Falta avisarlo. |
 | U14 | S | Al personal, un rechazo al cancelar le dice "faltan menos de 2 horas" (ese límite es solo del cliente). |
 | W3 | S | Avisar si se crea una segunda invitación para un barbero que ya tiene cuenta. |
 | AR4 | M | `core:session` para que las pantallas no dependan de `auth:domain`. |

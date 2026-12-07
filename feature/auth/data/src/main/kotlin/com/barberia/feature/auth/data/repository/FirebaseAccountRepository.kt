@@ -11,12 +11,14 @@ import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.model.AuthUser
 import com.barberia.feature.auth.domain.model.SessionState
+import com.barberia.feature.auth.domain.model.SignInMethod
 import com.barberia.feature.auth.domain.model.StaffAccess
 import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.repository.AuthRepository
 import com.barberia.feature.auth.domain.repository.AuthResult
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
+import com.barberia.feature.auth.domain.repository.ProfileCompletion
 import com.barberia.feature.auth.domain.repository.SessionRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -81,6 +83,31 @@ internal class FirebaseAccountRepository(
     // ── Cuenta ────────────────────────────────────────────────────────────────
 
     override suspend fun signIn(email: String, password: String) = attempt { auth.signIn(email, password) }
+
+    override suspend fun signInWithGoogle(idToken: String) = attempt { auth.signInWithGoogle(idToken) }
+
+    override suspend fun reauthenticateWithGoogle(idToken: String) = attempt { auth.reauthenticateWithGoogle(idToken) }
+
+    /** N6: el correo sale de la cuenta (las reglas exigen que sea el del token). */
+    override suspend fun completeProfile(completion: ProfileCompletion): AuthResult<Unit> {
+        val account = auth.currentAccount() ?: return AppResult.Failure(AuthFailure.NotSignedIn)
+        val email = account.email ?: return AppResult.Failure(AuthFailure.NotSignedIn)
+        return attempt {
+            when (completion) {
+                is ProfileCompletion.Client ->
+                    profiles.createClient(account.uid, ProfileRecord(completion.name, email, completion.phone, null, null))
+
+                is ProfileCompletion.Owner -> profiles.createOwner(
+                    account.uid,
+                    ProfileRecord(completion.ownerName, email, completion.phone, account.uid, StaffRole.OWNER.name),
+                    TenantRecord(completion.businessName, ownerUid = account.uid, timezone = DEFAULT_TIMEZONE)
+                )
+            }
+            // Quien entró con correo y contraseña todavía tiene que verificarlo (A2); el de Google ya viene verificado.
+            if (!account.emailVerified) runCatching { auth.sendEmailVerification() }
+            refresh()
+        }
+    }
 
     override suspend fun registerOwner(registration: OwnerRegistration) = registeringAttempt {
         val uid = auth.createUser(registration.email, registration.password)
@@ -159,7 +186,15 @@ internal class FirebaseAccountRepository(
         val account = auth.currentAccount()
         return try {
             val profile = profiles.fetch(uid)
-            SessionState.SignedIn(toUser(uid, account?.email, account?.displayName, account?.emailVerified, profile))
+            // N6: sin perfil (Google la primera vez) todavía no se sabe si es cliente o dueño.
+            if (profile == null && account != null) {
+                val email = account.email.orEmpty()
+                return SessionState.NeedsProfile(uid, email, account.displayName?.takeIf { it.isNotBlank() } ?: email.substringBefore('@'))
+            }
+            SessionState.SignedIn(
+                toUser(uid, account?.email, account?.displayName, account?.emailVerified, profile)
+                    .copy(signInMethod = if (account?.google == true) SignInMethod.GOOGLE else SignInMethod.PASSWORD)
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

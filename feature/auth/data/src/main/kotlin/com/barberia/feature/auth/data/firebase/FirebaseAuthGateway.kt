@@ -7,6 +7,7 @@ import com.barberia.feature.auth.data.gateway.AccountInfo
 import com.barberia.feature.auth.data.gateway.AuthGateway
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -22,11 +23,29 @@ internal class FirebaseAuthGateway(private val auth: FirebaseAuth, private val p
     }.distinctUntilChanged()
 
     override fun currentAccount(): AccountInfo? = auth.currentUser?.let {
-        AccountInfo(it.uid, it.email, it.displayName, it.isEmailVerified)
+        AccountInfo(
+            it.uid,
+            it.email,
+            it.displayName,
+            it.isEmailVerified,
+            google = it.providerData.any { p -> p.providerId == GoogleAuthProvider.PROVIDER_ID } &&
+                it.providerData.none { p -> p.providerId == EmailAuthProvider.PROVIDER_ID }
+        )
     }
 
     override suspend fun signIn(email: String, password: String) {
         firebaseCall { auth.signInWithEmailAndPassword(email, password).await() }
+    }
+
+    override suspend fun signInWithGoogle(idToken: String) {
+        firebaseCall { auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await() }
+    }
+
+    override suspend fun reauthenticateWithGoogle(idToken: String) {
+        firebaseCall {
+            val user = auth.currentUser ?: throw GatewayError.InvalidCredentials()
+            user.reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).await()
+        }
     }
 
     override suspend fun createUser(email: String, password: String): String = firebaseCall {

@@ -7,6 +7,7 @@ import com.barberia.feature.auth.domain.model.AuthUser
 import com.barberia.feature.auth.domain.model.FieldError
 import com.barberia.feature.auth.domain.model.SessionDestination
 import com.barberia.feature.auth.domain.model.SessionState
+import com.barberia.feature.auth.domain.model.SignInMethod
 import com.barberia.feature.auth.domain.model.StaffAccess
 import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.model.resolveDestination
@@ -14,6 +15,7 @@ import com.barberia.feature.auth.domain.repository.AuthRepository
 import com.barberia.feature.auth.domain.repository.AuthResult
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
+import com.barberia.feature.auth.domain.repository.ProfileCompletion
 import com.barberia.feature.auth.domain.repository.SessionRepository
 import com.barberia.feature.auth.domain.repository.UserDataEraser
 import com.barberia.feature.auth.domain.validation.AuthValidator
@@ -59,6 +61,43 @@ class RegisterClientUseCase(private val auth: AuthRepository) {
     }
 }
 
+/** N6: entrar con Google. El token lo da Credential Manager en la pantalla. */
+class SignInWithGoogleUseCase(private val auth: AuthRepository) {
+    suspend operator fun invoke(idToken: String): AuthResult<Unit> =
+        if (idToken.isBlank()) AppResult.Failure(AuthFailure.GoogleUnavailable) else auth.signInWithGoogle(idToken)
+}
+
+/** N6: quien entró con Google elige si es cliente o dueño y completa sus datos. */
+class CompleteProfileUseCase(private val auth: AuthRepository) {
+    suspend operator fun invoke(c: ProfileCompletion): AuthResult<Unit> = when (c) {
+        is ProfileCompletion.Client -> {
+            val errors = AuthValidator.clientProfile(c.name, c.phone)
+            if (errors.isNotEmpty()) {
+                invalid(
+                    errors
+                )
+            } else {
+                auth.completeProfile(c.copy(name = c.name.trim(), phone = AuthValidator.normalizePhone(c.phone)))
+            }
+        }
+
+        is ProfileCompletion.Owner -> {
+            val errors = AuthValidator.ownerProfile(c.ownerName, c.businessName, c.phone)
+            if (errors.isNotEmpty()) {
+                invalid(errors)
+            } else {
+                auth.completeProfile(
+                    c.copy(
+                        ownerName = c.ownerName.trim(),
+                        businessName = c.businessName.trim(),
+                        phone = c.phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone)
+                    )
+                )
+            }
+        }
+    }
+}
+
 class SendPasswordResetUseCase(private val auth: AuthRepository) {
     suspend operator fun invoke(email: String): AuthResult<Unit> {
         val errors = AuthValidator.email(email)
@@ -92,15 +131,35 @@ class CheckEmailVerifiedUseCase(private val auth: AuthRepository) {
     suspend operator fun invoke(): AuthResult<Boolean> = auth.reloadUser()
 }
 
+/** A7/N6: cómo confirma el usuario que es él antes de borrar: su contraseña o Google. */
+sealed interface ReauthProof {
+    data class Password(val password: String) : ReauthProof
+    data class Google(val idToken: String) : ReauthProof
+}
+
 /**
- * A7: eliminar cuenta. Orden: confirmar contraseña → borrar datos → borrar cuenta.
+ * A7: eliminar cuenta. Orden: confirmar identidad → borrar datos → borrar cuenta.
  * Si algo falla antes del último paso la cuenta sigue y se puede reintentar (los datos se borran por partes).
  */
 class DeleteAccountUseCase(private val auth: AuthRepository, private val session: SessionRepository, private val eraser: UserDataEraser) {
-    suspend operator fun invoke(password: String): AuthResult<Unit> {
+    suspend operator fun invoke(password: String): AuthResult<Unit> = invoke(ReauthProof.Password(password))
+
+    suspend operator fun invoke(proof: ReauthProof): AuthResult<Unit> {
         val user = session.currentUser() ?: return AppResult.Failure(AuthFailure.NotSignedIn)
-        if (password.isBlank()) return invalid(setOf(FieldError.PASSWORD_EMPTY))
-        auth.reauthenticate(password).let { if (it is AppResult.Failure) return it }
+        val reauth = when (proof) {
+            is ReauthProof.Password -> {
+                if (user.signInMethod != SignInMethod.PASSWORD) return AppResult.Failure(AuthFailure.WrongReauth)
+                if (proof.password.isBlank()) return invalid(setOf(FieldError.PASSWORD_EMPTY))
+                auth.reauthenticate(proof.password)
+            }
+
+            is ReauthProof.Google -> {
+                if (user.signInMethod != SignInMethod.GOOGLE) return AppResult.Failure(AuthFailure.WrongReauth)
+                if (proof.idToken.isBlank()) return AppResult.Failure(AuthFailure.GoogleUnavailable)
+                auth.reauthenticateWithGoogle(proof.idToken)
+            }
+        }
+        reauth.let { if (it is AppResult.Failure) return it }
         val owned = user.staffTenantId.takeIf { user.staffRole == StaffRole.OWNER }
         eraser.erase(user.uid, owned).let { if (it is AppResult.Failure) return it }
         // El modo se borra AL FINAL: borrarlo antes navega, destruye la pantalla y cancela esta corrutina a medias.
@@ -131,6 +190,13 @@ class LeaveStaffUseCase(private val auth: AuthRepository, private val session: S
 class ObserveSessionDestinationUseCase(private val session: SessionRepository) {
     operator fun invoke(): Flow<SessionDestination?> =
         combine(session.session, session.selectedMode, ::resolveDestination).distinctUntilChanged()
+}
+
+/** N6: datos de quien entró con Google y todavía no completa su registro (null si no aplica). */
+class ObservePendingProfileUseCase(private val session: SessionRepository) {
+    operator fun invoke(): Flow<SessionState.NeedsProfile?> = session.session.map {
+        it as? SessionState.NeedsProfile
+    }.distinctUntilChanged()
 }
 
 class ObserveCurrentUserUseCase(private val session: SessionRepository) {

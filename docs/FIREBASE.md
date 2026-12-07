@@ -53,7 +53,10 @@ Así se prueban los problemas de R8 antes de publicar.
    projectId=tu-proyecto
    appId=1:1234567890:android:abcdef
    apiKey=AIza...
+   webClientId=1234567890-xxxx.apps.googleusercontent.com
    ```
+   `webClientId` (N6): en Authentication → Método de acceso → **Google** → activar; el "ID de cliente web" aparece ahí.
+   Registra también las huellas **SHA-1** de la llave de debug y de la de subida en la app Android (Configuración del proyecto).
 3. Publicar reglas e índices: `firebase deploy --only firestore --project tu-proyecto`.
 4. **App Check (V3):** en la consola → App Check → registrar la app Android con Play Integrity (huella SHA-256 de la firma de release).
    Dejarlo unos días en **modo monitor** para ver que las peticiones legítimas llegan con token; luego **Enforce** para Firestore.
@@ -77,3 +80,7 @@ scripts/test-emulator.sh ver   # emulador con ventana (sigue fuera de Android St
 `.firebase/` no se versiona. Cuentas de prueba locales: `dueno@test.com` (dueño, "Barberia Gold") y `cliente@test.com`,
 las dos con la contraseña `prueba123` (solo existen en el emulador). El correo de verificación no sale: se marca con
 el enlace de `http://localhost:9199/emulator/v1/projects/demo-barberia/oobCodes`.
+
+**Google contra el emulador (N6):** en debug y QA el botón "Continuar con Google" no abre Google: manda un token de
+prueba (`gina.google@test.com`, "Gina Google") que el emulador de Auth acepta. Así se prueba todo el flujo (completar
+registro, entrar, borrar la cuenta) sin cuenta real. En release se usa Credential Manager con `webClientId`.

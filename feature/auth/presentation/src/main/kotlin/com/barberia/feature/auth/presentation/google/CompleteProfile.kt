@@ -1,0 +1,195 @@
+package com.barberia.feature.auth.presentation.google
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberTextField
+import com.barberia.core.mvi.MviViewModel
+import com.barberia.core.mvi.UiEffect
+import com.barberia.core.mvi.UiIntent
+import com.barberia.core.mvi.UiState
+import com.barberia.feature.auth.domain.model.AuthFailure
+import com.barberia.feature.auth.domain.model.FieldError
+import com.barberia.feature.auth.domain.repository.ProfileCompletion
+import com.barberia.feature.auth.domain.usecase.CompleteProfileUseCase
+import com.barberia.feature.auth.domain.usecase.ObservePendingProfileUseCase
+import com.barberia.feature.auth.domain.usecase.SignOutUseCase
+import com.barberia.feature.auth.presentation.R
+import com.barberia.feature.auth.presentation.common.messageRes
+import com.barberia.feature.auth.presentation.common.splitValidation
+import com.barberia.feature.auth.presentation.common.textFor
+import org.koin.androidx.compose.koinViewModel
+
+data class CompleteProfileState(
+    val email: String = "",
+    val isOwner: Boolean = false,
+    val name: String = "",
+    val businessName: String = "",
+    val phone: String = "",
+    val saving: Boolean = false,
+    val fieldErrors: Set<FieldError> = emptySet(),
+    val failure: AuthFailure? = null
+) : UiState
+
+sealed interface CompleteProfileIntent : UiIntent {
+    data class OwnerSelected(val owner: Boolean) : CompleteProfileIntent
+    data class NameChanged(val value: String) : CompleteProfileIntent
+    data class BusinessNameChanged(val value: String) : CompleteProfileIntent
+    data class PhoneChanged(val value: String) : CompleteProfileIntent
+    data object Submit : CompleteProfileIntent
+    data object Cancel : CompleteProfileIntent
+}
+
+sealed interface CompleteProfileEffect : UiEffect
+
+/** N6: primera vez con Google: elige cliente o barbería (el correo ya viene verificado). */
+class CompleteProfileViewModel(
+    pending: ObservePendingProfileUseCase,
+    private val complete: CompleteProfileUseCase,
+    private val signOut: SignOutUseCase
+) : MviViewModel<CompleteProfileState, CompleteProfileIntent, CompleteProfileEffect>(CompleteProfileState()) {
+
+    init {
+        launchInScope {
+            pending().collect { p ->
+                if (p != null) setState { copy(email = p.email, name = name.ifBlank { p.suggestedName }) }
+            }
+        }
+    }
+
+    override suspend fun handleIntent(intent: CompleteProfileIntent) {
+        when (intent) {
+            is CompleteProfileIntent.OwnerSelected -> setState { copy(isOwner = intent.owner, fieldErrors = emptySet(), failure = null) }
+
+            is CompleteProfileIntent.NameChanged -> setState {
+                copy(
+                    name = intent.value,
+                    fieldErrors =
+                        fieldErrors - FieldError.NAME_REQUIRED
+                )
+            }
+
+            is CompleteProfileIntent.BusinessNameChanged ->
+                setState { copy(businessName = intent.value, fieldErrors = fieldErrors - FieldError.BUSINESS_NAME_REQUIRED) }
+
+            is CompleteProfileIntent.PhoneChanged -> setState {
+                copy(
+                    phone = intent.value,
+                    fieldErrors =
+                        fieldErrors - FieldError.PHONE_INVALID
+                )
+            }
+
+            CompleteProfileIntent.Submit -> submit()
+
+            CompleteProfileIntent.Cancel -> signOut()
+        }
+    }
+
+    private suspend fun submit() {
+        val s = currentState
+        if (s.saving) return
+        setState { copy(saving = true, fieldErrors = emptySet(), failure = null) }
+        val completion = if (s.isOwner) {
+            ProfileCompletion.Owner(s.name, s.businessName, s.phone.ifBlank { null })
+        } else {
+            ProfileCompletion.Client(s.name, s.phone)
+        }
+        val r = complete(completion)
+        setState {
+            when (r) {
+                // La sesión cambia sola a SignedIn y la navegación lleva al inicio.
+                is AppResult.Success -> copy(saving = false)
+
+                is AppResult.Failure -> {
+                    val (fields, general) = r.error.splitValidation()
+                    copy(saving = false, fieldErrors = fields, failure = general)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CompleteProfileRoute(viewModel: CompleteProfileViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    CompleteProfileScreen(state, viewModel::onIntent)
+}
+
+@Composable
+fun CompleteProfileScreen(state: CompleteProfileState, onIntent: (CompleteProfileIntent) -> Unit) {
+    val enabled = !state.saving
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp)) {
+        Text(stringResource(R.string.auth_complete_title), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.auth_complete_hint, state.email), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(20.dp))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            listOf(false, true).forEachIndexed { i, owner ->
+                SegmentedButton(
+                    selected = state.isOwner == owner,
+                    onClick = { onIntent(CompleteProfileIntent.OwnerSelected(owner)) },
+                    shape = SegmentedButtonDefaults.itemShape(i, 2),
+                    enabled = enabled
+                ) { Text(stringResource(if (owner) R.string.auth_type_owner else R.string.auth_type_client)) }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        BarberTextField(
+            state.name,
+            { onIntent(CompleteProfileIntent.NameChanged(it)) },
+            stringResource(R.string.auth_name),
+            enabled = enabled,
+            error = state.fieldErrors.textFor(FieldError.NAME_REQUIRED)
+        )
+        if (state.isOwner) {
+            Spacer(Modifier.height(12.dp))
+            BarberTextField(
+                state.businessName,
+                { onIntent(CompleteProfileIntent.BusinessNameChanged(it)) },
+                stringResource(R.string.auth_business_name),
+                enabled = enabled,
+                error = state.fieldErrors.textFor(FieldError.BUSINESS_NAME_REQUIRED)
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        BarberTextField(
+            state.phone,
+            { onIntent(CompleteProfileIntent.PhoneChanged(it)) },
+            stringResource(if (state.isOwner) R.string.auth_phone_optional else R.string.auth_phone),
+            keyboardType = KeyboardType.Phone,
+            enabled = enabled,
+            error = state.fieldErrors.textFor(FieldError.PHONE_INVALID)
+        )
+        state.failure?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error)
+        }
+        Spacer(Modifier.height(24.dp))
+        BarberButton(stringResource(R.string.auth_complete_submit), { onIntent(CompleteProfileIntent.Submit) }, isLoading = state.saving)
+        TextButton(onClick = { onIntent(CompleteProfileIntent.Cancel) }, enabled = enabled) {
+            Text(stringResource(R.string.auth_complete_cancel))
+        }
+    }
+}

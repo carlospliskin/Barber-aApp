@@ -37,6 +37,10 @@ fun AuthFailure.messageRes(): Int = when (this) {
 
     AuthFailure.NotSignedIn -> R.string.auth_error_not_signed_in
 
+    AuthFailure.GoogleUnavailable -> R.string.auth_error_google_unavailable
+
+    AuthFailure.WrongReauth -> R.string.auth_error_wrong_reauth
+
     AuthFailure.ModeNotAllowed -> R.string.auth_error_mode
 
     is AuthFailure.Unknown -> R.string.auth_error_unknown

@@ -52,6 +52,7 @@ android {
             buildConfigField("String", "FIREBASE_API_KEY", "\"demo-api-key\"")
             // 10.0.2.2 = la Mac vista desde el emulador de Android
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
         }
         release {
             isMinifyEnabled = true
@@ -66,6 +67,8 @@ android {
             buildConfigField("String", "FIREBASE_APP_ID", firebase("appId"))
             buildConfigField("String", "FIREBASE_API_KEY", firebase("apiKey"))
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
+            // N6: ID de cliente web (OAuth) del proyecto real; Google lo pide para dar el idToken.
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", firebase("webClientId"))
         }
         // QA: el mismo build que release (R8 activado) pero contra el emulador de Firebase.
         // Sirve para encontrar problemas de R8 antes de publicar.
@@ -82,6 +85,7 @@ android {
             buildConfigField("String", "FIREBASE_APP_ID", "\"1:000000000000:android:0000000000000000\"")
             buildConfigField("String", "FIREBASE_API_KEY", "\"demo-api-key\"")
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
         }
     }
 

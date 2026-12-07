@@ -72,7 +72,7 @@
         ":core:common"
       ],
       "kotlinFiles": 6,
-      "unitTests": 41
+      "unitTests": 50
     },
     {
       "path": ":feature:auth:data",
@@ -84,7 +84,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 6,
-      "unitTests": 21
+      "unitTests": 27
     },
     {
       "path": ":feature:auth:presentation",
@@ -95,8 +95,8 @@
         ":core:mvi",
         ":feature:auth:domain"
       ],
-      "kotlinFiles": 15,
-      "unitTests": 29
+      "kotlinFiles": 18,
+      "unitTests": 41
     },
     {
       "path": ":feature:catalog:domain",
@@ -193,6 +193,10 @@
       {
         "route": "ModeSelectionDest",
         "screen": "ModeSelectorRoute"
+      },
+      {
+        "route": "CompleteProfileDest",
+        "screen": "CompleteProfileRoute"
       },
       {
         "route": "HomeDest",
@@ -319,6 +323,10 @@
       {
         "sessionDestination": "Offline",
         "route": "OfflineDest"
+      },
+      {
+        "sessionDestination": "CompleteProfile",
+        "route": "CompleteProfileDest"
       }
     ]
   },
@@ -364,6 +372,15 @@
         {
           "to": "ModeSelectionDest",
           "how": "la sesión resuelve **ModeSelection**"
+        }
+      ]
+    },
+    {
+      "route": "CompleteProfileDest",
+      "steps": [
+        {
+          "to": "CompleteProfileDest",
+          "how": "la sesión resuelve **CompleteProfile**"
         }
       ]
     },
@@ -500,18 +517,26 @@
       "file": "feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/login/LoginScreen.kt",
       "viewModel": "LoginViewModel",
       "viewModelFile": "feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/login/LoginViewModel.kt",
-      "embedded": [],
+      "embedded": [
+        {
+          "component": "GoogleSignInSection",
+          "viewModel": "GoogleSignInViewModel"
+        }
+      ],
       "intents": [
         "DismissFailure",
         "EmailChanged",
         "ForgotPassword",
         "GoToRegister",
         "PasswordChanged",
+        "Result",
+        "Started",
         "Submit"
       ],
       "useCases": [
         "SendPasswordResetUseCase",
-        "SignInUseCase"
+        "SignInUseCase",
+        "SignInWithGoogleUseCase"
       ]
     },
     {
@@ -520,7 +545,12 @@
       "file": "feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/register/RegisterScreen.kt",
       "viewModel": "RegisterViewModel",
       "viewModelFile": "feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/register/RegisterViewModel.kt",
-      "embedded": [],
+      "embedded": [
+        {
+          "component": "GoogleSignInSection",
+          "viewModel": "GoogleSignInViewModel"
+        }
+      ],
       "intents": [
         "Back",
         "BusinessNameChanged",
@@ -528,12 +558,15 @@
         "NameChanged",
         "PasswordChanged",
         "PhoneChanged",
+        "Result",
+        "Started",
         "Submit",
         "TypeChanged"
       ],
       "useCases": [
         "RegisterClientUseCase",
-        "RegisterOwnerUseCase"
+        "RegisterOwnerUseCase",
+        "SignInWithGoogleUseCase"
       ]
     },
     {
@@ -549,6 +582,27 @@
       "useCases": [
         "ObserveCurrentUserUseCase",
         "SelectModeUseCase"
+      ]
+    },
+    {
+      "route": "CompleteProfileDest",
+      "screen": "CompleteProfileRoute",
+      "file": "feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt",
+      "viewModel": "CompleteProfileViewModel",
+      "viewModelFile": "feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt",
+      "embedded": [],
+      "intents": [
+        "BusinessNameChanged",
+        "Cancel",
+        "NameChanged",
+        "OwnerSelected",
+        "PhoneChanged",
+        "Submit"
+      ],
+      "useCases": [
+        "CompleteProfileUseCase",
+        "ObservePendingProfileUseCase",
+        "SignOutUseCase"
       ]
     },
     {
@@ -637,6 +691,7 @@
       "embedded": [],
       "intents": [
         "Confirm",
+        "GoogleConfirmed",
         "PasswordChanged",
         "UnderstoodToggled"
       ],
@@ -882,6 +937,13 @@
       ]
     },
     {
+      "name": "CompleteProfileUseCase",
+      "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
+      "uses": [
+        "AuthRepository"
+      ]
+    },
+    {
       "name": "CreateBarberInviteUseCase",
       "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/InviteUseCases.kt",
       "uses": [
@@ -1020,6 +1082,13 @@
       ]
     },
     {
+      "name": "ObservePendingProfileUseCase",
+      "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
+      "uses": [
+        "SessionRepository"
+      ]
+    },
+    {
       "name": "ObserveSessionDestinationUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
@@ -1139,6 +1208,13 @@
     },
     {
       "name": "SignInUseCase",
+      "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
+      "uses": [
+        "AuthRepository"
+      ]
+    },
+    {
+      "name": "SignInWithGoogleUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
         "AuthRepository"

@@ -6,11 +6,14 @@ sealed interface SessionState {
     data object SignedOut : SessionState
     data class SignedIn(val user: AuthUser) : SessionState
 
+    /** N6: entró (p. ej. con Google por primera vez) pero todavía no elige si es cliente o dueño. */
+    data class NeedsProfile(val uid: String, val email: String, val suggestedName: String) : SessionState
+
     /** Hay sesión pero no se pudo leer el perfil (sin red y sin caché). Se puede reintentar. */
     data object Unavailable : SessionState
 }
 
-enum class SessionDestination { Login, ModeSelection, OwnerHome, BarberHome, ClientHome, Offline }
+enum class SessionDestination { Login, ModeSelection, OwnerHome, BarberHome, ClientHome, Offline, CompleteProfile }
 
 /**
  * Regla única de a dónde va el usuario. `null` = todavía no se decide (se queda donde está).
@@ -25,6 +28,8 @@ fun resolveDestination(state: SessionState, mode: AppMode?): SessionDestination?
 
     // H2: se ve desde cualquier pantalla
     SessionState.SignedOut -> SessionDestination.Login
+
+    is SessionState.NeedsProfile -> SessionDestination.CompleteProfile
 
     is SessionState.SignedIn -> {
         val modes = state.user.availableModes

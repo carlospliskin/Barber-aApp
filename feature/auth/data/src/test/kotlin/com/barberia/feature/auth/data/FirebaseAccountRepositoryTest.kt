@@ -12,9 +12,11 @@ import com.barberia.feature.auth.data.repository.FirebaseAccountRepository
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.model.SessionState
+import com.barberia.feature.auth.domain.model.SignInMethod
 import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
+import com.barberia.feature.auth.domain.repository.ProfileCompletion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +46,16 @@ class FirebaseAccountRepositoryTest {
             error?.let { throw it }
             account = AccountInfo("u1", email, null, false)
             uid.value = "u1"
+        }
+        override suspend fun signInWithGoogle(idToken: String) {
+            calls += "google:$idToken"
+            error?.let { throw it }
+            account = AccountInfo("g1", "gina@gmail.com", "Gina Ruiz", true, google = true)
+            uid.value = "g1"
+        }
+        override suspend fun reauthenticateWithGoogle(idToken: String) {
+            calls += "reauthGoogle:$idToken"
+            error?.let { throw it }
         }
         override suspend fun createUser(email: String, password: String): String {
             calls += "createUser"
@@ -160,12 +172,57 @@ class FirebaseAccountRepositoryTest {
         assertEquals(StaffRole.BARBER, state.user.staffRole)
     }
 
-    @Test fun `usuario sin documento de perfil se trata como cliente`() = runTest {
+    @Test fun `N6 usuario sin documento de perfil completa su registro (antes quedaba como cliente sin perfil)`() = runTest {
         val repo = repo()
         repo.signIn("ana@mail.com", "x")
+        assertEquals(SessionState.NeedsProfile("u1", "ana@mail.com", "ana"), repo.session.first { it != SessionState.Loading })
+    }
+
+    // ── N6 Google ─────────────────────────────────────────────────────────────
+    @Test fun `N6 con Google y perfil entra directo y se sabe que es cuenta de Google`() = runTest {
+        profiles.profiles["g1"] = ProfileRecord("Gina", "gina@gmail.com", "5512345678", null, null)
+        val repo = repo()
+        assertEquals(AppResult.Success(Unit), repo.signInWithGoogle("tok"))
+        val state = repo.session.first { it is SessionState.SignedIn } as SessionState.SignedIn
+        assertEquals(SignInMethod.GOOGLE, state.user.signInMethod)
+        assertEquals(true, state.user.emailVerified)
+        assertEquals(listOf("google:tok"), auth.calls)
+    }
+
+    @Test fun `N6 con Google la primera vez pide completar el registro con su nombre de Google`() = runTest {
+        val repo = repo()
+        repo.signInWithGoogle("tok")
+        assertEquals(SessionState.NeedsProfile("g1", "gina@gmail.com", "Gina Ruiz"), repo.session.first { it != SessionState.Loading })
+    }
+
+    @Test fun `N6 completar como cliente crea el perfil con el correo de Google y entra`() = runTest {
+        val repo = repo()
+        repo.signInWithGoogle("tok")
+        assertEquals(AppResult.Success(Unit), repo.completeProfile(ProfileCompletion.Client("Gina", "5512345678")))
+        assertEquals(ProfileRecord("Gina", "gina@gmail.com", "5512345678", null, null), profiles.profiles["g1"])
+        assertEquals(null, profiles.tenants["g1"])
         val state = repo.session.first { it is SessionState.SignedIn } as SessionState.SignedIn
         assertEquals(null, state.user.staffRole)
-        assertEquals("ana", state.user.displayName) // cae al usuario del email
+    }
+
+    @Test fun `N6 completar como duenio crea perfil y barberia (uid como id)`() = runTest {
+        val repo = repo()
+        repo.signInWithGoogle("tok")
+        repo.completeProfile(ProfileCompletion.Owner("Gina", "Gold", null))
+        assertEquals("OWNER", profiles.profiles["g1"]!!.staffRole)
+        assertEquals("Gold", profiles.tenants["g1"]!!.name)
+        val state = repo.session.first { it is SessionState.SignedIn } as SessionState.SignedIn
+        assertEquals(StaffRole.OWNER, state.user.staffRole)
+    }
+
+    @Test fun `N6 completar sin sesion no escribe nada`() = runTest {
+        assertEquals(AppResult.Failure(AuthFailure.NotSignedIn), repo().completeProfile(ProfileCompletion.Client("Gina", "5512345678")))
+        assertEquals(emptyMap<String, ProfileRecord>(), profiles.profiles)
+    }
+
+    @Test fun `N6 confirmar con Google pasa el token`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo().reauthenticateWithGoogle("tok2"))
+        assertEquals(listOf("reauthGoogle:tok2"), auth.calls)
     }
 
     @Test fun `sin red y sin cache el perfil queda Unavailable y se puede reintentar (A8)`() = runTest {
@@ -253,6 +310,7 @@ class FirebaseAccountRepositoryTest {
     }
 
     @Test fun `A15 al comprobar la verificacion se recarga y la sesion muestra el correo verificado`() = runTest {
+        profiles.profiles["u1"] = ProfileRecord("Ana", "ana@mail.com", null, null, null)
         val repo = repo()
         repo.signIn("ana@mail.com", "x")
         assertEquals(false, (repo.session.first() as SessionState.SignedIn).user.emailVerified)
@@ -271,6 +329,7 @@ class FirebaseAccountRepositoryTest {
 
     // ── Modo ──────────────────────────────────────────────────────────────────
     @Test fun `el modo se guarda y se lee como enum`() = runTest {
+        profiles.profiles["u1"] = ProfileRecord("Ana", "ana@mail.com", null, null, null)
         val repo = repo()
         repo.signIn("ana@mail.com", "x")
         repo.saveMode(AppMode.BARBER)
@@ -280,6 +339,7 @@ class FirebaseAccountRepositoryTest {
     }
 
     @Test fun `H4 el modo guardado pertenece a un usuario`() = runTest {
+        profiles.profiles["u1"] = ProfileRecord("Ana", "ana@mail.com", null, null, null)
         val repo = repo()
         repo.signIn("ana@mail.com", "x") // uid u1
         repo.saveMode(AppMode.CLIENT)

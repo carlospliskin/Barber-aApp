@@ -10,6 +10,7 @@ import com.barberia.feature.auth.domain.repository.AuthRepository
 import com.barberia.feature.auth.domain.repository.AuthResult
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
+import com.barberia.feature.auth.domain.repository.ProfileCompletion
 import com.barberia.feature.auth.domain.repository.SessionRepository
 import com.barberia.feature.auth.domain.repository.UserDataEraser
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,20 @@ class FakeAuthRepository(var result: AuthResult<Unit> = AppResult.Success(Unit))
     override suspend fun signIn(email: String, password: String): AuthResult<Unit> {
         calls += "signIn:$email"
         return result
+    }
+    var lastCompletion: ProfileCompletion? = null
+    override suspend fun signInWithGoogle(idToken: String): AuthResult<Unit> {
+        calls += "google:$idToken"
+        return result
+    }
+    override suspend fun completeProfile(completion: ProfileCompletion): AuthResult<Unit> {
+        lastCompletion = completion
+        calls += "completeProfile"
+        return result
+    }
+    override suspend fun reauthenticateWithGoogle(idToken: String): AuthResult<Unit> {
+        calls += "reauthGoogle:$idToken"
+        return reauthResult
     }
     override suspend fun registerOwner(registration: OwnerRegistration): AuthResult<Unit> {
         lastOwner = registration

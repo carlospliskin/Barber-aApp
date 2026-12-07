@@ -19,7 +19,9 @@ data class AuthUser(
     val staffTenantId: String? = null,
     val staffRole: StaffRole? = null,
     /** A10: barbero del catálogo al que está ligada esta cuenta (solo rol BARBER). */
-    val staffBarberId: String? = null
+    val staffBarberId: String? = null,
+    /** N6: con qué entró (para confirmar al eliminar la cuenta: contraseña o Google). */
+    val signInMethod: SignInMethod = SignInMethod.PASSWORD
 ) {
     /** Todo el personal también puede reservar como cliente (A6). */
     val availableModes: List<AppMode>
@@ -42,3 +44,6 @@ data class AuthUser(
             }
         }
 }
+
+/** N6: cómo se identifica la cuenta. */
+enum class SignInMethod { PASSWORD, GOOGLE }
