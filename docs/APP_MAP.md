@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 19 | 14 | 71 | 5 | 14 | 616 | 194 |
+| 19 | 14 | 71 | 5 | 14 | 618 | 194 |
 
 ## 1. Módulos y dependencias
 
@@ -104,7 +104,7 @@ graph LR
 | [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 6 | 50 | `:core:common` |
 | [`:feature:auth:data`](../feature/auth/data) | Android | 6 | 27 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
 | [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 18 | 42 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain` |
-| [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 10 | 71 | `:core:common`, `:feature:license:domain` |
+| [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 10 | 73 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 18 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 43 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain`, `:feature:catalog:domain` |
 | [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 18 | 138 | `:core:common`, `:feature:catalog:domain` |

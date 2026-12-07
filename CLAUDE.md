@@ -41,7 +41,7 @@ scripts/test-emulator.sh stop
 
 ## Al cambiar algo
 - Nueva pantalla, ruta, ViewModel, caso de uso, módulo o regla → `python3 scripts/app_map.py`.
-- Cambia `design/haircuts/haircut_catalog.json` o sus íconos → `python3 scripts/haircuts.py` (regenera `Haircuts.kt` y `HaircutIcons.kt`).
+- Cambia `design/haircuts/haircut_catalog.json`, `design/beards/beard_catalog.json` o sus íconos → `python3 scripts/haircuts.py` (regenera `Haircuts.kt` y `HaircutIcons.kt`).
 - Nuevo módulo → usa los plugins `barberia.jvm.library` / `barberia.android.library` / `barberia.android.compose`.
 - Nueva dependencia en Koin → `KoinGraphTest` debe seguir en verde.
 - Enum usado como argumento de navegación → regla `-keep` en `app/proguard-rules.pro` y probar con `assembleQa`.

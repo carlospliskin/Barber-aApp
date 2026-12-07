@@ -1,0 +1,519 @@
+{
+  "version": 1,
+  "style": "geometric",
+  "view": "front",
+  "colors": {
+    "hair": "#141414",
+    "s1": "#4A4744",
+    "s2": "#8C8780",
+    "s3": "#C9BBA8",
+    "skin": "#E9C7A3",
+    "accent": "#D4562C",
+    "hi": "#F6E3CF"
+  },
+  "categories": [
+    {
+      "id": "completa",
+      "name": "Barba completa",
+      "description": "Cubren mejillas, mandíbula y barbilla; cambia el largo y la forma de abajo.",
+      "beards": [
+        "full_beard",
+        "short_boxed",
+        "boxed_beard",
+        "corporate_beard",
+        "garibaldi",
+        "verdi",
+        "ducktail",
+        "bandholz",
+        "long_beard",
+        "beard_fade",
+        "hollywoodian"
+      ]
+    },
+    {
+      "id": "corta",
+      "name": "Barba corta, candado y contornos",
+      "description": "Barba de pocos días o solo en algunas zonas de la cara.",
+      "beards": [
+        "light_stubble",
+        "heavy_stubble",
+        "designer_stubble",
+        "goatee",
+        "extended_goatee",
+        "circle_beard",
+        "van_dyke",
+        "balbo",
+        "anchor",
+        "soul_patch",
+        "chin_strap",
+        "chin_curtain",
+        "mutton_chops",
+        "friendly_mutton"
+      ]
+    },
+    {
+      "id": "bigote",
+      "name": "Bigotes",
+      "description": "Solo bigote, la barba va rasurada.",
+      "beards": [
+        "chevron",
+        "handlebar",
+        "horseshoe",
+        "pencil",
+        "walrus",
+        "fu_manchu",
+        "english"
+      ]
+    }
+  ],
+  "beards": [
+    {
+      "id": "full_beard",
+      "name": "Full Beard",
+      "description": "Barba completa y pareja: mejillas, mandíbula, barbilla y bigote unidos.",
+      "length": "Media",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_full_beard_sm",
+        "large": "beard_full_beard_lg"
+      }
+    },
+    {
+      "id": "short_boxed",
+      "name": "Short Boxed Beard",
+      "description": "Barba completa recortada corta, con mejillas y cuello bien definidos.",
+      "length": "Corta",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_short_boxed_sm",
+        "large": "beard_short_boxed_lg"
+      }
+    },
+    {
+      "id": "boxed_beard",
+      "name": "Boxed Beard",
+      "description": "Barba completa de largo medio con forma cuadrada y contornos limpios.",
+      "length": "Media",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_boxed_beard_sm",
+        "large": "beard_boxed_beard_lg"
+      }
+    },
+    {
+      "id": "corporate_beard",
+      "name": "Corporate Beard",
+      "description": "Barba corta y muy pareja, pensada para verse formal.",
+      "length": "Corta",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_corporate_beard_sm",
+        "large": "beard_corporate_beard_lg"
+      }
+    },
+    {
+      "id": "garibaldi",
+      "name": "Garibaldi",
+      "description": "Barba ancha y redondeada abajo, con bigote integrado. Más natural.",
+      "length": "Larga",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_garibaldi_sm",
+        "large": "beard_garibaldi_lg"
+      }
+    },
+    {
+      "id": "verdi",
+      "name": "Verdi",
+      "description": "Barba redondeada no muy larga con bigote marcado y separado.",
+      "length": "Media",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_verdi_sm",
+        "large": "beard_verdi_lg"
+      }
+    },
+    {
+      "id": "ducktail",
+      "name": "Ducktail",
+      "description": "Barba completa que termina en punta en la barbilla, como cola de pato.",
+      "length": "Larga",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_ducktail_sm",
+        "large": "beard_ducktail_lg"
+      }
+    },
+    {
+      "id": "bandholz",
+      "name": "Bandholz",
+      "description": "Barba larga, tupida y sin recortar mucho, con bigote unido.",
+      "length": "Larga",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_bandholz_sm",
+        "large": "beard_bandholz_lg"
+      }
+    },
+    {
+      "id": "long_beard",
+      "name": "Long Beard",
+      "description": "Barba muy larga que baja del cuello, al estilo vikingo.",
+      "length": "Muy larga",
+      "zone": "Completa",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_long_beard_sm",
+        "large": "beard_long_beard_lg"
+      }
+    },
+    {
+      "id": "beard_fade",
+      "name": "Beard Fade",
+      "description": "Barba completa que se desvanece hacia las patillas para unirse con el fade del cabello.",
+      "length": "Media",
+      "zone": "Completa + fade",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_beard_fade_sm",
+        "large": "beard_beard_fade_lg"
+      }
+    },
+    {
+      "id": "hollywoodian",
+      "name": "Hollywoodian",
+      "description": "Barba en mandíbula y barbilla con bigote, pero sin patillas.",
+      "length": "Media",
+      "zone": "Sin patillas",
+      "categories": [
+        "completa"
+      ],
+      "assets": {
+        "small": "beard_hollywoodian_sm",
+        "large": "beard_hollywoodian_lg"
+      }
+    },
+    {
+      "id": "light_stubble",
+      "name": "Light Stubble",
+      "description": "Barba de 1 a 3 días, apenas una sombra en la cara.",
+      "length": "Muy corta",
+      "zone": "Completa",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_light_stubble_sm",
+        "large": "beard_light_stubble_lg"
+      }
+    },
+    {
+      "id": "heavy_stubble",
+      "name": "Heavy Stubble",
+      "description": "Barba de una semana aprox.: se nota pareja pero sigue corta.",
+      "length": "Corta",
+      "zone": "Completa",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_heavy_stubble_sm",
+        "large": "beard_heavy_stubble_lg"
+      }
+    },
+    {
+      "id": "designer_stubble",
+      "name": "Designer Stubble",
+      "description": "Barba de pocos días con mejillas y cuello perfilados.",
+      "length": "Corta",
+      "zone": "Perfilada",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_designer_stubble_sm",
+        "large": "beard_designer_stubble_lg"
+      }
+    },
+    {
+      "id": "goatee",
+      "name": "Goatee",
+      "description": "Solo la barbilla, sin bigote ni mejillas.",
+      "length": "Corta",
+      "zone": "Barbilla",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_goatee_sm",
+        "large": "beard_goatee_lg"
+      }
+    },
+    {
+      "id": "extended_goatee",
+      "name": "Extended Goatee",
+      "description": "Candado más ancho y largo, con el bigote unido.",
+      "length": "Media",
+      "zone": "Barbilla + bigote",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_extended_goatee_sm",
+        "large": "beard_extended_goatee_lg"
+      }
+    },
+    {
+      "id": "circle_beard",
+      "name": "Circle Beard (Candado)",
+      "description": "Bigote y barbilla unidos alrededor de la boca. En México: candado.",
+      "length": "Corta",
+      "zone": "Alrededor de la boca",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_circle_beard_sm",
+        "large": "beard_circle_beard_lg"
+      }
+    },
+    {
+      "id": "van_dyke",
+      "name": "Van Dyke",
+      "description": "Bigote separado y barbilla en punta, sin mejillas.",
+      "length": "Media",
+      "zone": "Barbilla + bigote",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_van_dyke_sm",
+        "large": "beard_van_dyke_lg"
+      }
+    },
+    {
+      "id": "balbo",
+      "name": "Balbo",
+      "description": "Bigote suelto y barba en la barbilla que se abre un poco por la mandíbula.",
+      "length": "Corta",
+      "zone": "Barbilla + bigote",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_balbo_sm",
+        "large": "beard_balbo_lg"
+      }
+    },
+    {
+      "id": "anchor",
+      "name": "Anchor",
+      "description": "Bigote delgado y barba en forma de ancla en la barbilla.",
+      "length": "Corta",
+      "zone": "Barbilla + bigote",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_anchor_sm",
+        "large": "beard_anchor_lg"
+      }
+    },
+    {
+      "id": "soul_patch",
+      "name": "Soul Patch",
+      "description": "Solo un pequeño parche abajo del labio inferior.",
+      "length": "Muy corta",
+      "zone": "Bajo el labio",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_soul_patch_sm",
+        "large": "beard_soul_patch_lg"
+      }
+    },
+    {
+      "id": "chin_strap",
+      "name": "Chin Strap",
+      "description": "Línea delgada que sigue la mandíbula de oreja a oreja, sin bigote.",
+      "length": "Corta",
+      "zone": "Mandíbula",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_chin_strap_sm",
+        "large": "beard_chin_strap_lg"
+      }
+    },
+    {
+      "id": "chin_curtain",
+      "name": "Chin Curtain",
+      "description": "Franja más ancha por la mandíbula y barbilla, sin bigote.",
+      "length": "Media",
+      "zone": "Mandíbula",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_chin_curtain_sm",
+        "large": "beard_chin_curtain_lg"
+      }
+    },
+    {
+      "id": "mutton_chops",
+      "name": "Mutton Chops",
+      "description": "Patillas anchas que bajan por las mejillas; barbilla rasurada.",
+      "length": "Media",
+      "zone": "Patillas",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_mutton_chops_sm",
+        "large": "beard_mutton_chops_lg"
+      }
+    },
+    {
+      "id": "friendly_mutton",
+      "name": "Friendly Mutton Chops",
+      "description": "Mutton chops unidas por el bigote; solo la barbilla va rasurada.",
+      "length": "Media",
+      "zone": "Patillas + bigote",
+      "categories": [
+        "corta"
+      ],
+      "assets": {
+        "small": "beard_friendly_mutton_sm",
+        "large": "beard_friendly_mutton_lg"
+      }
+    },
+    {
+      "id": "chevron",
+      "name": "Chevron",
+      "description": "Bigote grueso y ancho que cubre el labio superior.",
+      "length": "Media",
+      "zone": "Bigote",
+      "categories": [
+        "bigote"
+      ],
+      "assets": {
+        "small": "beard_chevron_sm",
+        "large": "beard_chevron_lg"
+      }
+    },
+    {
+      "id": "handlebar",
+      "name": "Handlebar",
+      "description": "Bigote con las puntas largas y curvadas hacia arriba.",
+      "length": "Larga",
+      "zone": "Bigote",
+      "categories": [
+        "bigote"
+      ],
+      "assets": {
+        "small": "beard_handlebar_sm",
+        "large": "beard_handlebar_lg"
+      }
+    },
+    {
+      "id": "horseshoe",
+      "name": "Horseshoe",
+      "description": "Bigote que baja en líneas rectas por los lados de la boca, como herradura.",
+      "length": "Media",
+      "zone": "Bigote",
+      "categories": [
+        "bigote"
+      ],
+      "assets": {
+        "small": "beard_horseshoe_sm",
+        "large": "beard_horseshoe_lg"
+      }
+    },
+    {
+      "id": "pencil",
+      "name": "Pencil",
+      "description": "Bigote muy delgado, como una línea sobre el labio.",
+      "length": "Muy corta",
+      "zone": "Bigote",
+      "categories": [
+        "bigote"
+      ],
+      "assets": {
+        "small": "beard_pencil_sm",
+        "large": "beard_pencil_lg"
+      }
+    },
+    {
+      "id": "walrus",
+      "name": "Walrus",
+      "description": "Bigote grande y tupido que cae sobre la boca.",
+      "length": "Larga",
+      "zone": "Bigote",
+      "categories": [
+        "bigote"
+      ],
+      "assets": {
+        "small": "beard_walrus_sm",
+        "large": "beard_walrus_lg"
+      }
+    },
+    {
+      "id": "fu_manchu",
+      "name": "Fu Manchu",
+      "description": "Bigote delgado con puntas largas que caen más abajo de la barbilla.",
+      "length": "Larga",
+      "zone": "Bigote",
+      "categories": [
+        "bigote"
+      ],
+      "assets": {
+        "small": "beard_fu_manchu_sm",
+        "large": "beard_fu_manchu_lg"
+      }
+    },
+    {
+      "id": "english",
+      "name": "English",
+      "description": "Bigote delgado y largo hacia los lados, con puntas rectas.",
+      "length": "Media",
+      "zone": "Bigote",
+      "categories": [
+        "bigote"
+      ],
+      "assets": {
+        "small": "beard_english_sm",
+        "large": "beard_english_lg"
+      }
+    }
+  ]
+}

@@ -577,6 +577,8 @@ private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) 
 @Composable
 private fun HaircutGallery(form: ServiceForm, onIntent: (CatalogIntent) -> Unit, onClose: () -> Unit) {
     var category by rememberSaveable { mutableIntStateOf(0) }
+    // R-18: un servicio de barba abre en las categorías de barba.
+    val categories = remember(form.name) { Haircuts.categoriesFor(form.name) }
     BarberSheet(onClose) {
         Text(
             stringResource(R.string.catalog_styles_gallery_title, form.name.ifBlank { stringResource(R.string.catalog_service) }),
@@ -591,11 +593,11 @@ private fun HaircutGallery(form: ServiceForm, onIntent: (CatalogIntent) -> Unit,
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Haircuts.categories.forEachIndexed { i, cat ->
+            categories.forEachIndexed { i, cat ->
                 BarberChip(cat.name, i == category, { category = i })
             }
         }
-        BarberTileGrid(Haircuts.cutsOf(Haircuts.categories[category])) { cut, modifier ->
+        BarberTileGrid(Haircuts.cutsOf(categories[category])) { cut, modifier ->
             BarberHaircutTile(
                 cut.name,
                 HaircutIcons.small(cut.id),

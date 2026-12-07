@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Genera el catálogo de cortes (R-17) desde design/haircuts/haircut_catalog.json.
+"""Genera el catálogo de estilos con dibujo: cortes (R-17, design/haircuts/haircut_catalog.json) y
+barbas (R-18, design/beards/beard_catalog.json, mismo esquema con `beards` y `zone`).
 
 Salidas (no editar a mano):
   - feature/catalog/domain/.../model/Haircuts.kt  → datos puros (categorías y cortes)
   - core/designsystem/.../component/HaircutIcons.kt → id del corte → drawable chico/grande
 
-Los drawables `cut_<id>_sm.xml` / `cut_<id>_lg.xml` van en core/designsystem/src/main/res/drawable.
+Los drawables `cut_<id>_*.xml` y `beard_<id>_*.xml` (sm/lg) van en core/designsystem/src/main/res/drawable.
 Uso: python3 scripts/haircuts.py
 """
 import json
@@ -14,11 +15,15 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "design/haircuts/haircut_catalog.json"
+BEARDS = ROOT / "design/beards/beard_catalog.json"
 DRAWABLES = ROOT / "core/designsystem/src/main/res/drawable"
 DOMAIN = ROOT / "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/model/Haircuts.kt"
 ICONS = ROOT / "core/designsystem/src/main/kotlin/com/barberia/core/designsystem/component/HaircutIcons.kt"
 
-HEADER = "// Generado por scripts/haircuts.py desde design/haircuts/haircut_catalog.json. No editar a mano.\n"
+HEADER = (
+    "// Generado por scripts/haircuts.py desde design/haircuts/haircut_catalog.json y\n"
+    "// design/beards/beard_catalog.json. No editar a mano.\n"
+)
 
 
 def kstr(s: str) -> str:
@@ -27,7 +32,20 @@ def kstr(s: str) -> str:
 
 def main() -> int:
     data = json.loads(SRC.read_text(encoding="utf-8"))
+    # R-18: las barbas entran al mismo catálogo (después de los cortes); `zone` ocupa el lugar de `sides`.
+    beards = json.loads(BEARDS.read_text(encoding="utf-8"))
+    data["categories"] += [
+        {"id": c["id"], "name": c["name"], "description": c["description"], "cuts": c["beards"]} for c in beards["categories"]
+    ]
+    data["cuts"] += [{**b, "sides": b["zone"]} for b in beards["beards"]]
     cuts = data["cuts"]
+    names = [c["name"].lower() for c in cuts]
+    if len(set(names)) != len(names) or len({c["id"] for c in cuts}) != len(cuts):
+        print("Hay ids o nombres repetidos entre cortes y barbas", file=sys.stderr)
+        return 1
+    if any(len(c["name"]) > 24 for c in cuts):
+        print("Un nombre pasa de 24 letras (límite del estilo en la cita)", file=sys.stderr)
+        return 1
     ids = {c["id"] for c in cuts}
     missing = [
         f"{c['assets'][k]}.xml"
@@ -45,7 +63,7 @@ def main() -> int:
             return 1
 
     lines = [HEADER, "package com.barberia.feature.catalog.domain.model\n"]
-    lines.append("/** Catálogo fijo de cortes con ícono (R-17). El dueño elige de aquí los estilos de cada servicio. */")
+    lines.append("/** Catálogo fijo de estilos con ícono: cortes (R-17) y barbas (R-18). El dueño elige de aquí los de cada servicio. */")
     lines.append("object Haircuts {")
     lines.append("    val categories: List<HaircutCategory> = listOf(")
     for cat in data["categories"]:
@@ -64,6 +82,19 @@ def main() -> int:
     lines.append("    /** El servicio guarda el nombre del estilo; si coincide con un corte (sin importar mayúsculas), tiene ícono. */")
     lines.append("    fun byName(name: String): Haircut? = byLowerName[name.trim().lowercase()]\n")
     lines.append("    fun cutsOf(category: HaircutCategory): List<Haircut> = category.cutIds.mapNotNull(byId::get)")
+    beard_ids = ", ".join(kstr(c["id"]) for c in beards["categories"])
+    lines.append("\n    /** R-18: categorías de barba (van después de los cortes). */")
+    lines.append(f"    val beardCategoryIds: Set<String> = linkedSetOf({beard_ids})\n")
+    lines.append("    private val beardWords = listOf(\"barba\", \"bigote\", \"beard\", \"perfilado\")\n")
+    lines.append("    /** R-18: un servicio de barba (por su nombre) ve primero las categorías de barba en la galería. */")
+    lines.append("    fun categoriesFor(serviceName: String): List<HaircutCategory> {")
+    lines.append("        val name = serviceName.lowercase()")
+    lines.append("        if (beardWords.none { it in name }) return categories")
+    lines.append("        val (beard, hair) = categories.partition { it.id in beardCategoryIds }")
+    lines.append("        // \"Bigote\" abre directo en bigotes")
+    lines.append("        val first = if (\"bigote\" in name) beard.sortedBy { if (it.id == \"bigote\") 0 else 1 } else beard")
+    lines.append("        return first + hair")
+    lines.append("    }")
     lines.append("}\n")
     lines.append("data class HaircutCategory(val id: String, val name: String, val cutIds: List<String>)\n")
     lines.append(
@@ -86,7 +117,7 @@ def main() -> int:
     icons.append("    fun large(id: String): Int? = large[id]")
     icons.append("}")
     ICONS.write_text("\n".join(icons) + "\n", encoding="utf-8")
-    print(f"{len(cuts)} cortes en {len(data['categories'])} categorías")
+    print(f"{len(cuts)} estilos ({len(beards['beards'])} barbas) en {len(data['categories'])} categorías")
     return 0
 
 

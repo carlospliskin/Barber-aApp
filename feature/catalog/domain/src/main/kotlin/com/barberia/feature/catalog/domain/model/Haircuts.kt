@@ -1,8 +1,9 @@
-// Generado por scripts/haircuts.py desde design/haircuts/haircut_catalog.json. No editar a mano.
+// Generado por scripts/haircuts.py desde design/haircuts/haircut_catalog.json y
+// design/beards/beard_catalog.json. No editar a mano.
 
 package com.barberia.feature.catalog.domain.model
 
-/** Catálogo fijo de cortes con ícono (R-17). El dueño elige de aquí los estilos de cada servicio. */
+/** Catálogo fijo de estilos con ícono: cortes (R-17) y barbas (R-18). El dueño elige de aquí los de cada servicio. */
 object Haircuts {
     val categories: List<HaircutCategory> = listOf(
         HaircutCategory(
@@ -246,6 +247,56 @@ object Haircuts {
                 "number_7",
                 "number_8",
                 "skinhead"
+            )
+        ),
+        HaircutCategory(
+            "completa",
+            "Barba completa",
+            listOf(
+                "full_beard",
+                "short_boxed",
+                "boxed_beard",
+                "corporate_beard",
+                "garibaldi",
+                "verdi",
+                "ducktail",
+                "bandholz",
+                "long_beard",
+                "beard_fade",
+                "hollywoodian"
+            )
+        ),
+        HaircutCategory(
+            "corta",
+            "Barba corta, candado y contornos",
+            listOf(
+                "light_stubble",
+                "heavy_stubble",
+                "designer_stubble",
+                "goatee",
+                "extended_goatee",
+                "circle_beard",
+                "van_dyke",
+                "balbo",
+                "anchor",
+                "soul_patch",
+                "chin_strap",
+                "chin_curtain",
+                "mutton_chops",
+                "friendly_mutton"
+            )
+        ),
+        HaircutCategory(
+            "bigote",
+            "Bigotes",
+            listOf(
+                "chevron",
+                "handlebar",
+                "horseshoe",
+                "pencil",
+                "walrus",
+                "fu_manchu",
+                "english"
             )
         )
     )
@@ -1377,6 +1428,230 @@ object Haircuts {
             "Rapado total con navaja o máquina sin guía.",
             "Rapado",
             "Rapado"
+        ),
+        Haircut(
+            "full_beard",
+            "Full Beard",
+            "Barba completa y pareja: mejillas, mandíbula, barbilla y bigote unidos.",
+            "Media",
+            "Completa"
+        ),
+        Haircut(
+            "short_boxed",
+            "Short Boxed Beard",
+            "Barba completa recortada corta, con mejillas y cuello bien definidos.",
+            "Corta",
+            "Completa"
+        ),
+        Haircut(
+            "boxed_beard",
+            "Boxed Beard",
+            "Barba completa de largo medio con forma cuadrada y contornos limpios.",
+            "Media",
+            "Completa"
+        ),
+        Haircut(
+            "corporate_beard",
+            "Corporate Beard",
+            "Barba corta y muy pareja, pensada para verse formal.",
+            "Corta",
+            "Completa"
+        ),
+        Haircut(
+            "garibaldi",
+            "Garibaldi",
+            "Barba ancha y redondeada abajo, con bigote integrado. Más natural.",
+            "Larga",
+            "Completa"
+        ),
+        Haircut(
+            "verdi",
+            "Verdi",
+            "Barba redondeada no muy larga con bigote marcado y separado.",
+            "Media",
+            "Completa"
+        ),
+        Haircut(
+            "ducktail",
+            "Ducktail",
+            "Barba completa que termina en punta en la barbilla, como cola de pato.",
+            "Larga",
+            "Completa"
+        ),
+        Haircut(
+            "bandholz",
+            "Bandholz",
+            "Barba larga, tupida y sin recortar mucho, con bigote unido.",
+            "Larga",
+            "Completa"
+        ),
+        Haircut(
+            "long_beard",
+            "Long Beard",
+            "Barba muy larga que baja del cuello, al estilo vikingo.",
+            "Muy larga",
+            "Completa"
+        ),
+        Haircut(
+            "beard_fade",
+            "Beard Fade",
+            "Barba completa que se desvanece hacia las patillas para unirse con el fade del cabello.",
+            "Media",
+            "Completa + fade"
+        ),
+        Haircut(
+            "hollywoodian",
+            "Hollywoodian",
+            "Barba en mandíbula y barbilla con bigote, pero sin patillas.",
+            "Media",
+            "Sin patillas"
+        ),
+        Haircut(
+            "light_stubble",
+            "Light Stubble",
+            "Barba de 1 a 3 días, apenas una sombra en la cara.",
+            "Muy corta",
+            "Completa"
+        ),
+        Haircut(
+            "heavy_stubble",
+            "Heavy Stubble",
+            "Barba de una semana aprox.: se nota pareja pero sigue corta.",
+            "Corta",
+            "Completa"
+        ),
+        Haircut(
+            "designer_stubble",
+            "Designer Stubble",
+            "Barba de pocos días con mejillas y cuello perfilados.",
+            "Corta",
+            "Perfilada"
+        ),
+        Haircut(
+            "goatee",
+            "Goatee",
+            "Solo la barbilla, sin bigote ni mejillas.",
+            "Corta",
+            "Barbilla"
+        ),
+        Haircut(
+            "extended_goatee",
+            "Extended Goatee",
+            "Candado más ancho y largo, con el bigote unido.",
+            "Media",
+            "Barbilla + bigote"
+        ),
+        Haircut(
+            "circle_beard",
+            "Circle Beard (Candado)",
+            "Bigote y barbilla unidos alrededor de la boca. En México: candado.",
+            "Corta",
+            "Alrededor de la boca"
+        ),
+        Haircut(
+            "van_dyke",
+            "Van Dyke",
+            "Bigote separado y barbilla en punta, sin mejillas.",
+            "Media",
+            "Barbilla + bigote"
+        ),
+        Haircut(
+            "balbo",
+            "Balbo",
+            "Bigote suelto y barba en la barbilla que se abre un poco por la mandíbula.",
+            "Corta",
+            "Barbilla + bigote"
+        ),
+        Haircut(
+            "anchor",
+            "Anchor",
+            "Bigote delgado y barba en forma de ancla en la barbilla.",
+            "Corta",
+            "Barbilla + bigote"
+        ),
+        Haircut(
+            "soul_patch",
+            "Soul Patch",
+            "Solo un pequeño parche abajo del labio inferior.",
+            "Muy corta",
+            "Bajo el labio"
+        ),
+        Haircut(
+            "chin_strap",
+            "Chin Strap",
+            "Línea delgada que sigue la mandíbula de oreja a oreja, sin bigote.",
+            "Corta",
+            "Mandíbula"
+        ),
+        Haircut(
+            "chin_curtain",
+            "Chin Curtain",
+            "Franja más ancha por la mandíbula y barbilla, sin bigote.",
+            "Media",
+            "Mandíbula"
+        ),
+        Haircut(
+            "mutton_chops",
+            "Mutton Chops",
+            "Patillas anchas que bajan por las mejillas; barbilla rasurada.",
+            "Media",
+            "Patillas"
+        ),
+        Haircut(
+            "friendly_mutton",
+            "Friendly Mutton Chops",
+            "Mutton chops unidas por el bigote; solo la barbilla va rasurada.",
+            "Media",
+            "Patillas + bigote"
+        ),
+        Haircut(
+            "chevron",
+            "Chevron",
+            "Bigote grueso y ancho que cubre el labio superior.",
+            "Media",
+            "Bigote"
+        ),
+        Haircut(
+            "handlebar",
+            "Handlebar",
+            "Bigote con las puntas largas y curvadas hacia arriba.",
+            "Larga",
+            "Bigote"
+        ),
+        Haircut(
+            "horseshoe",
+            "Horseshoe",
+            "Bigote que baja en líneas rectas por los lados de la boca, como herradura.",
+            "Media",
+            "Bigote"
+        ),
+        Haircut(
+            "pencil",
+            "Pencil",
+            "Bigote muy delgado, como una línea sobre el labio.",
+            "Muy corta",
+            "Bigote"
+        ),
+        Haircut(
+            "walrus",
+            "Walrus",
+            "Bigote grande y tupido que cae sobre la boca.",
+            "Larga",
+            "Bigote"
+        ),
+        Haircut(
+            "fu_manchu",
+            "Fu Manchu",
+            "Bigote delgado con puntas largas que caen más abajo de la barbilla.",
+            "Larga",
+            "Bigote"
+        ),
+        Haircut(
+            "english",
+            "English",
+            "Bigote delgado y largo hacia los lados, con puntas rectas.",
+            "Media",
+            "Bigote"
         )
     )
 
@@ -1389,6 +1664,21 @@ object Haircuts {
     fun byName(name: String): Haircut? = byLowerName[name.trim().lowercase()]
 
     fun cutsOf(category: HaircutCategory): List<Haircut> = category.cutIds.mapNotNull(byId::get)
+
+    /** R-18: categorías de barba (van después de los cortes). */
+    val beardCategoryIds: Set<String> = linkedSetOf("completa", "corta", "bigote")
+
+    private val beardWords = listOf("barba", "bigote", "beard", "perfilado")
+
+    /** R-18: un servicio de barba (por su nombre) ve primero las categorías de barba en la galería. */
+    fun categoriesFor(serviceName: String): List<HaircutCategory> {
+        val name = serviceName.lowercase()
+        if (beardWords.none { it in name }) return categories
+        val (beard, hair) = categories.partition { it.id in beardCategoryIds }
+        // "Bigote" abre directo en bigotes
+        val first = if ("bigote" in name) beard.sortedBy { if (it.id == "bigote") 0 else 1 } else beard
+        return first + hair
+    }
 }
 
 data class HaircutCategory(val id: String, val name: String, val cutIds: List<String>)

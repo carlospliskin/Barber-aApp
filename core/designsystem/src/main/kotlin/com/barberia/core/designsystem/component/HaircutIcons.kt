@@ -1,4 +1,5 @@
-// Generado por scripts/haircuts.py desde design/haircuts/haircut_catalog.json. No editar a mano.
+// Generado por scripts/haircuts.py desde design/haircuts/haircut_catalog.json y
+// design/beards/beard_catalog.json. No editar a mano.
 
 package com.barberia.core.designsystem.component
 
@@ -167,7 +168,39 @@ object HaircutIcons {
         "number_6" to R.drawable.cut_number_6_sm,
         "number_7" to R.drawable.cut_number_7_sm,
         "number_8" to R.drawable.cut_number_8_sm,
-        "skinhead" to R.drawable.cut_skinhead_sm
+        "skinhead" to R.drawable.cut_skinhead_sm,
+        "full_beard" to R.drawable.beard_full_beard_sm,
+        "short_boxed" to R.drawable.beard_short_boxed_sm,
+        "boxed_beard" to R.drawable.beard_boxed_beard_sm,
+        "corporate_beard" to R.drawable.beard_corporate_beard_sm,
+        "garibaldi" to R.drawable.beard_garibaldi_sm,
+        "verdi" to R.drawable.beard_verdi_sm,
+        "ducktail" to R.drawable.beard_ducktail_sm,
+        "bandholz" to R.drawable.beard_bandholz_sm,
+        "long_beard" to R.drawable.beard_long_beard_sm,
+        "beard_fade" to R.drawable.beard_beard_fade_sm,
+        "hollywoodian" to R.drawable.beard_hollywoodian_sm,
+        "light_stubble" to R.drawable.beard_light_stubble_sm,
+        "heavy_stubble" to R.drawable.beard_heavy_stubble_sm,
+        "designer_stubble" to R.drawable.beard_designer_stubble_sm,
+        "goatee" to R.drawable.beard_goatee_sm,
+        "extended_goatee" to R.drawable.beard_extended_goatee_sm,
+        "circle_beard" to R.drawable.beard_circle_beard_sm,
+        "van_dyke" to R.drawable.beard_van_dyke_sm,
+        "balbo" to R.drawable.beard_balbo_sm,
+        "anchor" to R.drawable.beard_anchor_sm,
+        "soul_patch" to R.drawable.beard_soul_patch_sm,
+        "chin_strap" to R.drawable.beard_chin_strap_sm,
+        "chin_curtain" to R.drawable.beard_chin_curtain_sm,
+        "mutton_chops" to R.drawable.beard_mutton_chops_sm,
+        "friendly_mutton" to R.drawable.beard_friendly_mutton_sm,
+        "chevron" to R.drawable.beard_chevron_sm,
+        "handlebar" to R.drawable.beard_handlebar_sm,
+        "horseshoe" to R.drawable.beard_horseshoe_sm,
+        "pencil" to R.drawable.beard_pencil_sm,
+        "walrus" to R.drawable.beard_walrus_sm,
+        "fu_manchu" to R.drawable.beard_fu_manchu_sm,
+        "english" to R.drawable.beard_english_sm
     )
 
     private val large: Map<String, Int> = mapOf(
@@ -331,7 +364,39 @@ object HaircutIcons {
         "number_6" to R.drawable.cut_number_6_lg,
         "number_7" to R.drawable.cut_number_7_lg,
         "number_8" to R.drawable.cut_number_8_lg,
-        "skinhead" to R.drawable.cut_skinhead_lg
+        "skinhead" to R.drawable.cut_skinhead_lg,
+        "full_beard" to R.drawable.beard_full_beard_lg,
+        "short_boxed" to R.drawable.beard_short_boxed_lg,
+        "boxed_beard" to R.drawable.beard_boxed_beard_lg,
+        "corporate_beard" to R.drawable.beard_corporate_beard_lg,
+        "garibaldi" to R.drawable.beard_garibaldi_lg,
+        "verdi" to R.drawable.beard_verdi_lg,
+        "ducktail" to R.drawable.beard_ducktail_lg,
+        "bandholz" to R.drawable.beard_bandholz_lg,
+        "long_beard" to R.drawable.beard_long_beard_lg,
+        "beard_fade" to R.drawable.beard_beard_fade_lg,
+        "hollywoodian" to R.drawable.beard_hollywoodian_lg,
+        "light_stubble" to R.drawable.beard_light_stubble_lg,
+        "heavy_stubble" to R.drawable.beard_heavy_stubble_lg,
+        "designer_stubble" to R.drawable.beard_designer_stubble_lg,
+        "goatee" to R.drawable.beard_goatee_lg,
+        "extended_goatee" to R.drawable.beard_extended_goatee_lg,
+        "circle_beard" to R.drawable.beard_circle_beard_lg,
+        "van_dyke" to R.drawable.beard_van_dyke_lg,
+        "balbo" to R.drawable.beard_balbo_lg,
+        "anchor" to R.drawable.beard_anchor_lg,
+        "soul_patch" to R.drawable.beard_soul_patch_lg,
+        "chin_strap" to R.drawable.beard_chin_strap_lg,
+        "chin_curtain" to R.drawable.beard_chin_curtain_lg,
+        "mutton_chops" to R.drawable.beard_mutton_chops_lg,
+        "friendly_mutton" to R.drawable.beard_friendly_mutton_lg,
+        "chevron" to R.drawable.beard_chevron_lg,
+        "handlebar" to R.drawable.beard_handlebar_lg,
+        "horseshoe" to R.drawable.beard_horseshoe_lg,
+        "pencil" to R.drawable.beard_pencil_lg,
+        "walrus" to R.drawable.beard_walrus_lg,
+        "fu_manchu" to R.drawable.beard_fu_manchu_lg,
+        "english" to R.drawable.beard_english_lg
     )
 
     fun small(id: String): Int? = small[id]
