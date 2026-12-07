@@ -138,4 +138,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | AG-1 · PROD-1-b | 8163ffa | Agenda del dueño diseño A (Carlos eligió entre 3); probado en el emulador: Ahora → Atendida → Hecho, cobrado y por cobrar al día |
 | 2026-12-07 | SUG-1 · REM-1 | e700338 | Corte sugerido y recordatorio a 21 días, sin lecturas extra; probado en el emulador adelantando el reloj al 9 dic |
 | 2026-12-07 | VER-1 | (docs) | Verificado en el emulador: LIC-2, dibujo en próxima cita y agenda, botón de WhatsApp. Datos de prueba exportados |
-| 2026-12-07 | PROD-2 · SUG-1-d | (este commit) | "+ Producto" en la agenda probado en el emulador con las reglas reales ($150 → $330 con Cera; el cliente lo ve). Último corte cancelado ya no se sugiere |
+| 2026-12-07 | PROD-2 · SUG-1-d | e27c083 | "+ Producto" en la agenda probado en el emulador con las reglas reales ($150 → $330 con Cera; el cliente lo ve). Último corte cancelado ya no se sugiere |
