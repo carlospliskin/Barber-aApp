@@ -136,4 +136,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | LIC-2 · R-17-c · U14 · N1-d | 30ac189 · e16cf4e · 107eb4f · ae02056 | Probados con tests y build; falta verlos en el emulador (estaban apagados) |
 | 2026-12-07 | PROD-1 | fa04e1d | Extras del dueño probados en el emulador (Corte + Cera + Masaje = 45 min, $410). Los datos del emulador se habían perdido: se rehicieron (Gina Studio, código AAMZ4Q) y se exportaron a `.firebase/datos-prueba`. VER-1 sigue a medias |
 | 2026-12-07 | AG-1 · PROD-1-b | 8163ffa | Agenda del dueño diseño A (Carlos eligió entre 3); probado en el emulador: Ahora → Atendida → Hecho, cobrado y por cobrar al día |
-| 2026-12-07 | SUG-1 · REM-1 | (este commit) | Corte sugerido y recordatorio a 21 días, sin lecturas extra; probado en el emulador adelantando el reloj al 9 dic |
+| 2026-12-07 | SUG-1 · REM-1 | e700338 | Corte sugerido y recordatorio a 21 días, sin lecturas extra; probado en el emulador adelantando el reloj al 9 dic |
