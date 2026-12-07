@@ -120,4 +120,4 @@ F7-2-b, F7-4, F7-7, N1-c, N1-d, N2-d, UX-5, UX-6, T1-b, N6-b, U14, W3, VEN-1, R-
 |---|---|---|---|
 | 2026-12-07 | R-13..R-16 | 6f4fc9a | Versión en el login, barra flotante, Ajustes en lista, estilos por servicio |
 | 2026-12-07 | R-17 | 733429a | Estilos con dibujo: 161 cortes, galería por categoría |
-| 2026-12-07 | R-17 (60) + estrategia | bec5438 | Hasta 60 estilos; el cliente ve 2 filas y "Ver los N estilos" por categoría |
+| 2026-12-07 | R-17 (60) + estrategia | a0edb28 | Hasta 60 estilos; el cliente ve 2 filas y "Ver los N estilos" por categoría |
