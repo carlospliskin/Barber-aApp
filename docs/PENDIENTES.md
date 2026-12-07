@@ -56,7 +56,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | Q5 | M | Revisión completa de accesibilidad: contraste, tamaños táctiles y TalkBack. |
 | AR2 | M | Sacar el home de `:app` a su propio módulo. |
 | LIC-1 | M | Límite de barberos también en las reglas (hoy solo la app). |
-| LIC-2 | S | Avisar al cliente antes de elegir horario si la barbería no recibe reservas. |
 | AR3 | M | Dividir `feature:booking` (reservas, agenda, clientes y lealtad) en módulos más chicos. |
 
 ## 4. Cuando haya tiempo (P3)
@@ -68,7 +67,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | F7-7 | S | El nombre en la ficha del cliente no se actualiza si él lo cambia. |
 | F7-11 | S | Medir el costo en lecturas de marcar una cita. |
 | N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
-| N1-d | S | El aviso por WhatsApp no incluye el nombre de la barbería. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
 | UX-5 | S | Reloj y calendario en el idioma del teléfono (no siempre español). |
@@ -76,7 +74,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |
 | T1-b | S | Personal que reserva como cliente en otra barbería ve los colores de la suya. |
 | N6-b | S | Cuenta de correo sin verificar + entrar con Google con el mismo correo: Firebase deja solo Google. Falta avisarlo. |
-| U14 | S | Al personal, un rechazo al cancelar le dice "faltan menos de 2 horas" (ese límite es solo del cliente). |
 | W3 | S | Avisar si se crea una segunda invitación para un barbero que ya tiene cuenta. |
 | AR4 | M | `core:session` para que las pantallas no dependan de `auth:domain`. |
 | Q6 | S | Revisar versiones n/n-1 con un script o Renovate. |

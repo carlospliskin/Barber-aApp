@@ -43,7 +43,6 @@ Encontrados revisando el código ya implementado.
 | V3 | **P0 · parcial** | M | **Abusos saltándose la app.** Las reglas no pueden recorrer listas: alguien con un script puede reservar fuera del horario del barbero o en un día libre (N2), saltarse el límite de 2 citas (B5) o crear muchas citas. | **App Check con Play Integrity** (gratis en Spark) y exigirlo en Firestore. Probar primero en modo "monitor". |
 | A14 | ✅ | S | **Verificación de email.** Se envía el correo pero no se exige. **Decisión:** ¿el dueño debe verificar antes de operar? | Si sí: bloquear catálogo y código hasta `emailVerified`, con botón "ya verifiqué" que recargue el usuario. |
 | R2 | P2 | S | **Precio escrito por el cliente.** La regla solo pide entero ≥ 0; podría guardar $0. Hoy se cobra en el local con el precio real. | Si algún día se cobra en la app: guardar los servicios como mapa por id en el catálogo para que la regla compare el precio. |
-| U14 | P3 | S | **Mensaje de cancelar para el personal.** Si las reglas rechazan una cancelación del personal, se muestra "faltan menos de 2 horas", un límite que el personal no tiene. | Distinguir el mensaje según quién cancela (`CancelByStaff` → "no se pudo cancelar"). |
 | W3 | P3 | S | **Dos invitaciones para el mismo barbero** ligan dos cuentas a él. | Al crear una invitación, avisar si ya hay una cuenta ligada a ese barbero. |
 
 ## 3. Funcionalidad que falta (negocio)
@@ -51,7 +50,6 @@ Encontrados revisando el código ya implementado.
 | ID | Prioridad | Esfuerzo | Falta | Notas |
 |---|---|---|---|---|
 | LIC-1 | P2 | M | **Límite de barberos solo en la app.** Básico 3, Pro 5, prueba 5; `AddBarberUseCase` y `SetBarberActiveUseCase` lo revisan. | Las reglas no cuentan elementos de una lista con `active == true`. Opción: guardar `activeBarbers` en el catálogo, validarlo contra `license.plan` y probarlo en `license.rules.test.js`. |
-| LIC-2 | P2 | S | El cliente ve «no está recibiendo reservas» hasta que confirma. | `Barbershop.license` ya llega con la barbería: mostrar el aviso en el paso de horarios. |
 | R-12 | P1 | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
 | REM-1 | P2 | M | El cliente que no tiene cita no recibe ningún recordatorio para volver. | Al marcar la cita como atendida, programar un aviso local (WorkManager) a N días; se cancela si reserva antes. N en el documento de la barbería. |
 | BOM-1 | P2 | S | Compose BOM en 2026.09.00 (n-1): 2026.11.01+ pide compileSdk 37.1. | Descargar la plataforma 37.1, subir compileSdk y el BOM; probar `assembleQa`. |

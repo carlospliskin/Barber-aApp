@@ -60,9 +60,9 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | ✓ | ID | Qué | Decisión pendiente tuya |
 |---|---|---|---|
 | [ ] | REM-1 | Recordatorio sin cita: aviso local N días después de la última visita; se cancela si reserva | ¿N por defecto? (propuesta: 21 días, el dueño lo cambia) |
-| [ ] | LIC-2 | Avisar al cliente **antes** de elegir horario si la barbería no recibe reservas | — |
+| [x] | LIC-2 | Avisar al cliente **antes** de elegir horario si la barbería no recibe reservas | — |
 | [ ] | N4 | Reagendar en un paso (hoy es cancelar y volver a reservar) | — |
-| [ ] | R-17-c | Dibujo del estilo en "Tu próxima cita" y en la agenda del barbero | — |
+| [x] | R-17-c | Dibujo del estilo en "Tu próxima cita" y en la agenda del barbero | — |
 | [ ] | F7-9 | Reintentar claro al marcar atendida/no-show sin red | — |
 | [ ] | REF-1 | Recomendaciones: dueño→dueño (mes gratis a ambos al primer pago); cliente→cliente (sello extra a ambos) | ¿Aprobado así? |
 | [ ] | RW-2 | Premios recalculados al cambiar la meta, con aviso | — |
@@ -102,7 +102,7 @@ Orden: domain → mvi → designsystem → presentation → data → app iOS.
 ## Cuando haya tiempo (P3)
 
 Los P3 de [PENDIENTES.md](PENDIENTES.md) §4 se hacen como "relleno" entre olas, uno por commit:
-F7-2-b, F7-4, F7-7, N1-c, N1-d, N2-d, UX-5, UX-6, T1-b, N6-b, U14, W3, VEN-1, R-17-b.
+F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 ## Decisiones que esperan tu respuesta
 
@@ -121,3 +121,4 @@ F7-2-b, F7-4, F7-7, N1-c, N1-d, N2-d, UX-5, UX-6, T1-b, N6-b, U14, W3, VEN-1, R-
 | 2026-12-07 | R-13..R-16 | 6f4fc9a | Versión en el login, barra flotante, Ajustes en lista, estilos por servicio |
 | 2026-12-07 | R-17 | 733429a | Estilos con dibujo: 161 cortes, galería por categoría |
 | 2026-12-07 | R-17 (60) + estrategia | a0edb28 | Hasta 60 estilos; el cliente ve 2 filas y "Ver los N estilos" por categoría |
+| 2026-12-07 | LIC-2 · R-17-c · U14 · N1-d | 30ac189 · e16cf4e · 107eb4f · ae02056 | Probados con tests y build; falta verlos en el emulador (estaban apagados) |

@@ -110,13 +110,13 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] N2. Días libres (completo o rango) por barbero y "cerrar la barbería" → en el catálogo, sin lecturas extra; disponibilidad y selector de días los respetan.
 - [x] N2-a. El documento del catálogo podía crecer sin límite → se borran los días libres pasados al guardar; máx. 30 por barbero.
 - [x] N1-b. Recordatorio para el cliente sin app (WhatsApp desde la agenda, `wa.me`).
-- [ ] N1-d. El aviso por WhatsApp no dice el nombre de la barbería (la agenda no lo carga) (P3).
+- [x] N1-d. El aviso por WhatsApp no decía el nombre de la barbería → la agenda guarda el nombre y el mensaje dice "tu cita en {barbería}".
 - [ ] N1-c. Unir el historial de un cliente sin app cuando se registra.
 - [x] N2-b. Bloquear un día que ya tiene citas: avisa cuántas y ofrece cancelarlas.
 - [ ] N2-d. Avisar a los clientes sin app de las citas canceladas por un día libre (P3).
 - [x] N2-c. "Hoy" del día libre en la zona de la barbería (antes salía en UTC).
 - [x] N5. El dueño elige la zona horaria (no con citas por venir).
-- [ ] U14. Rechazo al cancelar del personal dice "faltan menos de 2 horas" (P3).
+- [x] U14. Al personal, cancelar después de la hora (o un rechazo de las reglas) ahora dice "Ya pasó la hora: márcala como atendida o «no llegó»" (`StaffCancelAfterStart`).
 
 ### Marca, temas y QR (diciembre 2026)
 - [x] T1. Tipografía "Atrevido" (Syne + Manrope, dentro de la app) y 6 temas; el dueño elige y lo ven su equipo y sus clientes (`tenants/{id}.theme`, lista blanca en reglas).
@@ -284,7 +284,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-16. Ajustes como lista (ícono, título, resumen) que abre hojas: plan, premios, colores y zona en el dueño; barbería, "¿Eres barbero?" y cuenta en el cliente.
 - [x] R-17. Estilos con dibujo: 161 cortes en 13 categorías (`design/haircuts/haircut_catalog.json` → `scripts/haircuts.py` genera `Haircuts.kt` y `HaircutIcons.kt`). El dueño elige en una galería por categoría (máx. 20 por categoría, grid de 4) y el servicio admite hasta 60 estilos; el cliente ve dos filas de 4 y "Ver los N estilos" abre una hoja por categoría (el elegido ahí pasa al frente), con la descripción del elegido y siempre "Lo platico con el barbero". Ícono sobre tarjeta crema porque el cabello es negro y el tema es oscuro.
 - [ ] R-17-b. El estilo se guarda por nombre y el ícono se busca por nombre: si el paquete cambia un nombre, ese estilo se queda con la inicial (P3). Los escritos a mano ("Tijera") también salen con la inicial.
-- [ ] R-17-c. Mostrar el dibujo también en "Tu próxima cita" y en la agenda del barbero (P3).
+- [x] R-17-c. El dibujo del corte sale en "Tu próxima cita" y en cada cita de la agenda (`BarberHaircutBadge`).
 - [ ] REM-1. Recordatorio cuando el cliente no tiene cita: aviso local (WorkManager) N días después de su última visita si no ha reservado otra; N lo define el dueño (P2, propuesta).
 - [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
 
@@ -292,7 +292,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
 - [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.
 - [ ] LIC-1. El límite de barberos solo lo revisa la app: las reglas no pueden contar barberos activos en una lista (P2; posible: guardar `activeBarbers` en el catálogo y validarlo).
-- [ ] LIC-2. El cliente se entera de que la barbería no recibe reservas hasta que confirma; mostrarlo antes de elegir horario (P2).
+- [x] LIC-2. El aviso "no está recibiendo reservas" sale arriba de reservar, antes de elegir servicio y horario (`takesBookings` con la licencia que ya trae la barbería).
 - [x] LIC-3. Contacto del CEO en `config/vendor` (nombre + WhatsApp; lo lee cualquiera con sesión, solo el CEO lo escribe desde el panel). El aviso urgente de licencia muestra "Escribir a {nombre} por WhatsApp" con el mensaje listo. Solo se lee cuando el aviso es urgente.
 - [ ] LIC-4. Barberías creadas antes del bloque 10 no tienen licencia y quedan sin reservas: en producción no hay ninguna; en el emulador se les pone con REST (ver FIREBASE.md) (P3).
 - [x] LIC-5. El panel del CEO (activar, suspender, anotar pagos): bloque 11, módulos `feature/vendor/*`. Ajustes → "Panel del proveedor" (solo si existe `vendors/{uid}`).
