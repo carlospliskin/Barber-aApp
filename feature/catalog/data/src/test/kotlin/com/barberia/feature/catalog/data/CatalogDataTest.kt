@@ -46,6 +46,17 @@ class CatalogDataTest {
         assertEquals(emptyList<String>(), CatalogMapper.fromMap(raw)!!.services.single().styles)
     }
 
+    @Test fun `PROD-1 los extras van y vuelven y un catalogo viejo no tiene`() {
+        val withExtras = catalog.copy(
+            extras = listOf(
+                com.barberia.feature.catalog.domain.model.Extra("x1", "Cera", Money(18_000)),
+                com.barberia.feature.catalog.domain.model.Extra("x2", "Masaje", Money(8_000), 15, occupiesBarber = true, active = false)
+            )
+        )
+        assertEquals(withExtras, CatalogMapper.fromMap(CatalogMapper.toMap(withExtras)))
+        assertEquals(emptyList<Any>(), CatalogMapper.fromMap(mapOf("services" to emptyList<Any>()))!!.extras)
+    }
+
     @Test fun `ida y vuelta sin perder datos`() = assertEquals(catalog, CatalogMapper.fromMap(CatalogMapper.toMap(catalog)))
 
     @Test fun `Firestore devuelve numeros como Long y puede faltar algun campo`() {

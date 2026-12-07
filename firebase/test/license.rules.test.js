@@ -208,6 +208,19 @@ describe("LIC-3: el contacto del CEO (config/vendor)", () => {
   });
 });
 
+describe("PROD-1: extras en la cita", () => {
+  test("se guardan los extras (lista de hasta 10)", async () => {
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertSucceeds(book("eva", "c1", { extras: [{ name: "Cera", priceCents: 18000 }] }));
+  });
+
+  test("más de 10 extras o algo que no es lista no pasa", async () => {
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertFails(book("eva", "c1", { extras: Array.from({ length: 11 }, () => ({ name: "X", priceCents: 1 })) }));
+    await assertFails(book("eva", "c2", { extras: "cera" }));
+  });
+});
+
 describe("R-14: el estilo del servicio en la cita", () => {
   test("se guarda el estilo elegido (texto de 1 a 24)", async () => {
     await world(ACTIVE_LIFETIME("PRO"));

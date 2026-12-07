@@ -65,6 +65,18 @@ describe("tenants/{t}/catalog/main", () => {
     assertFails(setDoc(doc(owner(), "tenants/ana/catalog/main"),
       catalog(1, { services: Array.from({ length: 51 }, (_, i) => service(i)) }))));
 
+  test("PROD-1 el catálogo guarda los extras del dueño", () =>
+    assertSucceeds(setDoc(doc(owner(), "tenants/ana/catalog/main"), catalog(1, {
+      extras: [{ id: "x1", name: "Cera", priceCents: 18000, minutes: 0, occupiesBarber: false, active: true }],
+    }))));
+
+  test("PROD-1 máximo 30 extras y deben ser lista", async () => {
+    const x = (i) => ({ id: `x${i}`, name: `X${i}`, priceCents: 100, minutes: 0, occupiesBarber: false, active: true });
+    await assertFails(setDoc(doc(owner(), "tenants/ana/catalog/main"),
+      catalog(1, { extras: Array.from({ length: 31 }, (_, i) => x(i)) })));
+    await assertFails(setDoc(doc(owner(), "tenants/ana/catalog/main"), catalog(1, { extras: "cera" })));
+  });
+
   test("campos extra no se permiten", () =>
     assertFails(setDoc(doc(owner(), "tenants/ana/catalog/main"), catalog(1, { hack: true }))));
 

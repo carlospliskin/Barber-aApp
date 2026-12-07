@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -75,6 +76,7 @@ import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
+import com.barberia.feature.catalog.domain.model.Extra
 import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.Service
@@ -113,10 +115,20 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (state.canEdit) {
-                val services = state.tab == CatalogTab.SERVICES
-                val label = stringResource(if (services) R.string.catalog_add_service else R.string.catalog_add_barber)
+                val label = stringResource(
+                    when (state.tab) {
+                        CatalogTab.SERVICES -> R.string.catalog_add_service
+                        CatalogTab.EXTRAS -> R.string.catalog_add_extra
+                        CatalogTab.BARBERS -> R.string.catalog_add_barber
+                    }
+                )
+                val open = when (state.tab) {
+                    CatalogTab.SERVICES -> CatalogIntent.OpenNewService
+                    CatalogTab.EXTRAS -> CatalogIntent.OpenNewExtra
+                    CatalogTab.BARBERS -> CatalogIntent.OpenNewBarber
+                }
                 ExtendedFloatingActionButton(
-                    onClick = { onIntent(if (services) CatalogIntent.OpenNewService else CatalogIntent.OpenNewBarber) },
+                    onClick = { onIntent(open) },
                     text = { Text(label) },
                     icon = { Text("+", Modifier.clearAndSetSemantics { }) },
                     // C13: TalkBack anunciaba solo "+".
@@ -135,12 +147,10 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
                         text = {
                             Text(
                                 stringResource(
-                                    if (tab ==
-                                        CatalogTab.SERVICES
-                                    ) {
-                                        R.string.catalog_tab_services
-                                    } else {
-                                        R.string.catalog_tab_barbers
+                                    when (tab) {
+                                        CatalogTab.SERVICES -> R.string.catalog_tab_services
+                                        CatalogTab.EXTRAS -> R.string.catalog_tab_extras
+                                        CatalogTab.BARBERS -> R.string.catalog_tab_barbers
                                     }
                                 )
                             )
@@ -157,12 +167,15 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             }
             when (state.tab) {
                 CatalogTab.SERVICES -> ServicesList(state.catalog.services, state.canEdit, onIntent)
+                CatalogTab.EXTRAS -> ExtrasList(state.catalog.extras, state.canEdit, onIntent)
                 CatalogTab.BARBERS -> BarbersList(state.catalog.barbers, state.canEdit, onIntent)
             }
         }
     }
     when (val d = state.dialog) {
         is ServiceForm -> ServiceDialog(d, state.isSaving, onIntent)
+
+        is CatalogDialog.ExtraForm -> ExtraDialog(d, state.isSaving, onIntent)
 
         is CatalogDialog.Suggestions -> SuggestionsDialog(d, state.isSaving, onIntent)
 
@@ -260,6 +273,95 @@ private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (C
                 modifier = Modifier.clickable(enabled = canEdit) { onIntent(CatalogIntent.OpenEditService(s.id)) }
             )
             HorizontalDivider()
+        }
+    }
+}
+
+/** PROD-1: extras del dueño. El cliente los agrega al reservar. */
+@Composable
+private fun ExtrasList(extras: List<Extra>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+        item(key = "hint") {
+            Text(
+                stringResource(R.string.catalog_extras_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+        if (extras.isEmpty()) item(key = "empty") { EmptyText(R.string.catalog_empty_extras) }
+        items(extras, key = { it.id }) { x ->
+            ListItem(
+                headlineContent = { Text(x.name) },
+                supportingContent = { Text(x.summary()) },
+                trailingContent = { Switch(x.active, { onIntent(CatalogIntent.SetExtraActive(x.id, it)) }, enabled = canEdit) },
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
+                modifier = Modifier.clickable(enabled = canEdit) { onIntent(CatalogIntent.OpenEditExtra(x.id)) }
+            )
+            HorizontalDivider()
+        }
+    }
+}
+
+/** "$180 · sin tiempo", "$80 · 15 min · ocupa al barbero" o "$80 · 15 min · el barbero puede atender a otro". */
+@Composable
+private fun Extra.summary(): String = when {
+    minutes == 0 -> stringResource(R.string.catalog_extra_line_product, price.label)
+    occupiesBarber -> stringResource(R.string.catalog_extra_line_busy, price.label, minutes)
+    else -> stringResource(R.string.catalog_extra_line_free, price.label, minutes)
+}
+
+/** PROD-1: nombre, precio, minutos (0 = producto) y si ocupa al barbero. Sugerencias solo llenan el nombre. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExtraDialog(form: CatalogDialog.ExtraForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
+    FormDialog(stringResource(R.string.catalog_extra), isSaving, onIntent) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (form.editingId == null && form.name.isBlank()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    stringArrayResource(R.array.catalog_extra_suggestions).forEach { name ->
+                        BarberChip(name, false, { onIntent(CatalogIntent.ExtraNameChanged(name)) })
+                    }
+                }
+            }
+            BarberTextField(
+                form.name,
+                { onIntent(CatalogIntent.ExtraNameChanged(it)) },
+                stringResource(R.string.catalog_extra_name),
+                error = form.errors.textFor(
+                    CatalogError.NAME_REQUIRED,
+                    CatalogError.NAME_TOO_LONG,
+                    CatalogError.NAME_DUPLICATED,
+                    CatalogError.TOO_MANY_ITEMS
+                )
+            )
+            BarberTextField(
+                form.price,
+                { onIntent(CatalogIntent.ExtraPriceChanged(it)) },
+                stringResource(R.string.catalog_price),
+                keyboardType = KeyboardType.Decimal,
+                error = form.errors.textFor(CatalogError.PRICE_INVALID)
+            )
+            BarberTextField(
+                form.minutes,
+                { onIntent(CatalogIntent.ExtraMinutesChanged(it)) },
+                stringResource(R.string.catalog_extra_minutes),
+                keyboardType = KeyboardType.Number,
+                error = form.errors.textFor(CatalogError.DURATION_INVALID)
+            )
+            val hasTime = (form.minutes.trim().toIntOrNull() ?: 0) > 0
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.catalog_extra_occupies), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(
+                            if (form.occupiesBarber && hasTime) R.string.catalog_extra_occupies_on else R.string.catalog_extra_occupies_off
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(form.occupiesBarber && hasTime, { onIntent(CatalogIntent.ExtraOccupiesChanged(it)) }, enabled = hasTime)
+            }
         }
     }
 }

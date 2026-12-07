@@ -91,7 +91,14 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     val name = listOfNotNull(service.name, state.selectedStyle).joinToString(" · ")
-                    Text("$name · ${service.durationMinutes} min", style = MaterialTheme.typography.titleSmall)
+                    val minutes = service.durationMinutes + state.selectedExtras.sumOf { it.blockingMinutes }
+                    Text("$name · $minutes min", style = MaterialTheme.typography.titleSmall)
+                    if (state.selectedExtras.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.booking_extras_line, state.selectedExtras.joinToString(", ") { it.name }),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                     val barber = state.barbers.find { it.id == state.selectedBarberId }?.name
                     val date = state.selectedDate
                     val slot = state.selectedSlot
@@ -109,7 +116,7 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        service.price.label,
+                        (state.total ?: service.price).label,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -165,6 +172,7 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
             )
             if (selected && s.styles.isNotEmpty()) StylePicker(s.styles, state.selectedStyle, onIntent)
         }
+        if (state.selectedServiceId != null && state.extras.isNotEmpty()) ExtrasPicker(state, onIntent)
         StepHeader(2, stringResource(R.string.booking_ask_barber), done = state.selectedBarberId != null)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.barbers, key = { it.id }) { b ->
@@ -275,6 +283,29 @@ private fun AllStylesSheet(styles: List<String>, selected: String?, onClose: () 
             }
         }
         StyleGrid(current.styles, selected, onPick)
+    }
+}
+
+/** PROD-1: "¿Algo más?" Cada extra se agrega o quita con un toque; los que ocupan al barbero dicen sus minutos. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExtrasPicker(state: BookingState, onIntent: (BookingIntent) -> Unit) {
+    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.booking_ask_extras),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.extras.forEach { x ->
+                val label = if (x.blockingMinutes > 0) {
+                    stringResource(R.string.booking_extra_timed, x.name, x.price.label, x.blockingMinutes)
+                } else {
+                    stringResource(R.string.booking_extra, x.name, x.price.label)
+                }
+                BarberChip(label, x.id in state.selectedExtraIds, { onIntent(BookingIntent.ToggleExtra(x.id)) })
+            }
+        }
     }
 }
 

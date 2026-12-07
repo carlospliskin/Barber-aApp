@@ -6,6 +6,7 @@ import com.barberia.feature.booking.domain.availability.AvailabilityCalculator
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
+import com.barberia.feature.booking.domain.model.BookedExtra
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.BookingRequest
@@ -17,6 +18,7 @@ import com.barberia.feature.booking.domain.repository.JoinedBarbershopStore
 import com.barberia.feature.catalog.domain.editor.IdGenerator
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogException
+import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.repository.CatalogRepository
 import com.barberia.feature.license.domain.LicensePolicy
 import com.barberia.feature.license.domain.LicenseState
@@ -54,14 +56,18 @@ class GetAvailableSlotsUseCase(
         serviceId: String,
         date: LocalDate,
         /** N1: el personal ve también el turno actual. */
-        forStaff: Boolean = false
+        forStaff: Boolean = false,
+        /** PROD-1: los extras que ocupan al barbero alargan la cita. */
+        extraIds: List<String> = emptyList()
     ): BookingResult<List<Int>> {
         val c = when (val r = catalog.current(tenantId)) {
             is AppResult.Success -> r.value
             is AppResult.Failure -> return r
         }
         val barber = c.barbers.find { it.id == barberId } ?: return AppResult.Failure(BookingFailure.BarberUnavailable)
-        val service = c.services.find { it.id == serviceId } ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        val base = c.services.find { it.id == serviceId } ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        val extraMinutes = c.extras.filter { it.id in extraIds }.sumOf { it.blockingMinutes }
+        val service = base.copy(durationMinutes = base.durationMinutes + extraMinutes)
         return when (val booked = bookings.dayBookings(tenantId, barberId, date)) {
             is AppResult.Success -> AppResult.Success(
                 (if (forStaff) staffCalculator else calculator).slots(barber, service, date, booked.value, clock.nowIn(zone))
@@ -88,8 +94,14 @@ class BookAppointmentUseCase(
             is AppResult.Success -> r.value
             is AppResult.Failure -> return r
         }
-        val service = c.bookableServices.find { it.id == req.serviceId }
+        val baseService = c.bookableServices.find { it.id == req.serviceId }
             ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        // PROD-1: cada extra debe existir y estar activo; los que ocupan al barbero alargan la cita.
+        val extras = req.extraIds.distinct().map { id ->
+            c.bookableExtras.find { it.id == id } ?: return AppResult.Failure(BookingFailure.ExtraUnavailable)
+        }
+        if (extras.size > MAX_EXTRAS_PER_BOOKING) return AppResult.Failure(BookingFailure.ExtraUnavailable)
+        val service = baseService.copy(durationMinutes = baseService.durationMinutes + extras.sumOf { it.blockingMinutes })
         // R-14: el estilo debe seguir en el catálogo
         if (req.style != null && req.style !in service.styles) return AppResult.Failure(BookingFailure.StyleUnavailable)
         val barber = c.bookableBarbers.find { it.id == req.barberId }
@@ -131,18 +143,24 @@ class BookAppointmentUseCase(
             barberName = barber.name,
             serviceId = service.id,
             serviceName = service.name,
-            price = service.price,
+            price = Money(service.price.cents + extras.sumOf { it.price.cents }),
             date = req.date,
             startMinute = req.startMinute,
             endMinute = req.startMinute + service.durationMinutes,
             status = AppointmentStatus.BOOKED,
             startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant(),
-            style = req.style
+            style = req.style,
+            extras = extras.map { BookedExtra(it.name, it.price) }
         )
         return when (val saved = bookings.book(appointment)) {
             is AppResult.Success -> AppResult.Success(appointment)
             is AppResult.Failure -> saved
         }
+    }
+
+    companion object {
+        /** PROD-1: tope de extras por cita (también en las reglas). */
+        const val MAX_EXTRAS_PER_BOOKING = 10
     }
 }
 

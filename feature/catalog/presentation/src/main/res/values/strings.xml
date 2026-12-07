@@ -2,6 +2,27 @@
     <string name="catalog_title">Catálogo</string>
     <string name="catalog_tab_services">Servicios</string>
     <string name="catalog_tab_barbers">Barberos</string>
+    <string name="catalog_tab_extras">Extras</string>
+    <string name="catalog_add_extra">Agregar extra</string>
+    <string name="catalog_extra">Extra</string>
+    <string name="catalog_extra_name">Nombre (cera, masaje…)</string>
+    <string name="catalog_extra_minutes">Minutos (0 si es un producto)</string>
+    <string name="catalog_extra_occupies">Ocupa al barbero</string>
+    <string name="catalog_extra_occupies_on">La cita se alarga esos minutos.</string>
+    <string name="catalog_extra_occupies_off">El barbero puede atender a otro mientras.</string>
+    <string name="catalog_extras_hint">Lo que el cliente puede agregar a su cita: productos (cera, gel) o servicios cortos (masaje). Tú pones nombre, precio y tiempo.</string>
+    <string name="catalog_empty_extras">Todavía no tienes extras.</string>
+    <string name="catalog_extra_line_product">%1$s · producto, sin tiempo</string>
+    <string name="catalog_extra_line_busy">%1$s · %2$d min · ocupa al barbero</string>
+    <string name="catalog_extra_line_free">%1$s · %2$d min · puede atender a otro</string>
+    <string-array name="catalog_extra_suggestions">
+        <item>Cera</item>
+        <item>Gel</item>
+        <item>Pomada</item>
+        <item>Shampoo</item>
+        <item>Masaje capilar</item>
+        <item>Mascarilla</item>
+    </string-array>
     <string name="catalog_add_service">Agregar servicio</string>
     <string name="catalog_add_barber">Agregar barbero</string>
     <string name="catalog_empty_services">Todavía no hay servicios. Agrega el primero.</string>

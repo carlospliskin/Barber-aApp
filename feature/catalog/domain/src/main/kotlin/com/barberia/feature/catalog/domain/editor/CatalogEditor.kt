@@ -5,6 +5,8 @@ import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
 import com.barberia.feature.catalog.domain.model.CatalogFailure
+import com.barberia.feature.catalog.domain.model.Extra
+import com.barberia.feature.catalog.domain.model.ExtraDraft
 import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.TimeOff
@@ -51,6 +53,35 @@ class CatalogEditor(private val ids: IdGenerator) {
             if (dupes.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(dupes))
         }
         return ok(catalog.copy(services = catalog.services.replace(id) { it.copy(active = active) }))
+    }
+
+    // ── Extras (PROD-1) ──────────────────────────────────────────────────────
+
+    fun addExtra(catalog: Catalog, draft: ExtraDraft): CatalogResult<Catalog> {
+        if (catalog.extras.size >= MAX_EXTRAS) return invalid(CatalogError.TOO_MANY_ITEMS)
+        val name = draft.name.cleanName()
+        val errors = extraErrors(draft, name) + duplicate(name, catalog.activeExtraNames(except = null))
+        if (errors.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(errors))
+        return ok(catalog.copy(extras = catalog.extras + draft.toExtra(ids.next(), name)))
+    }
+
+    fun updateExtra(catalog: Catalog, id: String, draft: ExtraDraft): CatalogResult<Catalog> {
+        val current = catalog.extras.find { it.id == id } ?: return AppResult.Failure(CatalogFailure.NotFound)
+        val name = draft.name.cleanName()
+        val dupes = if (current.active) duplicate(name, catalog.activeExtraNames(except = id)) else emptySet()
+        val errors = extraErrors(draft, name) + dupes
+        if (errors.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(errors))
+        return ok(catalog.copy(extras = catalog.extras.map { if (it.id == id) draft.toExtra(id, name).copy(active = it.active) else it }))
+    }
+
+    /** Como los servicios: nunca se borra, se apaga (las citas guardan su nombre y precio). */
+    fun setExtraActive(catalog: Catalog, id: String, active: Boolean): CatalogResult<Catalog> {
+        val current = catalog.extras.find { it.id == id } ?: return AppResult.Failure(CatalogFailure.NotFound)
+        if (active && !current.active) {
+            val dupes = duplicate(current.name, catalog.activeExtraNames(except = id))
+            if (dupes.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(dupes))
+        }
+        return ok(catalog.copy(extras = catalog.extras.map { if (it.id == id) it.copy(active = active) else it }))
     }
 
     fun addBarber(catalog: Catalog, rawName: String): CatalogResult<Catalog> {
@@ -131,6 +162,18 @@ class CatalogEditor(private val ids: IdGenerator) {
         }
     }
 
+    private fun extraErrors(draft: ExtraDraft, name: String) = buildSet {
+        addAll(nameErrors(name))
+        if (draft.minutes !in 0..MAX_EXTRA_MINUTES || draft.minutes % STEP != 0) add(CatalogError.DURATION_INVALID)
+        if (draft.price.cents !in 0..MAX_PRICE_CENTS) add(CatalogError.PRICE_INVALID)
+    }
+
+    private fun ExtraDraft.toExtra(id: String, name: String) =
+        Extra(id, name, price, minutes, occupiesBarber = occupiesBarber && minutes > 0)
+
+    private fun Catalog.activeExtraNames(except: String?) =
+        extras.filter { it.active && it.id != except }.map { it.name.lowercase() }.toSet()
+
     private fun nameErrors(name: String) = buildSet {
         if (name.isEmpty()) add(CatalogError.NAME_REQUIRED)
         if (name.length > MAX_NAME) add(CatalogError.NAME_TOO_LONG)
@@ -162,6 +205,8 @@ class CatalogEditor(private val ids: IdGenerator) {
     companion object {
         const val MAX_SERVICES = 50
         const val MAX_BARBERS = 20
+        const val MAX_EXTRAS = 30
+        const val MAX_EXTRA_MINUTES = 120
         const val MAX_NAME = 60
         const val MIN_DURATION = 5
         const val MAX_DURATION = 480

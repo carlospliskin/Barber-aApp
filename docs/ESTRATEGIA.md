@@ -33,11 +33,13 @@ Frase para retomar con la IA:
 - **Último avance (7 dic):** aviso de "no recibe reservas" antes de elegir horario (LIC-2), dibujo del corte en la próxima cita y la agenda (R-17-c), mensaje correcto al cancelar del personal (U14) y nombre de la barbería en el WhatsApp (N1-d).
 - **Lo que frena publicar:** el proyecto real de Firebase y la llave de firma. Los dos te tocan a ti.
 
-### Siguiente sesión: por dónde empezar
-1. **Verificar en el emulador** lo del 7 dic que solo se probó con tests: el aviso de LIC-2 (con una barbería suspendida desde el panel), el dibujo en la próxima cita y en la agenda, y el WhatsApp con el nombre.
-2. **Si Carlos ya hizo L1/L2:** VEN-2 (índices) y N6-a (Google real).
-3. **Si no:** R-12 (pide permiso para descargar la librería `installreferrer`) o Q2 (Maestro: pide permiso para instalarlo).
-4. **Si Carlos ya decidió:** REM-1 (días del recordatorio) o REF-1 (recomendaciones).
+### Orden acordado (7 dic, con Carlos)
+1. **VER-1** (a medias) · Ver en el emulador lo del 7 dic (aviso LIC-2, dibujo en próxima cita/agenda, WhatsApp con nombre).
+2. ~~**PROD-1**~~ ✅ · Extras personalizados. Siguen **PROD-1-b** (mostrar qué extras lleva la cita) y **PROD-2** (agregar al cobrar).
+3. **REM-1** · Recordatorio sin cita (falta que Carlos diga los días; propuesta 21).
+4. **L1 · L2** (Carlos) → luego **VEN-2 · N6-a**.
+5. **R-12** (pide permiso para `installreferrer`) · **Q2** (pide permiso para Maestro).
+6. **REF-1** (falta el visto bueno de Carlos).
 
 ---
 
@@ -66,6 +68,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 
 | ✓ | ID | Qué | Decisión pendiente tuya |
 |---|---|---|---|
+| [x] | PROD-1 | **Extras personalizados** (cera, gel, masaje…): pestaña "Extras" en el catálogo con nombre, precio, **minutos (0 = no ocupa tiempo)** y **"ocupa al barbero"** (si no, el barbero puede atender a otro mientras). El cliente los agrega al reservar y el total se actualiza. Los que ocupan al barbero alargan la cita; la cita guarda nombre y precio de cada extra | Hecho el diseño con Carlos (7 dic) |
 | [ ] | REM-1 | Recordatorio sin cita: aviso local N días después de la última visita; se cancela si reserva | ¿N por defecto? (propuesta: 21 días, el dueño lo cambia) |
 | [x] | LIC-2 | Avisar al cliente **antes** de elegir horario si la barbería no recibe reservas | — |
 | [ ] | N4 | Reagendar en un paso (hoy es cancelar y volver a reservar) | — |
@@ -129,3 +132,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | R-17 | 733429a | Estilos con dibujo: 161 cortes, galería por categoría |
 | 2026-12-07 | R-17 (60) + estrategia | a0edb28 | Hasta 60 estilos; el cliente ve 2 filas y "Ver los N estilos" por categoría |
 | 2026-12-07 | LIC-2 · R-17-c · U14 · N1-d | 30ac189 · e16cf4e · 107eb4f · ae02056 | Probados con tests y build; falta verlos en el emulador (estaban apagados) |
+| 2026-12-07 | PROD-1 | (este commit) | Extras del dueño probados en el emulador (Corte + Cera + Masaje = 45 min, $410). Los datos del emulador se habían perdido: se rehicieron (Gina Studio, código AAMZ4Q) y se exportaron a `.firebase/datos-prueba`. VER-1 sigue a medias |

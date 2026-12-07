@@ -7,6 +7,7 @@ import com.barberia.feature.catalog.domain.usecase.AddServiceUseCase
 import com.barberia.feature.catalog.domain.usecase.AddServicesUseCase
 import com.barberia.feature.catalog.domain.usecase.AddTimeOffUseCase
 import com.barberia.feature.catalog.domain.usecase.CreateBarberInviteUseCase
+import com.barberia.feature.catalog.domain.usecase.ManageExtrasUseCase
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import com.barberia.feature.catalog.domain.usecase.RemoveTimeOffUseCase
 import com.barberia.feature.catalog.domain.usecase.RenameBarberUseCase
@@ -38,6 +39,7 @@ val catalogPresentationModule = module {
     factoryOf(::AddTimeOffUseCase)
     factoryOf(::RemoveTimeOffUseCase)
     factoryOf(::RevokeBarberAccessUseCase)
+    factoryOf(::ManageExtrasUseCase)
     viewModelOf(::CatalogViewModel)
     viewModelOf(::FirstStepsViewModel)
 }

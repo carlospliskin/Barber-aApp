@@ -9,6 +9,7 @@ import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
 import com.barberia.feature.catalog.domain.model.CatalogException
 import com.barberia.feature.catalog.domain.model.CatalogFailure
+import com.barberia.feature.catalog.domain.model.ExtraDraft
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.ServiceSuggestions
 import com.barberia.feature.catalog.domain.model.TimeOff
@@ -20,6 +21,7 @@ import com.barberia.feature.catalog.domain.usecase.AddServiceUseCase
 import com.barberia.feature.catalog.domain.usecase.AddServicesUseCase
 import com.barberia.feature.catalog.domain.usecase.AddTimeOffUseCase
 import com.barberia.feature.catalog.domain.usecase.CreateBarberInviteUseCase
+import com.barberia.feature.catalog.domain.usecase.ManageExtrasUseCase
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import com.barberia.feature.catalog.domain.usecase.RemoveTimeOffUseCase
 import com.barberia.feature.catalog.domain.usecase.RenameBarberUseCase
@@ -59,7 +61,8 @@ class CatalogViewModel(
     private val removeTimeOff: RemoveTimeOffUseCase,
     private val revokeAccess: RevokeBarberAccessUseCase,
     private val calendar: ShopCalendar,
-    private val conflicts: TimeOffAppointments
+    private val conflicts: TimeOffAppointments,
+    private val extras: ManageExtrasUseCase
 ) : MviViewModel<CatalogState, CatalogIntent, CatalogEffect>(CatalogState()) {
 
     init {
@@ -131,6 +134,23 @@ class CatalogViewModel(
                     else -> copy(styles = styles + intent.style)
                 }
             }
+
+            CatalogIntent.OpenNewExtra -> openIfEditable(CatalogDialog.ExtraForm())
+
+            is CatalogIntent.OpenEditExtra -> currentState.catalog.extras.find { it.id == intent.id }?.let {
+                openIfEditable(CatalogDialog.ExtraForm(it.id, it.name, it.price.toInput(), it.minutes.toString(), it.occupiesBarber))
+            }
+
+            is CatalogIntent.ExtraNameChanged -> editExtra { copy(name = intent.value, errors = errors - NAME_ERRORS) }
+
+            is CatalogIntent.ExtraPriceChanged -> editExtra { copy(price = intent.value, errors = errors - CatalogError.PRICE_INVALID) }
+
+            is CatalogIntent.ExtraMinutesChanged ->
+                editExtra { copy(minutes = intent.value, errors = errors - CatalogError.DURATION_INVALID) }
+
+            is CatalogIntent.ExtraOccupiesChanged -> editExtra { copy(occupiesBarber = intent.value) }
+
+            is CatalogIntent.SetExtraActive -> save { t -> extras.setActive(t, intent.id, intent.active) }
 
             is CatalogIntent.SetServiceActive ->
                 save { t -> setServiceActive(t, intent.id, intent.active) }
@@ -269,6 +289,18 @@ class CatalogViewModel(
                 save { t -> d.editingId?.let { updateService(t, it, draft) } ?: addService(t, draft) }
             }
 
+            is CatalogDialog.ExtraForm -> {
+                val price = parsePrice(d.price)
+                val minutes = d.minutes.trim().ifEmpty { "0" }.toIntOrNull()?.takeIf { it >= 0 }
+                val formErrors = buildSet {
+                    if (price == null) add(CatalogError.PRICE_INVALID)
+                    if (minutes == null) add(CatalogError.DURATION_INVALID)
+                }
+                if (formErrors.isNotEmpty()) return setState { copy(dialog = d.copy(errors = formErrors)) }
+                val draft = ExtraDraft(d.name, price!!, minutes!!, d.occupiesBarber)
+                save { t -> d.editingId?.let { extras.update(t, it, draft) } ?: extras.add(t, draft) }
+            }
+
             is CatalogDialog.Suggestions -> {
                 val picked = d.selected.sorted().mapNotNull { d.options.getOrNull(it) }
                 if (picked.isNotEmpty()) save { t -> addServices(t, picked) }
@@ -332,6 +364,9 @@ class CatalogViewModel(
         if (currentState.canEdit) setState { copy(dialog = dialog, failure = null) }
     }
 
+    private fun editExtra(change: CatalogDialog.ExtraForm.() -> CatalogDialog.ExtraForm) =
+        setState { (dialog as? CatalogDialog.ExtraForm)?.let { copy(dialog = it.change()) } ?: this }
+
     private fun editService(change: ServiceForm.() -> ServiceForm) =
         setState { (dialog as? ServiceForm)?.let { copy(dialog = it.change()) } ?: this }
 
@@ -358,6 +393,7 @@ class CatalogViewModel(
 
     private fun CatalogDialog.withErrors(errors: Set<CatalogError>): CatalogDialog = when (this) {
         is ServiceForm -> copy(errors = errors)
+        is CatalogDialog.ExtraForm -> copy(errors = errors)
         is BarberForm -> copy(errors = errors)
         is CatalogDialog.Suggestions -> copy(errors = errors)
         is Schedule -> copy(errors = errors)

@@ -247,6 +247,41 @@ class BookingPresentationTest {
         assertTrue(booking().state.value.takesBookings)
     }
 
+    // ── PROD-1: extras ────────────────────────────────────────────────────────
+    private val cera = com.barberia.feature.catalog.domain.model.Extra("x1", "Cera", Money(18_000))
+    private val masaje = com.barberia.feature.catalog.domain.model.Extra("x2", "Masaje", Money(8_000), 30, occupiesBarber = true)
+
+    @Test fun `PROD-1 el cliente agrega extras, ve el total y se guardan en la cita`() = runTest {
+        catalog.stored.value = Catalog(listOf(corte, barba), listOf(luis), 2, extras = listOf(cera, masaje))
+        store.save("uid-1", "t1")
+        val b = booking()
+        assertEquals(listOf(cera, masaje), b.state.value.extras)
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.ToggleExtra("x1"))
+        assertEquals(Money(15_000 + 18_000), b.state.value.total)
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        assertEquals(listOf("Cera"), bookings.created.single().extras.map { it.name })
+    }
+
+    @Test fun `PROD-1 un extra que ocupa al barbero recalcula horarios y quita la hora elegida`() = runTest {
+        catalog.stored.value = Catalog(listOf(corte, barba), listOf(luis), 2, extras = listOf(cera, masaje))
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        assertTrue(690 in b.state.value.slots) // 11:30 cabe con 30 min (turno hasta 12:00)
+        b.onIntent(BookingIntent.SelectSlot(690))
+        b.onIntent(BookingIntent.ToggleExtra("x2"))
+        assertFalse(690 in b.state.value.slots) // con masaje son 60 min: ya no cabe
+        assertNull(b.state.value.selectedSlot)
+        b.onIntent(BookingIntent.ToggleExtra("x2"))
+        assertTrue(b.state.value.selectedExtraIds.isEmpty())
+    }
+
     @Test fun `R-14 el cliente elige estilo y se guarda en la cita`() = runTest {
         catalog.stored.value = Catalog(listOf(corte.copy(styles = listOf("Mid fade", "Low fade")), barba), listOf(luis), 2)
         store.save("uid-1", "t1")

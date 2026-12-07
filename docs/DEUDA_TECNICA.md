@@ -53,6 +53,9 @@ Encontrados revisando el código ya implementado.
 | R-12 | P1 | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
 | REM-1 | P2 | M | El cliente que no tiene cita no recibe ningún recordatorio para volver. | Al marcar la cita como atendida, programar un aviso local (WorkManager) a N días; se cancela si reserva antes. N en el documento de la barbería. |
 | BOM-1 | P2 | S | Compose BOM en 2026.09.00 (n-1): 2026.11.01+ pide compileSdk 37.1. | Descargar la plataforma 37.1, subir compileSdk y el BOM; probar `assembleQa`. |
+| PROD-1-b | P2 | S | La agenda y "Tu próxima cita" no dicen qué extras lleva la cita (solo el total). | Mostrar "+ Cera, Masaje" bajo el servicio; ya vienen en `Appointment.extras`. |
+| PROD-2 | P2 | M | El barbero no puede agregar productos al cobrar. | Agregar extras a una cita ya hecha (regla de actualización del personal). |
+| PROD-1-c | P3 | S | Con la sesión vencida, guardar en el catálogo espera sin aviso. | Tiempo límite o escuchar `INVALID_REFRESH_TOKEN` y mandar al login. |
 | VEN-2 | P1 | S | El panel del CEO consulta `licenseHistory` como grupo; en producción hay que desplegar `firestore.indexes.json`. | `firebase deploy --only firestore:indexes` antes de publicar. |
 | VEN-1 | P3 | S | La entrada al panel solo está en Ajustes del personal. | Agregarla también en Ajustes del cliente si el proveedor no es dueño. |
 | A7 | ✅ | M | **Eliminar cuenta y datos** (obligatorio en Google Play). | Ver «Resueltos». |

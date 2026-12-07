@@ -15,6 +15,8 @@ import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Barber
+import com.barberia.feature.catalog.domain.model.Extra
+import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import com.barberia.feature.license.domain.LicensePolicy
@@ -40,6 +42,9 @@ data class BookingState(
     /** R-14: estilo del servicio (Mid fade…); null = sin preferencia. */
     val selectedStyle: String? = null,
     val selectedBarberId: String? = null,
+    /** PROD-1: extras del catálogo (activos) y los que eligió el cliente. */
+    val extras: List<Extra> = emptyList(),
+    val selectedExtraIds: Set<String> = emptySet(),
     val selectedDate: LocalDate? = null,
     val slots: List<Int> = emptyList(),
     val slotsLoading: Boolean = false,
@@ -50,6 +55,10 @@ data class BookingState(
     val failure: BookingFailure? = null
 ) : UiState {
     val selectedService: Service? get() = services.find { it.id == selectedServiceId }
+    val selectedExtras: List<Extra> get() = extras.filter { it.id in selectedExtraIds }
+
+    /** R-7 + PROD-1: lo que pagará (servicio + extras). */
+    val total: Money? get() = selectedService?.let { Money(it.price.cents + selectedExtras.sumOf { x -> x.price.cents }) }
 
     /** U2: días que trabaja el barbero elegido (vacío = todavía no elige barbero). */
     val workingDays: Set<DayOfWeek>
@@ -63,6 +72,7 @@ data class BookingState(
 sealed interface BookingIntent : UiIntent {
     data class SelectService(val id: String) : BookingIntent
     data class SelectStyle(val style: String?) : BookingIntent
+    data class ToggleExtra(val id: String) : BookingIntent
     data class SelectBarber(val id: String) : BookingIntent
     data class SelectDate(val date: LocalDate) : BookingIntent
     data class SelectSlot(val minute: Int) : BookingIntent
@@ -102,7 +112,17 @@ class BookingViewModel(
                     setState { copy(shop = shop, takesBookings = takes, dates = (0 until DAYS_SHOWN).map { today.plusDays(it.toLong()) }) }
                     observeCatalog(shop.id).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                 }
-                .collect { c -> setState { copy(services = c.bookableServices, barbers = c.bookableBarbers) } }
+                .collect { c ->
+                    setState {
+                        val extras = c.bookableExtras
+                        copy(
+                            services = c.bookableServices,
+                            barbers = c.bookableBarbers,
+                            extras = extras,
+                            selectedExtraIds = selectedExtraIds.filterTo(mutableSetOf()) { id -> extras.any { it.id == id } }
+                        )
+                    }
+                }
         }
     }
 
@@ -114,6 +134,23 @@ class BookingViewModel(
             }
 
             is BookingIntent.SelectStyle -> setState { copy(selectedStyle = intent.style) }
+
+            // PROD-1: si el extra ocupa al barbero cambia la duración: se recalculan los horarios.
+            is BookingIntent.ToggleExtra -> {
+                val extra = currentState.extras.find { it.id == intent.id } ?: return
+                val change: BookingState.() -> BookingState = {
+                    copy(
+                        selectedExtraIds = if (intent.id in
+                            selectedExtraIds
+                        ) {
+                            selectedExtraIds - intent.id
+                        } else {
+                            selectedExtraIds + intent.id
+                        }
+                    )
+                }
+                if (extra.blockingMinutes > 0) select(change) else setState(change)
+            }
 
             is BookingIntent.SelectBarber -> select {
                 val next = copy(selectedBarberId = intent.id)
@@ -142,7 +179,7 @@ class BookingViewModel(
         val barberId = s.selectedBarberId ?: return
         val date = s.selectedDate ?: return
         setState { copy(slotsLoading = true) }
-        val r = getSlots(shop.id, shop.zone, barberId, serviceId, date)
+        val r = getSlots(shop.id, shop.zone, barberId, serviceId, date, extraIds = s.selectedExtras.map { it.id })
         setState {
             when (r) {
                 is AppResult.Success -> copy(slotsLoading = false, slots = r.value)
@@ -167,7 +204,8 @@ class BookingViewModel(
                 s.selectedServiceId!!,
                 s.selectedDate!!,
                 s.selectedSlot!!,
-                s.selectedStyle
+                s.selectedStyle,
+                s.selectedExtras.map { it.id }
             )
         )
         when (r) {

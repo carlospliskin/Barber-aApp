@@ -81,7 +81,8 @@ class CatalogViewModelTest {
             com.barberia.feature.catalog.domain.usecase.RemoveTimeOffUseCase(catalogRepo, editor),
             com.barberia.feature.catalog.domain.usecase.RevokeBarberAccessUseCase(invites),
             calendar,
-            conflicts
+            conflicts,
+            com.barberia.feature.catalog.domain.usecase.ManageExtrasUseCase(catalogRepo, editor)
         )
     }
 
@@ -91,6 +92,56 @@ class CatalogViewModelTest {
         onIntent(CatalogIntent.ServiceDurationChanged(minutes))
         onIntent(CatalogIntent.ServicePriceChanged(price))
         onIntent(CatalogIntent.SaveDialog)
+    }
+
+    // ── PROD-1: extras ────────────────────────────────────────────────────────
+    @Test fun `PROD-1 el duenio agrega un producto sin tiempo`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewExtra)
+        vm.onIntent(CatalogIntent.ExtraNameChanged("Cera mate"))
+        vm.onIntent(CatalogIntent.ExtraPriceChanged("180"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        val x = catalogRepo.stored.value.extras.single()
+        assertEquals(Money(18_000), x.price)
+        assertEquals(0, x.minutes)
+        assertNull(vm.state.value.dialog)
+    }
+
+    @Test fun `PROD-1 un masaje con minutos que ocupa al barbero`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewExtra)
+        vm.onIntent(CatalogIntent.ExtraNameChanged("Masaje"))
+        vm.onIntent(CatalogIntent.ExtraPriceChanged("80"))
+        vm.onIntent(CatalogIntent.ExtraMinutesChanged("15"))
+        vm.onIntent(CatalogIntent.ExtraOccupiesChanged(true))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(15, catalogRepo.stored.value.extras.single().blockingMinutes)
+    }
+
+    @Test fun `PROD-1 precio o minutos que no son numero marcan el campo`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewExtra)
+        vm.onIntent(CatalogIntent.ExtraNameChanged("Cera"))
+        vm.onIntent(CatalogIntent.ExtraPriceChanged("abc"))
+        vm.onIntent(CatalogIntent.ExtraMinutesChanged("x"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        val form = vm.state.value.dialog as CatalogDialog.ExtraForm
+        assertEquals(setOf(CatalogError.PRICE_INVALID, CatalogError.DURATION_INVALID), form.errors)
+    }
+
+    @Test fun `PROD-1 editar precarga el extra y apagarlo lo saca de la reserva`() {
+        catalogRepo.stored.value = Catalog(
+            emptyList(),
+            emptyList(),
+            1,
+            extras = listOf(com.barberia.feature.catalog.domain.model.Extra("x1", "Masaje", Money(8_050), 15, true))
+        )
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenEditExtra("x1"))
+        assertEquals(CatalogDialog.ExtraForm("x1", "Masaje", "80.50", "15", true), vm.state.value.dialog)
+        vm.onIntent(CatalogIntent.DismissDialog)
+        vm.onIntent(CatalogIntent.SetExtraActive("x1", false))
+        assertTrue(catalogRepo.stored.value.bookableExtras.isEmpty())
     }
 
     @Test fun `muestra el catalogo en vivo de la barberia del duenio`() {

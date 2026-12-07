@@ -48,7 +48,9 @@ data class Appointment(
     /** F7-2: cuándo se marcó atendida/no-show (hora del servidor, `updatedAt`). */
     val markedAt: Instant? = null,
     /** R-14: estilo que eligió el cliente (Mid fade…); null = sin preferencia. */
-    val style: String? = null
+    val style: String? = null,
+    /** PROD-1: extras que agregó (cera, masaje…) con el precio de ese momento; [price] ya los incluye. */
+    val extras: List<BookedExtra> = emptyList()
 ) {
     /** R-14: "Corte · Mid fade" (o solo el servicio) para mostrar en la agenda y en las tarjetas. */
     val serviceLabel: String get() = style?.let { "$serviceName · $it" } ?: serviceName
@@ -101,6 +103,9 @@ enum class ShopTheme {
     }
 }
 
+/** PROD-1: extra guardado en la cita (si el dueño cambia el precio después, la cita no cambia). */
+data class BookedExtra(val name: String, val price: Money)
+
 /** Datos públicos de la barbería que necesita el cliente (R6). */
 data class Barbershop(
     val id: String,
@@ -125,7 +130,9 @@ data class BookingRequest(
     val date: LocalDate,
     val startMinute: Int,
     /** R-14: uno de los estilos del servicio, o null. */
-    val style: String? = null
+    val style: String? = null,
+    /** PROD-1: ids de los extras del catálogo que agregó el cliente. */
+    val extraIds: List<String> = emptyList()
 )
 
 /** N1: cita que agenda el personal para un cliente sin cuenta. */
@@ -147,6 +154,9 @@ sealed interface BookingFailure {
 
     /** R-14: el estilo elegido ya no está en el catálogo. */
     data object StyleUnavailable : BookingFailure
+
+    /** PROD-1: el extra se apagó o ya no existe. */
+    data object ExtraUnavailable : BookingFailure
     data object BarberUnavailable : BookingFailure
     data object TooManyActive : BookingFailure
     data object CancelTooLate : BookingFailure

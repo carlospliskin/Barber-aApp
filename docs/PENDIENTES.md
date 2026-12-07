@@ -19,9 +19,10 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Rediseño de reservar, próxima cita, Ajustes y compartir (R-8..R-11) y WhatsApp del CEO en los avisos (LIC-3) ✅.
 - Estilos por servicio (R-14), versión en el inicio de sesión (R-13), barra de abajo flotante (R-15) y Ajustes en lista (R-16) ✅.
 - Estilos con dibujo: galería de 161 cortes por categoría para el dueño (hasta 60 por servicio) y grid con ícono para el cliente, dos filas + "Ver todos" (R-17) ✅.
+- Extras que define el dueño (cera, masaje…; minutos y "ocupa al barbero") que el cliente agrega al reservar (PROD-1) ✅.
 - Sigue: R-12 (código automático al instalar), REM-1 (recordatorio sin cita, propuesta), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1), RW-2. La tableta (R-2) va al final.
 - Al publicar: desplegar índices de Firestore (VEN-2).
-- CI en verde: tests unitarios, ktlint, reglas de Firestore (184) y tests instrumentados (10).
+- CI en verde: tests unitarios, ktlint, reglas de Firestore (190) y tests instrumentados (10).
 
 ## 1. Lo que te toca a ti (Carlos)
 
@@ -86,6 +87,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | A16-f | Borrar la caché al cerrar sesión: verificado solo de forma indirecta; falta comprobarlo en un teléfono. |
 | N1-b | El botón de WhatsApp abre el enlace correcto; falta probarlo en un teléfono con WhatsApp instalado. |
 | Q3 | ktlint ya corre; detekt espera una versión estable compatible con Kotlin 2.4. |
+| VER-1 | Aviso LIC-2, dibujo en la próxima cita/agenda y WhatsApp con el nombre: probados con tests; falta verlos en el emulador (los datos de prueba se rehicieron el 7 dic). |
 | C17 | Editar el catálogo sin red falla con aviso. Aceptado para el lanzamiento. |
 
 ## Fuera del plan Spark

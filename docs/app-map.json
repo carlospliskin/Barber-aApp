@@ -154,7 +154,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 10,
-      "unitTests": 64
+      "unitTests": 71
     },
     {
       "path": ":feature:catalog:data",
@@ -166,7 +166,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 8,
-      "unitTests": 17
+      "unitTests": 18
     },
     {
       "path": ":feature:catalog:presentation",
@@ -179,7 +179,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 39
+      "unitTests": 43
     },
     {
       "path": ":feature:booking:domain",
@@ -190,7 +190,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 14,
-      "unitTests": 120
+      "unitTests": 124
     },
     {
       "path": ":feature:booking:data",
@@ -202,7 +202,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 45
+      "unitTests": 46
     },
     {
       "path": ":feature:booking:presentation",
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 90
+      "unitTests": 92
     }
   ],
   "navigation": {
@@ -873,7 +873,8 @@
         "SelectDate",
         "SelectService",
         "SelectSlot",
-        "SelectStyle"
+        "SelectStyle",
+        "ToggleExtra"
       ],
       "useCases": [
         "BookAppointmentUseCase",
@@ -899,10 +900,16 @@
         "DayToggled",
         "DismissDialog",
         "DismissFailure",
+        "ExtraMinutesChanged",
+        "ExtraNameChanged",
+        "ExtraOccupiesChanged",
+        "ExtraPriceChanged",
         "InviteBarber",
         "OpenEditBarber",
+        "OpenEditExtra",
         "OpenEditService",
         "OpenNewBarber",
+        "OpenNewExtra",
         "OpenNewService",
         "OpenRevokeAccess",
         "OpenSchedule",
@@ -915,6 +922,7 @@
         "ServicePriceChanged",
         "ServiceStyleInputChanged",
         "SetBarberActive",
+        "SetExtraActive",
         "SetServiceActive",
         "SuggestionToggled",
         "TabSelected",
@@ -930,6 +938,7 @@
         "AddServicesUseCase",
         "AddTimeOffUseCase",
         "CreateBarberInviteUseCase",
+        "ManageExtrasUseCase",
         "ObserveCatalogUseCase",
         "ObserveCurrentUserUseCase",
         "RemoveTimeOffUseCase",
@@ -1168,6 +1177,14 @@
       "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
       "uses": [
         "VendorRepository"
+      ]
+    },
+    {
+      "name": "ManageExtrasUseCase",
+      "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
+      "uses": [
+        "CatalogEditor",
+        "CatalogRepository"
       ]
     },
     {
@@ -1591,5 +1608,5 @@
       ]
     }
   ],
-  "rulesTests": 186
+  "rulesTests": 190
 }

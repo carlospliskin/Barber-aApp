@@ -5,6 +5,7 @@ import com.barberia.feature.catalog.domain.editor.CatalogEditor
 import com.barberia.feature.catalog.domain.editor.CatalogResult
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogFailure
+import com.barberia.feature.catalog.domain.model.ExtraDraft
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
@@ -84,6 +85,17 @@ private suspend fun CatalogRepository.editWithinPlan(
             }
         }
     }
+}
+
+/** PROD-1: extras del dueño (cera, masaje…): agregar, editar y apagar. */
+class ManageExtrasUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {
+    suspend fun add(tenantId: String, draft: ExtraDraft): CatalogResult<Catalog> = repo.edit(tenantId) { editor.addExtra(it, draft) }
+
+    suspend fun update(tenantId: String, extraId: String, draft: ExtraDraft): CatalogResult<Catalog> =
+        repo.edit(tenantId) { editor.updateExtra(it, extraId, draft) }
+
+    suspend fun setActive(tenantId: String, extraId: String, active: Boolean): CatalogResult<Catalog> =
+        repo.edit(tenantId) { editor.setExtraActive(it, extraId, active) }
 }
 
 class AddBarberUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor, private val licenses: ShopLicenses) {

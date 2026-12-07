@@ -2,6 +2,7 @@ package com.barberia.feature.booking.data.mapper
 
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.BookedExtra
 import com.barberia.feature.booking.domain.model.dayId
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.Instant
@@ -10,9 +11,13 @@ import java.time.LocalDate
 /** Cita ↔ mapa con exactamente los campos que exigen las reglas (`slotKeys`, `dayId`, `startsAt`). */
 internal object AppointmentMapper {
 
-    fun toMap(a: Appointment): Map<String, Any?> = listOfNotNull(
+    fun toMap(a: Appointment): Map<String, Any?> = listOfNotNull<Pair<String, Any>>(
         a.clientPhone?.let { "clientPhone" to it }, // N1: solo citas sin cuenta
-        a.style?.let { "style" to it } // R-14: solo si eligió estilo
+        a.style?.let { "style" to it }, // R-14: solo si eligió estilo
+        // PROD-1: solo si agregó extras
+        a.extras.takeIf {
+            it.isNotEmpty()
+        }?.let { list -> "extras" to list.map { mapOf("name" to it.name, "priceCents" to it.price.cents) } }
     ).toMap() + mapOf(
         "clientUid" to a.clientUid,
         "clientName" to a.clientName,
@@ -48,7 +53,13 @@ internal object AppointmentMapper {
             startsAt = m["startsAt"] as Instant,
             clientPhone = m["clientPhone"] as? String,
             markedAt = m["updatedAt"] as? Instant, // F7-2 (la pone el servidor)
-            style = m["style"] as? String
+            style = m["style"] as? String,
+            extras = (m["extras"] as? List<*>).orEmpty().mapNotNull { e ->
+                val em = e as? Map<*, *> ?: return@mapNotNull null
+                val name = em["name"] as? String ?: return@mapNotNull null
+                val cents = (em["priceCents"] as? Number)?.toLong() ?: return@mapNotNull null
+                BookedExtra(name, Money(cents))
+            }
         )
     }.getOrNull()
 

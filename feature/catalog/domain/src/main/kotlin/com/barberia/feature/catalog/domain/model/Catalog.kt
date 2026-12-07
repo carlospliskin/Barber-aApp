@@ -110,11 +110,26 @@ data class Barber(
 }
 
 /**
- * Todo el catálogo de una barbería vive en UN documento: el cliente lo carga con una sola lectura.
- * [version] sube en cada guardado para detectar ediciones simultáneas (C9).
+ * PROD-1: extra que el cliente agrega a su cita (cera, gel, masaje…). Lo define cada dueño.
+ * [minutes] 0 = no lleva tiempo (un producto). [occupiesBarber]: si es false, el barbero puede atender a otro mientras.
  */
-data class Catalog(val services: List<Service>, val barbers: List<Barber>, val version: Long) {
+data class Extra(
+    val id: String,
+    val name: String,
+    val price: Money,
+    val minutes: Int = 0,
+    val occupiesBarber: Boolean = false,
+    val active: Boolean = true
+) {
+    /** Minutos que alarga la cita: solo los que ocupan al barbero. */
+    val blockingMinutes: Int get() = if (occupiesBarber) minutes else 0
+}
+
+data class ExtraDraft(val name: String, val price: Money, val minutes: Int = 0, val occupiesBarber: Boolean = false)
+
+data class Catalog(val services: List<Service>, val barbers: List<Barber>, val version: Long, val extras: List<Extra> = emptyList()) {
     val bookableServices: List<Service> get() = services.filter { it.active }
+    val bookableExtras: List<Extra> get() = extras.filter { it.active }
 
     /** Un barbero se puede reservar si está activo y tiene al menos un horario. */
     val bookableBarbers: List<Barber> get() = barbers.filter { it.active && !it.schedule.isEmpty }

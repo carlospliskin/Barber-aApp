@@ -10,7 +10,7 @@ import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.domain.model.TimeRange
 import java.time.DayOfWeek
 
-enum class CatalogTab { SERVICES, BARBERS }
+enum class CatalogTab { SERVICES, EXTRAS, BARBERS }
 
 /**
  * Un día del formulario: se edita el primer turno. [extra] guarda los demás turnos del día (turno
@@ -35,6 +35,16 @@ sealed interface CatalogDialog {
         /** R-14: tipos del servicio (Mid fade, Taper…) que el cliente elige al reservar. */
         val styles: List<String> = emptyList(),
         val styleInput: String = "",
+        override val errors: Set<CatalogError> = emptySet()
+    ) : CatalogDialog
+
+    /** PROD-1: extra del dueño (cera, masaje…). [minutes] "0" = no lleva tiempo. */
+    data class ExtraForm(
+        val editingId: String? = null,
+        val name: String = "",
+        val price: String = "",
+        val minutes: String = "0",
+        val occupiesBarber: Boolean = false,
         override val errors: Set<CatalogError> = emptySet()
     ) : CatalogDialog
 
@@ -126,6 +136,14 @@ sealed interface CatalogIntent : UiIntent {
     /** Sugerencia o chip: lo agrega si no está y lo quita si ya está. */
     data class ToggleServiceStyle(val style: String) : CatalogIntent
     data class SetServiceActive(val id: String, val active: Boolean) : CatalogIntent
+
+    data object OpenNewExtra : CatalogIntent
+    data class OpenEditExtra(val id: String) : CatalogIntent
+    data class ExtraNameChanged(val value: String) : CatalogIntent
+    data class ExtraPriceChanged(val value: String) : CatalogIntent
+    data class ExtraMinutesChanged(val value: String) : CatalogIntent
+    data class ExtraOccupiesChanged(val value: Boolean) : CatalogIntent
+    data class SetExtraActive(val id: String, val active: Boolean) : CatalogIntent
 
     data object OpenSuggestions : CatalogIntent
     data class SuggestionToggled(val index: Int) : CatalogIntent

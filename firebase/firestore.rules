@@ -246,8 +246,9 @@ service cloud.firestore {
     // El contenido de cada servicio lo valida el dominio; aquí se limita forma, tamaño y versión.
     match /tenants/{tenantId}/catalog/{docId} {
       function validCatalog(data) {
-        return data.keys().hasOnly(['version', 'services', 'barbers', 'updatedAt'])
+        return data.keys().hasOnly(['version', 'services', 'barbers', 'extras', 'updatedAt'])
           && data.services is list && data.services.size() <= 50
+          && (!('extras' in data) || (data.extras is list && data.extras.size() <= 30)) // PROD-1
           && data.barbers is list && data.barbers.size() <= 20
           && data.version is int
           && data.updatedAt == request.time;
@@ -298,9 +299,10 @@ service cloud.firestore {
       function validNew(data) {
         return data.keys().hasOnly(['clientUid', 'clientName', 'barberId', 'barberName', 'serviceId',
             'serviceName', 'priceCents', 'date', 'startMinute', 'endMinute', 'startsAt', 'status',
-            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style'])
+            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras'])
           && isText(data.clientName, 1, 80)
           && (!('style' in data) || isText(data.style, 1, 24)) // R-14: estilo elegido (Mid fade…)
+          && (!('extras' in data) || (data.extras is list && data.extras.size() <= 10)) // PROD-1
           && (isClientBooking(data) || isWalkIn(data))
           && data.status == 'BOOKED'
           && data.slotKeys is list && data.slotKeys.size() > 0 && data.slotKeys.size() <= 96

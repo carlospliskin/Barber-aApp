@@ -3,6 +3,7 @@ package com.barberia.feature.booking.domain
 import com.barberia.core.common.AppResult
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.BookedExtra
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.BookingRequest
@@ -68,6 +69,46 @@ class BookingUseCasesTest {
     @Test fun `R-14 un estilo que el servicio ya no ofrece no se reserva`() = runTest {
         catalogRepo.stored.value = Catalog(listOf(corte.copy(styles = listOf("Low fade"))), listOf(luis), 2)
         assertEquals(AppResult.Failure(BookingFailure.StyleUnavailable), book(request().copy(style = "Mid fade")))
+    }
+
+    // ── PROD-1: extras ────────────────────────────────────────────────────────
+    private val cera = com.barberia.feature.catalog.domain.model.Extra("x1", "Cera", Money(18_000))
+    private val masaje = com.barberia.feature.catalog.domain.model.Extra("x2", "Masaje", Money(8_000), 15, occupiesBarber = true)
+    private val mascarilla = com.barberia.feature.catalog.domain.model.Extra("x3", "Mascarilla", Money(5_000), 15, occupiesBarber = false)
+
+    private fun withExtras() {
+        catalogRepo.stored.value = Catalog(listOf(corte), listOf(luis), 2, extras = listOf(cera, masaje, mascarilla))
+    }
+
+    @Test fun `PROD-1 los extras suman al total y la cita guarda nombre y precio`() = runTest {
+        withExtras()
+        val a = (book(request().copy(extraIds = listOf("x1", "x3"))) as AppResult.Success).value
+        assertEquals(Money(15_000 + 18_000 + 5_000), a.price)
+        assertEquals(listOf(BookedExtra("Cera", Money(18_000)), BookedExtra("Mascarilla", Money(5_000))), a.extras)
+        assertEquals(630, a.endMinute) // ninguno ocupa al barbero: la cita no se alarga
+    }
+
+    @Test fun `PROD-1 un extra que ocupa al barbero alarga la cita y sus bloques`() = runTest {
+        withExtras()
+        val a = (book(request().copy(extraIds = listOf("x2"))) as AppResult.Success).value
+        assertEquals(645, a.endMinute)
+        assertEquals(a.slots, (bookings.dayBookings("t1", "b1", monday) as AppResult.Success).value)
+    }
+
+    @Test fun `PROD-1 un extra apagado o que no existe no se reserva`() = runTest {
+        withExtras()
+        catalogRepo.stored.value = catalogRepo.stored.value.copy(extras = listOf(cera.copy(active = false)))
+        assertEquals(AppResult.Failure(BookingFailure.ExtraUnavailable), book(request().copy(extraIds = listOf("x1"))))
+        assertEquals(AppResult.Failure(BookingFailure.ExtraUnavailable), book(request().copy(extraIds = listOf("nada"))))
+    }
+
+    @Test fun `PROD-1 los horarios consideran los minutos de los extras que ocupan al barbero`() = runTest {
+        withExtras()
+        val slots = GetAvailableSlotsUseCase(catalogRepo, bookings, policy, clock)
+        val sin = (slots("t1", zone, "b1", "s1", monday) as AppResult.Success).value
+        val con = (slots("t1", zone, "b1", "s1", monday, extraIds = listOf("x2")) as AppResult.Success).value
+        assertEquals(TimeRange.parse("13:30"), sin.last())
+        assertEquals(TimeRange.parse("13:15"), con.last()) // 45 min deben caber antes de las 14:00
     }
 
     @Test fun `R-14 sin estilo la etiqueta es solo el servicio`() = runTest {

@@ -2,6 +2,7 @@ package com.barberia.feature.catalog.data.mapper
 
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
+import com.barberia.feature.catalog.domain.model.Extra
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.model.TimeOff
@@ -26,6 +27,17 @@ internal object CatalogMapper {
                 "priceCents" to it.price.cents,
                 "active" to it.active,
                 "styles" to it.styles // R-14
+            )
+        },
+        // PROD-1: extras del dueño (cera, masaje…)
+        "extras" to c.extras.map {
+            mapOf(
+                "id" to it.id,
+                "name" to it.name,
+                "priceCents" to it.price.cents,
+                "minutes" to it.minutes.toLong(),
+                "occupiesBarber" to it.occupiesBarber,
+                "active" to it.active
             )
         },
         "barbers" to c.barbers.map { b ->
@@ -55,7 +67,20 @@ internal object CatalogMapper {
         return Catalog(
             services = raw.list("services").mapNotNull(::service),
             barbers = raw.list("barbers").mapNotNull(::barber),
-            version = (raw["version"] as? Number)?.toLong() ?: 0
+            version = (raw["version"] as? Number)?.toLong() ?: 0,
+            extras = raw.list("extras").mapNotNull(::extra)
+        )
+    }
+
+    private fun extra(any: Any?): Extra? {
+        val m = any as? Map<*, *> ?: return null
+        return Extra(
+            id = m["id"] as? String ?: return null,
+            name = m["name"] as? String ?: return null,
+            price = Money((m["priceCents"] as? Number)?.toLong() ?: return null),
+            minutes = (m["minutes"] as? Number)?.toInt() ?: 0,
+            occupiesBarber = m["occupiesBarber"] as? Boolean ?: false,
+            active = m["active"] as? Boolean ?: true
         )
     }
 

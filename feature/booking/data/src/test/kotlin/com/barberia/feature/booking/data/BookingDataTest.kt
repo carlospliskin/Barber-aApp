@@ -41,6 +41,16 @@ class BookingDataTest {
         assertEquals(false, AppointmentMapper.toMap(cita).containsKey("style"))
     }
 
+    @Test fun `PROD-1 los extras van en la cita solo si hay`() {
+        val conExtras = cita.copy(
+            extras = listOf(
+                com.barberia.feature.booking.domain.model.BookedExtra("Cera", com.barberia.feature.catalog.domain.model.Money(18_000))
+            )
+        )
+        assertEquals(conExtras, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(conExtras)))
+        assertEquals(false, AppointmentMapper.toMap(cita).containsKey("extras"))
+    }
+
     @Test fun `ida y vuelta`() = assertEquals(cita, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(cita)))
 
     @Test fun `el documento lleva los bloques y el dia que exigen las reglas`() {
