@@ -121,6 +121,10 @@
     <string name="invite_error_expired">La invitación ya venció. Pide otra al dueño.</string>
     <string name="invite_error_staff">Tu cuenta ya pertenece al personal de una barbería.</string>
 
+    <string name="clients_search">Buscar por nombre</string>
+    <string name="clients_search_empty">Nadie con ese nombre.</string>
+    <string name="clients_search_empty_more">Nadie con ese nombre entre los cargados. Toca «Ver más clientes» para buscar en más.</string>
+    <string name="clients_show_more">Ver más clientes</string>
     <string name="clients_title">Clientes</string>
     <string name="clients_empty">Aún no hay clientes atendidos.</string>
     <string name="clients_line">Visitas: %1$d · Faltas: %2$d · Premios: %3$d</string>
@@ -260,6 +264,12 @@
     <string name="rewards_preview">Tus clientes verán: «%1$d visitas para %2$s».</string>
     <string name="rewards_save">Guardar premios</string>
     <string name="rewards_saved">Guardado.</string>
+    <string name="agenda_retry">Reintentar</string>
+    <!-- N4 -->
+    <string name="booking_reschedule">Cambiar hora</string>
+    <string name="booking_rescheduling">Cambiando tu cita del %1$s. Elige la nueva hora; la anterior se cancela sola.</string>
+    <string name="booking_reschedule_confirm">Cambiar a %1$s · %2$s</string>
+    <string name="booking_error_old_not_cancelled">Tu nueva cita quedó, pero no pudimos cancelar la anterior. Cancélala en Mis citas.</string>
     <string name="booking_error_invalid_location">Escribe la dirección completa (de 5 a 160 letras).</string>
     <!-- LOC-1 -->
     <string name="location_title">Ubicación</string>

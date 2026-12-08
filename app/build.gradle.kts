@@ -138,6 +138,7 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
     debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.installreferrer) // R-12: código de la barbería desde la instalación de Play
 }
 
 dependencies {

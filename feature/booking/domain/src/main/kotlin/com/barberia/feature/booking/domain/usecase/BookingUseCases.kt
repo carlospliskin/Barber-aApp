@@ -105,7 +105,8 @@ class BookAppointmentUseCase(
 ) {
     private val calculator = AvailabilityCalculator(policy)
 
-    suspend operator fun invoke(req: BookingRequest): BookingResult<Appointment> {
+    /** [replacing]: N4, la cita que se va a cancelar al cambiar de hora (no cuenta para el límite B5). */
+    suspend operator fun invoke(req: BookingRequest, replacing: Appointment? = null): BookingResult<Appointment> {
         licensedOrFailure(bookings, req.tenantId, clock)?.let { return it }
         // B9: se valida contra el catálogo de ESTE momento, no el que vio la pantalla.
         val c = when (val r = catalog.current(req.tenantId)) {
@@ -142,7 +143,7 @@ class BookAppointmentUseCase(
         when (val active = bookings.countActive(req.tenantId, req.clientUid, now.toLocalDate())) {
             is AppResult.Failure -> return active
 
-            is AppResult.Success -> if (active.value >= policy.maxActivePerClient) {
+            is AppResult.Success -> if (active.value - (if (replacing != null) 1 else 0) >= policy.maxActivePerClient) {
                 return AppResult.Failure(BookingFailure.TooManyActive)
             }
         }
@@ -260,6 +261,35 @@ class CancelAppointmentUseCase(private val bookings: BookingRepository, private 
     }
 }
 
+/**
+ * N4: cambiar la hora en un paso. Misma regla que cancelar (B7: hasta 2 h antes). Primero se aparta la nueva hora
+ * (si ya no está, la anterior sigue igual) y luego se cancela la anterior; si eso falla, se avisa para cancelarla
+ * a mano ([BookingFailure.OldNotCancelled]) y la nueva queda.
+ */
+class RescheduleAppointmentUseCase(
+    private val book: BookAppointmentUseCase,
+    private val bookings: BookingRepository,
+    private val policy: BookingPolicy,
+    private val clock: Clock
+) {
+    suspend operator fun invoke(old: Appointment, req: BookingRequest): BookingResult<Appointment> {
+        if (old.clientUid != req.clientUid) return AppResult.Failure(BookingFailure.NotYours)
+        if (old.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        val start = old.date.atStartOfDay().plusMinutes(old.startMinute.toLong())
+        if (clock.nowIn(req.zone).isAfter(start.minusHours(policy.cancelHoursBefore))) {
+            return AppResult.Failure(BookingFailure.CancelTooLate)
+        }
+        val created = when (val r = book(req, replacing = old)) {
+            is AppResult.Success -> r.value
+            is AppResult.Failure -> return r
+        }
+        return when (bookings.cancel(old)) {
+            is AppResult.Success -> AppResult.Success(created)
+            is AppResult.Failure -> AppResult.Failure(BookingFailure.OldNotCancelled)
+        }
+    }
+}
+
 class ObserveMyAppointmentsUseCase(private val bookings: BookingRepository, private val clock: Clock) {
     /** R4: solo de hoy (en la zona de la barbería) en adelante. */
     operator fun invoke(tenantId: String, clientUid: String, zone: ZoneId): Flow<List<Appointment>> =
@@ -358,6 +388,12 @@ object ShareCodes {
             else -> normalize(t)
         }
     }
+
+    /** R-12: el `referrer` de Google Play al instalar (`c=CODIGO`, junto a otros parámetros). Orgánica → null. */
+    fun fromReferrer(referrer: String): String? = java.net.URLDecoder.decode(referrer, Charsets.UTF_8)
+        .split('&')
+        .firstOrNull { it.startsWith("c=") }
+        ?.let { normalize(it.removePrefix("c=")) }
 }
 
 /**

@@ -69,7 +69,7 @@ internal interface BookingGateway {
     fun observeClient(tenantId: String, uid: String): Flow<Map<String, Any?>?>
 
     /** Máx. 50, los actualizados más recientemente (orderBy de un solo campo: sin índice compuesto). */
-    fun observeClients(tenantId: String): Flow<List<Pair<String, Map<String, Any?>>>>
+    fun observeClients(tenantId: String, limit: Long): Flow<List<Pair<String, Map<String, Any?>>>>
 
     /** Transacción sobre la ficha; [update] devuelve null para no guardar. */
     suspend fun updateClient(tenantId: String, uid: String, update: (Map<String, Any?>) -> Map<String, Any?>?)

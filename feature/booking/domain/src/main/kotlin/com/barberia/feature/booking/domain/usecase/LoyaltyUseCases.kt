@@ -36,9 +36,10 @@ class ForgivePenaltyUseCase(private val bookings: BookingRepository) {
 
 class ObserveClientsUseCase(private val bookings: BookingRepository) {
     /** P5: lista del dueño, penalizados primero y luego por visitas. */
-    operator fun invoke(tenantId: String): Flow<List<ClientRecord>> = bookings.observeClients(tenantId).map { list ->
-        list.sortedWith(compareByDescending<ClientRecord> { it.penaltyUntil != null }.thenByDescending { it.completed })
-    }
+    operator fun invoke(tenantId: String, limit: Int = 50): Flow<List<ClientRecord>> =
+        bookings.observeClients(tenantId, limit).map { list ->
+            list.sortedWith(compareByDescending<ClientRecord> { it.penaltyUntil != null }.thenByDescending { it.completed })
+        }
 }
 
 class ObserveMyLoyaltyUseCase(private val bookings: BookingRepository) {

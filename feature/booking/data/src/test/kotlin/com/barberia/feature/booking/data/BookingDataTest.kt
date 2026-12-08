@@ -182,7 +182,8 @@ class BookingDataTest {
         val appointments = mutableMapOf<String, Map<String, Any?>>()
         override suspend fun getAppointment(tenantId: String, id: String) = appointments[id]
         override fun observeClient(tenantId: String, uid: String) = kotlinx.coroutines.flow.flowOf(client)
-        override fun observeClients(tenantId: String) = kotlinx.coroutines.flow.flowOf(listOfNotNull(client?.let { "cli" to it }))
+        override fun observeClients(tenantId: String, limit: Long) =
+            kotlinx.coroutines.flow.flowOf(listOfNotNull(client?.let { "cli" to it }))
         override suspend fun updateClient(tenantId: String, uid: String, update: (Map<String, Any?>) -> Map<String, Any?>?) {
             client?.let { c -> update(c)?.let { clientWritten = it } }
         }

@@ -22,7 +22,7 @@
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
       ],
-      "kotlinFiles": 13,
+      "kotlinFiles": 14,
       "unitTests": 23
     },
     {
@@ -47,7 +47,7 @@
       "layer": "Android",
       "dependsOn": [],
       "kotlinFiles": 3,
-      "unitTests": 2
+      "unitTests": 4
     },
     {
       "path": ":core:firebase-testing",
@@ -190,7 +190,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 153
+      "unitTests": 160
     },
     {
       "path": ":feature:booking:data",
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 28,
-      "unitTests": 119
+      "unitTests": 126
     }
   ],
   "navigation": {
@@ -804,7 +804,9 @@
       "intents": [
         "DismissFailure",
         "Forgive",
-        "Redeem"
+        "QueryChanged",
+        "Redeem",
+        "ShowMore"
       ],
       "useCases": [
         "ForgivePenaltyUseCase",
@@ -894,6 +896,7 @@
         "NoShow",
         "OpenAddExtras",
         "PreviousDay",
+        "Retry",
         "SelectDate",
         "Today",
         "ToggleDraftExtra",
@@ -958,7 +961,9 @@
         "GetAvailableSlotsUseCase",
         "ObserveCatalogUseCase",
         "ObserveCurrentUserUseCase",
-        "ObserveJoinedBarbershopUseCase"
+        "ObserveJoinedBarbershopUseCase",
+        "ObserveMyAppointmentsUseCase",
+        "RescheduleAppointmentUseCase"
       ]
     },
     {
@@ -1500,6 +1505,13 @@
       "uses": [
         "CatalogEditor",
         "CatalogRepository"
+      ]
+    },
+    {
+      "name": "RescheduleAppointmentUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {

@@ -23,4 +23,17 @@ class ShareLinkTest {
         assertNull(ShareCodes.fromScan("https://carlospliskin.github.io/Barber-aApp/unirse.html?c=IIIIII"))
         assertNull(ShareCodes.fromScan(""))
     }
+
+    // R-12: unirse.html manda a Play con referrer=c%3DCODIGO; Play lo entrega ya decodificado ("c=CODIGO").
+    @Test fun `R-12 el referrer de Play trae el codigo`() {
+        assertEquals("8JPS84", ShareCodes.fromReferrer("c=8jps84"))
+        assertEquals("8JPS84", ShareCodes.fromReferrer("utm_source=x&c=8JPS84&utm_medium=y"))
+        assertEquals("8JPS84", ShareCodes.fromReferrer("c%3D8JPS84")) // por si llega sin decodificar
+    }
+
+    @Test fun `R-12 una instalacion organica no trae codigo`() {
+        assertNull(ShareCodes.fromReferrer("utm_source=google-play&utm_medium=organic"))
+        assertNull(ShareCodes.fromReferrer(""))
+        assertNull(ShareCodes.fromReferrer("c=IIIIII"))
+    }
 }

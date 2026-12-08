@@ -101,6 +101,7 @@ fun ClientHomeRoute(
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit = {},
     displayName: String = "",
+    onReschedule: (Appointment) -> Unit = {},
     viewModel: ClientHomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -131,18 +132,23 @@ fun ClientHomeRoute(
             viewModel.onIntent(ClientHomeIntent.Tick)
         }
     }
-    ClientHomeScreen(
-        state,
-        viewModel::onIntent,
-        onBook,
-        onSignOut,
-        onDeleteAccount,
-        onScan = scan,
-        scanUnavailable = scanUnavailable,
-        displayName = displayName,
-        onBookAgain = onBookAgain
-    )
+    androidx.compose.runtime.CompositionLocalProvider(LocalReschedule provides onReschedule) {
+        ClientHomeScreen(
+            state,
+            viewModel::onIntent,
+            onBook,
+            onSignOut,
+            onDeleteAccount,
+            onScan = scan,
+            scanUnavailable = scanUnavailable,
+            displayName = displayName,
+            onBookAgain = onBookAgain
+        )
+    }
 }
+
+/** N4: "Cambiar hora" abre la reserva con la cita; se pasa así para no cruzar cinco pantallas. */
+private val LocalReschedule = androidx.compose.runtime.staticCompositionLocalOf<(Appointment) -> Unit> { {} }
 
 private enum class ClientTab { HOME, APPOINTMENTS, SETTINGS }
 
@@ -388,11 +394,17 @@ private fun AppointmentRow(
 @Composable
 private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean, started: Boolean, onIntent: (ClientHomeIntent) -> Unit) {
     when {
-        canCancel -> BarberDangerButton(
-            stringResource(R.string.booking_cancel),
-            { onIntent(ClientHomeIntent.AskCancel(a.id)) },
-            enabled = !cancelling
-        )
+        canCancel -> {
+            val reschedule = LocalReschedule.current
+            OutlinedButton(onClick = { reschedule(a) }, enabled = !cancelling, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.booking_reschedule))
+            }
+            BarberDangerButton(
+                stringResource(R.string.booking_cancel),
+                { onIntent(ClientHomeIntent.AskCancel(a.id)) },
+                enabled = !cancelling
+            )
+        }
 
         a.status == AppointmentStatus.BOOKED -> Text(
             stringResource(if (started) R.string.booking_appt_started else R.string.booking_cancel_closed),

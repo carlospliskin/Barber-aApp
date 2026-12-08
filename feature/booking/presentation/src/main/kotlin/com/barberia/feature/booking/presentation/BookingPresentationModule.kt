@@ -33,6 +33,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
+import com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
@@ -66,6 +67,7 @@ val bookingPresentationModule = module {
     single<Random> { SecureRandom() }
     factoryOf(::GetAvailableSlotsUseCase)
     factoryOf(::BookAppointmentUseCase)
+    factoryOf(::RescheduleAppointmentUseCase) // N4
     factoryOf(::CancelAppointmentUseCase)
     factoryOf(::ObserveMyAppointmentsUseCase)
     factoryOf(::JoinBarbershopUseCase)

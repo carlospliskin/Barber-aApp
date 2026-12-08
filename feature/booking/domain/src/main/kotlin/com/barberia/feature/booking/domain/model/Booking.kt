@@ -185,6 +185,9 @@ sealed interface BookingFailure {
     /** RW-1: visitas fuera de 3–30 o premio de más de 40 letras. */
     data object InvalidRewards : BookingFailure
     data object InvalidLocation : BookingFailure
+
+    /** N4: la nueva hora quedó, pero la anterior no se pudo cancelar (sin red): hay que cancelarla a mano. */
+    data object OldNotCancelled : BookingFailure
     data object TooEarly : BookingFailure
 
     /** P2: penalizado por no-shows hasta [until]. */

@@ -42,6 +42,7 @@ import com.barberia.feature.booking.presentation.clients.dayLabel
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
@@ -51,15 +52,20 @@ import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
 
 data class LoyaltyState(
-    val visible: Boolean = false,
+    val loaded: Boolean = false,
     val visitsTowardNext: Int = 0,
     val visitsPerReward: Int = 10,
     val rewardsAvailable: Int = 0,
-    val penalizedUntil: Instant? = null,
+    /** Hasta cuándo dice la ficha; [penalizedUntil] la compara con [now] (F7-4: avanza cada minuto). */
+    val penaltyUntil: Instant? = null,
+    val now: Instant = Instant.EPOCH,
     /** RW-1: lo define el dueño; vacío = "corte gratis". */
     val reward: String = "",
     val rewardsEnabled: Boolean = true
 ) : UiState {
+    val penalizedUntil: Instant? get() = penaltyUntil?.takeIf { it.isAfter(now) }
+    val visible: Boolean get() = loaded && (rewardsEnabled || penalizedUntil != null)
+
     /** U10: con penalización vigente no se entra al flujo de reserva. */
     val canBook: Boolean get() = penalizedUntil == null
 }
@@ -93,14 +99,14 @@ class LoyaltyViewModel(
                     val c = pair?.first
                     val rewards = pair?.second ?: ShopRewards.DEFAULT
                     val p = loyalty.forShop(rewards)
-                    val penalized = c?.penaltyUntil?.takeIf { c.isPenalized(clock.instant()) }
                     setState {
                         copy(
-                            visible = rewards.enabled || penalized != null,
+                            loaded = true,
+                            now = clock.instant(),
                             visitsPerReward = p.visitsPerReward,
                             visitsTowardNext = c?.visitsTowardNext(p) ?: 0,
                             rewardsAvailable = if (rewards.enabled) c?.availableRewards(p) ?: 0 else 0,
-                            penalizedUntil = penalized,
+                            penaltyUntil = c?.penaltyUntil,
                             reward = rewards.reward,
                             rewardsEnabled = rewards.enabled
                         )
@@ -109,7 +115,21 @@ class LoyaltyViewModel(
         }
     }
 
+    init {
+        launchInScope {
+            // F7-4: la penalización vence sola con la pantalla abierta.
+            while (true) {
+                delay(TICK_MS)
+                setState { copy(now = clock.instant()) }
+            }
+        }
+    }
+
     override suspend fun handleIntent(intent: LoyaltyIntent) = Unit
+
+    private companion object {
+        const val TICK_MS = 60_000L
+    }
 }
 
 @Composable

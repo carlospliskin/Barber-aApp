@@ -15,6 +15,8 @@ import com.barberia.feature.booking.domain.model.BookingRequest
 import com.barberia.feature.booking.domain.usecase.BookAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
+import com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Extra
@@ -30,15 +32,19 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 /** SUG-1: "reservar de nuevo" llega con lo de su último corte. */
-data class BookingPrefill(val serviceId: String, val style: String?, val barberId: String?)
+data class BookingPrefill(val serviceId: String, val style: String?, val barberId: String?, val rescheduleId: String? = null)
 
 data class BookingState(
     /** SUG-1: se aplica cuando llega el catálogo. */
     val pendingPrefill: BookingPrefill? = null,
+    /** N4: la cita que se está cambiando de hora (null = reserva nueva). */
+    val rescheduling: com.barberia.feature.booking.domain.model.Appointment? = null,
+    val pendingRescheduleId: String? = null,
     val shop: Barbershop? = null,
     val clientUid: String? = null,
     val clientName: String = "",
@@ -80,7 +86,7 @@ sealed interface BookingIntent : UiIntent {
     data class SelectService(val id: String) : BookingIntent
 
     /** SUG-1: elegir de una vez servicio, estilo y barbero (lo que exista todavía). */
-    data class Prefill(val serviceId: String, val style: String?, val barberId: String?) : BookingIntent
+    data class Prefill(val serviceId: String, val style: String?, val barberId: String?, val rescheduleId: String? = null) : BookingIntent
     data class SelectStyle(val style: String?) : BookingIntent
     data class ToggleExtra(val id: String) : BookingIntent
     data class SelectBarber(val id: String) : BookingIntent
@@ -102,7 +108,9 @@ class BookingViewModel(
     private val getSlots: GetAvailableSlotsUseCase,
     private val book: BookAppointmentUseCase,
     private val policy: BookingPolicy,
-    private val clock: Clock
+    private val clock: Clock,
+    private val observeMine: ObserveMyAppointmentsUseCase,
+    private val reschedule: RescheduleAppointmentUseCase
 ) : MviViewModel<BookingState, BookingIntent, BookingEffect>(BookingState()) {
 
     init {
@@ -120,6 +128,7 @@ class BookingViewModel(
                     val today = LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate()
                     val takes = shop.license?.let { LicensePolicy.state(it, clock.instant()).allowsBooking } ?: false
                     setState { copy(shop = shop, takesBookings = takes, dates = (0 until DAYS_SHOWN).map { today.plusDays(it.toLong()) }) }
+                    findRescheduled()
                     observeCatalog(shop.id).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                 }
                 .collect { c ->
@@ -144,7 +153,13 @@ class BookingViewModel(
             }
 
             is BookingIntent.Prefill -> {
-                setState { copy(pendingPrefill = BookingPrefill(intent.serviceId, intent.style, intent.barberId)).withPrefill() }
+                setState {
+                    copy(
+                        pendingPrefill = BookingPrefill(intent.serviceId, intent.style, intent.barberId),
+                        pendingRescheduleId = intent.rescheduleId
+                    ).withPrefill()
+                }
+                findRescheduled()
                 loadSlots()
             }
 
@@ -197,6 +212,16 @@ class BookingViewModel(
         )
     }
 
+    /** N4: busca la cita a cambiar entre las suyas (ya están en caché del inicio). */
+    private suspend fun findRescheduled() {
+        val s = currentState
+        val id = s.pendingRescheduleId ?: return
+        val shop = s.shop ?: return
+        val uid = s.clientUid ?: return
+        val mine = observeMine(shop.id, uid, shop.zone).catch { emit(emptyList()) }.firstOrNull().orEmpty()
+        setState { copy(rescheduling = mine.find { it.id == id }, pendingRescheduleId = null) }
+    }
+
     private suspend fun select(change: BookingState.() -> BookingState) {
         setState { change().copy(selectedSlot = null, slots = emptyList(), failure = null) }
         loadSlots()
@@ -224,20 +249,19 @@ class BookingViewModel(
         val shop = s.shop ?: return
         val uid = s.clientUid ?: return
         setState { copy(isBooking = true, failure = null) }
-        val r = book(
-            BookingRequest(
-                shop.id,
-                shop.zone,
-                uid,
-                s.clientName,
-                s.selectedBarberId!!,
-                s.selectedServiceId!!,
-                s.selectedDate!!,
-                s.selectedSlot!!,
-                s.selectedStyle,
-                s.selectedExtras.map { it.id }
-            )
+        val request = BookingRequest(
+            shop.id,
+            shop.zone,
+            uid,
+            s.clientName,
+            s.selectedBarberId!!,
+            s.selectedServiceId!!,
+            s.selectedDate!!,
+            s.selectedSlot!!,
+            s.selectedStyle,
+            s.selectedExtras.map { it.id }
         )
+        val r = s.rescheduling?.let { reschedule(it, request) } ?: book(request)
         when (r) {
             is AppResult.Success -> {
                 Tracking.log(TrackEvent.bookingCreated((s.total?.cents ?: 0) / 100.0, s.selectedStyle != null, s.selectedExtras.size))

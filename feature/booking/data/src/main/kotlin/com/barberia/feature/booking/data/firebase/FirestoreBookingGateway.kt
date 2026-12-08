@@ -200,10 +200,10 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         awaitClose { registration.remove() }
     }
 
-    override fun observeClients(tenantId: String): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
+    override fun observeClients(tenantId: String, limit: Long): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
         val registration = tenantRef(tenantId).collection("clients")
             .orderBy("updatedAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
-            .limit(MAX_CLIENTS)
+            .limit(limit.coerceIn(1, MAX_CLIENTS))
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     close(error.toGatewayError())
@@ -280,7 +280,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
 
     private companion object {
         const val MAX_LISTED = 20L
-        const val MAX_CLIENTS = 50L
+        const val MAX_CLIENTS = 500L // F7-5: de 50 en 50 con «Ver más», hasta 500
     }
 }
 

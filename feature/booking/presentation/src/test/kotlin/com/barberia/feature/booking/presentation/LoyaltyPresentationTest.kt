@@ -36,7 +36,9 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoyaltyPresentationTest {
-    @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    private val main = UnconfinedTestDispatcher()
+
+    @Before fun setUp() = Dispatchers.setMain(main)
 
     @After fun tearDown() = Dispatchers.resetMain()
 
@@ -49,7 +51,7 @@ class LoyaltyPresentationTest {
         clients["c2"] = ClientRecord("c2", "Beto", 2, 3, 0, now.plusSeconds(86_400))
     }
 
-    private fun clientsVm() = ClientsViewModel(
+    private fun clientsVm(clock: Clock = this.clock) = ClientsViewModel(
         ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER).copy(staffTenantId = "t1")))),
         ObserveClientsUseCase(repo),
         com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
@@ -130,7 +132,7 @@ class LoyaltyPresentationTest {
         assertEquals(now.plusSeconds(86_400), s.penalizedUntil)
     }
 
-    private fun loyaltyVm() = LoyaltyViewModel(
+    private fun loyaltyVm(clock: Clock = this.clock) = LoyaltyViewModel(
         ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user().copy(uid = "c2")))),
         ObserveJoinedBarbershopUseCase(repo, FakeJoinedStore().apply { saved["c2"] = "t1" }),
         ObserveMyLoyaltyUseCase(repo),
@@ -218,5 +220,53 @@ class LoyaltyPresentationTest {
         vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.Save)
         assertEquals(BookingFailure.InvalidLocation, vm.state.value.failure)
         assertEquals(null, repo.barbershops["t1"]!!.location)
+    }
+
+    // ── F7-5: buscar y ver más clientes ──────────────────────────────────────
+    @Test fun `F7-5 buscar por nombre sin importar acentos ni mayusculas`() {
+        repo.clients["c3"] = ClientRecord("c3", "José Pérez", 1, 0, 0, null)
+        val vm = clientsVm()
+        vm.onIntent(ClientsIntent.QueryChanged("jose"))
+        assertEquals(listOf("c3"), vm.state.value.visible.map { it.uid })
+        vm.onIntent(ClientsIntent.QueryChanged("  "))
+        assertEquals(3, vm.state.value.visible.size)
+    }
+
+    @Test fun `F7-5 se cargan de 50 en 50 y Ver mas trae los siguientes`() {
+        repeat(60) { repo.clients["x$it"] = ClientRecord("x$it", "Cliente $it", 1, 0, 0, null) }
+        val vm = clientsVm()
+        assertEquals(com.barberia.feature.booking.presentation.clients.ClientsState.PAGE, vm.state.value.clients.size)
+        assertTrue(vm.state.value.hasMore)
+        vm.onIntent(ClientsIntent.ShowMore)
+        assertEquals(62, vm.state.value.clients.size)
+        assertFalse(vm.state.value.hasMore)
+    }
+
+    // ── F7-4: con la pantalla abierta la hora avanza ─────────────────────────
+    private class MovingClock(var now: Instant) : Clock() {
+        override fun getZone(): ZoneId = ZoneId.of("UTC")
+        override fun withZone(zone: ZoneId?) = this
+        override fun instant() = now
+    }
+
+    @Test fun `F7-4 en Clientes la penalizacion se quita sola al vencer`() {
+        val moving = MovingClock(now)
+        repo.clients["c2"] = repo.clients["c2"]!!.copy(penaltyUntil = now.plusSeconds(30))
+        val vm = clientsVm(moving)
+        val beto = { vm.state.value.clients.first { it.uid == "c2" } }
+        assertTrue(vm.state.value.isPenalized(beto()))
+        moving.now = now.plusSeconds(90)
+        main.scheduler.advanceTimeBy(61_000)
+        assertFalse(vm.state.value.isPenalized(beto()))
+    }
+
+    @Test fun `F7-4 el cliente penalizado puede reservar en cuanto vence`() {
+        val moving = MovingClock(now)
+        repo.clients["c2"] = repo.clients["c2"]!!.copy(penaltyUntil = now.plusSeconds(30))
+        val vm = loyaltyVm(moving)
+        assertFalse(vm.state.value.canBook)
+        moving.now = now.plusSeconds(90)
+        main.scheduler.advanceTimeBy(61_000)
+        assertTrue(vm.state.value.canBook)
     }
 }

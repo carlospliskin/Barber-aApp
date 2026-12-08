@@ -140,6 +140,12 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
             )
         }
         state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+        // F7-9: sin red, el mismo botón vuelve a intentar lo que falló.
+        if (state.retry != null) {
+            androidx.compose.material3.OutlinedButton(onClick = { onIntent(AgendaIntent.Retry) }) {
+                Text(stringResource(R.string.agenda_retry))
+            }
+        }
         state.penaltyNotice?.let { n ->
             Text(
                 pluralStringResource(R.plurals.agenda_penalty_notice, n.cancelledFuture, n.cancelledFuture),

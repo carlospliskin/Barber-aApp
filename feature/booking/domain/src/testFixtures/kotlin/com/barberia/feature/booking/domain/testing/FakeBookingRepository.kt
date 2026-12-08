@@ -111,6 +111,9 @@ class FakeBookingRepository : BookingRepository {
     /** Simula un error inesperado (bug) al cambiar el estado. */
     var statusCrash: RuntimeException? = null
 
+    /** F7-9: marcar falla (p. ej. sin red). */
+    var statusFailure: BookingFailure? = null
+
     /** Hora que el "servidor" pone al marcar (F7-2). */
     var serverNow: java.time.Instant? = null
 
@@ -136,6 +139,7 @@ class FakeBookingRepository : BookingRepository {
         updateClient: ((ClientRecord?) -> ClientRecord)?
     ): BookingResult<Unit> {
         statusCrash?.let { throw it }
+        statusFailure?.let { return AppResult.Failure(it) }
         lastStatus = status
         // VT-1: como el real, el resumen del mes se suma en el mismo cambio.
         com.barberia.feature.booking.domain.model.salesDelta(appointment, status)?.let { d ->
@@ -166,9 +170,9 @@ class FakeBookingRepository : BookingRepository {
         return clientsFlow.map { it[uid] }
     }
 
-    override fun observeClients(tenantId: String): Flow<List<ClientRecord>> {
+    override fun observeClients(tenantId: String, limit: Int): Flow<List<ClientRecord>> {
         publishClients()
-        return clientsFlow.map { it.values.toList() }
+        return clientsFlow.map { it.values.toList().take(limit) }
     }
 
     override suspend fun updateClient(

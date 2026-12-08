@@ -8,6 +8,8 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 
 /**
  * Errores de Firebase ya clasificados. Los gateways los lanzan y cada repositorio los traduce a su
@@ -23,9 +25,17 @@ sealed class GatewayError(cause: Throwable? = null) : Exception(cause) {
     class Other(cause: Throwable? = null) : GatewayError(cause)
 }
 
-/** Ejecuta una llamada al SDK y traduce sus excepciones. El orden importa: WeakPassword hereda de InvalidCredentials. */
-suspend fun <T> firebaseCall(block: suspend () -> T): T = try {
-    block()
+/** PROD-1-c: tope para una llamada; sin él, una transacción con la sesión vencida esperaba para siempre. */
+const val FIREBASE_CALL_TIMEOUT_MS = 30_000L
+
+/**
+ * Ejecuta una llamada al SDK y traduce sus excepciones. El orden importa: WeakPassword hereda de InvalidCredentials.
+ * Si no contesta en [timeoutMs] es un error de red (la pantalla avisa en vez de quedarse esperando).
+ */
+suspend fun <T> firebaseCall(timeoutMs: Long = FIREBASE_CALL_TIMEOUT_MS, block: suspend () -> T): T = try {
+    withTimeout(timeoutMs) { block() }
+} catch (e: TimeoutCancellationException) {
+    throw GatewayError.Network(e)
 } catch (e: CancellationException) {
     throw e
 } catch (e: GatewayError) {

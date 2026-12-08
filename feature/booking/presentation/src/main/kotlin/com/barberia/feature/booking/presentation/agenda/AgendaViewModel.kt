@@ -65,6 +65,8 @@ data class AgendaState(
     val summary: DaySummary = summarize(emptyList()),
     val busyId: String? = null,
     val failure: BookingFailure? = null,
+    /** F7-9: lo que falló por falta de red, para el botón «Reintentar». */
+    val retry: AgendaIntent? = null,
     /** A16-d: sin acceso a la barbería (no se ofrece agendar). Aparte de [failure], que se puede cerrar. */
     val noAccess: Boolean = false,
     /** F7-3: resultado del último no-show que penalizó (para avisar cuántas citas se cancelaron). */
@@ -115,6 +117,7 @@ sealed interface AgendaIntent : UiIntent {
     data class Cancel(val id: String) : AgendaIntent
     data class Undo(val id: String) : AgendaIntent
     data object DismissFailure : AgendaIntent
+    data object Retry : AgendaIntent
     data class OpenAddExtras(val id: String) : AgendaIntent
     data class ToggleDraftExtra(val extraId: String) : AgendaIntent
     data object ConfirmAddExtras : AgendaIntent
@@ -224,11 +227,11 @@ class AgendaViewModel(
                 query.value = query.value?.copy(barberId = intent.barberId)
             }
 
-            is AgendaIntent.Complete -> act(intent.id) { a ->
+            is AgendaIntent.Complete -> act(intent.id, intent) { a ->
                 complete(a).also { if (it is AppResult.Success) Tracking.log(TrackEvent.appointmentCompleted(a.price.cents / 100.0)) }
             }
 
-            is AgendaIntent.NoShow -> act(intent.id) { a ->
+            is AgendaIntent.NoShow -> act(intent.id, intent) { a ->
                 when (val r = noShow(a)) {
                     is AppResult.Success -> {
                         Tracking.log(TrackEvent.appointmentNoShow())
@@ -240,10 +243,10 @@ class AgendaViewModel(
                 }
             }
 
-            is AgendaIntent.Cancel -> act(intent.id) { cancel(it) }
+            is AgendaIntent.Cancel -> act(intent.id, intent) { cancel(it) }
 
             is AgendaIntent.Undo -> if (currentState.canFilter) {
-                act(intent.id) { a ->
+                act(intent.id, intent) { a ->
                     undo(a).also { r ->
                         // si se deshizo el no-show que penalizó, el aviso de penalización ya no es cierto
                         if (r is AppResult.Success && a.status == AppointmentStatus.NO_SHOW) setState { copy(penaltyNotice = null) }
@@ -251,7 +254,12 @@ class AgendaViewModel(
                 }
             }
 
-            AgendaIntent.DismissFailure -> setState { copy(failure = null, penaltyNotice = null) }
+            AgendaIntent.DismissFailure -> setState { copy(failure = null, penaltyNotice = null, retry = null) }
+
+            AgendaIntent.Retry -> currentState.retry?.let { again ->
+                setState { copy(retry = null, failure = null) }
+                handleIntent(again)
+            }
 
             is AgendaIntent.OpenAddExtras -> {
                 val a = currentState.appointments.find { it.id == intent.id } ?: return
@@ -290,9 +298,9 @@ class AgendaViewModel(
         query.value = query.value?.copy(date = next)
     }
 
-    private suspend fun act(id: String, action: suspend (Appointment) -> BookingResult<Unit>) {
+    private suspend fun act(id: String, retryWith: AgendaIntent? = null, action: suspend (Appointment) -> BookingResult<Unit>) {
         val appointment = currentState.appointments.find { it.id == id } ?: return
-        setState { copy(busyId = id, failure = null) }
+        setState { copy(busyId = id, failure = null, retry = null) }
         // E1: un error inesperado no deja los botones de esa cita bloqueados para siempre.
         val r = try {
             action(appointment)
@@ -302,7 +310,8 @@ class AgendaViewModel(
             onUnexpectedError(e)
             AppResult.Failure(BookingFailure.Unknown(e.message))
         }
-        setState { copy(busyId = null, failure = (r as? AppResult.Failure)?.error) }
+        val error = (r as? AppResult.Failure)?.error
+        setState { copy(busyId = null, failure = error, retry = retryWith.takeIf { error == BookingFailure.NoConnection }) }
     }
 
     private companion object {

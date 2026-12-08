@@ -67,7 +67,9 @@ import org.koin.androidx.compose.koinViewModel
 fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill? = null, viewModel: BookingViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // SUG-1: "Reservar lo mismo" llega con servicio, estilo y barbero.
-    LaunchedEffect(prefill) { prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId)) } }
+    LaunchedEffect(prefill) {
+        prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId, it.rescheduleId)) }
+    }
     CollectEffects(viewModel.effects) { if (it == BookingEffect.Booked) onDone() }
     BookingScreen(state, viewModel::onIntent, onBack)
 }
@@ -91,6 +93,13 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            state.rescheduling?.let { old ->
+                Text(
+                    stringResource(R.string.booking_rescheduling, "${old.date.shortLabel()} ${TimeRange.label(old.startMinute)}"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     val name = listOfNotNull(service.name, state.selectedStyle).joinToString(" · ")
@@ -130,7 +139,11 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
             val date = state.selectedDate
             BarberButton(
                 if (slot != null && date != null) {
-                    stringResource(R.string.booking_confirm, date.shortLabel(), TimeRange.label(slot))
+                    stringResource(
+                        if (state.rescheduling != null) R.string.booking_reschedule_confirm else R.string.booking_confirm,
+                        date.shortLabel(),
+                        TimeRange.label(slot)
+                    )
                 } else {
                     stringResource(R.string.booking_pick_time)
                 },

@@ -207,6 +207,26 @@ class AgendaTest {
         assertTrue(vm.state.value.failure is BookingFailure.Unknown)
     }
 
+    @Test fun `F7-9 sin red al marcar se ofrece reintentar y al reintentar se marca`() {
+        bookings.statusFailure = BookingFailure.NoConnection
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(AgendaIntent.Complete("a1"))
+        assertEquals(BookingFailure.NoConnection, vm.state.value.failure)
+        assertEquals(AgendaIntent.Complete("a1"), vm.state.value.retry)
+        bookings.statusFailure = null
+        vm.onIntent(AgendaIntent.Retry)
+        assertNull(vm.state.value.failure)
+        assertNull(vm.state.value.retry)
+        assertEquals(com.barberia.feature.booking.domain.model.AppointmentStatus.COMPLETED, bookings.lastStatus)
+    }
+
+    @Test fun `F7-9 un error que no es de red no ofrece reintentar`() {
+        bookings.statusFailure = BookingFailure.AlreadyClosed
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(AgendaIntent.Complete("a1"))
+        assertNull(vm.state.value.retry)
+    }
+
     @Test fun `con acceso se puede agendar sin cuenta`() {
         assertEquals(false, vm(StaffRole.BARBER, barberId = "b1").state.value.noAccess)
     }

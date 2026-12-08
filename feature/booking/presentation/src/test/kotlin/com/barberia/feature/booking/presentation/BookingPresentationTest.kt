@@ -106,7 +106,14 @@ class BookingPresentationTest {
         GetAvailableSlotsUseCase(catalog, bookings, policy, clock),
         BookAppointmentUseCase(catalog, bookings, policy, clock) { "cita-${++n}" },
         policy,
-        clock
+        clock,
+        ObserveMyAppointmentsUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase(
+            BookAppointmentUseCase(catalog, bookings, policy, clock) { "cita-${++n}" },
+            bookings,
+            policy,
+            clock
+        )
     )
 
     // ── Home del cliente ──────────────────────────────────────────────────────
@@ -576,5 +583,27 @@ class BookingPresentationTest {
                 GetBarbershopUseCase(bookings)
             )
         assertEquals("Barber Gold", vm.state.value.shopName)
+    }
+
+    // ── N4: cambiar la hora ──────────────────────────────────────────────────
+    @Test fun `N4 cambiar hora llega con la cita y al confirmar cambia la hora`() = runTest {
+        store.save("uid-1", "t1")
+        val old = (
+            BookAppointmentUseCase(catalog, bookings, policy, clock) { "vieja" }(
+                com.barberia.feature.booking.domain.model.BookingRequest("t1", zone, "uid-1", "Ana", "b1", "s1", monday, 600)
+            ) as com.barberia.core.common.AppResult.Success
+            ).value
+        val b = booking()
+        b.onIntent(BookingIntent.Prefill("s1", null, "b1", rescheduleId = old.id))
+        assertEquals(old.id, b.state.value.rescheduling?.id)
+        b.onIntent(BookingIntent.SelectDate(monday))
+        assertFalse(600 in b.state.value.slots) // su hora actual sigue ocupada
+        b.onIntent(BookingIntent.SelectSlot(660))
+        b.onIntent(BookingIntent.Confirm)
+        assertEquals(
+            com.barberia.feature.booking.domain.model.AppointmentStatus.CANCELLED,
+            bookings.created.first { it.id == "vieja" }.status
+        )
+        assertEquals(660, bookings.created.single { it.id != "vieja" }.startMinute)
     }
 }

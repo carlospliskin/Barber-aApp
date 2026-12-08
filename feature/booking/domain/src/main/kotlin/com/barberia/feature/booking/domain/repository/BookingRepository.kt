@@ -96,7 +96,9 @@ interface BookingRepository {
     fun observeClient(tenantId: String, uid: String): Flow<ClientRecord?>
 
     /** P5: clientes de la barbería (máx. 50, los más recientes). */
-    fun observeClients(tenantId: String): Flow<List<ClientRecord>>
+
+    // F7-5: los [limit] actualizados más recientemente.
+    fun observeClients(tenantId: String, limit: Int = 50): Flow<List<ClientRecord>>
 
     /** Cambia la ficha en una transacción (premios, perdonar). Si [change] falla no se guarda nada. */
     suspend fun updateClient(

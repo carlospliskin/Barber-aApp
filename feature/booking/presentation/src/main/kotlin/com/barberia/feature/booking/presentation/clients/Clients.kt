@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberBackButton
+import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -47,7 +48,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -62,8 +65,25 @@ data class ClientsState(
     val now: Instant = Instant.EPOCH,
     val loyalty: LoyaltyPolicy = LoyaltyPolicy(),
     /** RW-1: programa de lealtad de esta barbería. */
-    val shopRewards: ShopRewards = ShopRewards.DEFAULT
+    val shopRewards: ShopRewards = ShopRewards.DEFAULT,
+    /** F7-5: cuántos se piden (de 50 en 50) y lo que escribe en "Buscar". */
+    val limit: Int = PAGE,
+    val query: String = ""
 ) : UiState {
+    val hasMore: Boolean get() = clients.size >= limit && limit < MAX
+
+    /** F7-5: búsqueda en lo cargado, sin acentos ni mayúsculas (no gasta lecturas). */
+    val visible: List<ClientRecord>
+        get() {
+            val q = query.fold()
+            return if (q.isEmpty()) clients else clients.filter { it.name.fold().contains(q) }
+        }
+
+    companion object {
+        const val PAGE = 50
+        const val MAX = 500
+    }
+
     val rewardsEnabled: Boolean get() = shopRewards.enabled
     fun isPenalized(c: ClientRecord) = c.isPenalized(now)
     fun rewards(c: ClientRecord) = if (rewardsEnabled) c.availableRewards(loyalty.forShop(shopRewards)) else 0
@@ -73,6 +93,8 @@ sealed interface ClientsIntent : UiIntent {
     data class Redeem(val uid: String) : ClientsIntent
     data class Forgive(val uid: String) : ClientsIntent
     data object DismissFailure : ClientsIntent
+    data class QueryChanged(val text: String) : ClientsIntent
+    data object ShowMore : ClientsIntent
 }
 
 sealed interface ClientsEffect : UiEffect
@@ -89,20 +111,33 @@ class ClientsViewModel(
     private val clock: Clock
 ) : MviViewModel<ClientsState, ClientsIntent, ClientsEffect>(ClientsState(loyalty = loyalty)) {
 
+    private val limit = MutableStateFlow(ClientsState.PAGE)
+
     init {
         launchInScope {
             observeUser()
                 .map { u -> u?.staffTenantId.takeIf { u?.staffRole == StaffRole.OWNER } }
                 .distinctUntilChanged()
-                .flatMapLatest { t ->
-                    setState { copy(tenantId = t) }
+                .combine(limit) { t, l -> t to l }
+                .flatMapLatest { (t, l) ->
+                    setState { copy(tenantId = t, limit = l) }
                     // RW-1: una lectura del documento de la barbería para saber su meta y su premio.
                     val rewards = t?.let { (getShop(it) as? AppResult.Success)?.value?.rewards } ?: ShopRewards.DEFAULT
                     setState { copy(shopRewards = rewards) }
                     // El catch va adentro: un error no corta las actualizaciones siguientes.
-                    if (t == null) emptyFlow() else observeClients(t).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
+                    if (t == null) emptyFlow() else observeClients(t, l).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                 }
                 .collect { list -> setState { copy(clients = list, now = clock.instant()) } }
+        }
+    }
+
+    init {
+        launchInScope {
+            // F7-4: "Penalizado hasta" y los premios se recalculan al pasar la hora.
+            while (true) {
+                kotlinx.coroutines.delay(60_000)
+                setState { copy(now = clock.instant()) }
+            }
         }
     }
 
@@ -111,6 +146,8 @@ class ClientsViewModel(
             is ClientsIntent.Redeem -> act(intent.uid) { t -> redeem(t, intent.uid, currentState.shopRewards) }
             is ClientsIntent.Forgive -> act(intent.uid) { t -> forgive(t, intent.uid) }
             ClientsIntent.DismissFailure -> setState { copy(failure = null) }
+            is ClientsIntent.QueryChanged -> setState { copy(query = intent.text) }
+            ClientsIntent.ShowMore -> limit.value = (limit.value + ClientsState.PAGE).coerceAtMost(ClientsState.MAX)
         }
     }
 
@@ -140,8 +177,16 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
         state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
         if (state.clients.isEmpty()) {
             Text(stringResource(R.string.clients_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            BarberTextField(state.query, { viewModel.onIntent(ClientsIntent.QueryChanged(it)) }, stringResource(R.string.clients_search))
+            if (state.visible.isEmpty()) {
+                Text(
+                    stringResource(if (state.hasMore) R.string.clients_search_empty_more else R.string.clients_search_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
-        state.clients.forEach { c ->
+        state.visible.forEach { c ->
             val busy = state.busyUid == c.uid
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Column(Modifier.padding(16.dp)) {
@@ -171,5 +216,14 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
                 }
             }
         }
+        if (state.hasMore) {
+            TextButton(onClick = { viewModel.onIntent(ClientsIntent.ShowMore) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.clients_show_more))
+            }
+        }
     }
 }
+
+/** F7-5: minúsculas y sin acentos para buscar ("José" = "jose"). */
+private fun String.fold(): String = java.text.Normalizer.normalize(trim().lowercase(), java.text.Normalizer.Form.NFD)
+    .replace(Regex("\\p{Mn}+"), "")

@@ -136,8 +136,10 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     override fun observeClient(tenantId: String, uid: String): Flow<ClientRecord?> =
         gateway.observeClient(tenantId, uid).map { ClientMapper.fromMap(uid, it) }.asBookingFlow()
 
-    override fun observeClients(tenantId: String): Flow<List<ClientRecord>> =
-        gateway.observeClients(tenantId).map { docs -> docs.mapNotNull { (uid, m) -> ClientMapper.fromMap(uid, m) } }.asBookingFlow()
+    override fun observeClients(tenantId: String, limit: Int): Flow<List<ClientRecord>> =
+        gateway.observeClients(tenantId, limit.toLong()).map { docs ->
+            docs.mapNotNull { (uid, m) -> ClientMapper.fromMap(uid, m) }
+        }.asBookingFlow()
 
     override suspend fun updateClient(
         tenantId: String,

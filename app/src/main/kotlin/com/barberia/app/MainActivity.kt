@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleLink(intent)
+        InstallReferrer.readOnce(this) { pendingShareCode.offer(it) } // R-12
         setContent {
             // T1: colores de la barbería de quien entra (el último usado mientras se lee).
             val palette by koinViewModel<AppThemeViewModel>().palette.collectAsStateWithLifecycle()

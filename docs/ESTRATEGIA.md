@@ -157,3 +157,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-08 | UI-3 · AN-3 | (ver git) | Diálogos con ícono, contexto y desglose de cobro; arreglo del arranque con Firebase desde recursos (release y QA) |
 | 2026-12-08 | ST-2 · HR-1 · HOME-4 · PL-1 · NT-1 | (ver git) | Cortes sin barbas, horario de atención visible (abierto/cerrado), encabezado nuevo, planes y pago por transferencia, avisos de citas nuevas al personal |
 | 2026-12-08 | EM-1..4 · LOC-1 · PL-1b | (ver git) | Correo: regex, sin temporales, sugerencia y reservar solo verificado (cuentas falsas); ubicación y «Cómo llegar»; hoja de planes sin temblar |
+| 2026-12-08 | R-12 · F7-5 · N4 · F7-9 · F7-4 · PROD-1-c | (ver git) | Código desde Play, buscar clientes, cambiar hora, reintentar sin red, hora viva, tope de espera; reglas EM-4/LOC-1 en prod |

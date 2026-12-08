@@ -57,7 +57,12 @@ import org.koin.compose.koinInject
 @Serializable data object CatalogBarbersDest
 
 /** SUG-1: con servicio (y estilo y barbero) para "Reservar lo mismo"; vacío para reservar normal. */
-@Serializable data class BookingDest(val serviceId: String? = null, val style: String? = null, val barberId: String? = null)
+@Serializable data class BookingDest(
+    val serviceId: String? = null,
+    val style: String? = null,
+    val barberId: String? = null,
+    val rescheduleId: String? = null
+)
 
 @Serializable data object AgendaDest
 
@@ -110,6 +115,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onOpenBarbers = { navController.navigate(CatalogBarbersDest) },
                 onBook = { navController.navigate(BookingDest()) },
                 onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
+                onReschedule = { a -> navController.navigate(BookingDest(a.serviceId, a.style, a.barberId, a.id)) },
                 onOpenAgenda = { navController.navigate(AgendaDest) },
                 onOpenClients = { navController.navigate(ClientsDest) },
                 onOpenSales = { navController.navigate(SalesDest) },
@@ -137,7 +143,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             BookingRoute(
                 onDone = { navController.popBackStack() },
                 onBack = { navController.popBackStack() },
-                prefill = dest.serviceId?.let { BookingPrefill(it, dest.style, dest.barberId) }
+                prefill = dest.serviceId?.let { BookingPrefill(it, dest.style, dest.barberId, dest.rescheduleId) }
             )
         }
         composable<CatalogDest> { CatalogRoute(onBack = { navController.popBackStack() }) }

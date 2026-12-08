@@ -299,6 +299,10 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] PL-1b. La hoja de planes temblaba dentro de Ajustes (una hoja dentro de otra): ahora se muestra en la misma hoja con "← Tu plan".
 - [x] LOC-1. Ubicación: el dueño escribe la dirección o toca "Usar mi ubicación" (GPS del teléfono + Geocoder de Android, sin llave de mapas; no pisa lo que escribió). El cliente ve la dirección y "Cómo llegar" (Google Maps con coordenadas o con la dirección). Campo `location` en `tenants/{t}` (reglas: 5–160 letras, lat/lng en rango y las dos o ninguna; tests). Permiso de ubicación solo al tocar el botón.
 - [ ] LOC-2. Play Console → Seguridad de los datos: declarar "Ubicación precisa" (la de la barbería, la da el dueño, se muestra a sus clientes) (P1, S).
+- [x] F7-5. Clientes: buscar por nombre (sin acentos) y «Ver más» de 50 en 50 (hasta 500).
+- [x] N4. «Cambiar hora»: aparta la nueva y cancela la anterior; respeta las 2 h y no cuenta la vieja en el límite.
+- [x] F7-9. Agenda: sin red al marcar aparece «Reintentar».
+- [x] F7-4. Clientes y lealtad recalculan la penalización cada minuto.
 - [ ] PL-2. El dueño no puede subir el comprobante desde la app (sin Storage en Spark); va por WhatsApp (P3).
 - [ ] AN-2. En la consola: ligar el proyecto a Google Analytics (Configuración → Integraciones) y declarar "Analytics" y "Diagnóstico de fallos" en el formulario de Seguridad de los datos de Play (P0 antes de publicar).
 - [x] VT-4 (corrección). Los extras agregados a una cita sí suman a Ventas: forman parte del precio de la cita. Lo que falta es verlos por separado.
@@ -319,7 +323,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-9. Ajustes por secciones: perfil arriba (inicial, nombre, correo, rol), "Tu barbería" (plan, premios, colores), "General" (zona) y "Cuenta" (cerrar sesión y eliminar en rojo, ambos de ancho completo). Igual en Ajustes del cliente.
 - [x] R-10. Tras entrar con Google, "Hola, …" (elegir modo) no tenía cómo regresar → flecha y botón atrás cierran la sesión y vuelven al inicio.
 - [x] R-11. Compartir la barbería: QR grande, "Enviar por WhatsApp" (directo si está instalado), "Cartel para imprimir o estados" (imagen 1080×1350 con nombre, QR y código) y "Copiar enlace". La página `unirse.html` manda el código en el *referrer* de Google Play.
-- [ ] R-12. Leer el *referrer* de Google Play al instalar (Install Referrer API) para unir al cliente a la barbería sin escribir el código (P1; requiere la librería `installreferrer`).
+- [x] R-12. Leer el *referrer* de Google Play al instalar (Install Referrer API) para unir al cliente a la barbería sin escribir el código (P1; requiere la librería `installreferrer`).
 - [ ] REF-1. Programa de recomendaciones (dueño recomienda dueño; cliente recomienda cliente). Por decidir con Carlos (P2).
 - [x] R-13. Abajo del inicio de sesión se ve la versión y a dónde apunta: "v1.0.0 (1) · debug · Emulador" o "Producción" (`BuildLabel`).
 - [x] R-14. "¿Qué te hacemos?": un servicio tiene estilos (Low/Mid/High fade, Taper, Tijera…) que define el dueño en el catálogo (sugerencias con un toque + "Otro estilo"; máx. 8 de 24 letras). Al reservar, el cliente elige uno o "Lo platico con el barbero"; la cita guarda `style` (las reglas lo validan) y la agenda/próxima cita muestran "Corte clásico · Mid fade". Un estilo que ya no existe se rechaza al reservar.
@@ -330,7 +334,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-17-c. El dibujo del corte sale en "Tu próxima cita" y en cada cita de la agenda (`BarberHaircutBadge`).
 - [x] PROD-1. Extras que define el dueño (cera, gel, masaje…): pestaña "Extras" del catálogo con nombre, precio, minutos (0 = producto) y "ocupa al barbero" (máx. 30, en el mismo documento del catálogo). El cliente los agrega en "¿Algo más?" al reservar; el resumen muestra la duración y el total. Solo los que ocupan al barbero alargan la cita y los horarios; la cita guarda nombre y precio (máx. 10, las reglas lo validan) y `price` es el total. Probado en el emulador (Corte + Cera + Masaje 15 min = 45 min, $410).
 - [x] PROD-1-b. La agenda muestra los extras de cada cita como etiquetas y "Tu próxima cita" dice "Con Cera, Masaje capilar".
-- [ ] PROD-1-c. Con la sesión vencida (token inválido) guardar en el catálogo se queda esperando sin aviso: el diálogo no se cierra ni dice nada (P3; visto con el emulador de Auth reiniciado).
+- [x] PROD-1-c. (tope de 30 s en `firebaseCall`: avisa como error de red) Con la sesión vencida (token inválido) guardar en el catálogo se queda esperando sin aviso: el diálogo no se cierra ni dice nada (P3; visto con el emulador de Auth reiniciado).
 - [x] PROD-2. En la agenda, "+ Producto" en cada cita reservada: el barbero o el dueño eligen extras del catálogo y ven el total nuevo antes de agregar. Las reglas solo dejan **agregar** (no quitar ni bajar el precio), hasta 10, mientras la cita siga reservada y solo su barbero o el dueño. El cliente lo ve en "Tu próxima cita".
 - [ ] PROD-2-b. Quitar un producto agregado por error (hoy las reglas no lo permiten; el dueño tendría que cancelar y volver a agendar) (P3).
 - [x] SUG-1-d. "Mis citas" solo trae las reservadas: si el cliente cancelaba, su "último corte" se quedaba con la cita cancelada. Ahora una guardada de días futuros que ya no aparece se olvida; la de hoy se conserva (pudo ser atendida).
