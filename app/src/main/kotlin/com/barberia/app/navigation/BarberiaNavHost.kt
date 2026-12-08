@@ -1,9 +1,11 @@
 package com.barberia.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -11,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.barberia.app.BuildLabel
 import com.barberia.app.home.HomeRoute
+import com.barberia.app.telemetry.Telemetry
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.SessionDestination
 import com.barberia.feature.auth.presentation.account.DeleteAccountRoute
@@ -31,6 +34,7 @@ import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.vendor.presentation.VendorRoute
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 @Serializable data object SplashDest
 
@@ -73,6 +77,13 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
 
     LaunchedEffect(state.destination) {
         state.destination?.let { navController.navigateToSession(it) }
+    }
+    // AN-1: cada pantalla vista (nombre corto, sin argumentos) va a Analytics.
+    val telemetry: Telemetry = koinInject()
+    DisposableEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, _ -> telemetry.screen(destination.route) }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
 
     NavHost(navController = navController, startDestination = SplashDest) {

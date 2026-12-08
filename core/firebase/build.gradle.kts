@@ -5,6 +5,7 @@ dependencies {
     api(libs.firebase.auth)
     api(libs.firebase.firestore)
     api(libs.firebase.crashlytics)
+    api(libs.firebase.analytics) // AN-1
     implementation(libs.koin.android)
 }
 

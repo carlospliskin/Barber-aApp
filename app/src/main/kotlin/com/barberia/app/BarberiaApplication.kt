@@ -4,10 +4,12 @@ import android.app.Application
 import android.util.Log
 import com.barberia.app.di.appModule
 import com.barberia.app.di.authDomainModule
+import com.barberia.app.telemetry.Telemetry
 import com.barberia.core.firebase.FirebaseConfig
 import com.barberia.core.firebase.firebaseModule
 import com.barberia.core.mvi.MviErrors
 import com.barberia.feature.auth.data.di.authDataModule
+import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.auth.presentation.di.authPresentationModule
 import com.barberia.feature.booking.data.di.bookingDataModule
 import com.barberia.feature.booking.presentation.bookingPresentationModule
@@ -16,8 +18,11 @@ import com.barberia.feature.catalog.presentation.catalogPresentationModule
 import com.barberia.feature.vendor.data.vendorDataModule
 import com.barberia.feature.vendor.presentation.vendorPresentationModule
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
+import org.koin.dsl.module
 
 class BarberiaApplication : Application() {
     override fun onCreate() {
@@ -37,9 +42,12 @@ class BarberiaApplication : Application() {
             // debug/QA: que se vea en logcat (antes se tragaba en silencio y un bug pasaba desapercibido)
             { Log.e("Barberia", "Error inesperado en una pantalla", it) }
         }
-        startKoin {
+        // AN-1/CR-1: eventos y pantallas a Analytics, y el usuario (uid y rol) en Crashlytics; solo en release.
+        val telemetry = Telemetry(this, enabled = BuildConfig.CRASH_REPORTS).also { it.install() }
+        val koin = startKoin {
             androidContext(this@BarberiaApplication)
             modules(
+                module { single { telemetry } },
                 firebaseModule(firebase),
                 appModule,
                 authDomainModule,
@@ -52,6 +60,9 @@ class BarberiaApplication : Application() {
                 vendorDataModule,
                 vendorPresentationModule
             )
+        }.koin
+        MainScope().launch {
+            koin.get<ObserveCurrentUserUseCase>()().collect { telemetry.user(it) }
         }
     }
 }

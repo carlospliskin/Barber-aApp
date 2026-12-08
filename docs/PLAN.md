@@ -265,7 +265,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] VT-1. Pantalla "Ventas" del dueño: cobrado, cortes, ticket promedio, no llegaron, ventas por día, mapa de horas pico (día × hora) y top de servicios y barberos. Pensado para Spark: **un documento por mes** (`tenants/{t}/stats/{yyyy-MM}`) que se suma con `FieldValue.increment` en la **misma transacción** que marca Atendida / No llegó / Deshacer; ver un mes cuesta **1 lectura**. Las reglas atan cada escritura a la cita cambiada en el mismo lote (`lastOp`, misma `updatedAt`, mismo mes) y limitan el paso (±1 cita, tope de dinero). Probado en el emulador (Atendida sumó en vivo).
 - [ ] VT-2. No hay respaldo de meses anteriores: solo cuenta desde que existe la pantalla (P3; se podría recalcular una vez leyendo las citas del mes).
 - [ ] VT-3. Las reglas no pueden comprobar que el monto sumado sea exactamente el precio de la cita (Firestore no compara incrementos con otro documento); un empleado con acceso podría inflar sus números hasta el tope por operación (P3, aceptable para el MVP).
-- [ ] VT-4. Los extras (PROD-2) no se suman a las ventas; solo el precio del servicio (P3).
+- [ ] VT-4. Los extras (PROD-2) suman dentro del precio de la cita, pero no se ven por separado en Ventas (P3).
 
 ### Inicio y agenda del dueño (diciembre 2026, ronda 2)
 - [x] AG-4. En la agenda, lo ya hecho va en una lista corrida (una fila por cita, ~52 dp) en vez de tarjetas grandes; "No llegó" tachado.
@@ -280,6 +280,12 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] BR-4. Marca en negro y oro: poste dorado sobre obsidiana en el ícono, splash del sistema (Android 12+, sin el blanco por defecto), splash de la app e inicio de sesión ("THE ROOM · BARBERÍA" en oro).
 - [ ] BR-5. Subir a Play el ícono 512 y el gráfico destacado en la versión negro y oro (los de `TheRoom-PlayStore` siguen en crema).
 - [x] ST-1. "Estilos" en vez de "íconos": los 16 cortes más pedidos (8 barbas en servicios de barba) a la vista dentro del servicio, un toque para agregar; "Ver todos los cortes" abre la galería con "Más pedidos" primero. El orden de elección es el que ve el cliente (los mejores primero).
+
+### Analytics y Crashlytics (diciembre 2026)
+- [x] AN-1. Firebase Analytics (solo release; en debug/QA a logcat): pantallas vistas con nombre corto y sin argumentos, y eventos `booking_created`, `walkin_created`, `appointment_completed` (valor en MXN) y `appointment_no_show`. Sin datos personales en eventos. Sin ID de publicidad: se quitan `AD_ID` y `ACCESS_ADSERVICES_*` del manifiesto. `google_app_id` sale de `firebase.properties` (`resValue`).
+- [x] CR-1. Crashlytics ya reportaba cierres y errores no fatales de pantallas; ahora cada reporte lleva el uid, el rol y la barbería (nunca correo ni teléfono) y un rastro de pantallas.
+- [ ] AN-2. En la consola: ligar el proyecto a Google Analytics (Configuración → Integraciones) y declarar "Analytics" y "Diagnóstico de fallos" en el formulario de Seguridad de los datos de Play (P0 antes de publicar).
+- [x] VT-4 (corrección). Los extras agregados a una cita sí suman a Ventas: forman parte del precio de la cita. Lo que falta es verlos por separado.
 
 ### Huecos del rediseño (bloque 12)
 - [x] R-0. El inicio era una columna de botones y tarjetas de ajustes mezcladas → "Hoy" (`TodayViewModel`, `todayOverview`) + pestañas de texto; sin íconos.

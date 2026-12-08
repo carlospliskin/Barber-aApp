@@ -22,15 +22,15 @@
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
       ],
-      "kotlinFiles": 11,
-      "unitTests": 19
+      "kotlinFiles": 12,
+      "unitTests": 20
     },
     {
       "path": ":core:common",
       "folder": "core/common",
       "layer": "Kotlin puro",
       "dependsOn": [],
-      "kotlinFiles": 3,
+      "kotlinFiles": 4,
       "unitTests": 3
     },
     {
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 111
+      "unitTests": 113
     }
   ],
   "navigation": {

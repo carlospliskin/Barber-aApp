@@ -69,6 +69,8 @@ android {
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
             // N6: ID de cliente web (OAuth) del proyecto real; Google lo pide para dar el idToken.
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", firebase("webClientId"))
+            // AN-1: Analytics lee el id de la app de este recurso (no hay google-services.json).
+            resValue("string", "google_app_id", firebaseProps.getProperty("appId", ""))
         }
         // QA: el mismo build que release (R8 activado) pero contra el emulador de Firebase.
         // Sirve para encontrar problemas de R8 antes de publicar.
@@ -86,12 +88,14 @@ android {
             buildConfigField("String", "FIREBASE_API_KEY", "\"demo-api-key\"")
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
+            resValue("string", "google_app_id", "1:000000000000:android:0000000000000000")
         }
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true // AN-1: google_app_id
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

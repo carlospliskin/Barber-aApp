@@ -1,6 +1,8 @@
 package com.barberia.feature.booking.presentation.agenda
 
 import com.barberia.core.common.AppResult
+import com.barberia.core.common.TrackEvent
+import com.barberia.core.common.Tracking
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -222,11 +224,14 @@ class AgendaViewModel(
                 query.value = query.value?.copy(barberId = intent.barberId)
             }
 
-            is AgendaIntent.Complete -> act(intent.id) { complete(it) }
+            is AgendaIntent.Complete -> act(intent.id) { a ->
+                complete(a).also { if (it is AppResult.Success) Tracking.log(TrackEvent.appointmentCompleted(a.price.cents / 100.0)) }
+            }
 
             is AgendaIntent.NoShow -> act(intent.id) { a ->
                 when (val r = noShow(a)) {
                     is AppResult.Success -> {
+                        Tracking.log(TrackEvent.appointmentNoShow())
                         if (r.value.penalized) setState { copy(penaltyNotice = r.value) }
                         AppResult.Success(Unit)
                     }

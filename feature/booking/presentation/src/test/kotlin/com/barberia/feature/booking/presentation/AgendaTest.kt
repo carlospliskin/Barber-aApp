@@ -95,6 +95,17 @@ class AgendaTest {
         clock
     )
 
+    @Test fun `AN-1 cobrar una cita registra la venta (sin datos del cliente)`() {
+        val events = mutableListOf<com.barberia.core.common.TrackEvent>()
+        com.barberia.core.common.Tracking.sink = { events += it }
+        try {
+            vm(StaffRole.OWNER).onIntent(AgendaIntent.Complete("a1"))
+            assertEquals(listOf(com.barberia.core.common.TrackEvent.appointmentCompleted(150.0)), events)
+        } finally {
+            com.barberia.core.common.Tracking.sink = {}
+        }
+    }
+
     @Test fun `PROD-2 el personal agrega productos a una cita y suben el total`() {
         val vm = vm(StaffRole.OWNER)
         assertEquals(listOf(cera), vm.state.value.extras)

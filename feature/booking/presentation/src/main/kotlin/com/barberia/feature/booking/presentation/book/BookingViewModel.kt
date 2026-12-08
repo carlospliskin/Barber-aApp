@@ -1,6 +1,8 @@
 package com.barberia.feature.booking.presentation.book
 
 import com.barberia.core.common.AppResult
+import com.barberia.core.common.TrackEvent
+import com.barberia.core.common.Tracking
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -238,6 +240,7 @@ class BookingViewModel(
         )
         when (r) {
             is AppResult.Success -> {
+                Tracking.log(TrackEvent.bookingCreated((s.total?.cents ?: 0) / 100.0, s.selectedStyle != null, s.selectedExtras.size))
                 setState { copy(isBooking = false, selectedSlot = null) }
                 sendEffect(BookingEffect.Booked)
             }

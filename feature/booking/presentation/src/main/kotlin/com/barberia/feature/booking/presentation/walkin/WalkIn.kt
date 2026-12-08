@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.common.PhoneInput
+import com.barberia.core.common.TrackEvent
+import com.barberia.core.common.Tracking
 import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
@@ -245,6 +247,7 @@ class WalkInViewModel(
         setState { copy(isBooking = true, failure = null) }
         when (val r = book(req)) {
             is AppResult.Success -> {
+                Tracking.log(TrackEvent.walkInCreated(byOwner = s.canChooseBarber))
                 setState { copy(isBooking = false) }
                 sendEffect(WalkInEffect.Booked)
             }

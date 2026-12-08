@@ -114,6 +114,21 @@ class WalkInPresentationTest {
         assertEquals("5512345678", a.clientPhone)
     }
 
+    @Test fun `AN-1 agendar a un cliente sin app se registra como evento`() = runTest {
+        val events = mutableListOf<com.barberia.core.common.TrackEvent>()
+        com.barberia.core.common.Tracking.sink = { events += it }
+        try {
+            val vm = vm(StaffRole.BARBER, barberId = "b1")
+            vm.onIntent(WalkInIntent.NameChanged("Pedro"))
+            vm.onIntent(WalkInIntent.SelectService("s1"))
+            vm.onIntent(WalkInIntent.SelectSlot(600))
+            vm.onIntent(WalkInIntent.Confirm)
+            assertEquals(listOf(com.barberia.core.common.TrackEvent.walkInCreated(byOwner = false)), events)
+        } finally {
+            com.barberia.core.common.Tracking.sink = {}
+        }
+    }
+
     @Test fun `N1 sin nombre no se agenda`() {
         val vm = vm(StaffRole.BARBER, barberId = "b1")
         vm.onIntent(WalkInIntent.SelectService("s1"))
