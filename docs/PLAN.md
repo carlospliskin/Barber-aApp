@@ -321,6 +321,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
 
+- [x] BR-3. Pantalla «Eliminar cuenta» rediseñada: barra con flecha, encabezado con ícono, tarjeta «Qué se borra» con íconos, aviso rojo aparte para el dueño, casilla en su propia caja (borde rojo al marcarla), botón final rojo lleno y «Cancelar» de ancho completo. Antes todo iba en texto corrido y la casilla pegada al texto. Probado en el emulador.
+
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
 - [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.

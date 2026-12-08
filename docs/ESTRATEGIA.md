@@ -147,3 +147,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | L1-g | (ver git) | Correos de Auth en español, nombre público The Room, release en el teléfono físico, mapa de R8 en Crashlytics; App Check espera aceptar condiciones |
 | 2026-12-07 | V3-a | (ver git) | App Check con Play Integrity registrado, en modo monitor |
 | 2026-12-07 | BR-2 | (ver git) | El dueño recién registrado entra directo a su barbería (sin elegir modo otra vez); probado en el emulador |
+| 2026-12-07 | BR-3 | (ver git) | Pantalla de eliminar cuenta rediseñada (tarjetas, aviso del dueño, casilla en caja, botón rojo) |
