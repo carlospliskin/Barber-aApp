@@ -4,6 +4,7 @@ import com.barberia.feature.auth.domain.model.FieldError
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
 import com.barberia.feature.auth.domain.testing.FakeAuthRepository
+import com.barberia.feature.auth.domain.testing.FakeSessionRepository
 import com.barberia.feature.auth.domain.usecase.RegisterClientUseCase
 import com.barberia.feature.auth.domain.usecase.RegisterOwnerUseCase
 import com.barberia.feature.auth.presentation.register.AccountType
@@ -19,7 +20,7 @@ class RegisterViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
     private val auth = FakeAuthRepository()
-    private fun vm() = RegisterViewModel(RegisterOwnerUseCase(auth), RegisterClientUseCase(auth))
+    private fun vm() = RegisterViewModel(RegisterOwnerUseCase(auth, FakeSessionRepository()), RegisterClientUseCase(auth))
 
     private fun RegisterViewModel.fill(type: AccountType) {
         onIntent(RegisterIntent.TypeChanged(type))

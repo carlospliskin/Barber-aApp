@@ -355,6 +355,14 @@ class FirebaseAccountRepositoryTest {
         assertEquals(null, repo.selectedMode.first())
     }
 
+    @Test fun `BR-2 el modo guardado justo al registrarse (sesion aun cargando) queda para esa cuenta`() = runTest {
+        // Con sesión de Auth pero sin perfil todavía (Google recién completado): no es SignedIn.
+        val repo = repo()
+        repo.signIn("ana@mail.com", "x") // uid u1, sin perfil → NeedsProfile
+        repo.saveMode(AppMode.OWNER)
+        assertEquals("u1:OWNER", modes.mode.value)
+    }
+
     // ── A7 eliminar cuenta ────────────────────────────────────────────────────
     @Test fun `A7 contrasenia incorrecta al confirmar da InvalidCredentials`() = runTest {
         auth.error = GatewayError.InvalidCredentials(null)

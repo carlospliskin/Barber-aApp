@@ -76,7 +76,8 @@ internal class FirebaseAccountRepository(
     override fun currentUser(): AuthUser? = (session.value as? SessionState.SignedIn)?.user
 
     override suspend fun saveMode(mode: AppMode?) {
-        val uid = currentUser()?.uid
+        // BR-2: el uid de Auth, no el del perfil: al registrarse la sesión aún no está en SignedIn.
+        val uid = auth.currentAccount()?.uid
         modes.save(if (mode == null || uid == null) null else "$uid:${mode.name}")
     }
 

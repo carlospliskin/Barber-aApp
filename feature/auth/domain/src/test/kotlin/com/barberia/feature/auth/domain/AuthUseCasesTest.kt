@@ -46,7 +46,7 @@ class AuthUseCasesTest {
     // ── Registro ──────────────────────────────────────────────────────────────
     @Test fun `registro de duenio valido normaliza datos`() = runTest {
         val auth = FakeAuthRepository()
-        RegisterOwnerUseCase(auth)(
+        RegisterOwnerUseCase(auth, FakeSessionRepository())(
             OwnerRegistration(" ana@mail.com", "12345678", " Ana ", " Barber Gold ", " 55 1234 5678 ")
         )
         assertEquals(
@@ -63,9 +63,15 @@ class AuthUseCasesTest {
         assertEquals("signIn:ana@mail.com", auth.calls.last())
     }
 
+    @Test fun `el duenio recien registrado con correo entra directo como duenio`() = runTest {
+        val session = FakeSessionRepository()
+        RegisterOwnerUseCase(FakeAuthRepository(), session)(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null))
+        assertEquals(listOf("saveMode:OWNER"), session.calls)
+    }
+
     @Test fun `registro de duenio sin telefono es valido`() = runTest {
         val auth = FakeAuthRepository()
-        val r = RegisterOwnerUseCase(auth)(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null))
+        val r = RegisterOwnerUseCase(auth, FakeSessionRepository())(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null))
         assertEquals(AppResult.Success(Unit), r)
     }
 

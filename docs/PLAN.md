@@ -318,6 +318,9 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] V3-a. App Check registrado con Play Integrity (7 dic; Carlos autorizó aceptar las condiciones de la API). Firestore y Authentication en «No se aplica» (monitor).
 - [ ] V3-b. Tras publicar en Play y ver una semana de métricas con tokens válidos, pasar Firestore a «Aplicar» (Enforce) (P1).
 
+- [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
+- [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
+
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
 - [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.

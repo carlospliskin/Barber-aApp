@@ -36,7 +36,8 @@ class SignInUseCase(private val auth: AuthRepository) {
     }
 }
 
-class RegisterOwnerUseCase(private val auth: AuthRepository) {
+/** BR-2: el dueño recién registrado entra directo a su barbería (no le vuelve a preguntar el modo). */
+class RegisterOwnerUseCase(private val auth: AuthRepository, private val session: SessionRepository) {
     suspend operator fun invoke(r: OwnerRegistration): AuthResult<Unit> {
         val errors = AuthValidator.ownerRegistration(r.email, r.password, r.ownerName, r.businessName, r.phone)
         if (errors.isNotEmpty()) return invalid(errors)
@@ -47,7 +48,7 @@ class RegisterOwnerUseCase(private val auth: AuthRepository) {
                 businessName = r.businessName.trim(),
                 phone = r.phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone)
             )
-        )
+        ).also { if (it is AppResult.Success) session.saveMode(AppMode.OWNER) }
     }
 }
 
@@ -68,7 +69,7 @@ class SignInWithGoogleUseCase(private val auth: AuthRepository) {
 }
 
 /** N6: quien entró con Google elige si es cliente o dueño y completa sus datos. */
-class CompleteProfileUseCase(private val auth: AuthRepository) {
+class CompleteProfileUseCase(private val auth: AuthRepository, private val session: SessionRepository) {
     suspend operator fun invoke(c: ProfileCompletion): AuthResult<Unit> = when (c) {
         is ProfileCompletion.Client -> {
             val errors = AuthValidator.clientProfile(c.name, c.phone)
@@ -92,7 +93,7 @@ class CompleteProfileUseCase(private val auth: AuthRepository) {
                         businessName = c.businessName.trim(),
                         phone = c.phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone)
                     )
-                )
+                ).also { if (it is AppResult.Success) session.saveMode(AppMode.OWNER) } // BR-2
             }
         }
     }

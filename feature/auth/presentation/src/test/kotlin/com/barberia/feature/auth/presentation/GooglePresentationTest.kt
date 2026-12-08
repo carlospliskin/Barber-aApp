@@ -69,8 +69,11 @@ class GooglePresentationTest {
 
     // ── Completar el registro ─────────────────────────────────────────────────
     private val pending = FakeSessionRepository(SessionState.NeedsProfile("g1", "gina@gmail.com", "Gina Ruiz"))
-    private fun complete() =
-        CompleteProfileViewModel(ObservePendingProfileUseCase(pending), CompleteProfileUseCase(auth), SignOutUseCase(auth, pending))
+    private fun complete() = CompleteProfileViewModel(
+        ObservePendingProfileUseCase(pending),
+        CompleteProfileUseCase(auth, pending),
+        SignOutUseCase(auth, pending)
+    )
 
     @Test fun `trae el nombre y el correo de Google`() {
         val s = complete().state.value

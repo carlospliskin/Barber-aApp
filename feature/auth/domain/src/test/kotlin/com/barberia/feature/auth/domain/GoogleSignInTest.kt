@@ -23,6 +23,7 @@ import org.junit.Test
 /** N6: registrarse e iniciar sesión con Google (además del correo). */
 class GoogleSignInTest {
     private val auth = FakeAuthRepository()
+    private val session = FakeSessionRepository()
 
     // ── Sesión ────────────────────────────────────────────────────────────────
     @Test fun `con sesion pero sin perfil (primera vez con Google) va a completar el registro`() = assertEquals(
@@ -43,26 +44,37 @@ class GoogleSignInTest {
 
     // ── Completar el registro ─────────────────────────────────────────────────
     @Test fun `el cliente completa con nombre y telefono (limpios)`() = runTest {
-        val r = CompleteProfileUseCase(auth)(ProfileCompletion.Client(name = "  Gina ", phone = "55 1234 5678"))
+        val r = CompleteProfileUseCase(auth, session)(ProfileCompletion.Client(name = "  Gina ", phone = "55 1234 5678"))
         assertEquals(AppResult.Success(Unit), r)
         assertEquals(ProfileCompletion.Client("Gina", "5512345678"), auth.lastCompletion)
     }
 
     @Test fun `el cliente sin telefono valido no pasa`() = runTest {
-        val r = CompleteProfileUseCase(auth)(ProfileCompletion.Client(name = "", phone = "12"))
+        val r = CompleteProfileUseCase(auth, session)(ProfileCompletion.Client(name = "", phone = "12"))
         assertEquals(AppResult.Failure(AuthFailure.Validation(setOf(FieldError.NAME_REQUIRED, FieldError.PHONE_INVALID))), r)
         assertEquals(null, auth.lastCompletion)
     }
 
     @Test fun `el duenio completa con su nombre y el de la barberia (telefono opcional)`() = runTest {
-        val r = CompleteProfileUseCase(auth)(ProfileCompletion.Owner(ownerName = "Gina", businessName = " Gold ", phone = " "))
+        val r = CompleteProfileUseCase(auth, session)(ProfileCompletion.Owner(ownerName = "Gina", businessName = " Gold ", phone = " "))
         assertEquals(AppResult.Success(Unit), r)
         assertEquals(ProfileCompletion.Owner("Gina", "Gold", null), auth.lastCompletion)
     }
 
+    @Test fun `el duenio recien registrado entra directo como duenio (no le vuelve a preguntar)`() = runTest {
+        CompleteProfileUseCase(auth, session)(ProfileCompletion.Owner(ownerName = "Gina", businessName = "Gold", phone = null))
+        assertEquals(listOf("saveMode:OWNER"), session.calls)
+    }
+
+    @Test fun `el cliente no guarda modo (no tiene a donde elegir)`() = runTest {
+        CompleteProfileUseCase(auth, session)(ProfileCompletion.Client(name = "Gina", phone = "5512345678"))
+        assertEquals(emptyList<String>(), session.calls)
+    }
+
     @Test fun `el duenio sin nombre de barberia no pasa`() = runTest {
-        val r = CompleteProfileUseCase(auth)(ProfileCompletion.Owner(ownerName = "Gina", businessName = "", phone = null))
+        val r = CompleteProfileUseCase(auth, session)(ProfileCompletion.Owner(ownerName = "Gina", businessName = "", phone = null))
         assertEquals(AppResult.Failure(AuthFailure.Validation(setOf(FieldError.BUSINESS_NAME_REQUIRED))), r)
+        assertEquals(emptyList<String>(), session.calls)
     }
 
     // ── Eliminar la cuenta ────────────────────────────────────────────────────
