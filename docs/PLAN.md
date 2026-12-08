@@ -375,6 +375,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
   - Ningún botón de ícono sin descripción. Falta: probar con TalkBack en un teléfono y extender `assertAccessible()` a más pantallas.
 
 - [x] AR2. El home salió de `:app` a `:feature:home:presentation` (HomeScreen, HomeViewModel con su prueba, textos y `homePresentationModule`); `:app` queda como raíz de composición (navegación, Koin, tema). Probado en el emulador (QA).
+- [x] AR3. `feature:booking:presentation` (6 000 líneas) se dividió por quién lo usa: queda el lado cliente + lo común + los textos; `feature:agenda:presentation` (agenda, Hoy, Agendar cliente) y `feature:shop:presentation` (ajustes del dueño, ventas, clientes), cada uno con su módulo Koin. Dominio y datos siguen juntos a propósito: un solo batch escribe cita, ficha y ventas. Las 133 pruebas siguen (49 + 46 + 38); probado en el emulador (agenda y ajustes).
 - [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
 

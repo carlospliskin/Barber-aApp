@@ -9,7 +9,7 @@ import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.repository.SessionRepository
 import com.barberia.feature.booking.domain.repository.JoinedBarbershopStore
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
-import com.barberia.feature.booking.presentation.owner.palette
+import com.barberia.feature.shop.presentation.owner.palette
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -1,0 +1,320 @@
+package com.barberia.feature.agenda.presentation.agenda
+
+import com.barberia.core.common.AppResult
+import com.barberia.core.common.TrackEvent
+import com.barberia.core.common.Tracking
+import com.barberia.core.mvi.MviViewModel
+import com.barberia.core.mvi.UiEffect
+import com.barberia.core.mvi.UiIntent
+import com.barberia.core.mvi.UiState
+import com.barberia.feature.auth.domain.model.StaffRole
+import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.BookingResult
+import com.barberia.feature.booking.domain.model.whatsAppNumber
+import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
+import com.barberia.feature.booking.domain.usecase.AgendaSections
+import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
+import com.barberia.feature.booking.domain.usecase.DaySummary
+import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
+import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
+import com.barberia.feature.booking.domain.usecase.NoShowOutcome
+import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
+import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
+import com.barberia.feature.booking.domain.usecase.agendaSections
+import com.barberia.feature.booking.domain.usecase.summarize
+import com.barberia.feature.booking.presentation.common.asBookingFailure
+import com.barberia.feature.catalog.domain.model.Barber
+import com.barberia.feature.catalog.domain.model.Extra
+import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+
+data class AgendaState(
+    val tenantId: String? = null,
+    /** N1-d: para firmar el aviso por WhatsApp. */
+    val shopName: String? = null,
+    /** Dueño: puede ver a todos y filtrar. Barbero: solo lo suyo (A2). */
+    val canFilter: Boolean = false,
+    val barbers: List<Barber> = emptyList(),
+    /** PROD-2: productos que el personal puede agregar al cobrar. */
+    val extras: List<Extra> = emptyList(),
+    /** PROD-2: cita a la que se le están agregando productos (diálogo abierto). */
+    val addingExtrasTo: Appointment? = null,
+    /** PROD-2: ids elegidos en el diálogo (se puede repetir un producto tocándolo de nuevo tras agregar). */
+    val draftExtraIds: List<String> = emptyList(),
+    val barberFilter: String? = null,
+    val date: LocalDate? = null,
+    val appointments: List<Appointment> = emptyList(),
+    val summary: DaySummary = summarize(emptyList()),
+    val busyId: String? = null,
+    val failure: BookingFailure? = null,
+    /** F7-9: lo que falló por falta de red, para el botón «Reintentar». */
+    val retry: AgendaIntent? = null,
+    /** A16-d: sin acceso a la barbería (no se ofrece agendar). Aparte de [failure], que se puede cerrar. */
+    val noAccess: Boolean = false,
+    /** F7-3: resultado del último no-show que penalizó (para avisar cuántas citas se cancelaron). */
+    val penaltyNotice: NoShowOutcome? = null,
+    /** Momento en que se calculó la vista; decide qué acciones se ofrecen (U7). */
+    val now: Instant = Instant.EPOCH,
+    /** AG-2: para marcar "hoy" en la tira de días. */
+    val today: LocalDate? = null
+) : UiState {
+    /** AG-2: la semana (lunes a domingo) del día que se ve; se toca un día para ir a él. */
+    val week: List<LocalDate>
+        get() = date?.let { d -> d.minusDays((d.dayOfWeek.value - 1).toLong()).let { m -> (0L..6L).map(m::plusDays) } }.orEmpty()
+
+    /** AG-2: con un solo barbero no hay qué filtrar. */
+    val showFilter: Boolean get() = canFilter && barbers.size > 1
+
+    /** AG-1: "Ahora", "Después" y "Hecho" según la hora. */
+    val sections: AgendaSections get() = agendaSections(appointments, now)
+
+    /** PROD-2: solo citas reservadas y si la barbería tiene extras. */
+    fun canAddExtras(a: Appointment) = a.status == AppointmentStatus.BOOKED && extras.isNotEmpty()
+
+    /** X2: quedaron citas futuras del penalizado sin cancelar (p. ej. sin red). */
+    val hasPendingCancellations: Boolean get() = (penaltyNotice?.failedToCancel ?: 0) > 0
+
+    fun canComplete(a: Appointment) = a.status == AppointmentStatus.BOOKED && !now.isBefore(a.startsAt)
+
+    /** W4: cancelar solo antes de la hora. */
+    fun canCancel(a: Appointment) = a.status == AppointmentStatus.BOOKED && now.isBefore(a.startsAt)
+
+    /** F7-2: solo el dueño (el que filtra) y dentro de 15 min. */
+    fun canUndo(a: Appointment) = canFilter && a.canUndo(now)
+
+    /** N1-b: avisar por WhatsApp a un cliente sin app, mientras la cita no empiece. */
+    fun whatsAppNumber(a: Appointment): String? = a.whatsAppNumber?.takeIf { canCancel(a) }
+
+    fun canNoShow(a: Appointment) = a.status == AppointmentStatus.BOOKED && !now.isBefore(a.startsAt.plus(MarkNoShowUseCase.NO_SHOW_GRACE))
+}
+
+sealed interface AgendaIntent : UiIntent {
+    data object PreviousDay : AgendaIntent
+    data object NextDay : AgendaIntent
+    data object Today : AgendaIntent
+    data class SelectDate(val date: LocalDate) : AgendaIntent
+    data class FilterBarber(val barberId: String?) : AgendaIntent
+    data class Complete(val id: String) : AgendaIntent
+    data class NoShow(val id: String) : AgendaIntent
+    data class Cancel(val id: String) : AgendaIntent
+    data class Undo(val id: String) : AgendaIntent
+    data object DismissFailure : AgendaIntent
+    data object Retry : AgendaIntent
+    data class OpenAddExtras(val id: String) : AgendaIntent
+    data class ToggleDraftExtra(val extraId: String) : AgendaIntent
+    data object ConfirmAddExtras : AgendaIntent
+    data object DismissAddExtras : AgendaIntent
+}
+
+sealed interface AgendaEffect : UiEffect
+
+private data class Query(val tenantId: String, val date: LocalDate, val barberId: String?)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AgendaViewModel(
+    observeUser: ObserveCurrentUserUseCase,
+    private val getBarbershop: GetBarbershopUseCase,
+    observeCatalog: ObserveCatalogUseCase,
+    observeAgenda: ObserveAgendaUseCase,
+    private val complete: MarkCompletedUseCase,
+    private val noShow: MarkNoShowUseCase,
+    private val cancel: CancelByStaffUseCase,
+    private val undo: UndoMarkUseCase,
+    private val addExtras: AddExtrasUseCase,
+    private val clock: Clock
+) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
+
+    private var zone: ZoneId = ZoneId.of("America/Mexico_City")
+    private val query = MutableStateFlow<Query?>(null)
+
+    init {
+        launchInScope {
+            observeUser()
+                .map { u -> Triple(u?.staffTenantId, u?.staffRole, u?.staffBarberId) }
+                .distinctUntilChanged()
+                .collect { (tenantId, role, barberId) ->
+                    if (tenantId == null || role == null) return@collect
+                    val shop = (getBarbershop(tenantId) as? AppResult.Success)?.value
+                    shop?.let { zone = it.zone }
+                    val isOwner = role == StaffRole.OWNER
+                    val filter = if (isOwner) null else barberId
+                    setState {
+                        copy(
+                            tenantId = tenantId,
+                            shopName = shop?.name,
+                            canFilter = isOwner,
+                            barberFilter = filter,
+                            date = today(),
+                            today = today()
+                        )
+                    }
+                    query.value = Query(tenantId, today(), filter)
+                }
+        }
+        launchInScope {
+            query.flatMapLatest { q -> if (q == null) emptyFlow() else observeCatalog(q.tenantId).catch { } }
+                .collect { c -> setState { copy(barbers = c.barbers, extras = c.bookableExtras) } }
+        }
+        launchInScope {
+            // F7-2-c/U7: con la agenda abierta, la hora avanza sola (aparece "Atendida", se va "Deshacer").
+            while (true) {
+                delay(TICK_MS)
+                setState { copy(now = clock.instant()) }
+            }
+        }
+        launchInScope {
+            // A3: solo las citas del día consultado.
+            query.flatMapLatest { q ->
+                if (q == null) return@flatMapLatest emptyFlow()
+                // El catch va adentro: tras un error, cambiar de día o de barbero vuelve a cargar.
+                observeAgenda(q.tenantId, q.date, q.barberId).catch { e ->
+                    // A16: si se pierde el acceso no se dejan a la vista las citas que quedaron en caché.
+                    val f = e.asBookingFailure()
+                    setState {
+                        copy(
+                            failure = f,
+                            noAccess = f == BookingFailure.NoAccess,
+                            appointments = emptyList(),
+                            summary = summarize(emptyList())
+                        )
+                    }
+                }
+            }
+                .collect { list ->
+                    setState {
+                        copy(
+                            appointments = list,
+                            summary = summarize(list),
+                            now = clock.instant(),
+                            noAccess = false,
+                            failure = failure.takeUnless { it == BookingFailure.NoConnection || it == BookingFailure.NoAccess }
+                        )
+                    }
+                }
+        }
+    }
+
+    override suspend fun handleIntent(intent: AgendaIntent) {
+        when (intent) {
+            AgendaIntent.PreviousDay -> moveTo { it.minusDays(1) }
+
+            AgendaIntent.NextDay -> moveTo { it.plusDays(1) }
+
+            AgendaIntent.Today -> moveTo { today() }
+
+            is AgendaIntent.SelectDate -> moveTo { intent.date }
+
+            is AgendaIntent.FilterBarber -> if (currentState.canFilter) {
+                setState { copy(barberFilter = intent.barberId) }
+                query.value = query.value?.copy(barberId = intent.barberId)
+            }
+
+            is AgendaIntent.Complete -> act(intent.id, intent) { a ->
+                complete(a).also { if (it is AppResult.Success) Tracking.log(TrackEvent.appointmentCompleted(a.price.cents / 100.0)) }
+            }
+
+            is AgendaIntent.NoShow -> act(intent.id, intent) { a ->
+                when (val r = noShow(a)) {
+                    is AppResult.Success -> {
+                        Tracking.log(TrackEvent.appointmentNoShow())
+                        if (r.value.penalized) setState { copy(penaltyNotice = r.value) }
+                        AppResult.Success(Unit)
+                    }
+
+                    is AppResult.Failure -> r
+                }
+            }
+
+            is AgendaIntent.Cancel -> act(intent.id, intent) { cancel(it) }
+
+            is AgendaIntent.Undo -> if (currentState.canFilter) {
+                act(intent.id, intent) { a ->
+                    undo(a).also { r ->
+                        // si se deshizo el no-show que penalizó, el aviso de penalización ya no es cierto
+                        if (r is AppResult.Success && a.status == AppointmentStatus.NO_SHOW) setState { copy(penaltyNotice = null) }
+                    }
+                }
+            }
+
+            AgendaIntent.DismissFailure -> setState { copy(failure = null, penaltyNotice = null, retry = null) }
+
+            AgendaIntent.Retry -> currentState.retry?.let { again ->
+                setState { copy(retry = null, failure = null) }
+                handleIntent(again)
+            }
+
+            is AgendaIntent.OpenAddExtras -> {
+                val a = currentState.appointments.find { it.id == intent.id } ?: return
+                if (currentState.canAddExtras(a)) setState { copy(addingExtrasTo = a, draftExtraIds = emptyList()) }
+            }
+
+            is AgendaIntent.ToggleDraftExtra -> setState {
+                copy(
+                    draftExtraIds = if (intent.extraId in
+                        draftExtraIds
+                    ) {
+                        draftExtraIds - intent.extraId
+                    } else {
+                        draftExtraIds + intent.extraId
+                    }
+                )
+            }
+
+            AgendaIntent.DismissAddExtras -> setState { copy(addingExtrasTo = null, draftExtraIds = emptyList()) }
+
+            AgendaIntent.ConfirmAddExtras -> {
+                val a = currentState.addingExtrasTo ?: return
+                val ids = currentState.draftExtraIds
+                setState { copy(addingExtrasTo = null, draftExtraIds = emptyList()) }
+                act(a.id) { addExtras(it, ids) }
+            }
+        }
+    }
+
+    private fun today(): LocalDate = LocalDateTime.ofInstant(clock.instant(), zone).toLocalDate()
+
+    private fun moveTo(change: (LocalDate) -> LocalDate) {
+        val current = currentState.date ?: return
+        val next = change(current)
+        setState { copy(date = next) }
+        query.value = query.value?.copy(date = next)
+    }
+
+    private suspend fun act(id: String, retryWith: AgendaIntent? = null, action: suspend (Appointment) -> BookingResult<Unit>) {
+        val appointment = currentState.appointments.find { it.id == id } ?: return
+        setState { copy(busyId = id, failure = null, retry = null) }
+        // E1: un error inesperado no deja los botones de esa cita bloqueados para siempre.
+        val r = try {
+            action(appointment)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            onUnexpectedError(e)
+            AppResult.Failure(BookingFailure.Unknown(e.message))
+        }
+        val error = (r as? AppResult.Failure)?.error
+        setState { copy(busyId = null, failure = error, retry = retryWith.takeIf { error == BookingFailure.NoConnection }) }
+    }
+
+    private companion object {
+        const val TICK_MS = 60_000L
+    }
+}

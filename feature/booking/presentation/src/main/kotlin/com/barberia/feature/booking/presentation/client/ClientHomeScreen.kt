@@ -522,7 +522,7 @@ private fun DirectionsCard(location: com.barberia.feature.booking.domain.model.S
                 Modifier.weight(1f).padding(horizontal = 12.dp),
                 style = MaterialTheme.typography.bodyMedium
             )
-            OutlinedButton(onClick = { com.barberia.feature.booking.presentation.owner.openDirections(context, location) }) {
+            OutlinedButton(onClick = { com.barberia.feature.booking.presentation.common.openDirections(context, location) }) {
                 Text(stringResource(R.string.location_directions))
             }
         }

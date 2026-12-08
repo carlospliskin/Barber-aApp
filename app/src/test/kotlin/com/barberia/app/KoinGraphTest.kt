@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import com.barberia.app.di.appModule
 import com.barberia.app.di.authDomainModule
+import com.barberia.feature.agenda.presentation.agendaPresentationModule
 import com.barberia.feature.auth.data.di.authDataModule
 import com.barberia.feature.auth.presentation.di.authPresentationModule
 import com.barberia.feature.booking.data.di.bookingDataModule
@@ -11,6 +12,7 @@ import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
 import com.barberia.feature.home.presentation.homePresentationModule
+import com.barberia.feature.shop.presentation.shopPresentationModule
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +39,9 @@ class KoinGraphTest {
                 catalogPresentationModule,
                 bookingDataModule,
                 bookingPresentationModule,
-                homePresentationModule
+                homePresentationModule,
+                agendaPresentationModule,
+                shopPresentationModule
             )
         }.verify(
             extraTypes = listOf(

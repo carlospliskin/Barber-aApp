@@ -15,6 +15,14 @@ feature/auth/presentation (Android)  SessionViewModel, Login (reducer puro), Reg
 feature/catalog/domain    (JVM)      Catalog (servicios + barberos + horarios), CatalogEditor (reglas puras), casos de uso
 feature/catalog/data      (Android)  CatalogMapper tolerante, transacción con versión sobre tenants/{t}/catalog/main
 feature/catalog/presentation         CatalogViewModel (formularios como texto → conversión al guardar), pantalla del dueño
+feature/booking/domain|data          Citas, fichas, lealtad, ventas: un repositorio (cita + ficha + ventas en un batch)
+feature/booking/presentation         Lado cliente: reservar, inicio del cliente, invitación, lealtad; piezas comunes,
+                                     y TODOS los textos/recursos de reservas (agenda y shop usan su R)
+feature/agenda/presentation          Personal (AR3): agenda del día, panel «Hoy», «Agendar cliente»
+feature/shop/presentation            Dueño (AR3): ajustes de la barbería, ventas, clientes
+feature/home/presentation            Home (AR2): pestañas del personal e inicio del cliente; junta tarjetas de los demás
+feature/vendor|license               Vendedores y licencias (bloque 10)
+core/ui-testing                      Solo pruebas: assertAccessible() (Q5)
 build-logic                          Convention plugins: barberia.android.library / .android.compose / .jvm.library
 ```
 

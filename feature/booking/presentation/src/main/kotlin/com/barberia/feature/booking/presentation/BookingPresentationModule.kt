@@ -37,22 +37,11 @@ import com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
-import com.barberia.feature.booking.presentation.agenda.AgendaViewModel
 import com.barberia.feature.booking.presentation.book.BookingViewModel
 import com.barberia.feature.booking.presentation.client.ClientHomeViewModel
 import com.barberia.feature.booking.presentation.client.PendingShareCode
-import com.barberia.feature.booking.presentation.clients.ClientsViewModel
 import com.barberia.feature.booking.presentation.invite.RedeemInviteViewModel
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
-import com.barberia.feature.booking.presentation.owner.ShareCodeViewModel
-import com.barberia.feature.booking.presentation.owner.ShopLicenseViewModel
-import com.barberia.feature.booking.presentation.owner.ShopLocationViewModel
-import com.barberia.feature.booking.presentation.owner.ShopRewardsViewModel
-import com.barberia.feature.booking.presentation.owner.ShopThemeViewModel
-import com.barberia.feature.booking.presentation.owner.ShopZoneViewModel
-import com.barberia.feature.booking.presentation.sales.SalesViewModel
-import com.barberia.feature.booking.presentation.today.TodayViewModel
-import com.barberia.feature.booking.presentation.walkin.WalkInViewModel
 import com.barberia.feature.catalog.domain.usecase.RedeemBarberInviteUseCase
 import java.security.SecureRandom
 import java.time.Clock
@@ -76,20 +65,13 @@ val bookingPresentationModule = module {
     factoryOf(::EnsureShareCodeUseCase)
     viewModelOf(::ClientHomeViewModel)
     viewModelOf(::BookingViewModel)
-    viewModelOf(::ShareCodeViewModel)
     factoryOf(::ChangeShopZoneUseCase) // N5
     factoryOf(::ChangeShopThemeUseCase) // T1
     factoryOf(::ObserveShopThemeUseCase)
-    viewModelOf(::ShopZoneViewModel)
     factoryOf(::ChangeShopRewardsUseCase) // RW-1
     factoryOf(::ChangeShopLocationUseCase) // LOC-1
-    viewModelOf(::ShopLocationViewModel)
-    viewModelOf(::ShopRewardsViewModel)
-    viewModelOf(::ShopThemeViewModel) // T1
     factoryOf(::GetShopLicenseUseCase) // Bloque 10
     factoryOf(::GetVendorContactUseCase) // LIC-3
-    viewModelOf(::ShopLicenseViewModel)
-    viewModelOf(::TodayViewModel)
     single { PendingShareCode() } // Q-R
 
     // Fase 6: agenda e invitaciones
@@ -100,7 +82,6 @@ val bookingPresentationModule = module {
     factoryOf(::CancelByStaffUseCase)
     factoryOf(::UndoMarkUseCase) // F7-2
     factoryOf(::RedeemBarberInviteUseCase)
-    viewModelOf(::AgendaViewModel)
     viewModelOf(::RedeemInviteViewModel)
 
     // Fase 7: clientes, lealtad y penalizaciones
@@ -109,9 +90,7 @@ val bookingPresentationModule = module {
     factoryOf(::ForgivePenaltyUseCase)
     factoryOf(::ObserveClientsUseCase)
     factoryOf(::ObserveMyLoyaltyUseCase)
-    viewModelOf(::ClientsViewModel)
     factoryOf(::ObserveMonthSalesUseCase) // VT-1
-    viewModelOf(::SalesViewModel)
 
     // Fase 8: recordatorios
     factoryOf(::SyncRemindersUseCase)
@@ -125,5 +104,4 @@ val bookingPresentationModule = module {
 
     // N1: agendar sin cuenta
     factoryOf(::BookWalkInUseCase)
-    viewModelOf(::WalkInViewModel)
 }

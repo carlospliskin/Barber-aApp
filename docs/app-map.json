@@ -9,6 +9,7 @@
         ":core:designsystem",
         ":core:firebase",
         ":core:mvi",
+        ":feature:agenda:presentation",
         ":feature:auth:data",
         ":feature:auth:domain",
         ":feature:auth:presentation",
@@ -19,6 +20,7 @@
         ":feature:catalog:domain",
         ":feature:catalog:presentation",
         ":feature:home:presentation",
+        ":feature:shop:presentation",
         ":feature:vendor:data",
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
@@ -224,8 +226,39 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 28,
-      "unitTests": 133
+      "kotlinFiles": 16,
+      "unitTests": 49
+    },
+    {
+      "path": ":feature:agenda:presentation",
+      "folder": "feature/agenda/presentation",
+      "layer": "Android + Compose",
+      "dependsOn": [
+        ":core:designsystem",
+        ":core:mvi",
+        ":feature:auth:domain",
+        ":feature:booking:domain",
+        ":feature:booking:presentation",
+        ":feature:catalog:domain"
+      ],
+      "kotlinFiles": 5,
+      "unitTests": 46
+    },
+    {
+      "path": ":feature:shop:presentation",
+      "folder": "feature/shop/presentation",
+      "layer": "Android + Compose",
+      "dependsOn": [
+        ":core:designsystem",
+        ":core:mvi",
+        ":feature:auth:domain",
+        ":feature:booking:domain",
+        ":feature:booking:presentation",
+        ":feature:catalog:domain",
+        ":feature:license:domain"
+      ],
+      "kotlinFiles": 11,
+      "unitTests": 38
     },
     {
       "path": ":feature:home:presentation",
@@ -234,11 +267,13 @@
       "dependsOn": [
         ":core:designsystem",
         ":core:mvi",
+        ":feature:agenda:presentation",
         ":feature:auth:domain",
         ":feature:auth:presentation",
         ":feature:booking:domain",
         ":feature:booking:presentation",
         ":feature:catalog:presentation",
+        ":feature:shop:presentation",
         ":feature:vendor:presentation"
       ],
       "kotlinFiles": 3,
@@ -823,9 +858,9 @@
     {
       "route": "ClientsDest",
       "screen": "ClientsRoute",
-      "file": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/clients/Clients.kt",
+      "file": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt",
       "viewModel": "ClientsViewModel",
-      "viewModelFile": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/clients/Clients.kt",
+      "viewModelFile": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt",
       "embedded": [],
       "intents": [
         "DismissFailure",
@@ -845,9 +880,9 @@
     {
       "route": "SalesDest",
       "screen": "SalesRoute",
-      "file": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/sales/Sales.kt",
+      "file": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt",
       "viewModel": "SalesViewModel",
-      "viewModelFile": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/sales/Sales.kt",
+      "viewModelFile": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt",
       "embedded": [],
       "intents": [
         "NextMonth",
@@ -907,9 +942,9 @@
     {
       "route": "AgendaDest",
       "screen": "AgendaRoute",
-      "file": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/agenda/AgendaScreen.kt",
+      "file": "feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/agenda/AgendaScreen.kt",
       "viewModel": "AgendaViewModel",
-      "viewModelFile": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/agenda/AgendaViewModel.kt",
+      "viewModelFile": "feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/agenda/AgendaViewModel.kt",
       "embedded": [],
       "intents": [
         "Cancel",
@@ -943,9 +978,9 @@
     {
       "route": "WalkInDest",
       "screen": "WalkInRoute",
-      "file": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/walkin/WalkIn.kt",
+      "file": "feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/walkin/WalkIn.kt",
       "viewModel": "WalkInViewModel",
-      "viewModelFile": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/walkin/WalkIn.kt",
+      "viewModelFile": "feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/walkin/WalkIn.kt",
       "embedded": [],
       "intents": [
         "Confirm",

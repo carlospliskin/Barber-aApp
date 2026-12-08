@@ -1,0 +1,548 @@
+package com.barberia.feature.agenda.presentation.agenda
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberFormDialog
+import com.barberia.core.designsystem.component.BarberHaircutBadge
+import com.barberia.core.designsystem.component.BarberReceipt
+import com.barberia.core.designsystem.component.BarberTopBar
+import com.barberia.core.designsystem.component.HaircutIcons
+import com.barberia.core.designsystem.component.ReceiptLine
+import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.dayParts
+import com.barberia.feature.booking.presentation.common.haircut
+import com.barberia.feature.booking.presentation.common.messageRes
+import com.barberia.feature.booking.presentation.common.shortLabel
+import com.barberia.feature.booking.presentation.common.whatsAppLink
+import com.barberia.feature.catalog.domain.model.Money
+import com.barberia.feature.catalog.domain.model.TimeRange
+import org.koin.androidx.compose.koinViewModel
+
+@Composable
+fun AgendaRoute(onBack: () -> Unit, onAddWalkIn: () -> Unit, viewModel: AgendaViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: () -> Unit, onAddWalkIn: () -> Unit = {}) {
+    val canAdd = !state.noAccess && state.tenantId != null // A16-d
+    Scaffold(
+        topBar = {
+            BarberTopBar(stringResource(R.string.agenda_title), onBack) {
+                if (state.date != state.today) {
+                    TextButton(onClick = { onIntent(AgendaIntent.Today) }) { Text(stringResource(R.string.agenda_today)) }
+                }
+            }
+        },
+        // N1: quien llama o llega al local, siempre a la mano
+        floatingActionButton = {
+            if (canAdd) {
+                ExtendedFloatingActionButton(
+                    onClick = onAddWalkIn,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) { Text(stringResource(R.string.agenda_add_walkin)) }
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        AgendaContent(state, onIntent, Modifier.padding(padding))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, modifier: Modifier) {
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        WeekStrip(state, onIntent)
+        if (state.showFilter) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    BarberChip(stringResource(R.string.agenda_all), state.barberFilter == null, {
+                        onIntent(AgendaIntent.FilterBarber(null))
+                    })
+                }
+                items(state.barbers, key = { it.id }) { b ->
+                    BarberChip(b.name, state.barberFilter == b.id, { onIntent(AgendaIntent.FilterBarber(b.id)) })
+                }
+            }
+        }
+        val s = state.summary
+        // AG-1: tres números del día de un vistazo.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile(s.total.toString(), stringResource(R.string.agenda_stat_appointments), Modifier.weight(1f))
+            StatTile(s.earned.label, stringResource(R.string.agenda_stat_earned), Modifier.weight(1f))
+            StatTile(s.toCollect.label, stringResource(R.string.agenda_stat_to_collect), Modifier.weight(1f))
+        }
+        if (s.completed + s.noShows > 0) {
+            Text(
+                stringResource(R.string.agenda_summary, s.completed, s.noShows),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+        // F7-9: sin red, el mismo botón vuelve a intentar lo que falló.
+        if (state.retry != null) {
+            androidx.compose.material3.OutlinedButton(onClick = { onIntent(AgendaIntent.Retry) }) {
+                Text(stringResource(R.string.agenda_retry))
+            }
+        }
+        state.penaltyNotice?.let { n ->
+            Text(
+                pluralStringResource(R.plurals.agenda_penalty_notice, n.cancelledFuture, n.cancelledFuture),
+                color = MaterialTheme.colorScheme.tertiary
+            )
+            if (state.hasPendingCancellations) {
+                Text(stringResource(R.string.agenda_penalty_pending, n.failedToCancel), color = MaterialTheme.colorScheme.tertiary)
+            }
+        }
+        if (state.appointments.isEmpty()) EmptyDay()
+        AddExtrasDialog(state, onIntent)
+        val sections = state.sections
+        listOf(
+            R.string.agenda_section_now to sections.current,
+            R.string.agenda_section_next to sections.upcoming,
+            R.string.agenda_section_done to sections.done
+        ).forEach { (title, list) ->
+            if (list.isNotEmpty()) {
+                Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // AG-4: lo ya hecho va en una lista corrida (una línea por cita), no en tarjetas grandes.
+                if (list === sections.done) {
+                    DoneList(list, state, onIntent)
+                    return@forEach
+                }
+                list.forEach {
+                    AgendaCard(
+                        it,
+                        highlight = list === sections.current,
+                        busy = state.busyId == it.id,
+                        canComplete = state.canComplete(it),
+                        canNoShow = state.canNoShow(it),
+                        canCancel = state.canCancel(it),
+                        canUndo = state.canUndo(it),
+                        canAddExtras = state.canAddExtras(it),
+                        whatsApp = state.whatsAppNumber(it),
+                        shopName = state.shopName,
+                        onIntent = onIntent
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** PROD-2: elegir los productos que se agregan a la cita; el total nuevo se ve antes de confirmar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddExtrasDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val a = state.addingExtrasTo ?: return
+    val chosen = state.extras.filter { it.id in state.draftExtraIds }
+    val total = Money(a.price.cents + chosen.sumOf { it.price.cents })
+    BarberFormDialog(
+        title = stringResource(R.string.agenda_add_extra_title, a.clientName),
+        onDismiss = { onIntent(AgendaIntent.DismissAddExtras) },
+        confirmText = stringResource(R.string.agenda_add_extra_confirm, total.label),
+        onConfirm = { onIntent(AgendaIntent.ConfirmAddExtras) },
+        dismissText = stringResource(R.string.agenda_add_extra_cancel),
+        confirmEnabled = chosen.isNotEmpty(),
+        subtitle = stringResource(R.string.agenda_add_extra_with, TimeRange.label(a.startMinute), a.barberName),
+        icon = Icons.Filled.ShoppingCart
+    ) {
+        // UI-3: desglose en vivo: servicio, lo que ya traía y lo que se agrega; el total en grande.
+        val service = Money(a.price.cents - a.extras.sumOf { it.price.cents })
+        BarberReceipt(
+            lines = listOf(ReceiptLine(a.serviceLabel, service.label)) +
+                a.extras.map { ReceiptLine(it.name, it.price.label) } +
+                chosen.map { ReceiptLine("+ ${it.name}", it.price.label) },
+            totalLabel = stringResource(R.string.agenda_add_extra_total),
+            total = total.label
+        )
+        Text(
+            stringResource(R.string.agenda_add_extra_pick).uppercase(),
+            Modifier.padding(top = 16.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.extras.forEach { e ->
+                BarberChip(
+                    stringResource(R.string.agenda_extra_option, e.name, e.price.label),
+                    e.id in state.draftExtraIds,
+                    { onIntent(AgendaIntent.ToggleDraftExtra(e.id)) }
+                )
+            }
+        }
+    }
+}
+
+/** AG-2: mes con flechas para cambiar de semana y los 7 días tocables, con "hoy" marcado. */
+@Composable
+private fun WeekStrip(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val date = state.date ?: return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            date.format(MONTH).replaceFirstChar(Char::uppercase),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f)
+        )
+        IconButton(onClick = { onIntent(AgendaIntent.SelectDate(date.minusWeeks(1))) }) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.agenda_prev_week))
+        }
+        IconButton(onClick = { onIntent(AgendaIntent.SelectDate(date.plusWeeks(1))) }) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.agenda_next_week))
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        state.week.forEach { d ->
+            val parts = d.dayParts(state.today ?: d)
+            BarberDayTile(
+                weekday = parts.weekday,
+                day = parts.day,
+                month = if (d == state.today) stringResource(R.string.agenda_today_short) else parts.month,
+                selected = d == date,
+                onClick = { onIntent(AgendaIntent.SelectDate(d)) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyDay() {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(Icons.Filled.DateRange, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.agenda_empty), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.agenda_empty_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+    }
+}
+
+private val MONTH = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.forLanguageTag("es-MX"))
+
+@Composable
+private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(value, style = MaterialTheme.typography.titleMedium)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * AG-3: tarjeta de cita compacta. Hora grande a la izquierda (con una barra del color del estado), quién y qué
+ * en medio, precio y estado a la derecha. Las acciones solo aparecen mientras la cita sigue reservada; lo ya
+ * hecho se atenúa para que resalte lo que falta.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AgendaCard(
+    a: Appointment,
+    highlight: Boolean,
+    busy: Boolean,
+    canComplete: Boolean,
+    canNoShow: Boolean,
+    canCancel: Boolean,
+    canUndo: Boolean,
+    canAddExtras: Boolean,
+    whatsApp: String?,
+    shopName: String?,
+    onIntent: (AgendaIntent) -> Unit
+) {
+    val cs = MaterialTheme.colorScheme
+    val booked = a.status == AppointmentStatus.BOOKED
+    val statusColor = when (a.status) {
+        AppointmentStatus.BOOKED -> if (highlight) cs.primary else cs.onSurfaceVariant
+        AppointmentStatus.COMPLETED -> cs.primary
+        AppointmentStatus.NO_SHOW -> cs.error
+        AppointmentStatus.CANCELLED -> cs.outlineVariant
+    }
+    Card(
+        Modifier.fillMaxWidth().alpha(if (booked) 1f else 0.72f),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface),
+        border = if (highlight) BorderStroke(1.5.dp, cs.primary) else null
+    ) {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(Modifier.width(4.dp).fillMaxHeight().background(statusColor))
+            Column(Modifier.padding(start = 12.dp, top = 10.dp, end = 14.dp, bottom = if (booked) 0.dp else 10.dp)) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(Modifier.width(58.dp)) {
+                        Text(
+                            TimeRange.label(a.startMinute),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = cs.onSurface
+                        )
+                        Text(TimeRange.label(a.endMinute), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
+                        Text(
+                            who,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${a.serviceLabel} · ${a.barberName}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (a.isWalkIn) {
+                            Text(
+                                listOfNotNull(stringResource(R.string.agenda_walkin_tag), a.clientPhone).joinToString(" · "),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.tertiary
+                            )
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            a.price.label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurface
+                        )
+                        StatusPill(a.status, statusColor)
+                    }
+                    // R-17-c: el barbero ve de un vistazo el corte que pidió.
+                    a.haircut()?.let { cut ->
+                        HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, Modifier.padding(start = 8.dp)) }
+                    }
+                }
+                // PROD-1-b: qué extras lleva (el barbero sabe qué vender o preparar).
+                if (a.extras.isNotEmpty()) {
+                    FlowRow(Modifier.padding(start = 58.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        a.extras.forEach { e ->
+                            Surface(shape = MaterialTheme.shapes.small, color = cs.surface) {
+                                Text(
+                                    stringResource(R.string.agenda_extra, e.name),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                if (booked) {
+                    FlowRow(Modifier.padding(start = 46.dp)) {
+                        // U7: solo se ofrece cuando ya se puede (antes daba error).
+                        if (canComplete) {
+                            TextButton(onClick = { onIntent(AgendaIntent.Complete(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_complete))
+                            }
+                        }
+                        if (canNoShow) {
+                            TextButton(onClick = { onIntent(AgendaIntent.NoShow(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_no_show))
+                            }
+                        }
+                        // PROD-2: productos que se venden al cobrar
+                        if (canAddExtras) {
+                            TextButton(onClick = { onIntent(AgendaIntent.OpenAddExtras(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_add_extra))
+                            }
+                        }
+                        if (whatsApp != null) WhatsAppButton(a, whatsApp, shopName)
+                        if (canCancel) {
+                            TextButton(onClick = { onIntent(AgendaIntent.Cancel(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.booking_cancel), color = cs.error)
+                            }
+                        }
+                    }
+                } else if (canUndo) {
+                    // F7-2: corregir un toque por error (solo el dueño, 15 min)
+                    TextButton(onClick = {
+                        onIntent(AgendaIntent.Undo(a.id))
+                    }, enabled = !busy, modifier = Modifier.padding(start = 46.dp)) {
+                        Text(stringResource(R.string.agenda_undo))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** AG-4: citas ya hechas en una sola tarjeta: hora, quién y qué, precio y estado en una fila de ~52 dp. */
+@Composable
+private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface)) {
+        list.forEachIndexed { i, a ->
+            if (i > 0) HorizontalDivider(Modifier.padding(start = 70.dp), color = cs.outlineVariant.copy(alpha = 0.4f))
+            val color = when (a.status) {
+                AppointmentStatus.COMPLETED -> cs.primary
+                AppointmentStatus.NO_SHOW -> cs.error
+                else -> cs.onSurfaceVariant
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    TimeRange.label(a.startMinute),
+                    Modifier.width(56.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurfaceVariant
+                )
+                Column(Modifier.weight(1f)) {
+                    val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
+                    Text(
+                        who,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "${a.serviceLabel} · ${a.barberName}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (state.canUndo(a)) {
+                    TextButton(onClick = { onIntent(AgendaIntent.Undo(a.id)) }, enabled = state.busyId != a.id) {
+                        Text(stringResource(R.string.agenda_undo), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        a.price.label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (a.status == AppointmentStatus.COMPLETED) cs.onSurface else cs.onSurfaceVariant,
+                        textDecoration = if (a.status == AppointmentStatus.COMPLETED) null else TextDecoration.LineThrough
+                    )
+                    Text(statusText(a.status), style = MaterialTheme.typography.labelSmall, color = color)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun statusText(status: AppointmentStatus) = when (status) {
+    AppointmentStatus.BOOKED -> stringResource(R.string.agenda_status_booked)
+    AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
+    AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
+    AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
+}
+
+@Composable
+private fun StatusPill(status: AppointmentStatus, color: androidx.compose.ui.graphics.Color) {
+    val text = when (status) {
+        AppointmentStatus.BOOKED -> stringResource(R.string.agenda_status_booked)
+        AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
+        AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
+        AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
+    }
+    Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.16f), modifier = Modifier.padding(top = 4.dp)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (status == AppointmentStatus.CANCELLED) MaterialTheme.colorScheme.onSurfaceVariant else color,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
+    }
+}
+
+/** N1-b: abre WhatsApp con el recordatorio escrito; lo envía el personal (gratis, sin servidor). */
+@Composable
+private fun WhatsAppButton(a: Appointment, number: String, shopName: String?) {
+    val uri = LocalUriHandler.current
+    val message = if (shopName.isNullOrBlank()) {
+        stringResource(
+            R.string.agenda_whatsapp_message,
+            a.clientName,
+            a.serviceLabel,
+            a.date.shortLabel(),
+            TimeRange.label(a.startMinute),
+            a.barberName
+        )
+    } else {
+        stringResource(
+            R.string.agenda_whatsapp_message_shop,
+            a.clientName,
+            shopName,
+            a.serviceLabel,
+            a.date.shortLabel(),
+            TimeRange.label(a.startMinute),
+            a.barberName
+        )
+    }
+    TextButton(onClick = { runCatching { uri.openUri(whatsAppLink(number, message)) } }) {
+        Text(stringResource(R.string.agenda_whatsapp))
+    }
+}

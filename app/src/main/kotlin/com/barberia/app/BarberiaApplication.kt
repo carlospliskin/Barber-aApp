@@ -9,6 +9,7 @@ import com.barberia.app.telemetry.Telemetry
 import com.barberia.core.firebase.FirebaseConfig
 import com.barberia.core.firebase.firebaseModule
 import com.barberia.core.mvi.MviErrors
+import com.barberia.feature.agenda.presentation.agendaPresentationModule
 import com.barberia.feature.auth.data.di.authDataModule
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.auth.presentation.di.authPresentationModule
@@ -18,6 +19,7 @@ import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
 import com.barberia.feature.home.presentation.homePresentationModule
+import com.barberia.feature.shop.presentation.shopPresentationModule
 import com.barberia.feature.vendor.data.vendorDataModule
 import com.barberia.feature.vendor.presentation.vendorPresentationModule
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -64,7 +66,9 @@ class BarberiaApplication : Application() {
                 bookingPresentationModule,
                 vendorDataModule,
                 vendorPresentationModule,
-                homePresentationModule
+                homePresentationModule,
+                agendaPresentationModule,
+                shopPresentationModule
             )
         }.koin
         MainScope().launch {

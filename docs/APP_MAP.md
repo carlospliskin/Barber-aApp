@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 21 | 16 | 75 | 5 | 15 | 724 | 212 |
+| 23 | 16 | 75 | 5 | 15 | 724 | 212 |
 
 ## 1. Módulos y dependencias
 
@@ -36,11 +36,14 @@ graph LR
   feature_booking_domain[":feature:booking:domain<br/><small>Kotlin puro</small>"]
   feature_booking_data[":feature:booking:data<br/><small>Android</small>"]
   feature_booking_presentation[":feature:booking:presentation<br/><small>Android + Compose</small>"]
+  feature_agenda_presentation[":feature:agenda:presentation<br/><small>Android + Compose</small>"]
+  feature_shop_presentation[":feature:shop:presentation<br/><small>Android + Compose</small>"]
   feature_home_presentation[":feature:home:presentation<br/><small>Android + Compose</small>"]
   app --> core_common
   app --> core_designsystem
   app --> core_firebase
   app --> core_mvi
+  app --> feature_agenda_presentation
   app --> feature_auth_data
   app --> feature_auth_domain
   app --> feature_auth_presentation
@@ -51,6 +54,7 @@ graph LR
   app --> feature_catalog_domain
   app --> feature_catalog_presentation
   app --> feature_home_presentation
+  app --> feature_shop_presentation
   app --> feature_vendor_data
   app --> feature_vendor_domain
   app --> feature_vendor_presentation
@@ -90,19 +94,34 @@ graph LR
   feature_booking_presentation --> feature_auth_domain
   feature_booking_presentation --> feature_booking_domain
   feature_booking_presentation --> feature_catalog_domain
+  feature_agenda_presentation --> core_designsystem
+  feature_agenda_presentation --> core_mvi
+  feature_agenda_presentation --> feature_auth_domain
+  feature_agenda_presentation --> feature_booking_domain
+  feature_agenda_presentation --> feature_booking_presentation
+  feature_agenda_presentation --> feature_catalog_domain
+  feature_shop_presentation --> core_designsystem
+  feature_shop_presentation --> core_mvi
+  feature_shop_presentation --> feature_auth_domain
+  feature_shop_presentation --> feature_booking_domain
+  feature_shop_presentation --> feature_booking_presentation
+  feature_shop_presentation --> feature_catalog_domain
+  feature_shop_presentation --> feature_license_domain
   feature_home_presentation --> core_designsystem
   feature_home_presentation --> core_mvi
+  feature_home_presentation --> feature_agenda_presentation
   feature_home_presentation --> feature_auth_domain
   feature_home_presentation --> feature_auth_presentation
   feature_home_presentation --> feature_booking_domain
   feature_home_presentation --> feature_booking_presentation
   feature_home_presentation --> feature_catalog_presentation
+  feature_home_presentation --> feature_shop_presentation
   feature_home_presentation --> feature_vendor_presentation
 ```
 
 | Módulo | Capa | Archivos Kotlin | Tests | Depende de |
 |---|---|---|---|---|
-| [`:app`](../app) | App (Android) | 12 | 24 | `:core:common`, `:core:designsystem`, `:core:firebase`, `:core:mvi`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:home:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
+| [`:app`](../app) | App (Android) | 12 | 24 | `:core:common`, `:core:designsystem`, `:core:firebase`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:home:presentation`, `:feature:shop:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
 | [`:core:common`](../core/common) | Kotlin puro | 4 | 3 | — |
 | [`:core:mvi`](../core/mvi) | Android + Compose | 2 | 4 | — |
 | [`:core:firebase`](../core/firebase) | Android | 3 | 4 | — |
@@ -121,8 +140,10 @@ graph LR
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 45 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain`, `:feature:catalog:domain` |
 | [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 24 | 162 | `:core:common`, `:feature:catalog:domain` |
 | [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 55 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
-| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 28 | 133 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain`, `:feature:booking:domain`, `:feature:catalog:domain` |
-| [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 3 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:vendor:presentation` |
+| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 16 | 49 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain`, `:feature:booking:domain`, `:feature:catalog:domain` |
+| [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 46 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
+| [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 38 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
+| [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 3 | `:core:designsystem`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
 
 ## 2. Navegación
 
@@ -182,11 +203,11 @@ graph TD
 | `CompleteProfileDest` | [`CompleteProfileRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt) | [`CompleteProfileViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt) | BusinessNameChanged, Cancel, NameChanged, OwnerSelected, PhoneChanged, Submit | CompleteProfileUseCase, ObservePendingProfileUseCase, SignOutUseCase |
 | `HomeDest` | [`HomeRoute`](../feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeScreen.kt) | [`HomeViewModel`](../feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeViewModel.kt)<br/>+ `ClientHomeRoute` (ClientHomeViewModel), `VerifyEmailCard` (VerifyEmailViewModel) | AskCancel, Cancel, Check, CodeChanged, DismissCancel, DismissFailure, Join, Leave, Resend, Scanned, SignOut, Tick | CancelAppointmentUseCase, CancelReminderUseCase, CheckEmailVerifiedUseCase, JoinBarbershopUseCase, LeaveBarbershopUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase, ObserveJoinedBarbershopUseCase, ObserveLastVisitUseCase, ObserveMyAppointmentsUseCase, RememberLastVisitUseCase, ResendVerificationEmailUseCase, SignOutUseCase, SyncRemindersUseCase, SyncRevisitReminderUseCase |
 | `DeleteAccountDest` | [`DeleteAccountRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/account/DeleteAccount.kt) | [`DeleteAccountViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/account/DeleteAccount.kt) | Confirm, GoogleConfirmed, PasswordChanged, UnderstoodToggled | DeleteAccountUseCase, ObserveCurrentUserUseCase |
-| `ClientsDest` | [`ClientsRoute`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/clients/Clients.kt) | [`ClientsViewModel`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/clients/Clients.kt) | DismissFailure, Forgive, QueryChanged, Redeem, ShowMore | ForgivePenaltyUseCase, GetBarbershopUseCase, ObserveClientsUseCase, ObserveCurrentUserUseCase, RedeemRewardUseCase |
-| `SalesDest` | [`SalesRoute`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/sales/Sales.kt) | [`SalesViewModel`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/sales/Sales.kt) | NextMonth, PreviousMonth | GetBarbershopUseCase, ObserveCurrentUserUseCase, ObserveMonthSalesUseCase |
+| `ClientsDest` | [`ClientsRoute`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt) | [`ClientsViewModel`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt) | DismissFailure, Forgive, QueryChanged, Redeem, ShowMore | ForgivePenaltyUseCase, GetBarbershopUseCase, ObserveClientsUseCase, ObserveCurrentUserUseCase, RedeemRewardUseCase |
+| `SalesDest` | [`SalesRoute`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt) | [`SalesViewModel`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt) | NextMonth, PreviousMonth | GetBarbershopUseCase, ObserveCurrentUserUseCase, ObserveMonthSalesUseCase |
 | `VendorDest` | [`VendorRoute`](../feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorScreen.kt) | [`VendorViewModel`](../feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorViewModel.kt)<br/>+ `VendorContactCard` (VendorContactViewModel) | AmountChanged, AskSuspend, BankChanged, ClabeChanged, CloseDialog, ConfirmActivate, ConfirmSuspend, DismissFailure, HolderChanged, NameChanged, NoteChanged, OpenActivate, PlanChanged, PriceChanged, Refresh, Resume, Save, SelectFilter, TermChanged, WhatsappChanged | ActivateLicenseUseCase, GetVendorContactUseCase, IsVendorUseCase, LoadVendorPanelUseCase, ObserveCurrentUserUseCase, ResumeLicenseUseCase, SaveVendorContactUseCase, SuspendLicenseUseCase |
-| `AgendaDest` | [`AgendaRoute`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/agenda/AgendaScreen.kt) | [`AgendaViewModel`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/agenda/AgendaViewModel.kt) | Cancel, Complete, ConfirmAddExtras, DismissAddExtras, DismissFailure, FilterBarber, NextDay, NoShow, OpenAddExtras, PreviousDay, Retry, SelectDate, Today, ToggleDraftExtra, Undo | AddExtrasUseCase, CancelByStaffUseCase, GetBarbershopUseCase, MarkCompletedUseCase, MarkNoShowUseCase, ObserveAgendaUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase, UndoMarkUseCase |
-| `WalkInDest` | [`WalkInRoute`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/walkin/WalkIn.kt) | [`WalkInViewModel`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/walkin/WalkIn.kt) | Confirm, NameChanged, PhoneChanged, SelectBarber, SelectDate, SelectService, SelectSlot | BookWalkInUseCase, GetAvailableSlotsUseCase, GetBarbershopUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase |
+| `AgendaDest` | [`AgendaRoute`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/agenda/AgendaScreen.kt) | [`AgendaViewModel`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/agenda/AgendaViewModel.kt) | Cancel, Complete, ConfirmAddExtras, DismissAddExtras, DismissFailure, FilterBarber, NextDay, NoShow, OpenAddExtras, PreviousDay, Retry, SelectDate, Today, ToggleDraftExtra, Undo | AddExtrasUseCase, CancelByStaffUseCase, GetBarbershopUseCase, MarkCompletedUseCase, MarkNoShowUseCase, ObserveAgendaUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase, UndoMarkUseCase |
+| `WalkInDest` | [`WalkInRoute`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/walkin/WalkIn.kt) | [`WalkInViewModel`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/walkin/WalkIn.kt) | Confirm, NameChanged, PhoneChanged, SelectBarber, SelectDate, SelectService, SelectSlot | BookWalkInUseCase, GetAvailableSlotsUseCase, GetBarbershopUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase |
 | `BookingDest` | [`BookingRoute`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/book/BookingScreen.kt) | [`BookingViewModel`](../feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/book/BookingViewModel.kt) | Confirm, DismissFailure, Prefill, SelectBarber, SelectDate, SelectService, SelectSlot, SelectStyle, ToggleExtra | BookAppointmentUseCase, GetAvailableSlotsUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase, ObserveJoinedBarbershopUseCase, ObserveMyAppointmentsUseCase, RescheduleAppointmentUseCase |
 | `CatalogDest` | [`CatalogRoute`](../feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogScreen.kt) | [`CatalogViewModel`](../feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogViewModel.kt) | AddServiceStyle, BarberNameChanged, CopyDayToAll, DayEndChanged, DayStartChanged, DayToggled, DismissDialog, DismissFailure, ExtraKindChanged, ExtraMinutesChanged, ExtraNameChanged, ExtraOccupiesChanged, ExtraPriceChanged, InviteBarber, OpenEditBarber, OpenEditExtra, OpenEditService, OpenNewBarber, OpenNewExtra, OpenNewService, OpenRevokeAccess, OpenSchedule, OpenSuggestions, OpenTimeOff, RemoveTimeOff, SaveDialog, ServiceDurationChanged, ServiceNameChanged, ServicePriceChanged, ServiceStyleInputChanged, SetBarberActive, SetExtraActive, SetServiceActive, SuggestionToggled, TabSelected, TimeOffDateChanged, TimeOffEndChanged, TimeOffStartChanged, TimeOffWholeDayToggled, ToggleServiceStyle | AddBarberUseCase, AddServiceUseCase, AddServicesUseCase, AddTimeOffUseCase, CreateBarberInviteUseCase, ManageExtrasUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase, RemoveTimeOffUseCase, RenameBarberUseCase, RevokeBarberAccessUseCase, SetBarberActiveUseCase, SetBarberScheduleUseCase, SetServiceActiveUseCase, UpdateServiceUseCase |
 | `CatalogBarbersDest` | [`CatalogRoute`](../feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogScreen.kt) | [`CatalogViewModel`](../feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogViewModel.kt) | AddServiceStyle, BarberNameChanged, CopyDayToAll, DayEndChanged, DayStartChanged, DayToggled, DismissDialog, DismissFailure, ExtraKindChanged, ExtraMinutesChanged, ExtraNameChanged, ExtraOccupiesChanged, ExtraPriceChanged, InviteBarber, OpenEditBarber, OpenEditExtra, OpenEditService, OpenNewBarber, OpenNewExtra, OpenNewService, OpenRevokeAccess, OpenSchedule, OpenSuggestions, OpenTimeOff, RemoveTimeOff, SaveDialog, ServiceDurationChanged, ServiceNameChanged, ServicePriceChanged, ServiceStyleInputChanged, SetBarberActive, SetExtraActive, SetServiceActive, SuggestionToggled, TabSelected, TimeOffDateChanged, TimeOffEndChanged, TimeOffStartChanged, TimeOffWholeDayToggled, ToggleServiceStyle | AddBarberUseCase, AddServiceUseCase, AddServicesUseCase, AddTimeOffUseCase, CreateBarberInviteUseCase, ManageExtrasUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase, RemoveTimeOffUseCase, RenameBarberUseCase, RevokeBarberAccessUseCase, SetBarberActiveUseCase, SetBarberScheduleUseCase, SetServiceActiveUseCase, UpdateServiceUseCase |

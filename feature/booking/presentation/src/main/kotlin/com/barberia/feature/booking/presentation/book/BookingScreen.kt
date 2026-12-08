@@ -55,6 +55,7 @@ import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.StepHeader
 import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
@@ -322,29 +323,5 @@ private fun ExtrasPicker(state: BookingState, onIntent: (BookingIntent) -> Unit)
                 BarberChip(label, x.id in state.selectedExtraIds, { onIntent(BookingIntent.ToggleExtra(x.id)) })
             }
         }
-    }
-}
-
-/** Número del paso en un círculo (palomita cuando ya se eligió) y la pregunta. */
-@Composable
-internal fun StepHeader(number: Int, title: String, done: Boolean) {
-    val cs = MaterialTheme.colorScheme
-    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(28.dp).clip(CircleShape).background(if (done) cs.primary else cs.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            if (done) {
-                Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = cs.onPrimary)
-            } else {
-                Text("$number", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
-            }
-        }
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 10.dp)
-        )
     }
 }

@@ -38,7 +38,7 @@ import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.presentation.R
-import com.barberia.feature.booking.presentation.clients.dayLabel
+import com.barberia.feature.booking.presentation.common.dayLabel
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi

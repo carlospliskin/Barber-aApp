@@ -7,6 +7,8 @@ dependencies {
     implementation(project(":feature:auth:presentation"))
     implementation(project(":feature:booking:domain"))
     implementation(project(":feature:booking:presentation"))
+    implementation(project(":feature:agenda:presentation")) // AR3
+    implementation(project(":feature:shop:presentation")) // AR3
     implementation(project(":feature:catalog:presentation"))
     implementation(project(":feature:vendor:presentation"))
     implementation(project(":core:mvi"))

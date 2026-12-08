@@ -14,7 +14,7 @@ import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.testing.FakeJoinedStore
 import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
-import com.barberia.feature.booking.presentation.owner.palette
+import com.barberia.feature.shop.presentation.owner.palette
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

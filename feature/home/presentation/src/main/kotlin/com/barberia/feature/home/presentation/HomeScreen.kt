@@ -49,18 +49,18 @@ import com.barberia.core.designsystem.component.BarberPill
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.BarberTileRow
 import com.barberia.core.designsystem.component.Tone
+import com.barberia.feature.agenda.presentation.today.TodayPanel
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.presentation.account.StaffAccessCard
 import com.barberia.feature.auth.presentation.common.labelRes
 import com.barberia.feature.auth.presentation.verify.VerifyEmailCard
 import com.barberia.feature.booking.presentation.client.ClientHomeRoute
-import com.barberia.feature.booking.presentation.owner.ShareCodeButton
-import com.barberia.feature.booking.presentation.owner.ShopLicenseCard
-import com.barberia.feature.booking.presentation.owner.ShopSettingsSection
-import com.barberia.feature.booking.presentation.today.TodayPanel
 import com.barberia.feature.catalog.presentation.FirstStepsCard
 import com.barberia.feature.catalog.presentation.FirstStepsViewModel
 import com.barberia.feature.home.presentation.R
+import com.barberia.feature.shop.presentation.owner.ShareCodeButton
+import com.barberia.feature.shop.presentation.owner.ShopLicenseCard
+import com.barberia.feature.shop.presentation.owner.ShopSettingsSection
 import com.barberia.feature.vendor.presentation.VendorEntryCard
 import org.koin.androidx.compose.koinViewModel
 

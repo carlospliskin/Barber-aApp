@@ -97,7 +97,6 @@ Encontrados revisando el código ya implementado.
 | ID | Prioridad | Esfuerzo | Deuda | Cómo resolverla |
 |---|---|---|---|---|
 | AR1 | ✅ | S | **Textos fijos en `HomeScreen`** ("Agenda", "Catálogo", "Clientes", "Cerrar sesión", "Revisa tu correo…"), fuera de `strings.xml`. | Moverlos a recursos. |
-| AR3 | P2 | M | **`feature:booking` creció demasiado:** reservas + agenda + clientes + lealtad (27 archivos). | Dividir en `feature:agenda` y `feature:clients`; el mapa mostrará el antes y el después. |
 | AR4 | P3 | M | **Acoplamiento entre features.** Tres módulos de presentación dependen de `auth:domain` solo para saber quién es el usuario. | `core:session` con una interfaz mínima (`CurrentUser`); auth la implementa. |
 | C17 | P3 | — | Editar el catálogo sin red falla (las transacciones necesitan servidor). | Aceptado para el lanzamiento. |
 

@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.presentation.R
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -112,3 +114,8 @@ sealed interface Until {
         }
     }
 }
+
+private val SHORT_DATE = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-MX"))
+
+/** "16 dic" (penalizado hasta…); lo usan clientes del dueño y la tarjeta de lealtad del cliente. */
+fun Instant.dayLabel(zone: ZoneId = ZoneId.of("America/Mexico_City")): String = atZone(zone).format(SHORT_DATE)
