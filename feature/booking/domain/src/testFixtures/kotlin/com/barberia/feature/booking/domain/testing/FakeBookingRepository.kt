@@ -12,6 +12,7 @@ import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.ShopLicense
+import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -238,4 +239,7 @@ class FakeBookingRepository : BookingRepository {
         barbershops[tenantId]?.let { barbershops[tenantId] = it.copy(shareCode = code) }
         return AppResult.Success(true)
     }
+
+    override suspend fun createdSince(tenantId: String, barberId: String?, since: Instant): BookingResult<List<Appointment>> =
+        failure?.let { AppResult.Failure(it) } ?: AppResult.Success(all.value.filter { barberId == null || it.barberId == barberId })
 }

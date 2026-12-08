@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberHomeHeader
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.BarberTileRow
 import com.barberia.core.mvi.MviViewModel
@@ -49,7 +50,16 @@ import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.TodayOverview
 import com.barberia.feature.booking.domain.usecase.todayOverview
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.ShopHoursSheet
 import com.barberia.feature.booking.presentation.common.Until
+import com.barberia.feature.booking.presentation.common.greeting
+import com.barberia.feature.booking.presentation.common.headerStatus
+import com.barberia.feature.catalog.domain.model.Catalog
+import com.barberia.feature.catalog.domain.model.OpenStatus
+import com.barberia.feature.catalog.domain.model.WeeklySchedule
+import com.barberia.feature.catalog.domain.model.openStatus
+import com.barberia.feature.catalog.domain.model.shopHours
+import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -73,8 +83,18 @@ data class TodayState(
     val isOwner: Boolean = false,
     /** null = todavía no carga. Se guardan las citas y el resumen se calcula con la hora actual (avanza solo). */
     val appointments: List<com.barberia.feature.booking.domain.model.Appointment>? = null,
-    val now: Instant = Instant.EPOCH
+    val now: Instant = Instant.EPOCH,
+    val zone: ZoneId = ZoneId.of("America/Mexico_City"),
+    /** HR-1: el catálogo (ya en caché) da el horario de atención; null = aún no carga. */
+    val catalog: Catalog? = null
 ) : UiState {
+    /** HR-1: abierta o cerrada ahora (avanza con [now]). */
+    val openStatus: OpenStatus?
+        get() = catalog?.let {
+            val local = java.time.LocalDateTime.ofInstant(now, zone)
+            it.openStatus(local.toLocalDate(), local.hour * 60 + local.minute)
+        }
+
     val overview: TodayOverview? get() = appointments?.let { todayOverview(it, now) }
 
     /** Minutos que faltan para la siguiente (redondeado hacia arriba); 0 si ya empezó. */
@@ -93,7 +113,8 @@ class TodayViewModel(
     observeUser: ObserveCurrentUserUseCase,
     private val getBarbershop: GetBarbershopUseCase,
     observeAgenda: ObserveAgendaUseCase,
-    private val clock: Clock
+    private val clock: Clock,
+    observeCatalog: ObserveCatalogUseCase
 ) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState(now = clock.instant())) {
 
     private val who = MutableStateFlow<Pair<Who, LocalDate>?>(null)
@@ -109,7 +130,7 @@ class TodayViewModel(
                     val zone = shop?.zone ?: ZoneId.of("America/Mexico_City")
                     val today = LocalDate.now(clock.withZone(zone))
                     val isOwner = role == StaffRole.OWNER
-                    setState { copy(shopName = shop?.name, date = today, isOwner = isOwner) }
+                    setState { copy(shopName = shop?.name, date = today, isOwner = isOwner, zone = zone) }
                     who.value = Who(tenantId, if (isOwner) null else barberId) to today
                 }
         }
@@ -118,6 +139,11 @@ class TodayViewModel(
                 delay(TICK_MS)
                 setState { copy(now = clock.instant()) }
             }
+        }
+        launchInScope {
+            who.map { it?.first?.tenantId }.distinctUntilChanged().flatMapLatest { t ->
+                if (t == null) emptyFlow() else observeCatalog(t).catch { }
+            }.collect { c -> setState { copy(catalog = c) } }
         }
         launchInScope {
             who.flatMapLatest { w ->
@@ -151,26 +177,35 @@ fun TodayPanel(
     afterHeader: @Composable () -> Unit = {},
     /** VT-1: desde el historial se llega a las ventas del mes (solo dueño). */
     onOpenSales: (() -> Unit)? = null,
+    /** HR-1: desde el horario el dueño va a cambiarlo (horario de cada barbero en el catálogo). */
+    onEditHours: (() -> Unit)? = null,
     extraTiles: @Composable () -> Unit = {}
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
     var showHistory by rememberSaveable { mutableStateOf(false) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                s.shopName?.let {
-                    Text(it.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                }
-                Text(
-                    stringResource(R.string.today_hello, displayName.substringBefore(' ').ifBlank { displayName }),
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                s.date?.let {
-                    Text(it.format(DATE).replaceFirstChar(Char::uppercase), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+    var showHours by rememberSaveable { mutableStateOf(false) }
+    if (showHours) {
+        val today = s.date ?: LocalDate.now()
+        ShopHoursSheet(s.catalog?.shopHours() ?: WeeklySchedule.EMPTY, today, { showHours = false }) {
+            onEditHours?.let { edit ->
+                BarberButton(stringResource(R.string.shop_hours_edit), {
+                    showHours = false
+                    edit()
+                }, Modifier.fillMaxWidth())
             }
-            headerAction()
         }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // HOME-4: la barbería con su estado (abierta/cerrada) y el saludo según la hora.
+        val local = java.time.LocalDateTime.ofInstant(s.now, s.zone)
+        BarberHomeHeader(
+            shopName = s.shopName,
+            greeting = greeting(local, displayName),
+            date = s.date?.format(DATE)?.replaceFirstChar(Char::uppercase),
+            status = s.openStatus?.headerStatus(local.toLocalDate()),
+            onStatusClick = { showHours = true },
+            action = headerAction
+        )
         afterHeader()
         NextCard(s, onOpenAgenda)
         val overview = s.overview

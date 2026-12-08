@@ -8,6 +8,7 @@ import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
+import com.barberia.feature.booking.presentation.owner.ShopLicenseIntent
 import com.barberia.feature.booking.presentation.owner.ShopLicenseViewModel
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicensePolicy
@@ -75,5 +76,26 @@ class ShopLicensePresentationTest {
     @Test fun `sin conexion no se muestra nada (no se asusta al duenio)`() {
         repo.barbershopFailure = BookingFailure.NoConnection
         assertNull(vm().state.value.status)
+    }
+
+    @Test fun `PL-1 abrir los planes trae precios y CLABE una sola vez y elige el primero con precio`() {
+        repo.licenses["uid-1"] = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null)
+        val pro = com.barberia.feature.license.domain.PlanOffer(LicensePlan.PRO, com.barberia.feature.license.domain.LicenseTerm.YEAR)
+        repo.vendorContact = com.barberia.feature.license.domain.VendorContact(
+            "Carlos",
+            "525512345678",
+            "BBVA",
+            "Carlos P.",
+            "012180001234567890",
+            mapOf(pro to 1500)
+        )
+        val vm = vm()
+        vm.onIntent(ShopLicenseIntent.OpenPlans)
+        vm.onIntent(ShopLicenseIntent.OpenPlans)
+        assertEquals(1, repo.vendorContactReads)
+        assertEquals(true, vm.state.value.showPlans)
+        assertEquals(pro, vm.state.value.selected)
+        vm.onIntent(ShopLicenseIntent.ClosePlans)
+        assertEquals(false, vm.state.value.showPlans)
     }
 }

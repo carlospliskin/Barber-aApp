@@ -103,4 +103,7 @@ interface BookingRepository {
 
     /** Barbería a la que apunta un código para compartir (B0), o null. */
     suspend fun resolveShareCode(code: String): BookingResult<String?>
+
+    /** NT-1: citas creadas después de [since] (del barbero si se da; si no, de toda la barbería). Máx. 20. */
+    suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant): BookingResult<List<Appointment>>
 }

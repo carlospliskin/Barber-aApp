@@ -78,6 +78,7 @@ fun HomeRoute(
     mode: AppMode,
     onOpenCatalog: () -> Unit,
     onBook: () -> Unit,
+    onOpenBarbers: () -> Unit = onOpenCatalog,
     onBookAgain: (com.barberia.feature.booking.domain.model.LastVisit) -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
@@ -149,7 +150,16 @@ fun HomeRoute(
 
                 tabs[tab] == HomeTab.SETTINGS -> Settings(mode, state, viewModel, onDeleteAccount, onOpenVendor)
 
-                else -> Today(isOwner, state.displayName, onOpenAgenda, onAddWalkIn, onOpenCatalog, onOpenSales, onOpenClients)
+                else -> Today(
+                    isOwner,
+                    state.displayName,
+                    onOpenAgenda,
+                    onAddWalkIn,
+                    onOpenCatalog,
+                    onOpenSales,
+                    onOpenClients,
+                    onOpenBarbers
+                )
             }
         }
     }
@@ -163,8 +173,11 @@ private fun Today(
     onAddWalkIn: () -> Unit,
     onOpenCatalog: () -> Unit,
     onOpenSales: () -> Unit,
-    onOpenClients: () -> Unit
+    onOpenClients: () -> Unit,
+    onOpenBarbers: () -> Unit
 ) {
+    // NT-1: el personal también recibe avisos (citas nuevas); se pide el permiso una vez.
+    com.barberia.feature.booking.presentation.client.AskNotificationPermissionOnce()
     // OB-1: mientras falte el catálogo, lo primero es armarlo; "Agendar cliente" lleva allá.
     val steps: FirstStepsViewModel = koinViewModel()
     val progress by steps.state.collectAsStateWithLifecycle()
@@ -174,8 +187,11 @@ private fun Today(
         displayName = displayName,
         onOpenAgenda = onOpenAgenda,
         headerAction = { if (isOwner) ShareCodeButton() }, // QR-1: el código siempre a la mano
-        afterHeader = { if (needsSetup) FirstStepsCard(onOpenCatalog = onOpenCatalog, viewModel = steps) },
-        onOpenSales = onOpenSales
+        afterHeader = {
+            if (needsSetup) FirstStepsCard(onOpenCatalog = onOpenCatalog, viewModel = steps, onOpenBarbers = onOpenBarbers)
+        },
+        onOpenSales = onOpenSales,
+        onEditHours = if (isOwner) onOpenBarbers else null
     ) {
         // HOME-1: acciones en cuadrícula de 2 × 2, todas del mismo alto en cualquier pantalla.
         BarberTileRow {

@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +34,7 @@ import com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseState
+import com.barberia.feature.license.domain.PlanOffer
 import com.barberia.feature.license.domain.ShopLicense
 import com.barberia.feature.license.domain.VendorContact
 import java.time.ZoneId
@@ -47,10 +50,19 @@ data class ShopLicenseState(
     val license: ShopLicense? = null,
     val status: LicenseState? = null,
     /** LIC-3: WhatsApp del CEO; solo se pide cuando el aviso es urgente. */
-    val contact: VendorContact? = null
+    val contact: VendorContact? = null,
+    /** PL-1: hoja "Planes y cómo pagar" abierta y el plan elegido para el mensaje de WhatsApp. */
+    val showPlans: Boolean = false,
+    val selected: PlanOffer? = null,
+    /** PL-1: no se pudo leer (sin red); distinto de "el vendedor aún no publica nada". */
+    val contactFailed: Boolean = false
 ) : UiState
 
-sealed interface ShopLicenseIntent : UiIntent
+sealed interface ShopLicenseIntent : UiIntent {
+    data object OpenPlans : ShopLicenseIntent
+    data object ClosePlans : ShopLicenseIntent
+    data class Select(val offer: PlanOffer) : ShopLicenseIntent
+}
 
 sealed interface ShopLicenseEffect : UiEffect
 
@@ -83,7 +95,26 @@ class ShopLicenseViewModel(
         }
     }
 
-    override suspend fun handleIntent(intent: ShopLicenseIntent) = Unit
+    override suspend fun handleIntent(intent: ShopLicenseIntent) {
+        when (intent) {
+            ShopLicenseIntent.OpenPlans -> {
+                // 1 lectura, solo la primera vez que se abre (o si ya vino con el aviso).
+                if (currentState.contact == null) {
+                    when (val r = getContact()) {
+                        is AppResult.Success -> setState { copy(contact = r.value, contactFailed = false) }
+                        is AppResult.Failure -> setState { copy(contactFailed = true) }
+                    }
+                }
+                setState {
+                    copy(showPlans = true, selected = selected ?: PlanOffer.ALL.firstOrNull { it in contact?.prices.orEmpty() })
+                }
+            }
+
+            ShopLicenseIntent.ClosePlans -> setState { copy(showPlans = false) }
+
+            is ShopLicenseIntent.Select -> setState { copy(selected = intent.offer) }
+        }
+    }
 }
 
 private val DATE = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-MX"))
@@ -103,6 +134,7 @@ fun ShopLicenseCard(
     val status = state.status ?: return
     if (!always && urgentSlot != status.needsAttention) return
     val urgent = status.needsAttention
+    if (state.showPlans) PlansSheet(state, viewModel::onIntent)
     Card(
         modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -129,6 +161,13 @@ fun ShopLicenseCard(
                 )
                 state.contact?.let { contact -> ContactButton(contact) }
             }
+            // PL-1: siempre a la mano: qué planes hay, cuánto cuestan y cómo pagarlos.
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { viewModel.onIntent(ShopLicenseIntent.OpenPlans) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp)
+            ) { Text(stringResource(R.string.plans_open)) }
         }
     }
 }

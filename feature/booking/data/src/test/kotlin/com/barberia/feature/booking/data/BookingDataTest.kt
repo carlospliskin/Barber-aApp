@@ -76,6 +76,9 @@ class BookingDataTest {
 
     // ── Repositorio ───────────────────────────────────────────────────────────
     private class FakeGateway : BookingGateway {
+        override suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant) =
+            emptyList<Pair<String, Map<String, Any?>>>()
+
         var day: Map<String, Any?>? = null
         val active = mutableListOf<Pair<String, Map<String, Any?>>>()
         var bookError: Exception? = null

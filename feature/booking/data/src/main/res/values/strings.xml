@@ -5,4 +5,7 @@
     <string name="revisit_channel">Recordatorio para volver</string>
     <string name="revisit_title">¿Ya te toca?</string>
     <string name="revisit_text">Han pasado 3 semanas desde tu %1$s. Reserva en un toque.</string>
+    <string name="new_booking_channel">Citas nuevas</string>
+    <string name="new_booking_title">Nueva cita: %1$s</string>
+    <string name="new_booking_text">%1$s a las %2$s · %3$s con %4$s</string>
 </resources>

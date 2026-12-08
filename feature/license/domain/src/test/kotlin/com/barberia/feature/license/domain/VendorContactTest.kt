@@ -26,4 +26,37 @@ class VendorContactTest {
             VendorContact("Carlos", "525512345678").whatsappLink("Hola, quiero activar")
         )
     }
+
+    private val full = VendorContact(
+        "Carlos",
+        "525512345678",
+        bank = "BBVA",
+        holder = "Carlos P.",
+        clabe = "012 180 0012 3456 7890",
+        prices = mapOf(PlanOffer(LicensePlan.BASIC, LicenseTerm.YEAR) to 1200, PlanOffer(LicensePlan.PRO, LicenseTerm.LIFETIME) to 6000)
+    )
+
+    @Test fun `PL-1 la CLABE se guarda en 18 digitos y es opcional`() {
+        assertEquals("012180001234567890", full.normalized().clabe)
+        assertTrue(full.normalized().isValid)
+        assertTrue(VendorContact("Carlos", "525512345678").isValid)
+        assertFalse(full.copy(clabe = "123").normalized().isValid)
+        assertTrue(full.normalized().canReceiveTransfer)
+        assertFalse(VendorContact("Carlos", "525512345678").canReceiveTransfer)
+    }
+
+    @Test fun `PL-1 precios de 0 a un millon de pesos`() {
+        assertFalse(full.copy(prices = mapOf(PlanOffer(LicensePlan.BASIC, LicenseTerm.YEAR) to -1)).isValid)
+        assertFalse(full.copy(prices = mapOf(PlanOffer(LicensePlan.TRIAL, LicenseTerm.YEAR) to 10)).normalized().isValid)
+    }
+
+    @Test fun `PL-1 ida y vuelta al documento sin perder nada`() {
+        val n = full.normalized()
+        assertEquals(n, VendorContact.fromMap(n.toMap()))
+        assertEquals(mapOf("BASIC_YEAR" to 1200L, "PRO_LIFETIME" to 6000L), n.toMap()["prices"])
+        assertEquals(
+            VendorContact("Carlos", "525512345678"),
+            VendorContact.fromMap(mapOf("name" to "Carlos", "whatsapp" to "525512345678"))
+        )
+    }
 }

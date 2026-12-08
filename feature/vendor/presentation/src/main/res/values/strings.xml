@@ -51,7 +51,16 @@
     <string name="vendor_contact_hint">Sale en el aviso de licencia con un botón de WhatsApp para que te escriban.</string>
     <string name="vendor_contact_name">Nombre</string>
     <string name="vendor_contact_whatsapp">WhatsApp (10 dígitos)</string>
-    <string name="vendor_contact_save">Guardar contacto</string>
+    <string name="vendor_pay_title">Para que te transfieran</string>
+    <string name="vendor_pay_bank">Banco</string>
+    <string name="vendor_pay_holder">Titular de la cuenta</string>
+    <string name="vendor_pay_clabe">CLABE (18 dígitos)</string>
+    <string name="vendor_prices_title">Precios (pesos; vacío = no se muestra)</string>
+    <string name="vendor_price_basic_year">Básico anual</string>
+    <string name="vendor_price_basic_life">Básico de por vida</string>
+    <string name="vendor_price_pro_year">Pro anual</string>
+    <string name="vendor_price_pro_life">Pro de por vida</string>
+    <string name="vendor_contact_save">Guardar contacto y precios</string>
     <string name="vendor_contact_saved">Guardado. Los dueños ya pueden escribirte.</string>
     <string name="vendor_error_contact">Revisa el nombre (hasta 40 letras) y el WhatsApp (10 dígitos).</string>
     <string name="vendor_error_not_allowed">No tienes permiso de proveedor.</string>

@@ -105,8 +105,10 @@ import com.barberia.feature.catalog.presentation.CatalogDialog.ServiceForm
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun CatalogRoute(onBack: () -> Unit, viewModel: CatalogViewModel = koinViewModel()) {
+fun CatalogRoute(onBack: () -> Unit, viewModel: CatalogViewModel = koinViewModel(), initialTab: CatalogTab? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // HR-1: "Cambiar horarios" y los primeros pasos abren directo en Barberos.
+    LaunchedEffect(Unit) { initialTab?.let { viewModel.onIntent(CatalogIntent.TabSelected(it)) } }
     CatalogScreen(state, viewModel::onIntent, onBack)
 }
 

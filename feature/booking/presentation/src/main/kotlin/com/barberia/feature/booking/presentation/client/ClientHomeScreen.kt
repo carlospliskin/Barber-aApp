@@ -51,6 +51,7 @@ import com.barberia.core.designsystem.component.BarberDateBadge
 import com.barberia.core.designsystem.component.BarberDialogContext
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
+import com.barberia.core.designsystem.component.BarberHomeHeader
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberPill
@@ -66,9 +67,12 @@ import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.CutSuggestion
 import com.barberia.feature.booking.domain.model.LastVisit
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.ShopHoursSheet
 import com.barberia.feature.booking.presentation.common.Until
 import com.barberia.feature.booking.presentation.common.dayParts
+import com.barberia.feature.booking.presentation.common.greeting
 import com.barberia.feature.booking.presentation.common.haircut
+import com.barberia.feature.booking.presentation.common.headerStatus
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.weekdayLabel
@@ -77,6 +81,7 @@ import com.barberia.feature.booking.presentation.loyalty.LoyaltyCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
 import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.TimeRange
+import com.barberia.feature.catalog.domain.model.WeeklySchedule
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
@@ -239,24 +244,17 @@ private fun HomeTab(
     onBookAgain: (LastVisit) -> Unit,
     onOpenAppointments: () -> Unit
 ) {
-    Column {
-        Text(
-            shopName.uppercase(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            letterSpacing = 2.sp
-        )
-        val first = displayName.trim().substringBefore(' ')
-        Text(
-            if (first.isBlank()) stringResource(R.string.client_hello) else stringResource(R.string.today_hello, first),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            LocalDateTime.ofInstant(state.now, zone).format(DATE).replaceFirstChar { it.uppercase() },
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    // HOME-4: la barbería, si está abierta (toca para ver el horario) y el saludo según la hora.
+    val local = LocalDateTime.ofInstant(state.now, zone)
+    var showHours by rememberSaveable { mutableStateOf(false) }
+    BarberHomeHeader(
+        shopName = shopName,
+        greeting = greeting(local, displayName),
+        date = local.format(DATE).replaceFirstChar { it.uppercase() },
+        status = state.openStatus?.headerStatus(local.toLocalDate()),
+        onStatusClick = { showHours = true }
+    )
+    if (showHours) ShopHoursSheet(state.hours ?: WeeklySchedule.EMPTY, local.toLocalDate(), { showHours = false })
     NextAppointmentCard(state, onIntent, onBookAgain)
     val loyalty: LoyaltyViewModel = koinViewModel()
     val loyaltyState by loyalty.state.collectAsStateWithLifecycle()

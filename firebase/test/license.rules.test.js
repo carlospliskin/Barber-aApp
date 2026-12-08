@@ -206,6 +206,17 @@ describe("LIC-3: el contacto del CEO (config/vendor)", () => {
     await world();
     await assertFails(getDocs(collection(db("ceo"), "config")));
   });
+
+  test("PL-1: banco, titular, CLABE de 18 dígitos y precios por plan", async () => {
+    await world();
+    const d = db("ceo");
+    const pay = { bank: "BBVA", holder: "Carlos P.", clabe: "012180001234567890", prices: { BASIC_YEAR: 1200, PRO_LIFETIME: 6000 } };
+    await assertSucceeds(setDoc(doc(d, "config/vendor"), { ...contact, ...pay }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, clabe: "1234" }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, prices: { TRIAL_YEAR: 10 } }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, prices: { BASIC_YEAR: -5 } }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, holder: "x".repeat(61) }));
+  });
 });
 
 describe("PROD-1: extras en la cita", () => {

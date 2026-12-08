@@ -22,8 +22,8 @@
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
       ],
-      "kotlinFiles": 12,
-      "unitTests": 20
+      "kotlinFiles": 13,
+      "unitTests": 23
     },
     {
       "path": ":core:common",
@@ -64,7 +64,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 18,
+      "kotlinFiles": 19,
       "unitTests": 4
     },
     {
@@ -73,7 +73,7 @@
       "layer": "Kotlin puro",
       "dependsOn": [],
       "kotlinFiles": 2,
-      "unitTests": 18
+      "unitTests": 21
     },
     {
       "path": ":feature:vendor:domain",
@@ -108,7 +108,7 @@
         ":feature:vendor:domain"
       ],
       "kotlinFiles": 4,
-      "unitTests": 10
+      "unitTests": 12
     },
     {
       "path": ":feature:auth:domain",
@@ -153,8 +153,8 @@
         ":core:common",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 10,
-      "unitTests": 74
+      "kotlinFiles": 11,
+      "unitTests": 80
     },
     {
       "path": ":feature:catalog:data",
@@ -189,8 +189,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 20,
-      "unitTests": 145
+      "kotlinFiles": 22,
+      "unitTests": 148
     },
     {
       "path": ":feature:booking:data",
@@ -201,7 +201,7 @@
         ":core:firebase-testing",
         ":feature:booking:domain"
       ],
-      "kotlinFiles": 14,
+      "kotlinFiles": 15,
       "unitTests": 52
     },
     {
@@ -215,8 +215,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 25,
-      "unitTests": 113
+      "kotlinFiles": 27,
+      "unitTests": 116
     }
   ],
   "navigation": {
@@ -281,6 +281,10 @@
       {
         "route": "CatalogDest",
         "screen": "CatalogRoute"
+      },
+      {
+        "route": "CatalogBarbersDest",
+        "screen": "CatalogRoute"
       }
     ],
     "edges": [
@@ -297,6 +301,11 @@
       {
         "from": "HomeDest",
         "to": "CatalogDest",
+        "trigger": "botón en pantalla"
+      },
+      {
+        "from": "HomeDest",
+        "to": "CatalogBarbersDest",
         "trigger": "botón en pantalla"
       },
       {
@@ -376,6 +385,11 @@
       },
       {
         "from": "CatalogDest",
+        "to": "(atrás)",
+        "trigger": "volver"
+      },
+      {
+        "from": "CatalogBarbersDest",
         "to": "(atrás)",
         "trigger": "volver"
       }
@@ -568,6 +582,19 @@
           "how": "tocar el botón que navega"
         }
       ]
+    },
+    {
+      "route": "CatalogBarbersDest",
+      "steps": [
+        {
+          "to": "HomeDest",
+          "how": "la sesión resuelve **OwnerHome**"
+        },
+        {
+          "to": "CatalogBarbersDest",
+          "how": "tocar el botón que navega"
+        }
+      ]
     }
   ],
   "screens": [
@@ -737,6 +764,7 @@
         "CheckEmailVerifiedUseCase",
         "JoinBarbershopUseCase",
         "LeaveBarbershopUseCase",
+        "ObserveCatalogUseCase",
         "ObserveCurrentUserUseCase",
         "ObserveJoinedBarbershopUseCase",
         "ObserveLastVisitUseCase",
@@ -818,14 +846,18 @@
       "intents": [
         "AmountChanged",
         "AskSuspend",
+        "BankChanged",
+        "ClabeChanged",
         "CloseDialog",
         "ConfirmActivate",
         "ConfirmSuspend",
         "DismissFailure",
+        "HolderChanged",
         "NameChanged",
         "NoteChanged",
         "OpenActivate",
         "PlanChanged",
+        "PriceChanged",
         "Refresh",
         "Resume",
         "Save",
@@ -931,6 +963,73 @@
     },
     {
       "route": "CatalogDest",
+      "screen": "CatalogRoute",
+      "file": "feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogScreen.kt",
+      "viewModel": "CatalogViewModel",
+      "viewModelFile": "feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogViewModel.kt",
+      "embedded": [],
+      "intents": [
+        "AddServiceStyle",
+        "BarberNameChanged",
+        "CopyDayToAll",
+        "DayEndChanged",
+        "DayStartChanged",
+        "DayToggled",
+        "DismissDialog",
+        "DismissFailure",
+        "ExtraKindChanged",
+        "ExtraMinutesChanged",
+        "ExtraNameChanged",
+        "ExtraOccupiesChanged",
+        "ExtraPriceChanged",
+        "InviteBarber",
+        "OpenEditBarber",
+        "OpenEditExtra",
+        "OpenEditService",
+        "OpenNewBarber",
+        "OpenNewExtra",
+        "OpenNewService",
+        "OpenRevokeAccess",
+        "OpenSchedule",
+        "OpenSuggestions",
+        "OpenTimeOff",
+        "RemoveTimeOff",
+        "SaveDialog",
+        "ServiceDurationChanged",
+        "ServiceNameChanged",
+        "ServicePriceChanged",
+        "ServiceStyleInputChanged",
+        "SetBarberActive",
+        "SetExtraActive",
+        "SetServiceActive",
+        "SuggestionToggled",
+        "TabSelected",
+        "TimeOffDateChanged",
+        "TimeOffEndChanged",
+        "TimeOffStartChanged",
+        "TimeOffWholeDayToggled",
+        "ToggleServiceStyle"
+      ],
+      "useCases": [
+        "AddBarberUseCase",
+        "AddServiceUseCase",
+        "AddServicesUseCase",
+        "AddTimeOffUseCase",
+        "CreateBarberInviteUseCase",
+        "ManageExtrasUseCase",
+        "ObserveCatalogUseCase",
+        "ObserveCurrentUserUseCase",
+        "RemoveTimeOffUseCase",
+        "RenameBarberUseCase",
+        "RevokeBarberAccessUseCase",
+        "SetBarberActiveUseCase",
+        "SetBarberScheduleUseCase",
+        "SetServiceActiveUseCase",
+        "UpdateServiceUseCase"
+      ]
+    },
+    {
+      "route": "CatalogBarbersDest",
       "screen": "CatalogRoute",
       "file": "feature/catalog/presentation/src/main/kotlin/com/barberia/feature/catalog/presentation/CatalogScreen.kt",
       "viewModel": "CatalogViewModel",
@@ -1106,6 +1205,13 @@
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
         "AuthRepository"
+      ]
+    },
+    {
+      "name": "CheckNewBookingsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/StaffAlertUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {
@@ -1694,5 +1800,5 @@
       ]
     }
   ],
-  "rulesTests": 206
+  "rulesTests": 207
 }

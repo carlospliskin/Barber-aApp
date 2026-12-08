@@ -11,6 +11,7 @@ import com.barberia.feature.booking.domain.usecase.CancelReminderUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopZoneUseCase
+import com.barberia.feature.booking.domain.usecase.CheckNewBookingsUseCase
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
@@ -108,6 +109,7 @@ val bookingPresentationModule = module {
 
     // Fase 8: recordatorios
     factoryOf(::SyncRemindersUseCase)
+    factoryOf(::CheckNewBookingsUseCase) // NT-1
     factoryOf(::AddExtrasUseCase)
     factoryOf(::RememberLastVisitUseCase)
     factoryOf(::ObserveLastVisitUseCase)

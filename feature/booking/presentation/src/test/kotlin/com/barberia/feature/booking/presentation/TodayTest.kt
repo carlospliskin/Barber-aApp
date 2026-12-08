@@ -12,8 +12,16 @@ import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.presentation.today.TodayViewModel
+import com.barberia.feature.catalog.domain.model.Barber
+import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.Money
+import com.barberia.feature.catalog.domain.model.OpenStatus
+import com.barberia.feature.catalog.domain.model.TimeRange
+import com.barberia.feature.catalog.domain.model.WeeklySchedule
+import com.barberia.feature.catalog.domain.testing.FakeCatalogRepository
+import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -39,6 +47,13 @@ class TodayTest {
     private val zone = ZoneId.of("America/Mexico_City")
     private val clock = Clock.fixed(Instant.parse("2026-11-16T17:00:00Z"), ZoneId.of("UTC")) // lunes 11:00 CDMX
     private val monday = LocalDate.of(2026, 11, 16)
+    private val catalog = FakeCatalogRepository(
+        Catalog(
+            emptyList(),
+            listOf(Barber("b1", "Luis", schedule = WeeklySchedule(mapOf(DayOfWeek.MONDAY to listOf(TimeRange.of("10:00", "14:00")))))),
+            1
+        )
+    )
     private val bookings = FakeBookingRepository().apply { barbershops["t1"] = Barbershop("t1", "Gold", zone, null) }
 
     private fun appt(id: String, barber: String, startMin: Int, startsAt: String) = Appointment(
@@ -59,8 +74,14 @@ class TodayTest {
         ),
         GetBarbershopUseCase(bookings),
         ObserveAgendaUseCase(bookings),
-        clock
+        clock,
+        ObserveCatalogUseCase(catalog)
     )
+
+    @Test fun `HR-1 el inicio del personal dice si esta abierto y a que hora cierra`() {
+        // Lunes 11:00 CDMX; Luis atiende 10:00 a 14:00.
+        assertEquals(OpenStatus.Open(14 * 60), vm(StaffRole.OWNER).state.value.openStatus)
+    }
 
     @Test fun `el duenio ve toda la barberia, la fecha local y la siguiente cita`() {
         val s = vm(StaffRole.OWNER).state.value

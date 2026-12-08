@@ -26,6 +26,12 @@ import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.todayOverview
 import com.barberia.feature.booking.presentation.common.asBookingFailure
+import com.barberia.feature.catalog.domain.model.Catalog
+import com.barberia.feature.catalog.domain.model.OpenStatus
+import com.barberia.feature.catalog.domain.model.WeeklySchedule
+import com.barberia.feature.catalog.domain.model.openStatus
+import com.barberia.feature.catalog.domain.model.shopHours
+import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import java.time.Clock
 import java.time.LocalDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,8 +58,20 @@ data class ClientHomeState(
     val now: java.time.Instant = java.time.Instant.EPOCH,
     val cancelWindow: java.time.Duration = java.time.Duration.ofHours(2),
     /** SUG-1: su último corte en esta barbería (lo guarda el teléfono). */
-    val lastVisit: LastVisit? = null
+    val lastVisit: LastVisit? = null,
+    /** HR-1: catálogo de su barbería (un documento en caché) para el horario y si está abierta. */
+    val catalog: Catalog? = null
 ) : UiState {
+    val hours: WeeklySchedule? get() = catalog?.shopHours()
+
+    val openStatus: OpenStatus?
+        get() = shop?.let { s ->
+            catalog?.let {
+                val local = LocalDateTime.ofInstant(now, s.zone)
+                it.openStatus(local.toLocalDate(), local.hour * 60 + local.minute)
+            }
+        }
+
     /** SUG-1: "¿Ya te toca?" cuando no tiene cita reservada. */
     val suggestion: CutSuggestion?
         get() = shop?.let { Revisit.suggest(lastVisit, appointments, LocalDateTime.ofInstant(now, it.zone).toLocalDate()) }
@@ -112,12 +130,18 @@ class ClientHomeViewModel(
     policy: BookingPolicy,
     private val rememberLastVisit: RememberLastVisitUseCase,
     private val observeLastVisit: ObserveLastVisitUseCase,
-    private val syncRevisit: SyncRevisitReminderUseCase
+    private val syncRevisit: SyncRevisitReminderUseCase,
+    observeCatalog: ObserveCatalogUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
     ClientHomeState(now = clock.instant(), cancelWindow = java.time.Duration.ofHours(policy.cancelHoursBefore))
 ) {
 
     init {
+        launchInScope {
+            state.map { it.shop?.id }.distinctUntilChanged().flatMapLatest { id ->
+                if (id == null) flowOf(null) else observeCatalog(id).catch { emit(Catalog.empty()) }
+            }.collect { c -> setState { copy(catalog = c) } }
+        }
         launchInScope {
             observeUser()
                 .map { it?.uid }

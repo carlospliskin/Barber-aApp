@@ -40,7 +40,19 @@ class HaircutsTest {
         assertEquals("completa", Haircuts.categoriesFor("Arreglo de barba").first().id)
         assertEquals("bigote", Haircuts.categoriesFor("Bigote").first().id)
         assertEquals("fade", Haircuts.categoriesFor("Corte clásico").first().id)
-        assertEquals(16, Haircuts.categoriesFor("Barba").size)
+    }
+
+    @Test fun `ST-2 un corte solo ve cortes, una barba solo barbas y un combo ambos`() {
+        val corte = Haircuts.categoriesFor("Corte clásico")
+        assertEquals(13, corte.size)
+        assertTrue(corte.none { it.id in Haircuts.beardCategoryIds })
+        assertEquals(Haircuts.beardCategoryIds.toList(), Haircuts.categoriesFor("Arreglo de barba").map { it.id })
+        val combo = Haircuts.categoriesFor("Corte y barba")
+        assertEquals(16, combo.size)
+        assertEquals("fade", combo.first().id)
+        val featured = Haircuts.featuredFor("Corte y barba")
+        assertEquals(24, featured.size)
+        assertTrue(featured.any { it.id in Haircuts.beardIds })
     }
 
     @Test fun `ST-1 los mas pedidos primero, de corte o de barba segun el servicio`() {

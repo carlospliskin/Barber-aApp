@@ -95,7 +95,8 @@ class BookingPresentationTest {
         policy,
         com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase(lastVisits),
         com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase(lastVisits),
-        com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase(revisits, clock)
+        com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase(revisits, clock),
+        ObserveCatalogUseCase(catalog)
     )
 
     private fun booking() = BookingViewModel(
@@ -115,6 +116,15 @@ class BookingPresentationTest {
         vm.onIntent(ClientHomeIntent.CodeChanged("abc234"))
         vm.onIntent(ClientHomeIntent.Join)
         assertEquals("Barber Gold", vm.state.value.shop?.name)
+    }
+
+    @Test fun `HR-1 el cliente ve si su barberia esta abierta y cuando abre`() {
+        val vm = clientHome()
+        vm.onIntent(ClientHomeIntent.CodeChanged("abc234"))
+        vm.onIntent(ClientHomeIntent.Join)
+        // Lunes 08:00 y Luis entra a las 10:00.
+        assertEquals(com.barberia.feature.catalog.domain.model.OpenStatus.Closed(monday, 600), vm.state.value.openStatus)
+        assertEquals(1, vm.state.value.hours?.days?.size)
     }
 
     @Test fun `si falla Mis citas se dice el motivo y la app no se cae`() {

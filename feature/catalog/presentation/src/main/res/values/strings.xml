@@ -141,9 +141,9 @@
     </plurals>
     <string name="catalog_copy_day">Copiar este horario a los demás días</string>
     <string name="first_steps_title">Primeros pasos</string>
-    <string name="first_steps_hint">Tres pasos y tus clientes ya pueden reservar.</string>
+    <string name="first_steps_hint">Tres pasos y tus clientes ya pueden reservar y ver si estás abierto.</string>
     <string name="first_steps_services">Elige qué ofreces</string>
     <string name="first_steps_barbers">Agrega a tus barberos</string>
-    <string name="first_steps_schedules">Pon el horario de al menos uno</string>
+    <string name="first_steps_schedules">Pon tu horario de atención (en cada barbero, botón Horario)</string>
     <string name="first_steps_go">Continuar</string>
 </resources>

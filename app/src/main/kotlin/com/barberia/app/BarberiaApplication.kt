@@ -2,6 +2,7 @@ package com.barberia.app
 
 import android.app.Application
 import android.util.Log
+import com.barberia.app.alerts.staffAlertTarget
 import com.barberia.app.di.appModule
 import com.barberia.app.di.authDomainModule
 import com.barberia.app.telemetry.Telemetry
@@ -12,6 +13,7 @@ import com.barberia.feature.auth.data.di.authDataModule
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.auth.presentation.di.authPresentationModule
 import com.barberia.feature.booking.data.di.bookingDataModule
+import com.barberia.feature.booking.domain.repository.StaffAlertScheduler
 import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
@@ -19,6 +21,8 @@ import com.barberia.feature.vendor.data.vendorDataModule
 import com.barberia.feature.vendor.presentation.vendorPresentationModule
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -63,6 +67,13 @@ class BarberiaApplication : Application() {
         }.koin
         MainScope().launch {
             koin.get<ObserveCurrentUserUseCase>()().collect { telemetry.user(it) }
+        }
+        // NT-1: el personal revisa cada 15 min si un cliente reservó (sin servidor push en Spark).
+        MainScope().launch {
+            val alerts = koin.get<StaffAlertScheduler>()
+            koin.get<ObserveCurrentUserUseCase>()().map(::staffAlertTarget).distinctUntilChanged().collect { t ->
+                if (t == null) alerts.stop() else alerts.start(t.tenantId, t.barberId)
+            }
         }
     }
 }

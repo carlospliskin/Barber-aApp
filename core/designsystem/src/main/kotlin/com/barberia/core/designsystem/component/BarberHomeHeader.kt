@@ -1,0 +1,106 @@
+package com.barberia.core.designsystem.component
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.barberia.core.designsystem.R
+import com.barberia.core.designsystem.theme.BarberColors
+
+/** HOME-4: estado de la barbería en el encabezado. [open] pinta el punto verde (abierto) o rojo (cerrado). */
+data class HeaderStatus(val text: String, val open: Boolean)
+
+/**
+ * HOME-4: encabezado del inicio (dueño, barbero y cliente). La barbería con su poste dorado y si está abierta,
+ * luego el saludo según la hora y la fecha. Tocar el estado ([onStatusClick]) muestra el horario.
+ */
+@Composable
+fun BarberHomeHeader(
+    shopName: String?,
+    greeting: String,
+    date: String?,
+    modifier: Modifier = Modifier,
+    status: HeaderStatus? = null,
+    onStatusClick: (() -> Unit)? = null,
+    action: @Composable () -> Unit = {}
+) {
+    Surface(
+        modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(
+                    painterResource(R.drawable.brand_pole),
+                    contentDescription = null,
+                    modifier = Modifier.size(width = 19.dp, height = 40.dp)
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        shopName.orEmpty(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                action()
+            }
+            status?.let { StatusPill(it, onStatusClick) }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            Column {
+                Text(greeting, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                date?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusPill(status: HeaderStatus, onClick: (() -> Unit)?) {
+    val dot = if (status.open) BarberColors.Confirmed else BarberColors.ErrorOnDark
+    val content: @Composable () -> Unit = {
+        Row(
+            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(Modifier.size(8.dp).background(dot, CircleShape))
+            Text(status.text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+    val shape = RoundedCornerShape(50)
+    val color = dot.copy(alpha = 0.14f)
+    Box {
+        if (onClick !=
+            null
+        ) {
+            Surface(onClick = onClick, shape = shape, color = color) { content() }
+        } else {
+            Surface(shape = shape, color = color) { content() }
+        }
+    }
+}

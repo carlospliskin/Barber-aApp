@@ -31,6 +31,7 @@ import com.barberia.feature.booking.presentation.clients.ClientsRoute
 import com.barberia.feature.booking.presentation.sales.SalesRoute
 import com.barberia.feature.booking.presentation.walkin.WalkInRoute
 import com.barberia.feature.catalog.presentation.CatalogRoute
+import com.barberia.feature.catalog.presentation.CatalogTab
 import com.barberia.feature.vendor.presentation.VendorRoute
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
@@ -51,6 +52,9 @@ import org.koin.compose.koinInject
 @Serializable data class HomeDest(val mode: AppMode)
 
 @Serializable data object CatalogDest
+
+/** HR-1: el catálogo abierto en Barberos (horarios). */
+@Serializable data object CatalogBarbersDest
 
 /** SUG-1: con servicio (y estilo y barbero) para "Reservar lo mismo"; vacío para reservar normal. */
 @Serializable data class BookingDest(val serviceId: String? = null, val style: String? = null, val barberId: String? = null)
@@ -103,6 +107,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             HomeRoute(
                 mode = entry.toRoute<HomeDest>().mode,
                 onOpenCatalog = { navController.navigate(CatalogDest) },
+                onOpenBarbers = { navController.navigate(CatalogBarbersDest) },
                 onBook = { navController.navigate(BookingDest()) },
                 onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
                 onOpenAgenda = { navController.navigate(AgendaDest) },
@@ -136,6 +141,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             )
         }
         composable<CatalogDest> { CatalogRoute(onBack = { navController.popBackStack() }) }
+        composable<CatalogBarbersDest> { CatalogRoute(onBack = { navController.popBackStack() }, initialTab = CatalogTab.BARBERS) }
     }
 }
 

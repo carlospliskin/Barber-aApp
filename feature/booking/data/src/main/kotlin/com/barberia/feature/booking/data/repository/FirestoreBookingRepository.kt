@@ -52,6 +52,10 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
             .count { !it.date.isBefore(from) }
     }
 
+    override suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant) = attempt {
+        gateway.createdSince(tenantId, barberId, since).mapNotNull { (id, m) -> AppointmentMapper.fromMap(id, tenantId, m) }
+    }
+
     override suspend fun appointment(tenantId: String, id: String) = attempt {
         gateway.getAppointment(tenantId, id)?.let { AppointmentMapper.fromMap(id, tenantId, it) }
     }
@@ -172,7 +176,7 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     // Bloque 10: siempre del servidor (no de la caché de temas): decide si se puede reservar.
     override suspend fun vendorContact() = attempt {
         gateway.vendorConfig()?.let { m ->
-            com.barberia.feature.license.domain.VendorContact(m["name"] as? String ?: "", m["whatsapp"] as? String ?: "")
+            com.barberia.feature.license.domain.VendorContact.fromMap(m)
                 .takeIf { it.isValid }
         }
     }

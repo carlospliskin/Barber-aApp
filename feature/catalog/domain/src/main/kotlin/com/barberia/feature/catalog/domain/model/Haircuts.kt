@@ -1669,15 +1669,20 @@ object Haircuts {
     val beardCategoryIds: Set<String> = linkedSetOf("completa", "corta", "bigote")
 
     private val beardWords = listOf("barba", "bigote", "beard", "perfilado")
+    private val hairWords = listOf("corte", "cabello", "pelo", "fade", "hair", "cut")
 
-    /** R-18: un servicio de barba (por su nombre) ve primero las categorías de barba en la galería. */
+    private fun isBeard(name: String) = beardWords.any { it in name }
+
+    /** ST-2: con barba y corte en el nombre ("Corte y barba") es un combo: ve los dos. */
+    private fun isCombo(name: String) = isBeard(name) && hairWords.any { it in name }
+
+    /** R-18 / ST-2: un corte solo ve cortes; una barba solo barbas (bigote primero si lo dice); un combo, ambos. */
     fun categoriesFor(serviceName: String): List<HaircutCategory> {
         val name = serviceName.lowercase()
-        if (beardWords.none { it in name }) return categories
         val (beard, hair) = categories.partition { it.id in beardCategoryIds }
-        // "Bigote" abre directo en bigotes
-        val first = if ("bigote" in name) beard.sortedBy { if (it.id == "bigote") 0 else 1 } else beard
-        return first + hair
+        if (isCombo(name)) return hair + beard
+        if (!isBeard(name)) return hair
+        return if ("bigote" in name) beard.sortedBy { if (it.id == "bigote") 0 else 1 } else beard
     }
 
     val beardIds: Set<String> = setOf(
@@ -1747,7 +1752,11 @@ object Haircuts {
 
     fun featuredFor(serviceName: String): List<Haircut> {
         val name = serviceName.lowercase()
-        val ids = if (beardWords.any { it in name }) popularBeards else popularCuts
+        val ids = when {
+            isCombo(name) -> popularCuts + popularBeards
+            isBeard(name) -> popularBeards
+            else -> popularCuts
+        }
         return ids.mapNotNull(byId::get)
     }
 }

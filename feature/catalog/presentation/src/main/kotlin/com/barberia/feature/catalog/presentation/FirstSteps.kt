@@ -75,7 +75,13 @@ private fun SetupStep.labelRes() = when (this) {
 
 /** Tarjeta "Primeros pasos": desaparece sola cuando ya se puede reservar. */
 @Composable
-fun FirstStepsCard(onOpenCatalog: () -> Unit, modifier: Modifier = Modifier, viewModel: FirstStepsViewModel = koinViewModel()) {
+fun FirstStepsCard(
+    onOpenCatalog: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: FirstStepsViewModel = koinViewModel(),
+    /** HR-1: barberos y horario de atención se arreglan en la pestaña Barberos. */
+    onOpenBarbers: () -> Unit = onOpenCatalog
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val progress = state.progress ?: return
     if (progress.done) return
@@ -102,7 +108,10 @@ fun FirstStepsCard(onOpenCatalog: () -> Unit, modifier: Modifier = Modifier, vie
                 }
             }
             Spacer(Modifier.height(4.dp))
-            BarberButton(text = stringResource(R.string.first_steps_go), onClick = onOpenCatalog)
+            BarberButton(
+                text = stringResource(R.string.first_steps_go),
+                onClick = if (progress.next == SetupStep.SERVICES) onOpenCatalog else onOpenBarbers
+            )
         }
     }
 }

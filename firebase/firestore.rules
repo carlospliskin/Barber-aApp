@@ -99,10 +99,23 @@ service cloud.firestore {
 
     // LIC-3: contacto del CEO para los avisos de licencia. Lo lee cualquiera con sesión; solo el CEO lo escribe.
     match /config/{id} {
+      function validPrice(p, k) {
+        return !(k in p) || (p[k] is int && p[k] >= 0 && p[k] <= 1000000);
+      }
+      function validPrices(p) {
+        return p is map && p.keys().hasOnly(['BASIC_YEAR', 'BASIC_LIFETIME', 'PRO_YEAR', 'PRO_LIFETIME'])
+          && validPrice(p, 'BASIC_YEAR') && validPrice(p, 'BASIC_LIFETIME')
+          && validPrice(p, 'PRO_YEAR') && validPrice(p, 'PRO_LIFETIME');
+      }
       allow get: if signedIn() && id == 'vendor';
       allow list, delete: if false;
       allow create, update: if id == 'vendor' && isVendor()
-        && request.resource.data.keys().hasOnly(['name', 'whatsapp', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'whatsapp', 'updatedAt', 'bank', 'holder', 'clabe', 'prices'])
+        // PL-1: datos para transferir (opcionales) y precios en pesos por plan.
+        && (!('bank' in request.resource.data) || (request.resource.data.bank is string && request.resource.data.bank.size() <= 40))
+        && (!('holder' in request.resource.data) || (request.resource.data.holder is string && request.resource.data.holder.size() <= 60))
+        && (!('clabe' in request.resource.data) || (request.resource.data.clabe is string && request.resource.data.clabe.matches('^[0-9]{18}$')))
+        && (!('prices' in request.resource.data) || validPrices(request.resource.data.prices))
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.whatsapp is string

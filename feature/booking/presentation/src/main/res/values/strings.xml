@@ -284,4 +284,40 @@
     <string name="sales_empty">Aún no hay ventas este mes. Se suman solas cuando marcas una cita como "Atendida" en la agenda.</string>
     <string name="sales_footnote">Solo cuenta las citas marcadas como atendidas desde que existe esta pantalla. Los extras no se incluyen.</string>
     <string name="sales_no_access">Las ventas de la barbería solo las ve el dueño.</string>
+    <!-- HR-1 / HOME-4 -->
+    <string name="shop_open">Abierto · cierra %1$s</string>
+    <string name="shop_closed_today">Cerrado · abre a las %1$s</string>
+    <string name="shop_closed_tomorrow">Cerrado · abre mañana %1$s</string>
+    <string name="shop_closed_day">Cerrado · abre el %1$s %2$s</string>
+    <string name="shop_hours_title">Horario de atención</string>
+    <string name="shop_hours_hint">Es el horario de los barberos: cuando al menos uno atiende, la barbería está abierta.</string>
+    <string name="shop_hours_closed">Cerrado</string>
+    <string name="shop_hours_edit">Cambiar horarios</string>
+    <string name="greet_morning">Buenos días, %1$s</string>
+    <string name="greet_afternoon">Buenas tardes, %1$s</string>
+    <string name="greet_night">Buenas noches, %1$s</string>
+    <string name="greet_morning_plain">Buenos días</string>
+    <string name="greet_afternoon_plain">Buenas tardes</string>
+    <string name="greet_night_plain">Buenas noches</string>
+    <!-- PL-1 -->
+    <string name="plans_open">Ver planes y cómo pagar</string>
+    <string name="plans_title">Planes de The Room</string>
+    <string name="plans_hint">Elige tu plan. Se paga una vez al año o una sola vez para siempre; sin cobros automáticos.</string>
+    <string name="plans_no_prices">Aún no hay precios publicados. Pregunta por WhatsApp a quien te dio la app.</string>
+    <string name="plans_offline">No pudimos traer los planes. Revisa tu conexión e inténtalo otra vez.</string>
+    <string name="plans_offer_sub">%1$s · hasta %2$d barberos</string>
+    <string name="plans_term_year">Anual</string>
+    <string name="plans_term_life">De por vida</string>
+    <string name="plans_the_amount">el monto de tu plan</string>
+    <string name="plans_step_transfer">Transfiere %1$s desde tu banco a esta cuenta. En concepto pon el nombre de tu barbería.</string>
+    <string name="plans_step_receipt">Mándanos la captura del comprobante por WhatsApp (el mensaje ya va escrito).</string>
+    <string name="plans_step_ask">Escríbenos por WhatsApp y te pasamos los datos para pagar.</string>
+    <string name="plans_step_activate">Activamos tu plan en cuanto veamos el pago, normalmente el mismo día. Lo verás aquí en Tu plan.</string>
+    <string name="plans_bank">Banco: %1$s</string>
+    <string name="plans_holder">A nombre de: %1$s</string>
+    <string name="plans_copy_clabe">Copiar CLABE</string>
+    <string name="plans_clabe_copied">CLABE copiada ✓</string>
+    <string name="plans_send_receipt">Mandar comprobante a %1$s</string>
+    <string name="plans_msg_paid">Hola, ya transferí %3$s por el %1$s (%2$s) para mi barbería. Te mando el comprobante.</string>
+    <string name="plans_msg_ask">Hola, me interesa el %1$s (%2$s) para mi barbería. ¿Cómo lo pago?</string>
 </resources>

@@ -28,4 +28,10 @@ val bookingDataModule = module {
     single<ReminderScheduler> { WorkManagerReminderScheduler(androidContext()) }
     single<LastVisitStore> { DataStoreLastVisitStore(androidContext()) }
     single<RevisitReminderScheduler> { WorkManagerRevisitScheduler(androidContext()) }
+    single<com.barberia.feature.booking.domain.repository.StaffAlertScheduler> {
+        com.barberia.feature.booking.data.reminder.WorkManagerStaffAlertScheduler(androidContext())
+    }
+    single<com.barberia.feature.booking.domain.repository.StaffAlertStore> {
+        com.barberia.feature.booking.data.reminder.PrefsStaffAlertStore(androidContext())
+    }
 }

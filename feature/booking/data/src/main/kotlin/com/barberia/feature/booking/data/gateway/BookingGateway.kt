@@ -58,6 +58,12 @@ internal interface BookingGateway {
 
     suspend fun getAppointment(tenantId: String, id: String): Map<String, Any?>?
 
+    /**
+     * NT-1: citas con `createdAt > since` (y `barberId ==` si se da; las reglas lo exigen al barbero). Máx. 20.
+     * El del barbero usa el índice compuesto barberId + createdAt.
+     */
+    suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant): List<Pair<String, Map<String, Any?>>>
+
     suspend fun getClient(tenantId: String, uid: String): Map<String, Any?>?
 
     fun observeClient(tenantId: String, uid: String): Flow<Map<String, Any?>?>

@@ -125,11 +125,11 @@ class FirestoreVendorRepository(private val gateway: VendorGateway) : VendorRepo
     }
 
     override suspend fun contact() = attempt {
-        gateway.vendorConfig()?.let { VendorContact(it["name"] as? String ?: "", it["whatsapp"] as? String ?: "") }?.takeIf { it.isValid }
+        gateway.vendorConfig()?.let(VendorContact::fromMap)?.takeIf { it.isValid }
     }
 
     override suspend fun saveContact(contact: VendorContact) = attempt {
-        gateway.saveVendorConfig(mapOf("name" to contact.name, "whatsapp" to contact.whatsapp))
+        gateway.saveVendorConfig(contact.toMap())
     }
 
     private suspend fun <T> attempt(block: suspend () -> T): VendorResult<T> = try {

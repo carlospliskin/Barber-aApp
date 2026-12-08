@@ -176,6 +176,17 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         tenantRef(tenantId).collection("appointments").document(id).get().await().data?.fromFirestore()
     }
 
+    override suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant) = firebaseCall {
+        var q = tenantRef(tenantId).collection("appointments") as com.google.firebase.firestore.Query
+        if (barberId != null) q = q.whereEqualTo("barberId", barberId)
+        q.whereGreaterThan("createdAt", com.google.firebase.Timestamp(java.util.Date.from(since)))
+            .limit(NEW_LIMIT)
+            .get(com.google.firebase.firestore.Source.SERVER)
+            .await()
+            .documents
+            .map { it.id to it.data.orEmpty().fromFirestore() }
+    }
+
     private fun clientRef(tenantId: String, uid: String) = tenantRef(tenantId).collection("clients").document(uid)
 
     override suspend fun getClient(tenantId: String, uid: String): Map<String, Any?>? = firebaseCall {
@@ -291,3 +302,5 @@ private fun Map<String, Any?>.toFirestore(): Map<String, Any?> =
 
 internal fun Map<String, Any?>.fromFirestore(): Map<String, Any?> =
     mapValues { (_, v) -> if (v is Timestamp) Instant.ofEpochSecond(v.seconds, v.nanoseconds.toLong()) else v }
+
+private const val NEW_LIMIT = 20L
