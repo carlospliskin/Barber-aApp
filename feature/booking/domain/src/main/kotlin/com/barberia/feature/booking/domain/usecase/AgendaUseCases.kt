@@ -82,7 +82,8 @@ class MarkCompletedUseCase(private val bookings: BookingRepository, private val 
         earliest = appointment.startsAt,
         clock,
         updateClient = appointment.clientUid?.let { uid ->
-            { c: ClientRecord? -> (c ?: ClientRecord.new(uid, appointment.clientName)).afterCompleted() } // P3
+            // P3, F7-7
+            { c: ClientRecord? -> (c ?: ClientRecord.new(uid, appointment.clientName)).withName(appointment.clientName).afterCompleted() }
         }
     )
 }
@@ -110,7 +111,8 @@ class MarkNoShowUseCase(
             updateClient = uid?.let {
                 { c: ClientRecord? ->
                     before = c
-                    (c ?: ClientRecord.new(uid, appointment.clientName)).afterNoShow(now, loyalty).also { after = it } // P1
+                    (c ?: ClientRecord.new(uid, appointment.clientName)).withName(appointment.clientName)
+                        .afterNoShow(now, loyalty).also { after = it } // P1, F7-7
                 }
             }
         )

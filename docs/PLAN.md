@@ -303,8 +303,10 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] N4. «Cambiar hora»: aparta la nueva y cancela la anterior; respeta las 2 h y no cuenta la vieja en el límite.
 - [x] F7-9. Agenda: sin red al marcar aparece «Reintentar».
 - [x] F7-4. Clientes y lealtad recalculan la penalización cada minuto.
+- [x] F7-7. La ficha del cliente toma el nombre de la cita al marcar atendida o no-show (vacío no lo borra).
+- [x] AUTH-1. Consola de Auth: protección contra enumeración de correos (ya activa) y política de contraseñas **exigida** con mínimo 8 (igual que la app). Los correos de verificación y de contraseña salen en español (`setLanguageCode("es")`).
 - [ ] PL-2. El dueño no puede subir el comprobante desde la app (sin Storage en Spark); va por WhatsApp (P3).
-- [ ] AN-2. En la consola: ligar el proyecto a Google Analytics (Configuración → Integraciones) y declarar "Analytics" y "Diagnóstico de fallos" en el formulario de Seguridad de los datos de Play (P0 antes de publicar).
+- [~] AN-2. Firebase ya está ligado a Google Analytics (propiedad 567979550, flujo Android) ✅. Falta solo declarar Analytics y Diagnóstico de fallos en Seguridad de los datos de Play.
 - [x] VT-4 (corrección). Los extras agregados a una cita sí suman a Ventas: forman parte del precio de la cita. Lo que falta es verlos por separado.
 
 ### Huecos del rediseño (bloque 12)

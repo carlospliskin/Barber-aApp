@@ -190,7 +190,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 160
+      "unitTests": 161
     },
     {
       "path": ":feature:booking:data",

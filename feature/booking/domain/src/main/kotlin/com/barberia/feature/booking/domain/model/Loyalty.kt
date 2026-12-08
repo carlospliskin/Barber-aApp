@@ -43,6 +43,9 @@ data class ClientRecord(
 
     fun isPenalized(now: Instant): Boolean = penaltyUntil?.isAfter(now) == true
 
+    /** F7-7: el nombre más reciente (el de la cita); vacío o muy largo no cambia nada (reglas: 1–80). */
+    fun withName(latest: String): ClientRecord = latest.trim().takeIf { it.length in 1..80 }?.let { copy(name = it) } ?: this
+
     /** P3: una visita más. */
     fun afterCompleted(): ClientRecord = copy(completed = completed + 1)
 

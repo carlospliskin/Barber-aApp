@@ -54,7 +54,11 @@ internal class FirebaseAuthGateway(private val auth: FirebaseAuth, private val p
     }
 
     override suspend fun sendEmailVerification() {
-        firebaseCall { auth.currentUser?.sendEmailVerification()?.await() }
+        firebaseCall {
+            // El correo de verificación (y el de contraseña) sale en español aunque la plantilla esté en inglés.
+            auth.setLanguageCode("es")
+            auth.currentUser?.sendEmailVerification()?.await()
+        }
     }
 
     override suspend fun reload(): Boolean = firebaseCall {
@@ -66,7 +70,10 @@ internal class FirebaseAuthGateway(private val auth: FirebaseAuth, private val p
     }
 
     override suspend fun sendPasswordReset(email: String) {
-        firebaseCall { auth.sendPasswordResetEmail(email).await() }
+        firebaseCall {
+            auth.setLanguageCode("es")
+            auth.sendPasswordResetEmail(email).await()
+        }
     }
 
     override suspend fun deleteCurrentUser() {

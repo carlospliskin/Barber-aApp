@@ -67,6 +67,16 @@ class LoyaltyTest {
         assertEquals(2, repo.clients["cli"]!!.completed)
     }
 
+    @Test fun `F7-7 la ficha toma el nombre que trae la cita (si el cliente lo cambio)`() = runTest {
+        repo.clients["cli"] = ClientRecord("cli", "Ana", 5, 0, 0, null)
+        MarkCompletedUseCase(repo, clock)(appt("a1").copy(clientName = "Ana Sofía"))
+        assertEquals("Ana Sofía", repo.clients["cli"]!!.name)
+        MarkNoShowUseCase(repo, clock, loyalty)(appt("a2").copy(clientName = "Ana S."))
+        assertEquals("Ana S.", repo.clients["cli"]!!.name)
+        MarkCompletedUseCase(repo, clock)(appt("a3").copy(clientName = "  "))
+        assertEquals("Ana S.", repo.clients["cli"]!!.name) // sin nombre en la cita, se queda el que había
+    }
+
     // ── P1: penalización al tercer no-show ───────────────────────────────────
     @Test fun `P1 al tercer no-show penaliza 14 dias`() = runTest {
         repo.clients["cli"] = ClientRecord("cli", "Ana", 5, 2, 0, null)
