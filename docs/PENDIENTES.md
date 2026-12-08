@@ -38,7 +38,8 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | L1 | **P0** | Crear el proyecto real de Firebase (plan Spark), llenar `firebase.properties` y publicar reglas e índices. | [FIREBASE.md](FIREBASE.md) |
 | PLAY-1 | **P0** | Decirme responsable y correo de contacto para las páginas de privacidad y borrado; activar GitHub Pages y publicarlas; llenar el formulario «Seguridad de los datos» en Play Console. | [RELEASE.md](RELEASE.md) |
 | V3 | **P0** | Después de L1: activar App Check (Play Integrity) en modo monitor una semana y luego exigirlo. | [RELEASE.md](RELEASE.md) |
-| X3 | P2 | Conseguir el ícono de marca (hoy son unas tijeras provisionales). | — |
+| VT-1-d | **P0** | Publicar las reglas de Firestore en prod (ventas del mes): sin ellas, marcar "Atendida" falla en prod. `firebase deploy --only firestore --project prod`. | [FIREBASE.md](FIREBASE.md) |
+| BR-5 | P2 | Subir a Play el ícono y el gráfico destacado en negro y oro (el de la app ya cambió, BR-4). | [RELEASE.md](RELEASE.md) |
 
 ## 2. Antes de publicar (los hago yo)
 
