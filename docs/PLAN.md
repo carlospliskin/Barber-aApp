@@ -315,7 +315,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 
 - [x] L1-g. Consola (7 dic): plantillas de correo en español (Latinoamérica) y nombre público «The Room». Release instalado en el teléfono físico (SM-A336M). Mapa de R8 subido a Crashlytics con el CLI.
 - [ ] CR-1. La subida automática del mapa a Crashlytics pide el plugin google-services; sin él el `mapping_file_id` sale en ceros y cada subida pisa la anterior. Opción: aplicar google-services solo en release con `missingGoogleServicesStrategy` para debug/qa (P2).
-- [ ] V3-a. App Check: registrar la app con Play Integrity en la consola (SHA-256 ya precargada) y dejarlo en monitor; guardar implica aceptar las condiciones de la API de Play Integrity (lo decide Carlos) (P1 al publicar).
+- [x] V3-a. App Check registrado con Play Integrity (7 dic; Carlos autorizó aceptar las condiciones de la API). Firestore y Authentication en «No se aplica» (monitor).
+- [ ] V3-b. Tras publicar en Play y ver una semana de métricas con tokens válidos, pasar Firestore a «Aplicar» (Enforce) (P1).
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
