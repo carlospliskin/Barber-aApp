@@ -1,9 +1,11 @@
 package com.barberia.feature.catalog.presentation
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,26 +16,33 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +80,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -476,60 +486,129 @@ private fun BarbersList(barbers: List<Barber>, canEdit: Boolean, onIntent: (Cata
             }
         }
         items(barbers, key = { it.id }) { b ->
-            ListItem(
-                headlineContent = { Text(b.name) },
-                supportingContent = {
-                    Column {
-                        val days = b.schedule.days.size
-                        Text(
-                            if (days == 0) {
-                                stringResource(R.string.catalog_no_schedule)
-                            } else {
-                                pluralStringResource(R.plurals.catalog_days_working, days, days)
-                            },
-                            color = (if (days == 0) Tone.WARNING else Tone.INFO).let { tone -> tone.color() }
-                        )
-                        // N2: días libres próximos
-                        b.timeOff.forEach { off ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(off.label(), Modifier.weight(1f), color = MaterialTheme.colorScheme.tertiary)
-                                if (canEdit) {
-                                    TextButton(onClick = { onIntent(CatalogIntent.RemoveTimeOff(b.id, off)) }) {
-                                        Text(stringResource(R.string.catalog_time_off_remove))
-                                    }
-                                }
-                            }
-                        }
-                        if (canEdit && b.active) {
-                            TextButton(onClick = { onIntent(CatalogIntent.OpenTimeOff(b.id)) }) {
-                                Text("+ " + stringResource(R.string.catalog_time_off))
-                            }
-                        }
-                        // A16: también para un barbero desactivado (renunció o lo despidieron)
-                        if (canEdit) {
-                            TextButton(onClick = { onIntent(CatalogIntent.OpenRevokeAccess(b.id)) }) {
-                                Text(stringResource(R.string.catalog_revoke), color = MaterialTheme.colorScheme.error)
-                            }
-                        }
-                    }
-                },
-                trailingContent = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { onIntent(CatalogIntent.OpenSchedule(b.id)) }, enabled = canEdit) {
-                            Text(stringResource(R.string.catalog_schedule))
-                        }
-                        TextButton(onClick = { onIntent(CatalogIntent.InviteBarber(b.id)) }, enabled = canEdit && b.active) {
-                            Text(stringResource(R.string.catalog_invite))
-                        }
-                        Switch(b.active, { onIntent(CatalogIntent.SetBarberActive(b.id, it)) }, enabled = canEdit)
-                    }
-                },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
-                modifier = Modifier.clickable(enabled = canEdit) { onIntent(CatalogIntent.OpenEditBarber(b.id)) }
-            )
-            HorizontalDivider()
+            BarberCard(b, canEdit, onIntent, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }
     }
+}
+
+/**
+ * CAT-1: un barbero por tarjeta. Arriba: inicial, nombre, cómo está su horario y si está activo. Abajo, a todo el ancho:
+ * sus días libres (se quitan con la ✕) y las acciones. Antes era un ListItem con tres controles a la derecha que dejaban
+ * el texto en una columna angosta.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun BarberCard(b: Barber, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant.copy(alpha = if (b.active) 1f else 0.55f)),
+        onClick = { onIntent(CatalogIntent.OpenEditBarber(b.id)) },
+        enabled = canEdit
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier.size(44.dp).background(cs.primary.copy(alpha = 0.16f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(b.name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = cs.primary)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        b.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    val days = b.schedule.days.count { it.value.isNotEmpty() }
+                    Text(
+                        when {
+                            !b.active -> stringResource(R.string.catalog_barber_inactive)
+                            days == 0 -> stringResource(R.string.catalog_no_schedule)
+                            else -> pluralStringResource(R.plurals.catalog_days_working, days, days)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (b.active && days == 0) Tone.WARNING.color() else cs.onSurfaceVariant
+                    )
+                }
+                val activeLabel = stringResource(R.string.catalog_barber_active_cd, b.name)
+                Switch(
+                    b.active,
+                    { onIntent(CatalogIntent.SetBarberActive(b.id, it)) },
+                    enabled = canEdit,
+                    modifier = Modifier.semantics { contentDescription = activeLabel }
+                )
+            }
+            // N2: días libres próximos, como fichas que se quitan con la ✕.
+            if (b.timeOff.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    b.timeOff.forEach { off ->
+                        val label = off.shortLabel()
+                        val removeLabel = stringResource(R.string.catalog_time_off_remove_cd, label)
+                        InputChip(
+                            selected = false,
+                            onClick = { if (canEdit) onIntent(CatalogIntent.RemoveTimeOff(b.id, off)) },
+                            label = { Text(label) },
+                            leadingIcon = { Icon(Icons.Filled.DateRange, null, Modifier.size(16.dp)) },
+                            trailingIcon = if (canEdit) {
+                                { Icon(Icons.Filled.Close, removeLabel, Modifier.size(16.dp)) }
+                            } else {
+                                null
+                            },
+                            enabled = canEdit
+                        )
+                    }
+                }
+            }
+            if (canEdit) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    CardAction(onClick = { onIntent(CatalogIntent.OpenSchedule(b.id)) }) {
+                        Text(stringResource(R.string.catalog_schedule))
+                    }
+                    if (b.active) {
+                        CardAction(onClick = { onIntent(CatalogIntent.OpenTimeOff(b.id)) }) {
+                            Text("+ " + stringResource(R.string.catalog_time_off))
+                        }
+                        CardAction(onClick = { onIntent(CatalogIntent.InviteBarber(b.id)) }) {
+                            Text(stringResource(R.string.catalog_invite))
+                        }
+                    }
+                }
+                // A16: también para un barbero desactivado (renunció o lo despidieron). Discreto: no es lo del día a día.
+                TextButton(onClick = {
+                    onIntent(CatalogIntent.OpenRevokeAccess(b.id))
+                }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    Text(stringResource(R.string.catalog_revoke), color = cs.error, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+/** CAT-1: acción de la tarjeta: compacta (caben tres en un teléfono) y en dorado (en gris parecía apagada). */
+@Composable
+private fun CardAction(onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    OutlinedButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = cs.primary),
+        border = androidx.compose.foundation.BorderStroke(1.dp, cs.primary.copy(alpha = 0.6f)),
+        content = content
+    )
+}
+
+/** CAT-1: «jue 10 dic» o «vie 11 dic · 14:00–20:00» (corto, para la ficha). */
+@Composable
+private fun TimeOff.shortLabel(): String {
+    val day = date.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.forLanguageTag("es-MX")))
+        .replace(".", "")
+        .lowercase()
+    val r = range ?: return day
+    return "$day · ${r.startLabel}–${r.endLabel}"
 }
 
 @Composable

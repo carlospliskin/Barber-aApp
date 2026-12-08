@@ -281,6 +281,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] BR-5. Subir a Play el ícono 512 y el gráfico destacado en la versión negro y oro (los de `TheRoom-PlayStore` siguen en crema).
 - [x] ST-1. "Estilos" en vez de "íconos": los 16 cortes más pedidos (8 barbas en servicios de barba) a la vista dentro del servicio, un toque para agregar; "Ver todos los cortes" abre la galería con "Más pedidos" primero. El orden de elección es el que ve el cliente (los mejores primero).
 
+- [x] CAT-1. Catálogo › Barberos en tarjetas: inicial, nombre, estado del horario (o «Desactivado») y el interruptor arriba; días libres como fichas con ✕; Horario, + Día libre e Invitar en dorado a todo el ancho; «Quitar acceso» discreto abajo. Antes, tres controles a la derecha dejaban el texto en una columna que se partía palabra por palabra (visto en un Samsung A33). Test de Robolectric a 360 dp.
+
 ### Analytics y Crashlytics (diciembre 2026)
 - [x] AN-1. Firebase Analytics (solo release; en debug/QA a logcat): pantallas vistas con nombre corto y sin argumentos, y eventos `booking_created`, `walkin_created`, `appointment_completed` (valor en MXN) y `appointment_no_show`. Sin datos personales en eventos. Sin ID de publicidad: se quitan `AD_ID` y `ACCESS_ADSERVICES_*` del manifiesto. `google_app_id` sale de `firebase.properties` (`resValue`).
 - [x] CR-1. Crashlytics ya reportaba cierres y errores no fatales de pantallas; ahora cada reporte lleva el uid, el rol y la barbería (nunca correo ni teléfono) y un rastro de pantallas.

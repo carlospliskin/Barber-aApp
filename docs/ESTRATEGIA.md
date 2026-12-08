@@ -172,3 +172,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | NS-4 | (ver git) | «Voy en camino» con minutos y distancia, sin coordenadas (reglas en prod) |
 | 2026-12-08 | F7-2-b, N1-c | (ver git) | Deshacer el no-show devuelve las citas canceladas; unir visitas sin app por teléfono (reglas en prod) |
 | 2026-12-08 | N2-d | (ver git) | Avisar por WhatsApp a los clientes sin app de las citas canceladas por un día libre |
+| 2026-12-08 | CAT-1 | (ver git) | Rediseño de las tarjetas de barberos en el catálogo (texto aplastado en teléfonos) |

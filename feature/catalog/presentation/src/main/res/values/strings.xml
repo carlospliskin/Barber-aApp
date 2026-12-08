@@ -102,6 +102,10 @@
     <string name="catalog_time_off_line_day">Libre el %1$s</string>
     <string name="catalog_time_off_line_range">Libre el %1$s de %2$s a %3$s</string>
     <string name="catalog_time_off_remove">Quitar</string>
+    <!-- CAT-1 -->
+    <string name="catalog_time_off_remove_cd">Quitar el día libre %1$s</string>
+    <string name="catalog_barber_inactive">Desactivado: no aparece al reservar</string>
+    <string name="catalog_barber_active_cd">%1$s activo</string>
     <string name="catalog_failure_connection">Sin conexión. Los cambios del catálogo necesitan internet.</string>
     <string name="catalog_failure_owner">No tienes permiso para editar este catálogo.</string>
     <string name="catalog_failure_unknown">No se pudo guardar. Intenta de nuevo.</string>
