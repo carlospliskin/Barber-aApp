@@ -309,6 +309,10 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] L1-d. SHA-1 y SHA-256 de la llave de subida (y SHA-1 de debug) registradas en la app Android de Firebase.
 - [ ] L1-e. Al activar Play App Signing, registrar en Firebase la SHA-1/SHA-256 de la **llave de firma de la app** de Play Console, o Google Sign-In falla en las instalaciones desde Play (P0 al publicar).
 
+- [x] BR-1. Marca «The Room» (carpeta `TheRoom-PlayStore`, fuera de git): nombre de la app y del inicio de sesión, y el ícono adaptativo redibujado en vector (poste de barbero oro, crema y cobre sobre #0E0E0E; monocromo para íconos temáticos). Probado en el emulador.
+- [x] L1-f. Release firmado probado en el emulador contra `barberiashop-5c9da`: abre en «Producción», sin fallos de R8 ni de Firebase.
+- [ ] N6-a. Entrar con Google y con correo en el release real (necesita la cuenta de Google del dueño en el teléfono; lo hace Carlos) (P0 al publicar).
+
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
 - [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.

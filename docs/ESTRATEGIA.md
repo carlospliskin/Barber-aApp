@@ -143,3 +143,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | LIC-1 | 155882b | Las reglas cuentan los barberos activos y respetan `maxBarbers` del plan (199 tests de reglas); guardar el catálogo sigue funcionando en el emulador |
 | 2026-12-07 | L1 · VEN-2 | (ver git) | Proyecto real barberiashop-5c9da: Google y correo activados, Firestore en México, reglas (con LIC-1) e índices desplegados; applicationId com.barberiashop.app |
 | 2026-12-07 | L2 · L1-d | (ver git) | Llave de subida real (`scripts/crear-llave.sh`, contraseña en ventana de la Mac); release y bundle firmados; huellas SHA-1/SHA-256 en Firebase |
+| 2026-12-07 | BR-1 · L1-f | (ver git) | Marca The Room: nombre e ícono adaptativo en vector; release firmado abre contra el proyecto real |

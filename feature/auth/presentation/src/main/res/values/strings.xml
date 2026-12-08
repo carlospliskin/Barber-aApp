@@ -1,5 +1,5 @@
 <resources>
-    <string name="auth_app_name">Barbería</string>
+    <string name="auth_app_name">The Room</string>
     <string name="auth_tagline">Reserva tu estilo</string>
     <string name="auth_email">Email</string>
     <string name="auth_password">Contraseña</string>
