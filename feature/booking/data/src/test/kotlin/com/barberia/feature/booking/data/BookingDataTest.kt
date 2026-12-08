@@ -104,6 +104,10 @@ class BookingDataTest {
             lastCancel = keys
         }
         var addedExtras: Triple<String, List<Map<String, Any>>, Long>? = null
+        var confirmed: Pair<String, String>? = null
+        override suspend fun confirmAttendance(tenantId: String, apptId: String) {
+            confirmed = tenantId to apptId
+        }
         override suspend fun addExtras(tenantId: String, apptId: String, extras: List<Map<String, Any>>, priceCents: Long) {
             addedExtras = Triple(apptId, extras, priceCents)
         }
@@ -347,6 +351,13 @@ class BookingDataTest {
         gw.dayError = GatewayError.PermissionDenied()
         val e = runCatching { repo.observeUpcoming("t", "cli", cita.date).first() }.exceptionOrNull()
         assertEquals(BookingFailure.NoAccess, (e as com.barberia.feature.booking.domain.model.BookingException).failure)
+    }
+
+    @Test fun `NS-2 confirmar escribe en la cita y la hora se lee de confirmedAt`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.confirmAttendance(cita))
+        assertEquals(cita.tenantId to cita.id, gw.confirmed)
+        val at = Instant.parse("2026-11-20T10:00:00Z")
+        assertEquals(at, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(cita) + ("confirmedAt" to at))!!.confirmedAt)
     }
 
     @Test fun `F7-2 la hora en que se marco viene de updatedAt`() {

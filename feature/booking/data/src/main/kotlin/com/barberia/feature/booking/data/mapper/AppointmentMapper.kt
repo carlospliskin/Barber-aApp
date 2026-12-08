@@ -57,6 +57,7 @@ internal object AppointmentMapper {
             clientPhone = m["clientPhone"] as? String,
             markedAt = m["updatedAt"] as? Instant, // F7-2 (la pone el servidor)
             style = m["style"] as? String,
+            confirmedAt = m["confirmedAt"] as? Instant, // NS-2
             extras = (m["extras"] as? List<*>).orEmpty().mapNotNull { e ->
                 val em = e as? Map<*, *> ?: return@mapNotNull null
                 val name = em["name"] as? String ?: return@mapNotNull null

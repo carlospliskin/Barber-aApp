@@ -89,6 +89,10 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override suspend fun confirmAttendance(appointment: Appointment) = attempt {
+        gateway.confirmAttendance(appointment.tenantId, appointment.id)
+    }
+
     override suspend fun addExtras(
         appointment: Appointment,
         extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,

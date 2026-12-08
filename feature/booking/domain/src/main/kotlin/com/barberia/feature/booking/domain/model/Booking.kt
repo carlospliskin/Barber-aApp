@@ -50,8 +50,17 @@ data class Appointment(
     /** R-14: estilo que eligió el cliente (Mid fade…); null = sin preferencia. */
     val style: String? = null,
     /** PROD-1: extras que agregó (cera, masaje…) con el precio de ese momento; [price] ya los incluye. */
-    val extras: List<BookedExtra> = emptyList()
+    val extras: List<BookedExtra> = emptyList(),
+    /** NS-2: cuándo confirmó el cliente que viene (hora del servidor); null = no ha confirmado. */
+    val confirmedAt: Instant? = null
 ) {
+    /** NS-2: el cliente confirma una vez, en las [CONFIRM_WINDOW] previas y antes de la hora (como las reglas). */
+    fun canConfirm(now: Instant): Boolean = status == AppointmentStatus.BOOKED && confirmedAt == null && now.isBefore(startsAt) &&
+        !now.isBefore(startsAt.minus(CONFIRM_WINDOW))
+
+    /** NS-2: para el personal: cita de un cliente con app, en las próximas 24 h, que aún no confirma. */
+    fun awaitsConfirmation(now: Instant): Boolean = clientUid != null && canConfirm(now)
+
     /** R-14: "Corte · Mid fade" (o solo el servicio) para mostrar en la agenda y en las tarjetas. */
     val serviceLabel: String get() = style?.let { "$serviceName · $it" } ?: serviceName
 
@@ -65,6 +74,7 @@ data class Appointment(
 
     companion object {
         val UNDO_WINDOW: java.time.Duration = java.time.Duration.ofMinutes(15)
+        val CONFIRM_WINDOW: java.time.Duration = java.time.Duration.ofHours(24)
         private val UNDOABLE = setOf(AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW)
     }
     val isWalkIn: Boolean get() = clientUid == null && !isFromDeletedAccount

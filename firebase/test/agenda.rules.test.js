@@ -231,3 +231,37 @@ describe("PROD-2: el personal agrega productos al cobrar", () => {
     await assertFails(add("luis", "a1", { extras: [cera], priceCents: 33000 }));
   });
 });
+
+describe("NS-2: el cliente confirma que va a su cita", () => {
+  const confirm = (uid, id = "a1", data = {}) =>
+    updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), { confirmedAt: serverTimestamp(), updatedAt: serverTimestamp(), ...data });
+
+  test("el cliente confirma su cita reservada dentro de las 24 h previas", async () => {
+    await world({ startsAt: inMin(180) });
+    await assertSucceeds(confirm("cli"));
+  });
+
+  test("ni antes de 24 h, ni ya empezada, ni dos veces", async () => {
+    await world({ startsAt: inMin(26 * 60) });
+    await assertFails(confirm("cli"));
+    await world({ startsAt: ago(5) });
+    await assertFails(confirm("cli"));
+    await world({ startsAt: inMin(180) });
+    await assertSucceeds(confirm("cli"));
+    await assertFails(confirm("cli"));
+  });
+
+  test("solo el dueño de la cita, con la hora del servidor y sin tocar otra cosa", async () => {
+    await world({ startsAt: inMin(180) });
+    await assertFails(confirm("luis"));
+    await assertFails(confirm("ana"));
+    await assertFails(confirm("cli", "a1", { confirmedAt: inMin(0) }));
+    await assertFails(confirm("cli", "a1", { priceCents: 1 }));
+  });
+
+  test("no se confirma una cita cancelada", async () => {
+    await world({ startsAt: inMin(180) });
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), "tenants/ana/appointments/a1"), { status: "CANCELLED" }));
+    await assertFails(confirm("cli"));
+  });
+});

@@ -37,6 +37,9 @@ interface BookingRepository {
         price: com.barberia.feature.catalog.domain.model.Money
     ): BookingResult<Unit>
 
+    /** NS-2: el cliente confirma que va (la hora la pone el servidor). */
+    suspend fun confirmAttendance(appointment: Appointment): BookingResult<Unit>
+
     /** R4: citas del cliente desde [from], ordenadas (no todo el historial). */
     fun observeUpcoming(tenantId: String, clientUid: String, from: LocalDate): Flow<List<Appointment>>
 

@@ -344,8 +344,35 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            AttendanceConfirmation(next, state, onIntent)
             CancelOrNote(next, state.cancellingId == next.id, state.canCancel(next), state.hasStarted(next), onIntent)
         }
+    }
+}
+
+/** NS-2: «Confirmo que voy» en las 24 h previas. «Ya no puedo» es el mismo cancelar de abajo (libera el horario). */
+@Composable
+private fun AttendanceConfirmation(a: Appointment, state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+    when {
+        state.canConfirm(a) -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            BarberButton(
+                stringResource(R.string.client_confirm_attendance),
+                { onIntent(ClientHomeIntent.ConfirmAttendance(a.id)) },
+                modifier = Modifier.fillMaxWidth(),
+                isLoading = state.confirmingId == a.id
+            )
+            Text(
+                stringResource(R.string.client_confirm_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        a.confirmedAt != null && a.status == AppointmentStatus.BOOKED -> Text(
+            stringResource(R.string.client_confirmed),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 }
 

@@ -94,7 +94,8 @@ class BookingPresentationTest {
         com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase(lastVisits),
         com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase(lastVisits),
         com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase(revisits, clock),
-        ObserveCatalogUseCase(catalog)
+        ObserveCatalogUseCase(catalog),
+        com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase(bookings, clock)
     )
 
     private fun booking() = BookingViewModel(
@@ -396,6 +397,24 @@ class BookingPresentationTest {
 
         vm.onIntent(ClientHomeIntent.Cancel("cita-1"))
         assertEquals(AppointmentStatus.CANCELLED, bookings.created.single().status)
+    }
+
+    @Test fun `NS-2 el cliente confirma que va y ya no se le vuelve a ofrecer`() = runTest {
+        store.save("uid-1", "t1")
+        val vm = clientHome()
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        val cita = vm.state.value.appointments.single()
+        assertTrue(vm.state.value.canConfirm(cita))
+
+        vm.onIntent(ClientHomeIntent.ConfirmAttendance(cita.id))
+        val after = vm.state.value.appointments.single()
+        assertTrue(after.confirmedAt != null)
+        assertFalse(vm.state.value.canConfirm(after))
     }
 
     @Test fun `R-5 cancelar pide confirmacion y solo cancela al confirmar`() = runTest {

@@ -14,6 +14,7 @@ import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopZoneUseCase
 import com.barberia.feature.booking.domain.usecase.CheckNewBookingsUseCase
 import com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase
+import com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
@@ -59,6 +60,7 @@ val bookingPresentationModule = module {
     factoryOf(::BookAppointmentUseCase)
     factoryOf(::RescheduleAppointmentUseCase) // N4
     factoryOf(::CancelAppointmentUseCase)
+    factoryOf(::ConfirmAttendanceUseCase)
     factoryOf(::ObserveMyAppointmentsUseCase)
     factoryOf(::JoinBarbershopUseCase)
     factoryOf(::ObserveJoinedBarbershopUseCase)

@@ -261,6 +261,15 @@ class CancelAppointmentUseCase(private val bookings: BookingRepository, private 
     }
 }
 
+/** NS-2: «Confirmo que voy». Fuera de tiempo o ya confirmada = [BookingFailure.AlreadyClosed]. */
+class ConfirmAttendanceUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(appointment: Appointment, byUid: String): BookingResult<Unit> {
+        if (appointment.clientUid != byUid) return AppResult.Failure(BookingFailure.NotYours)
+        if (!appointment.canConfirm(clock.instant())) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        return bookings.confirmAttendance(appointment)
+    }
+}
+
 /**
  * N4: cambiar la hora en un paso. Misma regla que cancelar (B7: hasta 2 h antes). Primero se aparta la nueva hora
  * (si ya no está, la anterior sigue igual) y luego se cancela la anterior; si eso falla, se avisa para cancelarla

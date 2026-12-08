@@ -292,7 +292,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] HOME-5. El nombre de la barbería ya no se corta con «…»: hasta dos renglones y letra que se ajusta (`HomeHeaderTest`).
 - [x] NAV-1. Barra inferior con el nombre de cada pestaña siempre visible; la elegida en dorado (`NavBarTest`).
 - [x] NS-1. Nivel de confianza del cliente (nuevo / cumplido / ha faltado) en la agenda y en Clientes; solo lo ve el personal, una lectura por cliente del día (`ClientTrustTest`, `AgendaTest`).
-- [ ] NS-2..4. Confirmar asistencia, reserva con aprobación para clientes con faltas y «Voy en camino» (solo distancia y minutos, nunca coordenadas).
+- [x] NS-2. Confirmar asistencia: el cliente toca «Confirmo que voy» en las 24 h previas (una vez, hora del servidor); la agenda muestra «✓ Confirmó» o «Sin confirmar». «Ya no puedo» = cancelar. Regla `confirmsAttendance` (desplegada a prod).
+- [ ] NS-3..4. Reserva con aprobación para clientes con faltas y «Voy en camino» (solo distancia y minutos, nunca coordenadas).
 - [x] PL-1. "Ver planes y cómo pagar" en Tu plan: precios por plan (anual / de por vida), datos para transferir (banco, titular, CLABE que se copia) y WhatsApp con el mensaje del comprobante ya escrito. El vendedor captura banco, CLABE y precios en su panel (`config/vendor`, reglas + test).
 - [x] NT-1. Avisos de citas nuevas al dueño (toda la barbería) y al barbero (las suyas): WorkManager cada 15 min consulta `createdAt >` la última revisión (1 lectura por revisión + las nuevas; máx. 20). Solo reservas de clientes con cuenta y futuras; nunca repite. Índice compuesto `barberId + createdAt`. Los clientes ya tenían recordatorio local 3 h antes (R1).
 - [ ] NT-2. Push inmediato (FCM) necesita un servidor que lo mande: en Spark no hay Cloud Functions. Opciones: plan Blaze con una función `onCreate` (costo casi cero a este volumen) o un servicio externo. Mientras, NT-1 avisa con hasta ~15 min de retraso (más si Android ahorra batería) (P2).

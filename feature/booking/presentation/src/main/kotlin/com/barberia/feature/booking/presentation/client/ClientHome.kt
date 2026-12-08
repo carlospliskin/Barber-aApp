@@ -15,6 +15,7 @@ import com.barberia.feature.booking.domain.model.LastVisit
 import com.barberia.feature.booking.domain.model.Revisit
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.CancelReminderUseCase
+import com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase
 import com.barberia.feature.booking.domain.usecase.JoinBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
@@ -51,6 +52,8 @@ data class ClientHomeState(
     val joining: Boolean = false,
     val appointments: List<Appointment> = emptyList(),
     val cancellingId: String? = null,
+    /** NS-2: cita que se está confirmando (botón ocupado). */
+    val confirmingId: String? = null,
     /** R-5: cita que el cliente quiere cancelar; se pide confirmar porque no se deshace. */
     val confirmCancel: Appointment? = null,
     val failure: BookingFailure? = null,
@@ -79,6 +82,9 @@ data class ClientHomeState(
     /** B7: el cliente cancela hasta 2 h antes; después ya no se le ofrece (antes daba error al tocar). */
     fun canCancel(a: Appointment) =
         a.status == com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED && now.isBefore(a.startsAt.minus(cancelWindow))
+
+    /** NS-2: «Confirmo que voy» en las 24 h previas, una vez. */
+    fun canConfirm(a: Appointment) = a.canConfirm(now)
 
     /** U12: ya pasó la hora (todavía no la marcan): no se dice "faltan menos de 2 horas". */
     fun hasStarted(a: Appointment) = !now.isBefore(a.startsAt)
@@ -110,6 +116,9 @@ sealed interface ClientHomeIntent : UiIntent {
     data class Cancel(val appointmentId: String) : ClientHomeIntent
     data object DismissFailure : ClientHomeIntent
 
+    /** NS-2: «Confirmo que voy». */
+    data class ConfirmAttendance(val appointmentId: String) : ClientHomeIntent
+
     /** R-1: cada minuto, para que "en N min" de la próxima cita no se quede viejo. */
     data object Tick : ClientHomeIntent
 }
@@ -131,7 +140,8 @@ class ClientHomeViewModel(
     private val rememberLastVisit: RememberLastVisitUseCase,
     private val observeLastVisit: ObserveLastVisitUseCase,
     private val syncRevisit: SyncRevisitReminderUseCase,
-    observeCatalog: ObserveCatalogUseCase
+    observeCatalog: ObserveCatalogUseCase,
+    private val confirmAttendance: ConfirmAttendanceUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
     ClientHomeState(now = clock.instant(), cancelWindow = java.time.Duration.ofHours(policy.cancelHoursBefore))
 ) {
@@ -226,6 +236,14 @@ class ClientHomeViewModel(
             }
 
             ClientHomeIntent.DismissCancel -> setState { copy(confirmCancel = null) }
+
+            is ClientHomeIntent.ConfirmAttendance -> {
+                val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return
+                val uid = currentState.uid ?: return
+                setState { copy(confirmingId = appt.id, now = clock.instant()) }
+                val r = confirmAttendance(appt, uid)
+                setState { copy(confirmingId = null, failure = (r as? AppResult.Failure)?.error) }
+            }
 
             is ClientHomeIntent.Cancel -> {
                 setState { copy(confirmCancel = null) }

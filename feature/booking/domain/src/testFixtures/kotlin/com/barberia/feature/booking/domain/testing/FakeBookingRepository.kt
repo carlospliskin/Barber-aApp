@@ -61,6 +61,12 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    override suspend fun confirmAttendance(appointment: Appointment): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(confirmedAt = java.time.Instant.now()) else it }
+        return AppResult.Success(Unit)
+    }
+
     override suspend fun addExtras(
         appointment: Appointment,
         extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,

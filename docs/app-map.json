@@ -201,7 +201,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 167
+      "unitTests": 171
     },
     {
       "path": ":feature:booking:data",
@@ -213,7 +213,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 55
+      "unitTests": 56
     },
     {
       "path": ":feature:booking:presentation",
@@ -227,7 +227,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 17,
-      "unitTests": 49
+      "unitTests": 50
     },
     {
       "path": ":feature:agenda:presentation",
@@ -810,6 +810,7 @@
         "Cancel",
         "Check",
         "CodeChanged",
+        "ConfirmAttendance",
         "DismissCancel",
         "DismissFailure",
         "Join",
@@ -823,6 +824,7 @@
         "CancelAppointmentUseCase",
         "CancelReminderUseCase",
         "CheckEmailVerifiedUseCase",
+        "ConfirmAttendanceUseCase",
         "JoinBarbershopUseCase",
         "LeaveBarbershopUseCase",
         "ObserveCatalogUseCase",
@@ -1309,6 +1311,13 @@
       "uses": [
         "AuthRepository",
         "SessionRepository"
+      ]
+    },
+    {
+      "name": "ConfirmAttendanceUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {
@@ -1888,5 +1897,5 @@
       ]
     }
   ],
-  "rulesTests": 212
+  "rulesTests": 216
 }

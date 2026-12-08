@@ -30,6 +30,9 @@ internal interface BookingGateway {
     /** Batch: cita CANCELLED + quitar sus bloques del día. */
     suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>)
 
+    /** NS-2: el cliente confirma que va (`confirmedAt` y `updatedAt` con la hora del servidor). */
+    suspend fun confirmAttendance(tenantId: String, apptId: String)
+
     /** PROD-2: reemplaza la lista de extras y el total (las reglas solo dejan agregar). */
     suspend fun addExtras(tenantId: String, apptId: String, extras: List<Map<String, Any>>, priceCents: Long)
 

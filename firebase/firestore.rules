@@ -464,9 +464,20 @@ service cloud.firestore {
           && request.resource.data.priceCents > resource.data.priceCents;
       }
 
+      // NS-2: el cliente confirma que va, una vez, en las 24 h previas y antes de la hora (hora del servidor).
+      function confirmsAttendance() {
+        return isMine()
+          && resource.data.status == 'BOOKED'
+          && !('confirmedAt' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmedAt', 'updatedAt'])
+          && request.resource.data.confirmedAt == request.time
+          && request.time >= resource.data.startsAt - duration.value(24, 'h')
+          && request.time < resource.data.startsAt;
+      }
+
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (anonymizes() || undoesMark() || addsExtras() || (resource.data.status == 'BOOKED'
+        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || (resource.data.status == 'BOOKED'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
           // Cancelar (libera bloques en el mismo batch). Cliente hasta 2 h antes; personal cuando sea (A5).

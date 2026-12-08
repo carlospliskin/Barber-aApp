@@ -185,6 +185,7 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
                         whatsApp = state.whatsAppNumber(it),
                         shopName = state.shopName,
                         trust = state.trustOf(it),
+                        now = state.now,
                         onIntent = onIntent
                     )
                 }
@@ -320,6 +321,7 @@ private fun AgendaCard(
     whatsApp: String?,
     shopName: String?,
     trust: ClientTrust?,
+    now: java.time.Instant,
     onIntent: (AgendaIntent) -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
@@ -371,7 +373,26 @@ private fun AgendaCard(
                                 color = cs.tertiary
                             )
                         }
-                        if (booked) trust?.let { TrustTag(it) }
+                        if (booked) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                trust?.let { TrustTag(it) }
+                                // NS-2: si el cliente confirmó que viene (o aún no, en las 24 h previas).
+                                when {
+                                    a.confirmedAt != null -> Text(
+                                        stringResource(R.string.agenda_confirmed),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = cs.primary
+                                    )
+
+                                    a.awaitsConfirmation(now) -> Text(
+                                        stringResource(R.string.agenda_unconfirmed),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = cs.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(

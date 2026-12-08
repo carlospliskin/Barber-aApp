@@ -74,6 +74,11 @@
     <string name="walkin_setup_go">Ir al catálogo</string>
     <string name="agenda_add_walkin">+ Agendar cliente</string>
     <string name="agenda_walkin_tag">Sin app</string>
+    <string name="client_confirm_attendance">Confirmo que voy</string>
+    <string name="client_confirm_hint">Si ya no puedes, cancela para que alguien más tome tu horario.</string>
+    <string name="client_confirmed">✓ Confirmaste que vas</string>
+    <string name="agenda_confirmed">✓ Confirmó</string>
+    <string name="agenda_unconfirmed">Sin confirmar</string>
     <string name="trust_reliable">★ Cliente cumplido</string>
     <string name="trust_new">Cliente nuevo</string>
     <string name="trust_no_shows">⚠ Ha faltado a citas</string>
