@@ -164,14 +164,14 @@ describe("P8 / P5 leer", () => {
 });
 
 describe("P2 penalizado no reserva", () => {
-  function book(uid, withClient = null) {
+  function book(uid, withClient = null, status = "BOOKED") {
     const d = db(uid);
     const b = writeBatch(d);
     if (withClient) b.set(doc(d, `tenants/ana/clients/${uid}`), { ...withClient, lastAppointmentId: "n1" });
     b.set(doc(d, "tenants/ana/appointments/n1"), {
       clientUid: uid, clientName: "Cli", barberId: "b1", barberName: "L", serviceId: "s1", serviceName: "Corte", priceCents: 15000,
       date: FUTURE, startMinute: 600, endMinute: 605, startsAt: Timestamp.fromDate(new Date(`${FUTURE}T16:00:00Z`)),
-      status: "BOOKED", slotKeys: ["600"], dayId: `b1_${FUTURE}`, createdAt: serverTimestamp(),
+      status, slotKeys: ["600"], dayId: `b1_${FUTURE}`, createdAt: serverTimestamp(),
     });
     b.set(doc(d, `tenants/ana/days/b1_${FUTURE}`), { booked: { 600: "n1" }, lastOp: "n1", updatedAt: serverTimestamp() });
     return b.commit();
@@ -199,9 +199,10 @@ describe("P2 penalizado no reserva", () => {
     await assertFails(setDoc(doc(db("cli"), "tenants/ana/clients/cli"), { ...stats(), lastAppointmentId: "a1" }));
   });
 
-  test("con la penalización vencida sí reserva", async () => {
+  test("con la penalización vencida vuelve a pedir citas (NS-3: con sus faltas necesita aprobación)", async () => {
     await world({ noShows: 3, penaltyUntil: ago(1) });
-    await assertSucceeds(book("cli"));
+    await assertFails(book("cli"));
+    await assertSucceeds(book("cli", null, "PENDING"));
   });
 });
 

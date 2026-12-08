@@ -93,8 +93,26 @@ class AgendaTest {
         ),
         com.barberia.feature.booking.domain.usecase.AddExtrasUseCase(catalog, bookings),
         com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase(bookings),
+        com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase(bookings, clock),
         clock
     )
+
+    @Test fun `NS-3 el personal aprueba o rechaza una cita pedida antes de la hora`() = runBlocking {
+        bookings.book(
+            appt("p1", "b1", 780, "2026-11-16T19:00:00Z").copy(status = AppointmentStatus.PENDING, startMinute = 780, endMinute = 810)
+        )
+        bookings.book(
+            appt("p2", "b1", 840, "2026-11-16T20:00:00Z").copy(status = AppointmentStatus.PENDING, startMinute = 840, endMinute = 870)
+        )
+        val vm = vm(StaffRole.OWNER)
+        val p1 = vm.state.value.appointments.first { it.id == "p1" }
+        assertTrue(vm.state.value.canApprove(p1))
+        assertFalse(vm.state.value.canComplete(p1))
+        vm.onIntent(AgendaIntent.Approve("p1"))
+        assertEquals(AppointmentStatus.BOOKED, vm.state.value.appointments.first { it.id == "p1" }.status)
+        vm.onIntent(AgendaIntent.Cancel("p2"))
+        assertEquals(AppointmentStatus.CANCELLED, vm.state.value.appointments.first { it.id == "p2" }.status)
+    }
 
     @Test fun `NS-1 la agenda sabe que tan cumplido es cada cliente y se actualiza al marcar falta`() {
         bookings.clients["cli"] = com.barberia.feature.booking.domain.model.ClientRecord("cli", "Ana", 3, 0, 0, null)

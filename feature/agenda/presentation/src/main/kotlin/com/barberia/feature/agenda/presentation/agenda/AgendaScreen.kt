@@ -182,6 +182,7 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
                         canCancel = state.canCancel(it),
                         canUndo = state.canUndo(it),
                         canAddExtras = state.canAddExtras(it),
+                        canApprove = state.canApprove(it),
                         whatsApp = state.whatsAppNumber(it),
                         shopName = state.shopName,
                         trust = state.trustOf(it),
@@ -318,6 +319,7 @@ private fun AgendaCard(
     canCancel: Boolean,
     canUndo: Boolean,
     canAddExtras: Boolean,
+    canApprove: Boolean,
     whatsApp: String?,
     shopName: String?,
     trust: ClientTrust?,
@@ -325,12 +327,13 @@ private fun AgendaCard(
     onIntent: (AgendaIntent) -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    val booked = a.status == AppointmentStatus.BOOKED
+    val booked = a.isActive // NS-3: una cita pedida también lleva acciones (aprobar / rechazar)
     val statusColor = when (a.status) {
         AppointmentStatus.BOOKED -> if (highlight) cs.primary else cs.onSurfaceVariant
         AppointmentStatus.COMPLETED -> cs.primary
         AppointmentStatus.NO_SHOW -> cs.error
         AppointmentStatus.CANCELLED -> cs.outlineVariant
+        AppointmentStatus.PENDING -> cs.tertiary
     }
     Card(
         Modifier.fillMaxWidth().alpha(if (booked) 1f else 0.72f),
@@ -424,6 +427,12 @@ private fun AgendaCard(
                 }
                 if (booked) {
                     FlowRow(Modifier.padding(start = 46.dp)) {
+                        // NS-3: cita pedida por un cliente con faltas: se aprueba o se rechaza (libera el horario).
+                        if (canApprove) {
+                            TextButton(onClick = { onIntent(AgendaIntent.Approve(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_approve))
+                            }
+                        }
                         // U7: solo se ofrece cuando ya se puede (antes daba error).
                         if (canComplete) {
                             TextButton(onClick = { onIntent(AgendaIntent.Complete(a.id)) }, enabled = !busy) {
@@ -444,7 +453,7 @@ private fun AgendaCard(
                         if (whatsApp != null) WhatsAppButton(a, whatsApp, shopName)
                         if (canCancel) {
                             TextButton(onClick = { onIntent(AgendaIntent.Cancel(a.id)) }, enabled = !busy) {
-                                Text(stringResource(R.string.booking_cancel), color = cs.error)
+                                Text(stringResource(if (a.isPending) R.string.agenda_reject else R.string.booking_cancel), color = cs.error)
                             }
                         }
                     }
@@ -524,6 +533,7 @@ private fun statusText(status: AppointmentStatus) = when (status) {
     AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
     AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
     AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
+    AppointmentStatus.PENDING -> stringResource(R.string.agenda_status_pending)
 }
 
 @Composable
@@ -533,6 +543,7 @@ private fun StatusPill(status: AppointmentStatus, color: androidx.compose.ui.gra
         AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
         AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
         AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
+        AppointmentStatus.PENDING -> stringResource(R.string.agenda_status_pending)
     }
     Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.16f), modifier = Modifier.padding(top = 4.dp)) {
         Text(

@@ -350,10 +350,24 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
     }
 }
 
+/** NS-3: aviso de cita pedida, pendiente de que la barbería la apruebe. */
+@Composable
+private fun PendingNote() {
+    Text(
+        stringResource(R.string.client_pending),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.tertiary
+    )
+}
+
 /** NS-2: «Confirmo que voy» en las 24 h previas. «Ya no puedo» es el mismo cancelar de abajo (libera el horario). */
 @Composable
 private fun AttendanceConfirmation(a: Appointment, state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
     when {
+        // NS-3: la pidió y la barbería todavía no la aprueba (el horario ya está apartado).
+        a.isPending -> PendingNote()
+
         state.canConfirm(a) -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BarberButton(
                 stringResource(R.string.client_confirm_attendance),
@@ -413,6 +427,7 @@ private fun AppointmentRow(
             stringResource(R.string.booking_with, a.barberName, a.price.label),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (a.isPending) PendingNote()
         CancelOrNote(a, cancelling, canCancel, started, onIntent)
     }
 }
@@ -421,6 +436,12 @@ private fun AppointmentRow(
 @Composable
 private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean, started: Boolean, onIntent: (ClientHomeIntent) -> Unit) {
     when {
+        canCancel && a.isPending -> BarberDangerButton(
+            stringResource(R.string.client_pending_withdraw),
+            { onIntent(ClientHomeIntent.AskCancel(a.id)) },
+            enabled = !cancelling
+        )
+
         canCancel -> {
             val reschedule = LocalReschedule.current
             OutlinedButton(onClick = { reschedule(a) }, enabled = !cancelling, modifier = Modifier.fillMaxWidth()) {

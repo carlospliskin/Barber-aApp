@@ -30,6 +30,9 @@ internal interface BookingGateway {
     /** Batch: cita CANCELLED + quitar sus bloques del día. */
     suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>)
 
+    /** NS-3: el personal aprueba una cita pedida (`status` PENDING → BOOKED). */
+    suspend fun approve(tenantId: String, apptId: String)
+
     /** NS-2: el cliente confirma que va (`confirmedAt` y `updatedAt` con la hora del servidor). */
     suspend fun confirmAttendance(tenantId: String, apptId: String)
 

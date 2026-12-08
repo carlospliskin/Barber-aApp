@@ -148,7 +148,7 @@ class CancelByStaffUseCase(private val bookings: BookingRepository, private val 
      * W4: solo antes de la hora de inicio; después se marca atendida o no-show (si no, se esconden no-shows).
      */
     suspend operator fun invoke(appointment: Appointment): BookingResult<Unit> {
-        if (appointment.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        if (!appointment.isActive) return AppResult.Failure(BookingFailure.AlreadyClosed) // NS-3: rechazar = cancelar
         if (!clock.instant().isBefore(appointment.startsAt)) return AppResult.Failure(BookingFailure.StaffCancelAfterStart)
         // U14: el límite de 2 horas es solo del cliente; si las reglas rechazan, al personal se le dice lo suyo.
         return when (val r = bookings.cancel(appointment)) {
@@ -169,6 +169,15 @@ private suspend fun markStatus(
     if (appointment.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed) // A6
     if (clock.instant().isBefore(earliest)) return AppResult.Failure(BookingFailure.TooEarly) // A4
     return bookings.setStatus(appointment, status, updateClient)
+}
+
+/** NS-3: el personal aprueba una cita pedida, antes de la hora (el horario ya estaba apartado). */
+class ApproveRequestUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(appointment: Appointment): BookingResult<Unit> {
+        if (!appointment.isPending) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        if (!clock.instant().isBefore(appointment.startsAt)) return AppResult.Failure(BookingFailure.StaffCancelAfterStart)
+        return bookings.approve(appointment)
+    }
 }
 
 /** A7: resumen del día. Las canceladas no cuentan. */
@@ -208,7 +217,7 @@ data class AgendaSections(val current: List<Appointment>, val upcoming: List<App
 
 fun agendaSections(appointments: List<Appointment>, now: java.time.Instant): AgendaSections {
     val sorted = appointments.sortedBy { it.startsAt }
-    val (booked, closed) = sorted.partition { it.status == AppointmentStatus.BOOKED }
+    val (booked, closed) = sorted.partition { it.isActive } // NS-3: las pedidas van con las que faltan
     val (current, upcoming) = booked.partition { !now.isBefore(it.startsAt) }
     val done = closed.sortedBy { if (it.status == AppointmentStatus.CANCELLED) 1 else 0 }
     return AgendaSections(current, upcoming, done)

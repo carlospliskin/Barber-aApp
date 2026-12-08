@@ -105,6 +105,10 @@ class BookingDataTest {
         }
         var addedExtras: Triple<String, List<Map<String, Any>>, Long>? = null
         var confirmed: Pair<String, String>? = null
+        var approved: String? = null
+        override suspend fun approve(tenantId: String, apptId: String) {
+            approved = apptId
+        }
         override suspend fun confirmAttendance(tenantId: String, apptId: String) {
             confirmed = tenantId to apptId
         }

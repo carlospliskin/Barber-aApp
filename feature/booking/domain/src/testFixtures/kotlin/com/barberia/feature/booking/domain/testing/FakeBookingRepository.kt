@@ -37,13 +37,13 @@ class FakeBookingRepository : BookingRepository {
         AppResult.Success(all.value.find { it.id == id })
 
     override suspend fun activeAppointments(tenantId: String, clientUid: String): BookingResult<List<Appointment>> =
-        AppResult.Success(all.value.filter { it.clientUid == clientUid && it.status == AppointmentStatus.BOOKED })
+        AppResult.Success(all.value.filter { it.clientUid == clientUid && it.isActive })
 
     override suspend fun countActive(tenantId: String, clientUid: String, from: LocalDate): BookingResult<Int> =
         activeOverride?.let { AppResult.Success(it) }
             ?: AppResult.Success(
                 all.value.count {
-                    it.clientUid == clientUid && it.status == AppointmentStatus.BOOKED &&
+                    it.clientUid == clientUid && it.isActive &&
                         !it.date.isBefore(from)
                 }
             )
@@ -58,6 +58,12 @@ class FakeBookingRepository : BookingRepository {
         // N1: sin cuenta no hay ficha
         appointment.clientUid?.let { uid -> clients.getOrPut(uid) { ClientRecord.new(uid, appointment.clientName) } }
         publishClients()
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun approve(appointment: Appointment): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(status = AppointmentStatus.BOOKED) else it }
         return AppResult.Success(Unit)
     }
 
@@ -107,7 +113,7 @@ class FakeBookingRepository : BookingRepository {
             return kotlinx.coroutines.flow.flow { throw com.barberia.feature.booking.domain.model.BookingException(f) }
         }
         return all.map { list ->
-            list.filter { it.clientUid == clientUid && it.status == AppointmentStatus.BOOKED && !it.date.isBefore(from) }
+            list.filter { it.clientUid == clientUid && it.isActive && !it.date.isBefore(from) }
         }
     }
 

@@ -201,7 +201,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 171
+      "unitTests": 177
     },
     {
       "path": ":feature:booking:data",
@@ -227,7 +227,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 17,
-      "unitTests": 50
+      "unitTests": 51
     },
     {
       "path": ":feature:agenda:presentation",
@@ -242,7 +242,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 47
+      "unitTests": 48
     },
     {
       "path": ":feature:shop:presentation",
@@ -949,6 +949,7 @@
       "viewModelFile": "feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/agenda/AgendaViewModel.kt",
       "embedded": [],
       "intents": [
+        "Approve",
         "Cancel",
         "Complete",
         "ConfirmAddExtras",
@@ -967,6 +968,7 @@
       ],
       "useCases": [
         "AddExtrasUseCase",
+        "ApproveRequestUseCase",
         "CancelByStaffUseCase",
         "ClientsTrustUseCase",
         "GetBarbershopUseCase",
@@ -1211,6 +1213,13 @@
       "uses": [
         "CatalogEditor",
         "CatalogRepository"
+      ]
+    },
+    {
+      "name": "ApproveRequestUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {
@@ -1897,5 +1906,5 @@
       ]
     }
   ],
-  "rulesTests": 216
+  "rulesTests": 221
 }

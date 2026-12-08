@@ -2,7 +2,6 @@ package com.barberia.app.di
 
 import com.barberia.core.common.AppResult
 import com.barberia.feature.booking.domain.model.Appointment
-import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
@@ -32,7 +31,7 @@ class BookingTimeOffAppointments(private val bookings: BookingRepository, privat
     private suspend fun hit(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<List<Appointment>> = try {
         val day = bookings.observeDay(tenantId, off.date, barberId).first()
         AppResult.Success(
-            day.filter { it.status == AppointmentStatus.BOOKED && off.blocks(it.date, it.startMinute, it.endMinute) }
+            day.filter { it.isActive && off.blocks(it.date, it.startMinute, it.endMinute) }
         )
     } catch (e: CancellationException) {
         throw e

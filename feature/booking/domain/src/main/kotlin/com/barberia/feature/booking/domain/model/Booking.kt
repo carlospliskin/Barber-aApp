@@ -20,7 +20,8 @@ data class BookingPolicy(
     fun forStaff(): BookingPolicy = copy(minNoticeMinutes = -staffLateStartMinutes)
 }
 
-enum class AppointmentStatus { BOOKED, CANCELLED, COMPLETED, NO_SHOW }
+/** NS-3: PENDING = la pidió un cliente con faltas; aparta el horario hasta que el personal la apruebe o la rechace. */
+enum class AppointmentStatus { BOOKED, CANCELLED, COMPLETED, NO_SHOW, PENDING }
 
 /**
  * Cita. Guarda copia del nombre y precio del servicio: si el catálogo cambia después,
@@ -54,6 +55,11 @@ data class Appointment(
     /** NS-2: cuándo confirmó el cliente que viene (hora del servidor); null = no ha confirmado. */
     val confirmedAt: Instant? = null
 ) {
+    /** NS-3: reservada o pedida: aparta su horario y todavía puede cancelarse. */
+    val isActive: Boolean get() = status == AppointmentStatus.BOOKED || status == AppointmentStatus.PENDING
+
+    val isPending: Boolean get() = status == AppointmentStatus.PENDING
+
     /** NS-2: el cliente confirma una vez, en las [CONFIRM_WINDOW] previas y antes de la hora (como las reglas). */
     fun canConfirm(now: Instant): Boolean = status == AppointmentStatus.BOOKED && confirmedAt == null && now.isBefore(startsAt) &&
         !now.isBefore(startsAt.minus(CONFIRM_WINDOW))

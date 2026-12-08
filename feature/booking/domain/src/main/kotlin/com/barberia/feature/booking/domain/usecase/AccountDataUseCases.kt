@@ -42,7 +42,14 @@ class EraseUserDataUseCase(
             val cancelUntil = clock.instant().plus(Duration.ofHours(policy.cancelHoursBefore))
             for (a in page) {
                 reminders.cancel(a.id)
-                if (a.status == AppointmentStatus.BOOKED && a.startsAt.isAfter(cancelUntil)) {
+                // NS-3: una solicitud se retira hasta la hora (no deja el horario apartado)
+                val free = if (a.isPending) {
+                    a.startsAt.isAfter(clock.instant())
+                } else {
+                    a.status == AppointmentStatus.BOOKED &&
+                        a.startsAt.isAfter(cancelUntil)
+                }
+                if (free) {
                     bookings.cancel(a).onFailure { f -> return f }
                 }
             }

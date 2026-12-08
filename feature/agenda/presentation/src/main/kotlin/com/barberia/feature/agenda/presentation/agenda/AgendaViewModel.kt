@@ -17,6 +17,7 @@ import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.domain.model.whatsAppNumber
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
 import com.barberia.feature.booking.domain.usecase.AgendaSections
+import com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase
 import com.barberia.feature.booking.domain.usecase.DaySummary
@@ -101,8 +102,11 @@ data class AgendaState(
 
     fun canComplete(a: Appointment) = a.status == AppointmentStatus.BOOKED && !now.isBefore(a.startsAt)
 
-    /** W4: cancelar solo antes de la hora. */
-    fun canCancel(a: Appointment) = a.status == AppointmentStatus.BOOKED && now.isBefore(a.startsAt)
+    /** W4: cancelar solo antes de la hora. NS-3: en una cita pedida es «Rechazar». */
+    fun canCancel(a: Appointment) = a.isActive && now.isBefore(a.startsAt)
+
+    /** NS-3: aprobar una cita pedida antes de la hora. */
+    fun canApprove(a: Appointment) = a.isPending && now.isBefore(a.startsAt)
 
     /** F7-2: solo el dueño (el que filtra) y dentro de 15 min. */
     fun canUndo(a: Appointment) = canFilter && a.canUndo(now)
@@ -122,6 +126,7 @@ sealed interface AgendaIntent : UiIntent {
     data class Complete(val id: String) : AgendaIntent
     data class NoShow(val id: String) : AgendaIntent
     data class Cancel(val id: String) : AgendaIntent
+    data class Approve(val id: String) : AgendaIntent
     data class Undo(val id: String) : AgendaIntent
     data object DismissFailure : AgendaIntent
     data object Retry : AgendaIntent
@@ -147,6 +152,7 @@ class AgendaViewModel(
     private val undo: UndoMarkUseCase,
     private val addExtras: AddExtrasUseCase,
     private val clientsTrust: ClientsTrustUseCase,
+    private val approve: ApproveRequestUseCase,
     private val clock: Clock
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
@@ -255,6 +261,8 @@ class AgendaViewModel(
             }
 
             is AgendaIntent.Cancel -> act(intent.id, intent) { cancel(it) }
+
+            is AgendaIntent.Approve -> act(intent.id, intent) { approve(it) }
 
             is AgendaIntent.Undo -> if (currentState.canFilter) {
                 act(intent.id, intent) { a ->

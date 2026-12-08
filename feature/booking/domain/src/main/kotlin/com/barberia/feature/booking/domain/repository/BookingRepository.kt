@@ -37,6 +37,9 @@ interface BookingRepository {
         price: com.barberia.feature.catalog.domain.model.Money
     ): BookingResult<Unit>
 
+    /** NS-3: el personal aprueba una cita pedida (PENDING → BOOKED). */
+    suspend fun approve(appointment: Appointment): BookingResult<Unit>
+
     /** NS-2: el cliente confirma que va (la hora la pone el servidor). */
     suspend fun confirmAttendance(appointment: Appointment): BookingResult<Unit>
 

@@ -25,7 +25,6 @@ import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ShareCodes
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
-import com.barberia.feature.booking.domain.usecase.todayOverview
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.OpenStatus
@@ -80,8 +79,14 @@ data class ClientHomeState(
         get() = shop?.let { Revisit.suggest(lastVisit, appointments, LocalDateTime.ofInstant(now, it.zone).toLocalDate()) }
 
     /** B7: el cliente cancela hasta 2 h antes; después ya no se le ofrece (antes daba error al tocar). */
-    fun canCancel(a: Appointment) =
-        a.status == com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED && now.isBefore(a.startsAt.minus(cancelWindow))
+    fun canCancel(a: Appointment) = when {
+        a.isPending -> now.isBefore(a.startsAt)
+
+        // NS-3: una solicitud se retira hasta la hora
+        else ->
+            a.status == com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED &&
+                now.isBefore(a.startsAt.minus(cancelWindow))
+    }
 
     /** NS-2: «Confirmo que voy» en las 24 h previas, una vez. */
     fun canConfirm(a: Appointment) = a.canConfirm(now)
@@ -90,7 +95,11 @@ data class ClientHomeState(
     fun hasStarted(a: Appointment) = !now.isBefore(a.startsAt)
 
     /** R-1: la cita grande del inicio: la reservada más cercana que todavía no termina (misma regla que el personal). */
-    val next: Appointment? get() = todayOverview(appointments, now).next
+    val next: Appointment?
+        get() = appointments
+            .filter { it.isActive } // NS-3: también la que pidió y espera aprobación
+            .filter { now.isBefore(it.startsAt.plusSeconds((it.endMinute - it.startMinute) * 60L)) }
+            .minByOrNull { it.startsAt }
 
     /** R-1: el resto de "Mis citas", en el orden en que llegan. */
     val others: List<Appointment> get() = next.let { n -> appointments.filter { it.id != n?.id } }

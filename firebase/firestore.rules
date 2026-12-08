@@ -360,8 +360,8 @@ service cloud.firestore {
           && isText(data.clientName, 1, 80)
           && (!('style' in data) || isText(data.style, 1, 24)) // R-14: estilo elegido (Mid fade…)
           && (!('extras' in data) || (data.extras is list && data.extras.size() <= 10)) // PROD-1
-          && (isClientBooking(data) || isWalkIn(data))
-          && data.status == 'BOOKED'
+          && ((data.status == 'BOOKED' && (isWalkIn(data) || (isClientBooking(data) && !mustAsk())))
+            || (data.status == 'PENDING' && isClientBooking(data))) // NS-3
           && data.slotKeys is list && data.slotKeys.size() > 0 && data.slotKeys.size() <= 96
           && data.startMinute is int && data.endMinute is int && data.endMinute > data.startMinute
           && data.startsAt is timestamp
@@ -393,6 +393,15 @@ service cloud.firestore {
           && isStaffFor(data)
           && isOptionalText(data.get('clientPhone', null), 20)
           && data.startsAt > request.time - duration.value(20, 'm');
+      }
+
+      // NS-3: con faltas (1 de cada 5 citas o más) el cliente pide la cita y el personal la aprueba.
+      // Misma ficha que notPenalized(): no suma lecturas.
+      function mustAsk() {
+        let client = /databases/$(database)/documents/tenants/$(tenantId)/clients/$(request.auth.uid);
+        let c = exists(client) ? get(client).data : {};
+        let noShows = c.get('noShows', 0);
+        return noShows > 0 && noShows * 5 >= c.get('completed', 0) + noShows;
       }
 
       // P2: un cliente con penalización vigente no reserva (1 lectura extra por reserva).
@@ -428,7 +437,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clientUid', 'clientName', 'updatedAt'])
           && request.resource.data.clientUid == null
           && request.resource.data.clientName == ''
-          && (resource.data.status != 'BOOKED'
+          && (!(resource.data.status in ['BOOKED', 'PENDING'])
               || request.time >= resource.data.startsAt - duration.value(2, 'h'));
       }
 
@@ -477,19 +486,26 @@ service cloud.firestore {
 
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || (resource.data.status == 'BOOKED'
+        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || (resource.data.status in ['BOOKED', 'PENDING']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
+          // NS-3: su barbero o el dueño aprueban la solicitud antes de la hora (el horario ya estaba apartado).
+          (resource.data.status == 'PENDING' && request.resource.data.status == 'BOOKED'
+            && isStaffFor(resource.data) && request.time < resource.data.startsAt)
+          ||
           // Cancelar (libera bloques en el mismo batch). Cliente hasta 2 h antes; personal cuando sea (A5).
           (request.resource.data.status == 'CANCELLED'
             // W4: el personal solo antes de la hora (después: atendida o no-show, para no esconder no-shows)
             && (((isStaffFor(resource.data) || (isStaffOfTenant(tenantId) && clientPenalized(resource.data)))
                   && request.time < resource.data.startsAt)
-                || (isMine() && request.time < resource.data.startsAt - duration.value(2, 'h')))
+                || (isMine() && request.time < resource.data.startsAt - duration.value(2, 'h'))
+                // NS-3: el cliente retira su solicitud hasta la hora
+                || (isMine() && resource.data.status == 'PENDING' && request.time < resource.data.startsAt))
             && dayAfter(resource.data).lastOp == apptId)
           ||
           // A4: completar / no-show solo el personal y después de la hora de inicio. A6: solo desde BOOKED.
           (request.resource.data.status in ['COMPLETED', 'NO_SHOW']
+            && resource.data.status == 'BOOKED'
             && isStaffFor(resource.data)
             && request.time >= resource.data.startsAt
             // P7: la ficha del cliente se actualiza en el mismo batch (no se esquivan contadores).
@@ -548,17 +564,22 @@ service cloud.firestore {
         return appt.status == status && appt.dayId == dayId;
       }
 
+      // NS-3: una solicitud (PENDING) aparta sus bloques igual que una reserva.
+      function holdsSlots(appt) {
+        return bookingFor(appt, 'BOOKED') || bookingFor(appt, 'PENDING');
+      }
+
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn() && validShape()
         && request.resource.data.booked.keys().toSet() == apptAfter().slotKeys.toSet()
-        && bookingFor(apptAfter(), 'BOOKED');
+        && holdsSlots(apptAfter());
       allow update: if signedIn() && validShape() && (
         // Reservar: solo agrega bloques nuevos, exactamente los de la cita.
         (request.resource.data.booked.diff(resource.data.booked).changedKeys().size() == 0
           && request.resource.data.booked.diff(resource.data.booked).removedKeys().size() == 0
           && request.resource.data.booked.diff(resource.data.booked).addedKeys() == apptAfter().slotKeys.toSet()
-          && bookingFor(apptAfter(), 'BOOKED'))
+          && holdsSlots(apptAfter()))
         ||
         // Cancelar: solo quita los bloques de la cita cancelada.
         (request.resource.data.booked.diff(resource.data.booked).changedKeys().size() == 0

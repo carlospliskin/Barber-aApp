@@ -34,7 +34,7 @@ object Revisit {
     /** Cuentan como visita las reservadas y atendidas; no las canceladas ni las faltas. */
     fun counts(a: Appointment) = a.status == AppointmentStatus.BOOKED || a.status == AppointmentStatus.COMPLETED
 
-    fun hasUpcoming(appointments: List<Appointment>) = appointments.any { it.status == AppointmentStatus.BOOKED }
+    fun hasUpcoming(appointments: List<Appointment>) = appointments.any { it.isActive }
 
     /** Sale cuando ya pasó el día de su última visita y no tiene otra cita reservada. */
     fun suggest(last: LastVisit?, appointments: List<Appointment>, today: LocalDate): CutSuggestion? {

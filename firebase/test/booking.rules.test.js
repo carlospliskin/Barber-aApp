@@ -223,3 +223,43 @@ describe("V2 ventana de reserva en el servidor", () => {
     return assertFails(b.commit());
   });
 });
+
+describe("NS-3: reserva con aprobación para clientes con faltas", () => {
+  const client = (data) => env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), "tenants/ana/clients/cli"), { name: "Ana", completed: 2, noShows: 1, rewardsUsed: 0, penaltyUntil: null, ...data }));
+  const set = (uid, id, status) => updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), { status, updatedAt: serverTimestamp() });
+
+  test("un cliente con faltas no reserva directo: pide la cita (PENDING) y aparta el horario", async () => {
+    await client({});
+    await assertFails(book("cli", "a1", ["600", "605"]));
+    await assertSucceeds(book("cli", "a1", ["600", "605"], {}, { status: "PENDING" }));
+  });
+
+  test("un cliente cumplido sigue reservando directo", async () => {
+    await client({ completed: 9, noShows: 1 });
+    await assertSucceeds(book("cli", "a1", ["600", "605"]));
+  });
+
+  test("el dueño aprueba la solicitud; el cliente no se aprueba solo", async () => {
+    await client({});
+    await book("cli", "a1", ["600", "605"], {}, { status: "PENDING" });
+    await assertFails(set("cli", "a1", "BOOKED"));
+    await assertSucceeds(set("ana", "a1", "BOOKED"));
+  });
+
+  test("el dueño la rechaza liberando el horario, o el cliente la retira", async () => {
+    await client({});
+    await book("cli", "a1", ["600", "605"], {}, { status: "PENDING" });
+    await assertSucceeds(cancel("ana", "a1", ["600", "605"]));
+    await book("cli", "a2", ["700", "705"], {}, { status: "PENDING" });
+    await assertSucceeds(cancel("cli", "a2", ["700", "705"]));
+  });
+
+  test("una solicitud no se marca atendida ni no-show sin aprobarla", async () => {
+    await client({});
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), "tenants/ana/appointments/p1"), { ...appt("cli", ["600", "605"]), status: "PENDING", startsAt: Timestamp.fromMillis(Date.now() - 3_600_000), createdAt: new Date() }));
+    await assertFails(set("ana", "p1", "COMPLETED"));
+    await assertFails(set("ana", "p1", "BOOKED")); // ya pasó la hora
+  });
+});

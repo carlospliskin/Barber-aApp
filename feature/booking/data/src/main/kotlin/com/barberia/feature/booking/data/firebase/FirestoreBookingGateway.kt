@@ -32,7 +32,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     override suspend fun activeAppointments(tenantId: String, clientUid: String) = firebaseCall {
         tenantRef(tenantId).collection("appointments")
             .whereEqualTo("clientUid", clientUid)
-            .whereEqualTo("status", "BOOKED")
+            .whereIn("status", ACTIVE) // NS-3: las pedidas también apartan horario
             .get().await()
             .documents.map { it.id to it.data.orEmpty().fromFirestore() }
     }
@@ -92,6 +92,14 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun approve(tenantId: String, apptId: String) {
+        firebaseCall {
+            tenantRef(tenantId).collection("appointments").document(apptId)
+                .update(mapOf("status" to "BOOKED", "updatedAt" to FieldValue.serverTimestamp()))
+                .await()
+        }
+    }
+
     override suspend fun confirmAttendance(tenantId: String, apptId: String) {
         firebaseCall {
             val now = FieldValue.serverTimestamp()
@@ -114,7 +122,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             // R4: solo de hoy en adelante, ordenadas. Índice compuesto en firebase/firestore.indexes.json.
             val registration = tenantRef(tenantId).collection("appointments")
                 .whereEqualTo("clientUid", clientUid)
-                .whereEqualTo("status", "BOOKED") // U4: las canceladas no se leen (no se pagan)
+                .whereIn("status", ACTIVE) // U4: las canceladas no se leen (no se pagan). NS-3: con las pedidas
                 .whereGreaterThanOrEqualTo("date", fromDate)
                 .orderBy("date")
                 .limit(MAX_LISTED)
@@ -251,7 +259,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
 
     override suspend fun hasBookedFrom(tenantId: String, fromDate: String): Boolean = firebaseCall {
         !tenantRef(tenantId).collection("appointments")
-            .whereEqualTo("status", "BOOKED")
+            .whereIn("status", ACTIVE) // NS-3: las pedidas también apartan horario
             .whereGreaterThanOrEqualTo("date", fromDate)
             .limit(1)
             .get().await().isEmpty
@@ -289,6 +297,9 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
 
     private companion object {
         const val MAX_LISTED = 20L
+
+        /** NS-3: estados que apartan horario. */
+        val ACTIVE = listOf("BOOKED", "PENDING")
         const val MAX_CLIENTS = 500L // F7-5: de 50 en 50 con «Ver más», hasta 500
     }
 }

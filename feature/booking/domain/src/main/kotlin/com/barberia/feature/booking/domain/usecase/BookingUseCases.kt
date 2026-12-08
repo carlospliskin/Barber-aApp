@@ -11,8 +11,10 @@ import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.BookingRequest
 import com.barberia.feature.booking.domain.model.BookingResult
+import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.domain.model.WalkInRequest
 import com.barberia.feature.booking.domain.model.slotKeys
+import com.barberia.feature.booking.domain.model.trust
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.booking.domain.repository.JoinedBarbershopStore
 import com.barberia.feature.catalog.domain.editor.IdGenerator
@@ -131,12 +133,21 @@ class BookAppointmentUseCase(
         if (req.startMinute !in calculator.slots(barber, service, req.date, emptySet(), now)) {
             return AppResult.Failure(BookingFailure.SlotUnavailable)
         }
-        // P2 (B4): penalizado por no-shows
-        when (val client = bookings.client(req.tenantId, req.clientUid)) {
+        // P2 (B4): penalizado por no-shows. NS-3: con faltas, la cita se pide (el personal la aprueba).
+        val status = when (val client = bookings.client(req.tenantId, req.clientUid)) {
             is AppResult.Failure -> return client
 
-            is AppResult.Success -> client.value?.penaltyUntil?.let { until ->
-                if (until.isAfter(clock.instant())) return AppResult.Failure(BookingFailure.Penalized(until))
+            is AppResult.Success -> {
+                client.value?.penaltyUntil?.let { until ->
+                    if (until.isAfter(clock.instant())) return AppResult.Failure(BookingFailure.Penalized(until))
+                }
+                if (client.value.trust(clock.instant()) ==
+                    ClientTrust.WITH_NO_SHOWS
+                ) {
+                    AppointmentStatus.PENDING
+                } else {
+                    AppointmentStatus.BOOKED
+                }
             }
         }
         // B5
@@ -166,7 +177,7 @@ class BookAppointmentUseCase(
             date = req.date,
             startMinute = req.startMinute,
             endMinute = req.startMinute + service.durationMinutes,
-            status = AppointmentStatus.BOOKED,
+            status = status,
             startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant(),
             style = req.style,
             extras = extras.map { BookedExtra(it.name, it.price) }
@@ -252,7 +263,18 @@ class BookWalkInUseCase(
 class CancelAppointmentUseCase(private val bookings: BookingRepository, private val policy: BookingPolicy, private val clock: Clock) {
     suspend operator fun invoke(appointment: Appointment, zone: ZoneId, byUid: String): BookingResult<Unit> {
         if (appointment.clientUid != byUid) return AppResult.Failure(BookingFailure.NotYours)
-        if (appointment.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        if (!appointment.isActive) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        // NS-3: una solicitud se retira hasta la hora (nadie contaba con ella).
+        if (appointment.isPending) {
+            return if (clock.instant().isBefore(
+                    appointment.startsAt
+                )
+            ) {
+                bookings.cancel(appointment)
+            } else {
+                AppResult.Failure(BookingFailure.AlreadyClosed)
+            }
+        }
         val start = appointment.date.atStartOfDay().plusMinutes(appointment.startMinute.toLong())
         if (clock.nowIn(zone).isAfter(start.minusHours(policy.cancelHoursBefore))) {
             return AppResult.Failure(BookingFailure.CancelTooLate) // B7
@@ -283,7 +305,7 @@ class RescheduleAppointmentUseCase(
 ) {
     suspend operator fun invoke(old: Appointment, req: BookingRequest): BookingResult<Appointment> {
         if (old.clientUid != req.clientUid) return AppResult.Failure(BookingFailure.NotYours)
-        if (old.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        if (!old.isActive) return AppResult.Failure(BookingFailure.AlreadyClosed)
         val start = old.date.atStartOfDay().plusMinutes(old.startMinute.toLong())
         if (clock.nowIn(req.zone).isAfter(start.minusHours(policy.cancelHoursBefore))) {
             return AppResult.Failure(BookingFailure.CancelTooLate)

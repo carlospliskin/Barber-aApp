@@ -2,7 +2,6 @@ package com.barberia.feature.booking.domain.usecase
 
 import com.barberia.core.common.AppResult
 import com.barberia.feature.booking.domain.model.Appointment
-import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.booking.domain.repository.StaffAlertStore
@@ -26,8 +25,9 @@ class CheckNewBookingsUseCase(private val repo: BookingRepository, private val s
             is AppResult.Failure -> return r
         }
         val seen = store.seen()
+        // NS-3: también avisa las que piden aprobación (isActive).
         val fresh = found.filter {
-            it.id !in seen && it.status == AppointmentStatus.BOOKED && it.clientUid != null && it.startsAt.isAfter(now) &&
+            it.id !in seen && it.isActive && it.clientUid != null && it.startsAt.isAfter(now) &&
                 (barberId == null || it.barberId == barberId)
         }
         store.save(now, (seen + found.map { it.id }).toList().takeLast(MAX_SEEN).toSet())

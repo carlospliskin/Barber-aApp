@@ -399,6 +399,22 @@ class BookingPresentationTest {
         assertEquals(AppointmentStatus.CANCELLED, bookings.created.single().status)
     }
 
+    @Test fun `NS-3 con faltas la cita queda por aprobar, se ve en el inicio y se puede retirar`() = runTest {
+        bookings.clients["uid-1"] = com.barberia.feature.booking.domain.model.ClientRecord("uid-1", "Ana", 1, 1, 0, null)
+        store.save("uid-1", "t1")
+        val vm = clientHome()
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600)) // faltan 2 h: una reservada ya no se cancelaria
+        b.onIntent(BookingIntent.Confirm)
+        val next = vm.state.value.next!!
+        assertEquals(AppointmentStatus.PENDING, next.status)
+        assertTrue(vm.state.value.canCancel(next))
+        assertFalse(vm.state.value.canConfirm(next))
+    }
+
     @Test fun `NS-2 el cliente confirma que va y ya no se le vuelve a ofrecer`() = runTest {
         store.save("uid-1", "t1")
         val vm = clientHome()

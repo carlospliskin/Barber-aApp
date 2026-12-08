@@ -89,6 +89,10 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override suspend fun approve(appointment: Appointment) = attempt {
+        gateway.approve(appointment.tenantId, appointment.id)
+    }
+
     override suspend fun confirmAttendance(appointment: Appointment) = attempt {
         gateway.confirmAttendance(appointment.tenantId, appointment.id)
     }
@@ -109,7 +113,7 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     override fun observeUpcoming(tenantId: String, clientUid: String, from: LocalDate): Flow<List<Appointment>> =
         gateway.observeUpcoming(tenantId, clientUid, from.toString()).map { docs ->
             docs.mapNotNull { (id, data) -> AppointmentMapper.fromMap(id, tenantId, data) }
-                .filter { it.status == AppointmentStatus.BOOKED } // U4 (la consulta ya filtra; doble seguro)
+                .filter { it.isActive } // U4 (la consulta ya filtra; doble seguro). NS-3: con las pedidas
                 .sortedWith(compareBy({ it.date }, { it.startMinute }))
         }.asBookingFlow()
 
