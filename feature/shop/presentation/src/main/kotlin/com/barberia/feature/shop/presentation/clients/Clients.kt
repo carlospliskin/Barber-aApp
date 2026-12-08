@@ -35,11 +35,13 @@ import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
+import com.barberia.feature.booking.domain.model.trust
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.TrustTag
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.booking.presentation.common.dayLabel
 import com.barberia.feature.booking.presentation.common.messageRes
@@ -188,6 +190,7 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Column(Modifier.padding(16.dp)) {
                     Text(c.name, style = MaterialTheme.typography.titleSmall)
+                    TrustTag(c.trust(state.now))
                     Text(
                         stringResource(R.string.clients_line, c.completed, c.noShows, state.rewards(c)),
                         color = MaterialTheme.colorScheme.onSurfaceVariant

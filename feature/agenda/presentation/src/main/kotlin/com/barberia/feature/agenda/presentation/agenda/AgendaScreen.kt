@@ -61,7 +61,9 @@ import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.ReceiptLine
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.TrustTag
 import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.haircut
 import com.barberia.feature.booking.presentation.common.messageRes
@@ -182,6 +184,7 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
                         canAddExtras = state.canAddExtras(it),
                         whatsApp = state.whatsAppNumber(it),
                         shopName = state.shopName,
+                        trust = state.trustOf(it),
                         onIntent = onIntent
                     )
                 }
@@ -316,6 +319,7 @@ private fun AgendaCard(
     canAddExtras: Boolean,
     whatsApp: String?,
     shopName: String?,
+    trust: ClientTrust?,
     onIntent: (AgendaIntent) -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
@@ -367,6 +371,7 @@ private fun AgendaCard(
                                 color = cs.tertiary
                             )
                         }
+                        if (booked) trust?.let { TrustTag(it) }
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(

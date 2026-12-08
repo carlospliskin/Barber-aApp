@@ -13,6 +13,7 @@ import com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopZoneUseCase
 import com.barberia.feature.booking.domain.usecase.CheckNewBookingsUseCase
+import com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
@@ -89,6 +90,7 @@ val bookingPresentationModule = module {
     factoryOf(::RedeemRewardUseCase)
     factoryOf(::ForgivePenaltyUseCase)
     factoryOf(::ObserveClientsUseCase)
+    factoryOf(::ClientsTrustUseCase)
     factoryOf(::ObserveMyLoyaltyUseCase)
     factoryOf(::ObserveMonthSalesUseCase) // VT-1
 

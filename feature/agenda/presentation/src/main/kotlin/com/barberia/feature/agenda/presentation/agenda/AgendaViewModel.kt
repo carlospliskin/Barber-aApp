@@ -13,10 +13,12 @@ import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
+import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.domain.model.whatsAppNumber
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
 import com.barberia.feature.booking.domain.usecase.AgendaSections
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
+import com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase
 import com.barberia.feature.booking.domain.usecase.DaySummary
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
@@ -74,8 +76,13 @@ data class AgendaState(
     /** Momento en que se calculó la vista; decide qué acciones se ofrecen (U7). */
     val now: Instant = Instant.EPOCH,
     /** AG-2: para marcar "hoy" en la tira de días. */
-    val today: LocalDate? = null
+    val today: LocalDate? = null,
+    /** NS-1: confianza por uid de cliente (las fichas ya leídas). */
+    val trust: Map<String, ClientTrust> = emptyMap()
 ) : UiState {
+    /** NS-1: null = cliente sin cuenta (lo agendó el personal) o ficha aún sin leer. */
+    fun trustOf(a: Appointment): ClientTrust? = a.clientUid?.let(trust::get)
+
     /** AG-2: la semana (lunes a domingo) del día que se ve; se toca un día para ir a él. */
     val week: List<LocalDate>
         get() = date?.let { d -> d.minusDays((d.dayOfWeek.value - 1).toLong()).let { m -> (0L..6L).map(m::plusDays) } }.orEmpty()
@@ -139,6 +146,7 @@ class AgendaViewModel(
     private val cancel: CancelByStaffUseCase,
     private val undo: UndoMarkUseCase,
     private val addExtras: AddExtrasUseCase,
+    private val clientsTrust: ClientsTrustUseCase,
     private val clock: Clock
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
@@ -208,6 +216,8 @@ class AgendaViewModel(
                             failure = failure.takeUnless { it == BookingFailure.NoConnection || it == BookingFailure.NoAccess }
                         )
                     }
+                    // NS-1: primero se ve la agenda; la confianza llega después.
+                    loadTrust(list.mapNotNull { it.clientUid }.toSet() - currentState.trust.keys)
                 }
         }
     }
@@ -235,6 +245,7 @@ class AgendaViewModel(
                 when (val r = noShow(a)) {
                     is AppResult.Success -> {
                         Tracking.log(TrackEvent.appointmentNoShow())
+                        a.clientUid?.let { loadTrust(setOf(it)) }
                         if (r.value.penalized) setState { copy(penaltyNotice = r.value) }
                         AppResult.Success(Unit)
                     }
@@ -287,6 +298,14 @@ class AgendaViewModel(
                 act(a.id) { addExtras(it, ids) }
             }
         }
+    }
+
+    /** NS-1: una lectura por cliente nuevo en la vista; lo ya leído se guarda mientras la agenda esté abierta. */
+    private suspend fun loadTrust(uids: Set<String>) {
+        val tenantId = currentState.tenantId ?: return
+        if (uids.isEmpty()) return
+        val read = clientsTrust(tenantId, uids, clock.instant())
+        setState { copy(trust = trust + read) }
     }
 
     private fun today(): LocalDate = LocalDateTime.ofInstant(clock.instant(), zone).toLocalDate()

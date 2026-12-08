@@ -4,9 +4,12 @@ import com.barberia.core.common.AppResult
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
+import com.barberia.feature.booking.domain.model.trust
 import com.barberia.feature.booking.domain.repository.BookingRepository
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -58,4 +61,10 @@ class ChangeShopRewardsUseCase(private val bookings: BookingRepository) {
         }
         return if (current == wanted) AppResult.Success(Unit) else bookings.updateRewards(tenantId, wanted)
     }
+}
+
+/** NS-1: confianza de varios clientes (1 lectura por ficha; quien llama guarda lo ya leído). Un error deja fuera a ese cliente. */
+class ClientsTrustUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, uids: Set<String>, now: Instant): Map<String, ClientTrust> =
+        uids.mapNotNull { uid -> (bookings.client(tenantId, uid) as? AppResult.Success)?.let { uid to it.value.trust(now) } }.toMap()
 }

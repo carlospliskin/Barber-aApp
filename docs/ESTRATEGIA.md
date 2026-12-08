@@ -166,3 +166,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-08 | AR2 | (ver git) | El home en su propio módulo `feature:home:presentation` |
 | 2026-12-08 | AR3 | (ver git) | Presentación de reservas dividida en booking (cliente), agenda (personal) y shop (dueño) |
 | 2026-12-08 | HOME-5, NAV-1 | (ver git) | Nombre largo de la barbería sin «…»; nombres siempre visibles en la barra inferior |
+| 2026-12-08 | NS-1 | (ver git) | Nivel de confianza del cliente en agenda y Clientes |

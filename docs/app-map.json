@@ -201,7 +201,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 162
+      "unitTests": 167
     },
     {
       "path": ":feature:booking:data",
@@ -226,7 +226,7 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 16,
+      "kotlinFiles": 17,
       "unitTests": 49
     },
     {
@@ -242,7 +242,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 46
+      "unitTests": 47
     },
     {
       "path": ":feature:shop:presentation",
@@ -966,6 +966,7 @@
       "useCases": [
         "AddExtrasUseCase",
         "CancelByStaffUseCase",
+        "ClientsTrustUseCase",
         "GetBarbershopUseCase",
         "MarkCompletedUseCase",
         "MarkNoShowUseCase",
@@ -1293,6 +1294,13 @@
       "uses": [
         "AuthRepository",
         "SessionRepository"
+      ]
+    },
+    {
+      "name": "ClientsTrustUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {

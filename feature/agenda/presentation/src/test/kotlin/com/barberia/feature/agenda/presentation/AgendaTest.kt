@@ -92,8 +92,19 @@ class AgendaTest {
             clock
         ),
         com.barberia.feature.booking.domain.usecase.AddExtrasUseCase(catalog, bookings),
+        com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase(bookings),
         clock
     )
+
+    @Test fun `NS-1 la agenda sabe que tan cumplido es cada cliente y se actualiza al marcar falta`() {
+        bookings.clients["cli"] = com.barberia.feature.booking.domain.model.ClientRecord("cli", "Ana", 3, 0, 0, null)
+        val vm = vm(StaffRole.OWNER)
+        val a1 = vm.state.value.appointments.first { it.id == "a1" }
+        assertEquals(com.barberia.feature.booking.domain.model.ClientTrust.RELIABLE, vm.state.value.trustOf(a1))
+        vm.onIntent(AgendaIntent.NoShow("a1"))
+        val after = vm.state.value.appointments.first { it.id == "a2" }
+        assertEquals(com.barberia.feature.booking.domain.model.ClientTrust.WITH_NO_SHOWS, vm.state.value.trustOf(after))
+    }
 
     @Test fun `AN-1 cobrar una cita registra la venta (sin datos del cliente)`() {
         val events = mutableListOf<com.barberia.core.common.TrackEvent>()

@@ -68,3 +68,19 @@ data class ClientRecord(
         fun new(uid: String, name: String) = ClientRecord(uid, name, 0, 0, 0, null)
     }
 }
+
+/**
+ * NS-1: qué tan cumplido es un cliente en ESTA barbería. Solo lo ve el personal; no es una calificación pública.
+ * Con faltas: castigo vigente o al menos 1 de cada 5 citas fue falta. Confiable: 3 visitas o más sin eso.
+ */
+enum class ClientTrust { NEW, RELIABLE, WITH_NO_SHOWS }
+
+fun ClientRecord?.trust(now: Instant): ClientTrust = when {
+    this == null -> ClientTrust.NEW
+    isPenalized(now) || (noShows > 0 && noShows * NO_SHOW_SHARE >= completed + noShows) -> ClientTrust.WITH_NO_SHOWS
+    completed >= RELIABLE_VISITS -> ClientTrust.RELIABLE
+    else -> ClientTrust.NEW
+}
+
+private const val NO_SHOW_SHARE = 5
+private const val RELIABLE_VISITS = 3
