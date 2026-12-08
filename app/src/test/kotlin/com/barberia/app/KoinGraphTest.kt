@@ -10,6 +10,7 @@ import com.barberia.feature.booking.data.di.bookingDataModule
 import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
+import com.barberia.feature.home.presentation.homePresentationModule
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,8 @@ class KoinGraphTest {
                 catalogDataModule,
                 catalogPresentationModule,
                 bookingDataModule,
-                bookingPresentationModule
+                bookingPresentationModule,
+                homePresentationModule
             )
         }.verify(
             extraTypes = listOf(

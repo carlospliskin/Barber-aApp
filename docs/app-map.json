@@ -18,11 +18,12 @@
         ":feature:catalog:data",
         ":feature:catalog:domain",
         ":feature:catalog:presentation",
+        ":feature:home:presentation",
         ":feature:vendor:data",
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
       ],
-      "kotlinFiles": 14,
+      "kotlinFiles": 12,
       "unitTests": 24
     },
     {
@@ -225,6 +226,23 @@
       ],
       "kotlinFiles": 28,
       "unitTests": 133
+    },
+    {
+      "path": ":feature:home:presentation",
+      "folder": "feature/home/presentation",
+      "layer": "Android + Compose",
+      "dependsOn": [
+        ":core:designsystem",
+        ":core:mvi",
+        ":feature:auth:domain",
+        ":feature:auth:presentation",
+        ":feature:booking:domain",
+        ":feature:booking:presentation",
+        ":feature:catalog:presentation",
+        ":feature:vendor:presentation"
+      ],
+      "kotlinFiles": 3,
+      "unitTests": 3
     }
   ],
   "navigation": {
@@ -739,9 +757,9 @@
     {
       "route": "HomeDest",
       "screen": "HomeRoute",
-      "file": "app/src/main/kotlin/com/barberia/app/home/HomeScreen.kt",
+      "file": "feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeScreen.kt",
       "viewModel": "HomeViewModel",
-      "viewModelFile": "app/src/main/kotlin/com/barberia/app/home/HomeViewModel.kt",
+      "viewModelFile": "feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeViewModel.kt",
       "embedded": [
         {
           "component": "ClientHomeRoute",

@@ -130,6 +130,7 @@ dependencies {
     implementation(project(":feature:vendor:domain"))
     implementation(project(":feature:vendor:data"))
     implementation(project(":feature:vendor:presentation"))
+    implementation(project(":feature:home:presentation")) // AR2
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

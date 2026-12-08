@@ -17,6 +17,7 @@ import com.barberia.feature.booking.domain.repository.StaffAlertScheduler
 import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
+import com.barberia.feature.home.presentation.homePresentationModule
 import com.barberia.feature.vendor.data.vendorDataModule
 import com.barberia.feature.vendor.presentation.vendorPresentationModule
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -62,7 +63,8 @@ class BarberiaApplication : Application() {
                 bookingDataModule,
                 bookingPresentationModule,
                 vendorDataModule,
-                vendorPresentationModule
+                vendorPresentationModule,
+                homePresentationModule
             )
         }.koin
         MainScope().launch {

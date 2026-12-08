@@ -1,23 +1,3 @@
 <resources>
     <string name="app_name">The Room</string>
-    <string name="home_check_email">Revisa tu correo para verificar la cuenta.</string>
-    <string name="home_agenda">Agenda</string>
-    <string name="home_catalog">Catálogo</string>
-    <string name="home_clients">Clientes</string>
-    <string name="home_sign_out">Cerrar sesión</string>
-    <string name="home_delete_account">Eliminar mi cuenta</string>
-    <string name="home_settings">Ajustes de la barbería</string>
-    <string name="home_section_shop">Tu barbería</string>
-    <string name="home_section_general">General</string>
-    <string name="home_section_account">Cuenta</string>
-    <string name="home_tab_today">Hoy</string>
-    <string name="home_tab_settings">Ajustes</string>
-    <string name="home_walkin">+ Agendar cliente</string>
-    <string name="home_walkin_locked">primero arma tu catálogo</string>
-    <string name="home_walkin_sub">por teléfono o en el local</string>
-    <string name="home_sales">Ventas del mes</string>
-    <string name="home_sales_sub">cobrado y horas pico</string>
-    <string name="home_clients_sub">fichas, visitas y premios</string>
-    <string name="home_catalog_sub">servicios y barberos</string>
-    <string name="home_account">Tu cuenta</string>
 </resources>

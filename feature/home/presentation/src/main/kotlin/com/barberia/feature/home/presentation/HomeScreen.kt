@@ -1,4 +1,4 @@
-package com.barberia.app.home
+package com.barberia.feature.home.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.barberia.app.R
 import com.barberia.core.designsystem.component.BarberDangerButton
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
@@ -61,6 +60,7 @@ import com.barberia.feature.booking.presentation.owner.ShopSettingsSection
 import com.barberia.feature.booking.presentation.today.TodayPanel
 import com.barberia.feature.catalog.presentation.FirstStepsCard
 import com.barberia.feature.catalog.presentation.FirstStepsViewModel
+import com.barberia.feature.home.presentation.R
 import com.barberia.feature.vendor.presentation.VendorEntryCard
 import org.koin.androidx.compose.koinViewModel
 

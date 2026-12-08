@@ -1,4 +1,4 @@
-package com.barberia.app.home
+package com.barberia.feature.home.presentation
 
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
@@ -20,7 +20,7 @@ sealed interface HomeIntent : UiIntent {
 
 sealed interface HomeEffect : UiEffect
 
-/** Home provisional hasta portar feature:home-owner / home-client. Cerrar sesión navega solo (por la sesión). */
+/** AR2: datos del encabezado del home. Cerrar sesión navega solo (por la sesión). */
 class HomeViewModel(observeUser: ObserveCurrentUserUseCase, private val signOut: SignOutUseCase) :
     MviViewModel<HomeState, HomeIntent, HomeEffect>(HomeState()) {
 

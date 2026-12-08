@@ -12,7 +12,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.barberia.app.BuildLabel
-import com.barberia.app.home.HomeRoute
 import com.barberia.app.telemetry.Telemetry
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.SessionDestination
@@ -32,6 +31,7 @@ import com.barberia.feature.booking.presentation.sales.SalesRoute
 import com.barberia.feature.booking.presentation.walkin.WalkInRoute
 import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.catalog.presentation.CatalogTab
+import com.barberia.feature.home.presentation.HomeRoute
 import com.barberia.feature.vendor.presentation.VendorRoute
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel

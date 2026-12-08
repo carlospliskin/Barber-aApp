@@ -374,6 +374,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
   - **Tacto y TalkBack:** módulo `:core:ui-testing` con `assertAccessible()`: todo lo que se toca tiene nombre para TalkBack, área táctil de 48 dp y se ve de al menos 24 dp (WCAG 2.5.8). Se aplica en login, reserva y agenda; el plugin `barberia.android.compose` lo agrega a las pruebas. Los chequeos de Google (ATF) no corren con Robolectric (comprobado), por eso el propio.
   - Ningún botón de ícono sin descripción. Falta: probar con TalkBack en un teléfono y extender `assertAccessible()` a más pantallas.
 
+- [x] AR2. El home salió de `:app` a `:feature:home:presentation` (HomeScreen, HomeViewModel con su prueba, textos y `homePresentationModule`); `:app` queda como raíz de composición (navegación, Koin, tema). Probado en el emulador (QA).
 - [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
 
