@@ -1,0 +1,73 @@
+package com.barberia.feature.auth.presentation.login
+
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.theme.BarberTheme
+import com.barberia.feature.auth.domain.model.AuthFailure
+import com.barberia.feature.auth.domain.testing.FakeAuthRepository
+import com.barberia.feature.auth.domain.usecase.SendPasswordResetUseCase
+import com.barberia.feature.auth.domain.usecase.SignInUseCase
+import com.barberia.feature.auth.presentation.R
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/**
+ * Q4: el formulario de entrar, dibujado de verdad (Robolectric), con el ViewModel real y Auth falso.
+ * Sin MainDispatcherRule: el ViewModel corre en el hilo principal de Robolectric, que la regla de Compose espera.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
+class LoginScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val auth = FakeAuthRepository()
+    private val vm = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth))
+
+    private fun text(id: Int) = RuntimeEnvironment.getApplication().getString(id)
+
+    private fun show() = compose.setContent {
+        BarberTheme {
+            val state by vm.state.collectAsState()
+            LoginScreen(state, vm::onIntent)
+        }
+    }
+
+    @Test fun `escribir y tocar entrar manda el correo a Auth`() {
+        show()
+        compose.onNodeWithText(text(R.string.auth_email)).performTextInput("ana@mail.com")
+        compose.onNodeWithText(text(R.string.auth_password)).performTextInput("secreto1")
+        compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("signIn:ana@mail.com"), auth.calls)
+    }
+
+    @Test fun `un correo mal escrito muestra el error en el campo y no llama a Auth`() {
+        show()
+        compose.onNodeWithText(text(R.string.auth_email)).performTextInput("ana@")
+        compose.onNodeWithText(text(R.string.auth_password)).performTextInput("secreto1")
+        compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.auth_error_email)).assertIsDisplayed()
+        assertEquals(emptyList<String>(), auth.calls)
+    }
+
+    @Test fun `credenciales malas se dicen en pantalla`() {
+        auth.result = AppResult.Failure(AuthFailure.InvalidCredentials)
+        show()
+        compose.onNodeWithText(text(R.string.auth_email)).performTextInput("ana@mail.com")
+        compose.onNodeWithText(text(R.string.auth_password)).performTextInput("mala1234")
+        compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.auth_error_credentials)).assertIsDisplayed()
+    }
+}

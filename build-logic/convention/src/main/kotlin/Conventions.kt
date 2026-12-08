@@ -58,12 +58,20 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("barberia.android.library")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-        extensions.configure<LibraryExtension> { buildFeatures.compose = true }
+        extensions.configure<LibraryExtension> {
+            buildFeatures.compose = true
+            // Q4: pruebas de pantallas en la JVM (Robolectric) con los textos y temas reales.
+            testOptions.unitTests.isIncludeAndroidResources = true
+        }
         dependencies {
             val bom = libs.findLibrary("compose-bom").get()
             add("implementation", platform(bom))
             add("implementation", libs.findLibrary("compose-ui-tooling-preview").get())
             add("debugImplementation", libs.findLibrary("compose-ui-tooling").get())
+            add("testImplementation", platform(bom))
+            add("testImplementation", libs.findLibrary("compose-ui-test-junit4").get())
+            add("testImplementation", libs.findLibrary("robolectric").get())
+            add("debugImplementation", libs.findLibrary("compose-ui-test-manifest").get())
         }
     }
 }

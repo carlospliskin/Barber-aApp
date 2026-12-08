@@ -368,6 +368,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] CON-1. Consola de Firebase (8 dic): proyecto marcado como **Producción** (etiqueta «Prod» y avisos antes de cambios); remitente **«The Room»** en las plantillas de verificación, restablecer contraseña y cambio de correo (antes salía solo `noreply@…firebaseapp.com`). Lo que queda en la consola depende de Play: huellas de la llave de Play (L1-e) y App Check en Authentication.
 - [x] F7-11. Costo de marcar una cita medido desde las reglas: 3–4 lecturas y 3 escrituras (tabla en FIREBASE.md).
 - [x] Q6. `scripts/versions.py` revisa n/n-1; se aplicaron los parches AGP 9.5.3, lifecycle 2.11.1 y kotlinter 5.7.1.
+- [x] Q4. Pruebas de pantallas en la JVM (Robolectric 4.18.1 + `ui-test-junit4` del BOM, con tamaño de teléfono `w411dp-h891dp`): `LoginScreenTest` (ViewModel real + Auth falso: entrar, correo inválido, credenciales malas) y `BookingScreenTest` (elegir servicio, día que no trabaja deshabilitado, hora y confirmar). Corren en `./gradlew test` y en el CI; el plugin `barberia.android.compose` ya trae las dependencias.
 
 - [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
@@ -435,6 +436,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | Core KTX | 1.19.1 | 1.19.1 | n |
 | OkHttp | 5.5.1 | 5.5.1 | n |
 | Turbine | 1.2.1 | 1.2.1 | n |
+| Robolectric | 4.18.1 | 4.18.1 | n |
 | JUnit | 4.13.2 | 4.13.2 | n |
 | kotlinter (ktlint 1.8) | 5.7.1 | 5.7.1 | n |
 | configure-pages · upload-pages-artifact · deploy-pages | v6 · v5 · v5 | iguales | n |

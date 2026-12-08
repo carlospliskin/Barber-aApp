@@ -67,6 +67,8 @@ El modo elegido se guarda localmente (DataStore), no en Firestore: no gasta escr
 
 ## TDD
 Cada caso de uso, reducer, ViewModel y regla de seguridad se escribe primero como test. Ver la estrategia en [docs/PLAN.md](docs/PLAN.md).
+Las pantallas críticas también tienen pruebas de Compose en la JVM (Robolectric, Q4): `@RunWith(RobolectricTestRunner::class)`,
+`@Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")` y textos de `strings.xml` vía `RuntimeEnvironment`. Ejemplos: `LoginScreenTest`, `BookingScreenTest`.
 
 ## Cómo agregar una feature (ej. `home-owner`)
 1. `feature/home-owner/domain` (JVM): entidades, `XFailure`, `XRepository`, casos de uso + tests.
