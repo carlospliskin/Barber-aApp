@@ -9,16 +9,17 @@ llenar `firebase.properties` y publicar reglas e índices.
 ## L2 · Firma de release
 El build ya lee `keystore.properties` (fuera de git). Sin ese archivo, `assembleRelease` sale **sin firmar**.
 
-1. Crea la llave de subida **fuera del repo** (te pedirá las contraseñas; guárdalas en tu gestor de contraseñas):
+1. Crea la llave de subida **fuera del repo** con el script (tú escribes la contraseña; guárdala en tu gestor):
    ```bash
-   keytool -genkeypair -v -keystore ~/keys/barberia-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+   scripts/crear-llave.sh            # ~/keys/barberia-upload.jks + keystore.properties
    ```
-2. Copia `keystore.properties.example` como `keystore.properties` y llena los cuatro valores.
+   Imprime las huellas SHA-1 y SHA-256: agrégalas en Firebase → Configuración → app Android (Google Sign-In y App Check).
+2. (Manual, si no usas el script: `keytool -genkeypair -keystore ~/keys/barberia-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000` y copia `keystore.properties.example`.)
 3. Genera el bundle para Play:
    ```bash
    ./gradlew :app:bundleRelease
    ```
-4. En Play Console activa **Play App Signing**: Google guarda la llave final y la tuya es solo de subida
+4. En Play Console activa **Play App Signing**: Google guarda la llave final y la tuya es solo de subida. Al activarlo, copia también la SHA-1 y SHA-256 de la **llave de firma de la app** (Play Console → Integridad de la app) a Firebase: es la que llevan las instalaciones desde Play
    (si la pierdes, se puede cambiar).
 5. Respalda el `.jks` y las contraseñas en dos lugares. No los subas a git ni a Drive sin cifrar.
 
