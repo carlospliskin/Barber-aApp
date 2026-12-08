@@ -89,6 +89,19 @@ fun HomeRoute(
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    if (mode == AppMode.CLIENT && state.loaded && !state.emailVerified) {
+        // EM-4: el cliente reserva solo con el correo verificado (las reglas también lo exigen).
+        Column(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ProfileHeader(mode, state)
+            VerifyEmailCard()
+            AccountActions(viewModel, onDeleteAccount)
+        }
+        return
+    }
     if (mode == AppMode.CLIENT) {
         ClientHomeRoute(
             onBook = onBook,
@@ -286,5 +299,5 @@ private fun ProfileHeader(mode: AppMode, state: HomeState) {
         // U8: etiqueta en español (antes mostraba el nombre interno: "barber").
         BarberPill(stringResource(mode.labelRes()))
     }
-    if (!state.emailVerified && mode != AppMode.OWNER) BarberNotice(stringResource(R.string.home_check_email), tone = Tone.WARNING)
+    if (!state.emailVerified && mode == AppMode.BARBER) BarberNotice(stringResource(R.string.home_check_email), tone = Tone.WARNING)
 }

@@ -85,3 +85,36 @@ describe("RW-1 programa de lealtad de la barbería", () => {
     await assertFails(updateDoc(doc(db("eva"), "tenants/ana"), { rewards: { enabled: true, visits: 5, reward: "" } }));
   });
 });
+
+describe("LOC-1 ubicación de la barbería", () => {
+  const upd = (uid, location) => updateDoc(doc(db(uid), "tenants/ana"), { location });
+
+  test("el dueño guarda la dirección, con o sin coordenadas", async () => {
+    await world();
+    await assertSucceeds(upd("ana", { address: "Av. Juárez 12, Centro" }));
+    await assertSucceeds(upd("ana", { address: "Av. Juárez 12, Centro", lat: 19.4326, lng: -99.1332 }));
+    await assertSucceeds(upd("ana", { address: "Av. Juárez 12", lat: 19, lng: -99 })); // enteros también
+  });
+
+  test("datos fuera de forma no", async () => {
+    await world();
+    const bad = [
+      { address: "Av" },
+      { address: "x".repeat(161) },
+      { address: 12 },
+      { address: "Av. Juárez 12", lat: 91, lng: -99 },
+      { address: "Av. Juárez 12", lat: 19, lng: -181 },
+      { address: "Av. Juárez 12", lat: 19 },
+      { address: "Av. Juárez 12", lat: "19", lng: "-99" },
+      { address: "Av. Juárez 12", extra: true },
+      "Av. Juárez 12",
+    ];
+    for (const location of bad) await assertFails(upd("ana", location));
+  });
+
+  test("solo el dueño", async () => {
+    await world();
+    await assertFails(upd("luis", { address: "Av. Juárez 12" }));
+    await assertFails(upd("eva", { address: "Av. Juárez 12" }));
+  });
+});

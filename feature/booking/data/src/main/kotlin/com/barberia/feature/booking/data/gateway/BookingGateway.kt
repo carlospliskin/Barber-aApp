@@ -89,6 +89,10 @@ internal interface BookingGateway {
     suspend fun updateTimezone(tenantId: String, timezone: String)
 
     /** RW-1: cambia `rewards` (enabled, visits, reward); las reglas validan los límites. */
+
+    // LOC-1: reemplaza el mapa completo (si ya no hay coordenadas, se van).
+    suspend fun updateLocation(tenantId: String, location: Map<String, Any?>)
+
     suspend fun updateRewards(tenantId: String, rewards: Map<String, Any?>)
 
     /** T1: cambia `theme` de la barbería (las reglas validan la lista). */

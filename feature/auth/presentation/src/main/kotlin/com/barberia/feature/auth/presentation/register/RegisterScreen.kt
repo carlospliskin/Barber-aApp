@@ -101,8 +101,14 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
             stringResource(R.string.auth_email),
             keyboardType = KeyboardType.Email,
             enabled = enabled,
-            error = state.fieldErrors.textFor(FieldError.EMAIL_INVALID)
+            error = state.fieldErrors.textFor(FieldError.EMAIL_INVALID, FieldError.EMAIL_DISPOSABLE)
         )
+        // EM-3: "¿Quisiste decir ana@gmail.com?" con un toque lo corrige (evita cuentas que nunca reciben el correo).
+        com.barberia.feature.auth.domain.validation.AuthValidator.suggestEmail(state.email)?.let { fix ->
+            androidx.compose.material3.TextButton(onClick = { onIntent(RegisterIntent.EmailChanged(fix)) }) {
+                Text(stringResource(R.string.auth_email_suggest, fix))
+            }
+        }
         Spacer(Modifier.height(12.dp))
         BarberTextField(
             state.phone,

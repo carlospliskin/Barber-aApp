@@ -56,6 +56,10 @@ interface BookingRepository {
     suspend fun updateZone(tenantId: String, zone: java.time.ZoneId): BookingResult<Unit>
 
     /** RW-1: el dueño cambia su programa de lealtad. */
+
+    // LOC-1
+    suspend fun updateLocation(tenantId: String, location: com.barberia.feature.booking.domain.model.ShopLocation): BookingResult<Unit>
+
     suspend fun updateRewards(tenantId: String, rewards: com.barberia.feature.booking.domain.model.ShopRewards): BookingResult<Unit>
 
     /** T1: el dueño cambia los colores de su barbería. */

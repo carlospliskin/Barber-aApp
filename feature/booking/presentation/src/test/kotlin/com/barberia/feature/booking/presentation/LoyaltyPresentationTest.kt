@@ -175,4 +175,48 @@ class LoyaltyPresentationTest {
         assertEquals(BookingFailure.InvalidRewards, vm.state.value.failure)
         assertTrue(repo.barbershops["t1"]!!.rewards.enabled)
     }
+
+    // ── LOC-1: ubicación de la barbería ──────────────────────────────────────
+    private fun locationVm() = com.barberia.feature.booking.presentation.owner.ShopLocationViewModel(
+        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER).copy(staffTenantId = "t1")))),
+        com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.ChangeShopLocationUseCase(repo)
+    )
+
+    @Test fun `LOC-1 el duenio escribe la direccion y la guarda`() {
+        val vm = locationVm()
+        assertTrue(vm.state.value.loaded)
+        assertEquals("", vm.state.value.address)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.AddressChanged("Av. Juárez 12"))
+        assertTrue(vm.state.value.dirty)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.Save)
+        assertEquals(com.barberia.feature.booking.domain.model.ShopLocation("Av. Juárez 12"), repo.barbershops["t1"]!!.location)
+        assertFalse(vm.state.value.dirty)
+        assertTrue(vm.state.value.saved)
+    }
+
+    @Test fun `LOC-1 usar mi ubicacion pone coordenadas y si no hay direccion la propone`() {
+        val vm = locationVm()
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.GotPosition(19.43, -99.13, "Av. Juárez 12, Centro"))
+        assertEquals("Av. Juárez 12, Centro", vm.state.value.address)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.AddressChanged("Mi local, Av. Juárez 12"))
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.GotPosition(19.5, -99.2, "Otra calle"))
+        assertEquals("Mi local, Av. Juárez 12", vm.state.value.address) // no pisa lo que escribió
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.Save)
+        assertEquals(
+            com.barberia.feature.booking.domain.model.ShopLocation("Mi local, Av. Juárez 12", 19.5, -99.2),
+            repo.barbershops["t1"]!!.location
+        )
+    }
+
+    @Test fun `LOC-1 quitar el punto deja solo la direccion y una direccion corta no se guarda`() {
+        val vm = locationVm()
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.GotPosition(19.43, -99.13, null))
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.ClearPosition)
+        assertEquals(null, vm.state.value.lat)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.AddressChanged("Av"))
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopLocationIntent.Save)
+        assertEquals(BookingFailure.InvalidLocation, vm.state.value.failure)
+        assertEquals(null, repo.barbershops["t1"]!!.location)
+    }
 }

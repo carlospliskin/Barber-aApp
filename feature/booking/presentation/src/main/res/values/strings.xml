@@ -260,6 +260,21 @@
     <string name="rewards_preview">Tus clientes verán: «%1$d visitas para %2$s».</string>
     <string name="rewards_save">Guardar premios</string>
     <string name="rewards_saved">Guardado.</string>
+    <string name="booking_error_invalid_location">Escribe la dirección completa (de 5 a 160 letras).</string>
+    <!-- LOC-1 -->
+    <string name="location_title">Ubicación</string>
+    <string name="location_hint">Tus clientes verán la dirección y un botón «Cómo llegar» que abre Google Maps.</string>
+    <string name="location_address_label">Dirección (calle, número, colonia)</string>
+    <string name="location_use_mine">Usar mi ubicación</string>
+    <string name="location_locating">Buscando tu ubicación…</string>
+    <string name="location_no_fix">No pudimos leer tu ubicación. Revisa que esté encendida y el permiso, o escribe la dirección.</string>
+    <string name="location_pinned">Con punto exacto en el mapa</string>
+    <string name="location_preview">Ver en Maps</string>
+    <string name="location_clear_pin">Quitar</string>
+    <string name="location_save">Guardar ubicación</string>
+    <string name="location_saved">Guardado. Tus clientes ya ven «Cómo llegar».</string>
+    <string name="location_summary_empty">Sin dirección</string>
+    <string name="location_directions">Cómo llegar</string>
     <string name="booking_error_invalid_rewards">Elige de 3 a 30 visitas y un premio de hasta 40 letras.</string>
     <string name="client_shop">Tu barbería</string>
     <string name="client_cancel_title">¿Cancelar tu cita?</string>
@@ -300,6 +315,7 @@
     <string name="greet_afternoon_plain">Buenas tardes</string>
     <string name="greet_night_plain">Buenas noches</string>
     <!-- PL-1 -->
+    <string name="plans_back">← Tu plan</string>
     <string name="plans_open">Ver planes y cómo pagar</string>
     <string name="plans_title">Planes de The Room</string>
     <string name="plans_hint">Elige tu plan. Se paga una vez al año o una sola vez para siempre; sin cobros automáticos.</string>

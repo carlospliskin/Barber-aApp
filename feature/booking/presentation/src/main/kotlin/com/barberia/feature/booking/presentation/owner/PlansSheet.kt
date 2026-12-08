@@ -43,8 +43,17 @@ import com.barberia.feature.license.domain.VendorContact
  */
 @Composable
 internal fun PlansSheet(state: ShopLicenseState, onIntent: (ShopLicenseIntent) -> Unit) {
+    BarberSheet({ onIntent(ShopLicenseIntent.ClosePlans) }) { PlansContent(state, onIntent) }
+}
+
+/**
+ * PL-1b: el contenido va aparte para mostrarlo DENTRO de una hoja que ya está abierta (Ajustes → Tu plan).
+ * Dos hojas modales encimadas se peleaban el gesto y la de abajo "temblaba".
+ */
+@Composable
+internal fun PlansContent(state: ShopLicenseState, onIntent: (ShopLicenseIntent) -> Unit) {
     val contact = state.contact
-    BarberSheet({ onIntent(ShopLicenseIntent.ClosePlans) }) {
+    Column {
         Text(stringResource(R.string.plans_title), style = MaterialTheme.typography.titleLarge)
         Text(
             stringResource(R.string.plans_hint),
@@ -62,7 +71,7 @@ internal fun PlansSheet(state: ShopLicenseState, onIntent: (ShopLicenseIntent) -
         }
         if (contact == null) {
             if (state.contactFailed) Text(stringResource(R.string.plans_offline), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            return@BarberSheet
+            return@Column
         }
         val price = state.selected?.let { contact.prices[it] }
         if (contact.canReceiveTransfer) {

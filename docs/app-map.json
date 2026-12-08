@@ -118,7 +118,7 @@
         ":core:common"
       ],
       "kotlinFiles": 6,
-      "unitTests": 53
+      "unitTests": 56
     },
     {
       "path": ":feature:auth:data",
@@ -189,8 +189,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 22,
-      "unitTests": 148
+      "kotlinFiles": 24,
+      "unitTests": 153
     },
     {
       "path": ":feature:booking:data",
@@ -202,7 +202,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 52
+      "unitTests": 54
     },
     {
       "path": ":feature:booking:presentation",
@@ -215,8 +215,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 27,
-      "unitTests": 116
+      "kotlinFiles": 28,
+      "unitTests": 119
     }
   ],
   "navigation": {
@@ -1180,6 +1180,13 @@
       "uses": []
     },
     {
+      "name": "ChangeShopLocationUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/ChangeShopLocationUseCase.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "ChangeShopRewardsUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
       "uses": [
@@ -1800,5 +1807,5 @@
       ]
     }
   ],
-  "rulesTests": 207
+  "rulesTests": 211
 }

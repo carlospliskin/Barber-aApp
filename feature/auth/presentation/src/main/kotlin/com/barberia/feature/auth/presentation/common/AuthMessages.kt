@@ -11,6 +11,7 @@ import com.barberia.feature.auth.presentation.R
 @StringRes
 fun FieldError.messageRes(): Int = when (this) {
     FieldError.EMAIL_INVALID -> R.string.auth_error_email
+    FieldError.EMAIL_DISPOSABLE -> R.string.auth_error_email_disposable
     FieldError.PASSWORD_EMPTY -> R.string.auth_error_password_empty
     FieldError.PASSWORD_TOO_SHORT -> R.string.auth_error_password_short
     FieldError.NAME_REQUIRED -> R.string.auth_error_name

@@ -25,7 +25,9 @@
     <string name="auth_retry">Reintentar</string>
     <string name="auth_sign_out">Cerrar sesión</string>
 
-    <string name="auth_error_email">Escribe un email válido</string>
+    <string name="auth_error_email">Escribe un correo válido, como nombre@gmail.com</string>
+    <string name="auth_error_email_disposable">Usa tu correo de siempre: los correos temporales no se aceptan.</string>
+    <string name="auth_email_suggest">¿Quisiste decir %1$s?</string>
     <string name="auth_error_password_empty">Escribe tu contraseña</string>
     <string name="auth_error_password_short">Mínimo 8 caracteres</string>
     <string name="auth_error_name">Escribe tu nombre</string>

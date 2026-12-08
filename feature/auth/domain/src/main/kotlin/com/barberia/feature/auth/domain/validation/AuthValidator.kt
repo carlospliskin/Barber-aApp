@@ -5,13 +5,62 @@ import com.barberia.feature.auth.domain.model.FieldError
 /** Reglas de formulario puras. Devuelven todos los errores juntos para marcarlos a la vez. */
 object AuthValidator {
     const val MIN_PASSWORD = 8
-    private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$")
+
+    /**
+     * EM-1: parte local con letras, números y . _ % + - (sin punto al inicio, al final ni dos seguidos); dominio con
+     * etiquetas que no empiezan ni terminan en guion y terminación de 2 o más letras. Sin espacios ni acentos.
+     */
+    val EMAIL = Regex(
+        "^[A-Za-z0-9_%+-]+(\\.[A-Za-z0-9_%+-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$"
+    )
+
+    /** EM-2: correos de usar y tirar (cuentas falsas). Lista corta de los más usados en México y el mundo. */
+    private val DISPOSABLE = setOf(
+        "mailinator.com", "yopmail.com", "10minutemail.com", "guerrillamail.com", "guerrillamail.net", "sharklasers.com",
+        "temp-mail.org", "tempmail.com", "tempmail.net", "tempmailo.com", "trashmail.com", "getnada.com", "dispostable.com",
+        "maildrop.cc", "mintemail.com", "throwawaymail.com", "fakeinbox.com", "emailondeck.com", "mohmal.com", "mailnesia.com",
+        "spamgourmet.com", "moakt.com", "tmail.ws", "tmpmail.org", "burnermail.io", "inboxkitten.com", "minuteinbox.com"
+    )
+
+    /** EM-3: dominios comunes para sugerir cuando se escribe mal ("gmial.com" → "gmail.com"). */
+    private val COMMON =
+        listOf("gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "yahoo.com.mx", "icloud.com", "live.com.mx", "prodigy.net.mx")
+
     private val PHONE_ALLOWED = Regex("^\\+?[0-9 \\-]+$")
 
-    fun email(value: String): Set<FieldError> = if (EMAIL.matches(value.trim())) emptySet() else setOf(FieldError.EMAIL_INVALID)
+    fun email(value: String): Set<FieldError> {
+        val v = value.trim()
+        if (!EMAIL.matches(v)) return setOf(FieldError.EMAIL_INVALID)
+        val domain = v.substringAfter('@').lowercase()
+        return if (DISPOSABLE.any { domain == it || domain.endsWith(".$it") }) setOf(FieldError.EMAIL_DISPOSABLE) else emptySet()
+    }
 
+    /** EM-3: el correo con el dominio corregido si está a 1–2 letras de uno común; null si se ve bien. */
+    fun suggestEmail(value: String): String? {
+        val v = value.trim()
+        val domain = v.substringAfter('@', "").lowercase()
+        if (domain.isEmpty() || domain in COMMON) return null
+        val best = COMMON.minByOrNull { distance(domain, it) } ?: return null
+        return if (distance(domain, best) in 1..2) "${v.substringBefore('@')}@$best" else null
+    }
+
+    private fun distance(a: String, b: String): Int {
+        var prev = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val cur = IntArray(b.length + 1)
+            cur[0] = i
+            for (j in 1..b.length) {
+                cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            }
+            prev = cur
+        }
+        return prev[b.length]
+    }
+
+    /** Al entrar solo se revisa el formato: una cuenta que ya existe no se bloquea. */
     fun signIn(email: String, password: String): Set<FieldError> =
-        email(email) + if (password.isEmpty()) setOf(FieldError.PASSWORD_EMPTY) else emptySet()
+        (if (EMAIL.matches(email.trim())) emptySet() else setOf(FieldError.EMAIL_INVALID)) +
+            if (password.isEmpty()) setOf(FieldError.PASSWORD_EMPTY) else emptySet()
 
     fun newPassword(value: String): Set<FieldError> = if (value.length >= MIN_PASSWORD) emptySet() else setOf(FieldError.PASSWORD_TOO_SHORT)
 

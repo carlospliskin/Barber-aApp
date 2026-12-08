@@ -69,6 +69,14 @@ describe("reservar", () => {
   test("un cliente reserva: cita + bloques en el mismo batch", () =>
     assertSucceeds(book("cli", "a1", ["600", "605", "610"])));
 
+  test("EM-4 un cliente con el correo sin verificar no reserva (cuentas falsas)", async () => {
+    const d = env.authenticatedContext("nuevo", { email: "nuevo@mail.com", email_verified: false }).firestore();
+    const b = writeBatch(d);
+    b.set(doc(d, `tenants/ana/appointments/x1`), appt("nuevo", ["700", "705"]));
+    b.set(doc(d, `tenants/ana/days/${DAY}`), { booked: { 700: "x1", 705: "x1" }, lastOp: "x1", updatedAt: serverTimestamp() });
+    await assertFails(b.commit());
+  });
+
   test("B3 no se puede tomar un bloque ya ocupado (doble reserva)", async () => {
     await seedBooking("cli", "a1", ["600", "605", "610"]);
     await assertFails(book("otro", "a2", ["610", "615"], { 600: "a1", 605: "a1" })); // pisa 610

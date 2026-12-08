@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -260,6 +261,7 @@ private fun HomeTab(
     val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
     BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
     LoyaltyCard(viewModel = loyalty)
+    state.shop?.location?.let { DirectionsCard(it) } // LOC-1
     val more = state.others.count { it.status == AppointmentStatus.BOOKED && !state.hasStarted(it) }
     if (more > 0) {
         TextButton(onClick = onOpenAppointments) {
@@ -483,5 +485,34 @@ private fun SuggestionContent(suggestion: CutSuggestion, onBookAgain: (LastVisit
     }
     OutlinedButton(onClick = { onBookAgain(last) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.client_suggest_book))
+    }
+}
+
+/** LOC-1: dónde está la barbería y «Cómo llegar» (abre Google Maps; sin llave de mapas). */
+@Composable
+private fun DirectionsCard(location: com.barberia.feature.booking.domain.model.ShopLocation) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.material3.Card(
+        Modifier.fillMaxWidth(),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            androidx.compose.material3.Icon(
+                Icons.Filled.LocationOn,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                location.address,
+                Modifier.weight(1f).padding(horizontal = 12.dp),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            OutlinedButton(onClick = { com.barberia.feature.booking.presentation.owner.openDirections(context, location) }) {
+                Text(stringResource(R.string.location_directions))
+            }
+        }
     }
 }

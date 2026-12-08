@@ -14,6 +14,30 @@ class ValidatorTest {
         assertEquals(setOf(FieldError.EMAIL_INVALID), AuthValidator.email(""))
     }
 
+    @Test fun `EM-1 correo con formato real`() {
+        listOf("ana.perez+cortes@gmail.com", "ANA_99@empresa.com.mx", " luis@mi-barberia.mx ").forEach {
+            assertEquals(it, emptySet<FieldError>(), AuthValidator.email(it))
+        }
+        listOf(
+            "ana@gmail", "ana@@gmail.com", "ana..p@gmail.com", ".ana@gmail.com", "ana.@gmail.com", "ana perez@gmail.com",
+            "ana@gmail..com", "ana@-gmail.com", "ana@gmail.c", "ana@gmail.com.", "ñandu@gmail.com"
+        ).forEach {
+            assertEquals(it, setOf(FieldError.EMAIL_INVALID), AuthValidator.email(it))
+        }
+    }
+
+    @Test fun `EM-2 no se aceptan correos desechables`() {
+        listOf("x@mailinator.com", "x@yopmail.com", "x@10minutemail.com", "x@guerrillamail.com", "x@temp-mail.org", "x@sub.mailinator.com")
+            .forEach { assertEquals(it, setOf(FieldError.EMAIL_DISPOSABLE), AuthValidator.email(it)) }
+    }
+
+    @Test fun `EM-3 sugiere el dominio cuando parece un error de dedo`() {
+        assertEquals("ana@gmail.com", AuthValidator.suggestEmail("ana@gmial.com"))
+        assertEquals("ana@hotmail.com", AuthValidator.suggestEmail("ana@hotmal.com"))
+        assertEquals(null, AuthValidator.suggestEmail("ana@gmail.com"))
+        assertEquals(null, AuthValidator.suggestEmail("ana@mibarberia.mx"))
+    }
+
     @Test fun `login solo exige contrasena no vacia`() {
         assertEquals(setOf(FieldError.PASSWORD_EMPTY), AuthValidator.signIn("ana@mail.com", ""))
         assertEquals(emptySet<FieldError>(), AuthValidator.signIn("ana@mail.com", "123"))

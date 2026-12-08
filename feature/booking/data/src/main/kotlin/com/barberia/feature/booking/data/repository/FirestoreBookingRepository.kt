@@ -15,6 +15,7 @@ import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.MonthSales
+import com.barberia.feature.booking.domain.model.ShopLocation
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.model.dayId
@@ -168,7 +169,8 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
                 shareCode = t["shareCode"] as? String,
                 theme = ShopTheme.fromKey(t["theme"] as? String),
                 license = licenseOf(t["license"]),
-                rewards = rewardsOf(t["rewards"])
+                rewards = rewardsOf(t["rewards"]),
+                location = locationOf(t["location"])
             ).also { shop -> themes.update { it + (tenantId to shop.theme) } }
         }
     }
@@ -200,6 +202,30 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
             reward = m["reward"] as? String ?: ""
         )
         return if (r.isValid) r else ShopRewards.DEFAULT
+    }
+
+    /** LOC-1: sin campo o con datos rotos, no se muestra (mejor nada que un mapa equivocado). */
+    private fun locationOf(raw: Any?): ShopLocation? {
+        val m = raw as? Map<*, *> ?: return null
+        val l = ShopLocation(
+            address = m["address"] as? String ?: return null,
+            lat = (m["lat"] as? Number)?.toDouble(),
+            lng = (m["lng"] as? Number)?.toDouble()
+        )
+        return l.takeIf { it.isValid }
+    }
+
+    override suspend fun updateLocation(tenantId: String, location: ShopLocation) = attempt {
+        gateway.updateLocation(
+            tenantId,
+            buildMap {
+                put("address", location.address)
+                if (location.lat != null && location.lng != null) {
+                    put("lat", location.lat)
+                    put("lng", location.lng)
+                }
+            }
+        )
     }
 
     override suspend fun updateRewards(tenantId: String, rewards: ShopRewards) = attempt {

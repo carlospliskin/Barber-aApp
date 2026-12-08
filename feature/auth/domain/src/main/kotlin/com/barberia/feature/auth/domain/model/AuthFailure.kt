@@ -1,7 +1,15 @@
 package com.barberia.feature.auth.domain.model
 
 /** Campos de formulario que pueden fallar; la UI marca cada uno. */
-enum class FieldError { EMAIL_INVALID, PASSWORD_EMPTY, PASSWORD_TOO_SHORT, NAME_REQUIRED, BUSINESS_NAME_REQUIRED, PHONE_INVALID }
+enum class FieldError {
+    EMAIL_INVALID,
+    EMAIL_DISPOSABLE,
+    PASSWORD_EMPTY,
+    PASSWORD_TOO_SHORT,
+    NAME_REQUIRED,
+    BUSINESS_NAME_REQUIRED,
+    PHONE_INVALID
+}
 
 sealed interface AuthFailure {
     data class Validation(val errors: Set<FieldError>) : AuthFailure

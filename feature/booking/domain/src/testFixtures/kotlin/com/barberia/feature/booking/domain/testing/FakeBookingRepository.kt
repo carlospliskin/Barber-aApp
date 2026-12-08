@@ -205,6 +205,18 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    var locationWrites = 0
+
+    override suspend fun updateLocation(
+        tenantId: String,
+        location: com.barberia.feature.booking.domain.model.ShopLocation
+    ): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        locationWrites++
+        barbershops[tenantId] = barbershops.getValue(tenantId).copy(location = location)
+        return AppResult.Success(Unit)
+    }
+
     var rewardsWrites = 0
 
     override suspend fun updateRewards(

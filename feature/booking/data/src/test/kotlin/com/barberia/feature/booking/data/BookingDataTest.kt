@@ -11,6 +11,7 @@ import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ShopLocation
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.catalog.domain.model.Money
@@ -137,6 +138,10 @@ class BookingDataTest {
         }
         var themeWritten: String? = null
         var rewardsWritten: Map<String, Any?>? = null
+        var locationWritten: Map<String, Any?>? = null
+        override suspend fun updateLocation(tenantId: String, location: Map<String, Any?>) {
+            locationWritten = location
+        }
         override suspend fun updateRewards(tenantId: String, rewards: Map<String, Any?>) {
             rewardsWritten = rewards
         }
@@ -436,6 +441,26 @@ class BookingDataTest {
         // dato roto: vuelve al de siempre en vez de dividir entre cero
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "rewards" to mapOf("visits" to 0L))
         assertEquals(ShopRewards.DEFAULT, (repo.barbershop("t") as AppResult.Success).value!!.rewards)
+    }
+
+    @Test fun `LOC-1 la ubicacion se lee del documento y si esta rota no se muestra`() = runTest {
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
+        assertEquals(null, (repo.barbershop("t") as AppResult.Success).value!!.location)
+        gw.tenant = mapOf(
+            "name" to "Gold",
+            "timezone" to "America/Mexico_City",
+            "location" to mapOf("address" to "Av. Juárez 12", "lat" to 19.43, "lng" to -99.13)
+        )
+        assertEquals(ShopLocation("Av. Juárez 12", 19.43, -99.13), (repo.barbershop("t") as AppResult.Success).value!!.location)
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "location" to mapOf("address" to "x"))
+        assertEquals(null, (repo.barbershop("t") as AppResult.Success).value!!.location)
+    }
+
+    @Test fun `LOC-1 la ubicacion se guarda como mapa y sin coordenadas no las escribe`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.updateLocation("t", ShopLocation("Av. Juárez 12", 19.43, -99.13)))
+        assertEquals(mapOf("address" to "Av. Juárez 12", "lat" to 19.43, "lng" to -99.13), gw.locationWritten)
+        repo.updateLocation("t", ShopLocation("Av. Juárez 12"))
+        assertEquals(mapOf("address" to "Av. Juárez 12"), gw.locationWritten)
     }
 
     @Test fun `RW-1 el programa se guarda como mapa`() = runTest {

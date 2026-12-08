@@ -12,6 +12,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -134,6 +135,14 @@ fun ShopLicenseCard(
     val status = state.status ?: return
     if (!always && urgentSlot != status.needsAttention) return
     val urgent = status.needsAttention
+    // PL-1b: en Ajustes ([always]) ya estamos dentro de una hoja: los planes reemplazan la tarjeta ahí mismo.
+    if (state.showPlans && always) {
+        Column(modifier) {
+            TextButton(onClick = { viewModel.onIntent(ShopLicenseIntent.ClosePlans) }) { Text(stringResource(R.string.plans_back)) }
+            PlansContent(state, viewModel::onIntent)
+        }
+        return
+    }
     if (state.showPlans) PlansSheet(state, viewModel::onIntent)
     Card(
         modifier.fillMaxWidth(),
