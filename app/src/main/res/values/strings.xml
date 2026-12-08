@@ -16,7 +16,8 @@
     <string name="home_walkin_locked">primero arma tu catálogo</string>
     <string name="home_walkin_sub">por teléfono o en el local</string>
     <string name="home_sales">Ventas del mes</string>
-    <string name="home_sales_sub">lo cobrado, cortes y horas pico</string>
-    <string name="home_catalog_sub">servicios, barberos y horarios</string>
+    <string name="home_sales_sub">cobrado y horas pico</string>
+    <string name="home_clients_sub">fichas, visitas y premios</string>
+    <string name="home_catalog_sub">servicios y barberos</string>
     <string name="home_account">Tu cuenta</string>
 </resources>

@@ -28,7 +28,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** VEN-1: pantalla de ventas y horas pico del dueño. */
+/** VT-1: pantalla de ventas y horas pico del dueño. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SalesPresentationTest {
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

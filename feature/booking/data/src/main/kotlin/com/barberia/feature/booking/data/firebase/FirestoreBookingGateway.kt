@@ -153,7 +153,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
                 }
                 tx.update(apptRef, mapOf("status" to status, "updatedAt" to FieldValue.serverTimestamp()))
                 if (clientRef != null && next != null) tx.set(clientRef, next)
-                // VEN-1: el resumen del mes se suma en el mismo cambio (si falla uno, no se aplica ninguno).
+                // VT-1: el resumen del mes se suma en el mismo cambio (si falla uno, no se aplica ninguno).
                 if (salesRef != null && sales != null) {
                     tx.set(
                         salesRef,
@@ -276,7 +276,7 @@ internal suspend fun <T> unwrapSlotTaken(block: suspend () -> T): T = try {
     throw e
 }
 
-/** VEN-1: [Increment] → `FieldValue.increment`, también dentro de mapas anidados. */
+/** VT-1: [Increment] → `FieldValue.increment`, también dentro de mapas anidados. */
 @Suppress("UNCHECKED_CAST")
 private fun Map<String, Any?>.asIncrements(): Map<String, Any?> = mapValues { (_, v) ->
     when (v) {

@@ -3,28 +3,47 @@ package com.barberia.feature.booking.presentation.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberTile
+import com.barberia.core.designsystem.component.BarberTileRow
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
 import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.TodayOverview
@@ -116,7 +135,10 @@ class TodayViewModel(
 
 private val DATE = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-MX"))
 
-/** Encabezado y tarjetas del día. Las acciones del dueño (agendar, catálogo) las pone quien lo usa en [extraTiles]. */
+/**
+ * Encabezado y tarjetas del día. Las acciones del dueño (agendar, catálogo) las pone quien lo usa en [extraTiles].
+ * HOME-1: tarjetas de igual alto ([BarberTileRow]); HOME-2: historial de los cortes de hoy (toca "Cobrado hoy").
+ */
 @Composable
 fun TodayPanel(
     displayName: String,
@@ -127,9 +149,12 @@ fun TodayPanel(
     headerAction: @Composable () -> Unit = {},
     /** Justo debajo del saludo (el dueño pone ahí sus primeros pasos mientras falten). */
     afterHeader: @Composable () -> Unit = {},
+    /** VT-1: desde el historial se llega a las ventas del mes (solo dueño). */
+    onOpenSales: (() -> Unit)? = null,
     extraTiles: @Composable () -> Unit = {}
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
+    var showHistory by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
@@ -147,60 +172,178 @@ fun TodayPanel(
             headerAction()
         }
         afterHeader()
-        NextCard(s)
-        val summary = s.overview?.summary
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        NextCard(s, onOpenAgenda)
+        val overview = s.overview
+        val summary = overview?.summary
+        BarberTileRow {
             BarberTile(
                 title = stringResource(R.string.today_agenda),
                 value = (summary?.total ?: 0).toString(),
                 subtitle = stringResource(R.string.today_agenda_sub, summary?.pending ?: 0),
                 accent = true,
                 onClick = onOpenAgenda,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             )
-            if (s.isOwner) {
-                BarberTile(
-                    title = stringResource(R.string.today_expected),
-                    value = summary?.expected?.label ?: "$0",
-                    subtitle = stringResource(R.string.today_earned, summary?.earned?.label ?: "$0"),
-                    accent = true,
-                    onClick = onOpenAgenda,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            BarberTile(
+                title = stringResource(R.string.today_earned_title),
+                value = summary?.earned?.label ?: "$0",
+                subtitle = stringResource(R.string.today_of_expected, summary?.expected?.label ?: "$0"),
+                accent = true,
+                onClick = { showHistory = true },
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+        }
+        val done = overview?.done.orEmpty()
+        if (done.isNotEmpty()) {
+            HistoryCard(done.take(HISTORY_PREVIEW), done.size, s.isOwner, onSeeAll = { showHistory = true })
         }
         extraTiles()
+    }
+    if (showHistory) {
+        HistorySheet(
+            done = s.overview?.done.orEmpty(),
+            earned = s.overview?.summary?.earned?.label ?: "$0",
+            showBarber = s.isOwner,
+            onOpenSales = onOpenSales?.takeIf { s.isOwner },
+            onDismiss = { showHistory = false }
+        )
+    }
+}
+
+private const val HISTORY_PREVIEW = 3
+
+/** HOME-3: la siguiente cita en una franja: hora en un bloque dorado, quién y qué a la derecha. */
+@Composable
+private fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        onClick = onOpenAgenda,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface)
+    ) {
+        val next = s.overview?.next
+        if (next == null) {
+            val done = s.overview?.done?.size ?: 0
+            Text(
+                if (done > 0) stringResource(R.string.today_next_none_done, done) else stringResource(R.string.today_next_none),
+                Modifier.padding(16.dp),
+                color = cs.onSurfaceVariant
+            )
+            return@Card
+        }
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(12.dp), color = cs.primary) {
+                Text(
+                    "%02d:%02d".format(next.startMinute / 60, next.startMinute % 60),
+                    Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onPrimary
+                )
+            }
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(
+                    when (val u = Until.of(s.minutesToNext ?: 0)) {
+                        Until.Now -> stringResource(R.string.today_next_now)
+                        is Until.Minutes -> stringResource(R.string.today_next_in, u.n)
+                        is Until.Hours -> stringResource(R.string.today_next_in_hours, u.n)
+                        is Until.Days -> stringResource(R.string.today_next_in_days, u.n)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = cs.primary
+                )
+                Text(next.clientName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val what = if (s.isOwner) "${next.serviceLabel} · ${next.barberName}" else next.serviceLabel
+                Text(
+                    what,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(next.price.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** HOME-2: los últimos cortes atendidos hoy, en filas de una línea. */
+@Composable
+private fun HistoryCard(done: List<Appointment>, total: Int, showBarber: Boolean, onSeeAll: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.today_history), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            TextButton(onClick = onSeeAll) { Text(stringResource(R.string.today_history_all, total)) }
+        }
+        done.forEach { HistoryRow(it, showBarber) }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun NextCard(s: TodayState) {
-    OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            val next = s.overview?.next
-            if (next == null) {
-                Text(stringResource(R.string.today_next_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                return@Column
+private fun HistoryRow(a: Appointment, showBarber: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "%02d:%02d".format(a.startMinute / 60, a.startMinute % 60),
+            Modifier.width(52.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = cs.onSurfaceVariant
+        )
+        Column(Modifier.weight(1f)) {
+            Text(a.clientName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (showBarber) "${a.serviceLabel} · ${a.barberName}" else a.serviceLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = cs.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Text(a.price.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = cs.primary)
+    }
+}
+
+/** HOME-2: todo lo cobrado hoy, corte por corte, con el total arriba. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HistorySheet(done: List<Appointment>, earned: String, showBarber: Boolean, onOpenSales: (() -> Unit)?, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.today_history), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.today_history_total, done.size, earned),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            val mins = s.minutesToNext ?: 0
-            Text(
-                when (val u = Until.of(mins)) {
-                    Until.Now -> stringResource(R.string.today_next_now)
-                    is Until.Minutes -> stringResource(R.string.today_next_in, u.n)
-                    is Until.Hours -> stringResource(R.string.today_next_in_hours, u.n)
-                    is Until.Days -> stringResource(R.string.today_next_in_days, u.n)
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                "%02d:%02d".format(next.startMinute / 60, next.startMinute % 60),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text("${next.clientName} · ${next.serviceLabel}", style = MaterialTheme.typography.bodyLarge)
-            if (s.isOwner) {
-                Text(stringResource(R.string.today_with, next.barberName), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            if (done.isEmpty()) {
+                Text(
+                    stringResource(R.string.today_history_empty),
+                    Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                done.forEach { HistoryRow(it, showBarber) }
+            }
+            onOpenSales?.let { open ->
+                BarberButton(
+                    text = stringResource(R.string.today_month_sales),
+                    onClick = {
+                        onDismiss()
+                        open()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
         }
     }

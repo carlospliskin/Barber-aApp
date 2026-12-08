@@ -57,7 +57,7 @@ import org.koin.androidx.compose.koinViewModel
 
 @Serializable data object ClientsDest
 
-@Serializable data object SalesDest // VEN-1
+@Serializable data object SalesDest // VT-1
 
 @Serializable data object VendorDest
 

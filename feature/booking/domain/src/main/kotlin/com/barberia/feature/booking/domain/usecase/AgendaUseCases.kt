@@ -212,15 +212,19 @@ fun agendaSections(appointments: List<Appointment>, now: java.time.Instant): Age
     return AgendaSections(current, upcoming, done)
 }
 
-/** Inicio: el resumen del día y la siguiente cita por atender (la que está en curso cuenta hasta que termina). */
-data class TodayOverview(val summary: DaySummary, val next: Appointment?)
+/**
+ * Inicio: el resumen del día y la siguiente cita por atender (la que está en curso cuenta hasta que termina).
+ * [done]: HOME-2, los cortes atendidos hoy, lo último primero (historial del inicio).
+ */
+data class TodayOverview(val summary: DaySummary, val next: Appointment?, val done: List<Appointment> = emptyList())
 
 fun todayOverview(appointments: List<Appointment>, now: java.time.Instant): TodayOverview = TodayOverview(
     summary = summarize(appointments),
     next = appointments
         .filter { it.status == AppointmentStatus.BOOKED }
         .filter { now.isBefore(it.startsAt.plusSeconds((it.endMinute - it.startMinute) * 60L)) }
-        .minByOrNull { it.startsAt }
+        .minByOrNull { it.startsAt },
+    done = appointments.filter { it.status == AppointmentStatus.COMPLETED }.sortedByDescending { it.startsAt }
 )
 
 /**

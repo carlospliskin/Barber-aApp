@@ -1,4 +1,4 @@
-// VEN-1: resumen de ventas del mes (tenants/{t}/stats/{yyyy-MM}), sumado en el mismo cambio de estado de la cita.
+// VT-1: resumen de ventas del mes (tenants/{t}/stats/{yyyy-MM}), sumado en el mismo cambio de estado de la cita.
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
@@ -54,7 +54,7 @@ function complete(uid, stats = inc(), statsMonth = month) {
   return b.commit();
 }
 
-describe("VEN-1 ventas del mes", () => {
+describe("VT-1 ventas del mes", () => {
   test("el dueño o el barbero de la cita suman la venta al atender", async () => {
     await world();
     await assertSucceeds(complete("luis"));

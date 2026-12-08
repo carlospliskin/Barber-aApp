@@ -4,14 +4,14 @@ import com.barberia.feature.catalog.domain.model.Money
 import java.time.DayOfWeek
 import java.time.YearMonth
 
-/** VEN-1: día de la semana y hora (0–23) en que empezó una cita: una casilla del mapa de horas pico. */
+/** VT-1: día de la semana y hora (0–23) en que empezó una cita: una casilla del mapa de horas pico. */
 data class WeekHour(val day: DayOfWeek, val hour: Int)
 
-/** VEN-1: una fila de "lo que más vende" (servicio o barbero). */
+/** VT-1: una fila de "lo que más vende" (servicio o barbero). */
 data class SalesLine(val id: String, val name: String, val count: Int, val revenue: Money)
 
 /**
- * VEN-1: lo que cambia en el resumen del mes cuando una cita cambia de estado. Se escribe en el mismo
+ * VT-1: lo que cambia en el resumen del mes cuando una cita cambia de estado. Se escribe en el mismo
  * cambio de estado (un documento por mes): ver las ventas cuesta 1 lectura aunque haya cientos de citas.
  */
 data class SalesDelta(
@@ -47,7 +47,7 @@ fun salesDelta(a: Appointment, to: AppointmentStatus): SalesDelta? {
     )
 }
 
-/** VEN-1: ventas de un mes (solo atendidas) y horas pico (clientes atendidos por día y hora). */
+/** VT-1: ventas de un mes (solo atendidas) y horas pico (clientes atendidos por día y hora). */
 data class MonthSales(
     val completed: Int,
     val noShows: Int,

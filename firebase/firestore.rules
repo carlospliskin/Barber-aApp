@@ -463,7 +463,7 @@ service cloud.firestore {
       allow delete: if isSelf(tenantId); // A7
     }
 
-    // VEN-1: ventas del mes (un documento: verlas cuesta 1 lectura). Se suman en el MISMO batch en que el personal
+    // VT-1: ventas del mes (un documento: verlas cuesta 1 lectura). Se suman en el MISMO batch en que el personal
     // cambia el estado de una cita ([lastOp], escrita ahora y de ese mes), de a una cita y con tope de dinero.
     match /tenants/{tenantId}/stats/{month} {
       function prevNum(f) {

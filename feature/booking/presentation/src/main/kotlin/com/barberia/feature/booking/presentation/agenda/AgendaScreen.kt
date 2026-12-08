@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -154,6 +156,11 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
         ).forEach { (title, list) ->
             if (list.isNotEmpty()) {
                 Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // AG-4: lo ya hecho va en una lista corrida (una línea por cita), no en tarjetas grandes.
+                if (list === sections.done) {
+                    DoneList(list, state, onIntent)
+                    return@forEach
+                }
                 list.forEach {
                     AgendaCard(
                         it,
@@ -295,12 +302,12 @@ private fun AgendaCard(
     }
     Card(
         Modifier.fillMaxWidth().alpha(if (booked) 1f else 0.72f),
-        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface),
         border = if (highlight) BorderStroke(1.5.dp, cs.primary) else null
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(statusColor))
-            Column(Modifier.padding(start = 12.dp, top = 12.dp, end = 14.dp, bottom = if (booked) 4.dp else 12.dp)) {
+            Column(Modifier.padding(start = 12.dp, top = 10.dp, end = 14.dp, bottom = if (booked) 0.dp else 10.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.width(58.dp)) {
                         Text(
@@ -400,6 +407,71 @@ private fun AgendaCard(
             }
         }
     }
+}
+
+/** AG-4: citas ya hechas en una sola tarjeta: hora, quién y qué, precio y estado en una fila de ~52 dp. */
+@Composable
+private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface)) {
+        list.forEachIndexed { i, a ->
+            if (i > 0) HorizontalDivider(Modifier.padding(start = 70.dp), color = cs.outlineVariant.copy(alpha = 0.4f))
+            val color = when (a.status) {
+                AppointmentStatus.COMPLETED -> cs.primary
+                AppointmentStatus.NO_SHOW -> cs.error
+                else -> cs.onSurfaceVariant
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    TimeRange.label(a.startMinute),
+                    Modifier.width(56.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurfaceVariant
+                )
+                Column(Modifier.weight(1f)) {
+                    val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
+                    Text(
+                        who,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "${a.serviceLabel} · ${a.barberName}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (state.canUndo(a)) {
+                    TextButton(onClick = { onIntent(AgendaIntent.Undo(a.id)) }, enabled = state.busyId != a.id) {
+                        Text(stringResource(R.string.agenda_undo), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        a.price.label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (a.status == AppointmentStatus.COMPLETED) cs.onSurface else cs.onSurfaceVariant,
+                        textDecoration = if (a.status == AppointmentStatus.COMPLETED) null else TextDecoration.LineThrough
+                    )
+                    Text(statusText(a.status), style = MaterialTheme.typography.labelSmall, color = color)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun statusText(status: AppointmentStatus) = when (status) {
+    AppointmentStatus.BOOKED -> stringResource(R.string.agenda_status_booked)
+    AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
+    AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
+    AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
 }
 
 @Composable

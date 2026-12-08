@@ -103,7 +103,7 @@ val bookingPresentationModule = module {
     factoryOf(::ObserveClientsUseCase)
     factoryOf(::ObserveMyLoyaltyUseCase)
     viewModelOf(::ClientsViewModel)
-    factoryOf(::ObserveMonthSalesUseCase) // VEN-1
+    factoryOf(::ObserveMonthSalesUseCase) // VT-1
     viewModelOf(::SalesViewModel)
 
     // Fase 8: recordatorios

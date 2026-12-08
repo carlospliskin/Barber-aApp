@@ -8,13 +8,13 @@ import com.barberia.feature.catalog.domain.model.Money
 import java.time.DayOfWeek
 import java.time.YearMonth
 
-/** VEN-1: sumar [by] al número que haya (el gateway lo convierte en `FieldValue.increment`). */
+/** VT-1: sumar [by] al número que haya (el gateway lo convierte en `FieldValue.increment`). */
 internal data class Increment(val by: Long) {
     constructor(by: Int) : this(by.toLong())
 }
 
 /**
- * VEN-1: resumen del mes `tenants/{t}/stats/{yyyy-MM}`:
+ * VT-1: resumen del mes `tenants/{t}/stats/{yyyy-MM}`:
  * `completed`, `noShows`, `cents`, `services.{id}.{name,n,cents}`, `barbers.{id}.{name,n,cents}`,
  * `hours.{MONDAY_10}` (clientes atendidos) y `days.{16}` (centavos cobrados).
  */

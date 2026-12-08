@@ -136,7 +136,7 @@ class FakeBookingRepository : BookingRepository {
     ): BookingResult<Unit> {
         statusCrash?.let { throw it }
         lastStatus = status
-        // VEN-1: como el real, el resumen del mes se suma en el mismo cambio.
+        // VT-1: como el real, el resumen del mes se suma en el mismo cambio.
         com.barberia.feature.booking.domain.model.salesDelta(appointment, status)?.let { d ->
             val key = appointment.tenantId to d.month
             with(com.barberia.feature.booking.domain.model.MonthSales) {

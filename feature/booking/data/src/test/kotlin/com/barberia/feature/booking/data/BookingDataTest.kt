@@ -238,7 +238,7 @@ class BookingDataTest {
         assertEquals(null, gw.clientWritten)
     }
 
-    @Test fun `VEN-1 atender suma al resumen del mes en el mismo cambio`() = runTest {
+    @Test fun `VT-1 atender suma al resumen del mes en el mismo cambio`() = runTest {
         repo.setStatus(cita, AppointmentStatus.COMPLETED, null)
         val (month, inc) = gw.sales!!
         assertEquals("2026-11", month)
@@ -249,12 +249,12 @@ class BookingDataTest {
         assertEquals(mapOf("20" to Increment(15_000)), inc["days"])
     }
 
-    @Test fun `VEN-1 cancelar no toca el resumen`() = runTest {
+    @Test fun `VT-1 cancelar no toca el resumen`() = runTest {
         repo.setStatus(cita, AppointmentStatus.CANCELLED, null)
         assertEquals(null, gw.sales)
     }
 
-    @Test fun `VEN-1 el resumen guardado se lee como ventas del mes`() = runTest {
+    @Test fun `VT-1 el resumen guardado se lee como ventas del mes`() = runTest {
         gw.salesDoc = mapOf(
             "completed" to 3L,
             "noShows" to 1L,

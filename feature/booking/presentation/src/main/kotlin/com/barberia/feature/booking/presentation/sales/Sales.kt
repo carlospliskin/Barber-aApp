@@ -70,7 +70,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
 
-/** VEN-1: ventas del mes y horas pico. Lee un solo documento por mes (`stats/{yyyy-MM}`). */
+/** VT-1: ventas del mes y horas pico. Lee un solo documento por mes (`stats/{yyyy-MM}`). */
 data class SalesState(
     val tenantId: String? = null,
     val month: YearMonth? = null,

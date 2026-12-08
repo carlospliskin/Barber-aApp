@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,6 +48,7 @@ import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberPill
 import com.barberia.core.designsystem.component.BarberTile
+import com.barberia.core.designsystem.component.BarberTileRow
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.presentation.account.StaffAccessCard
@@ -147,7 +149,7 @@ fun HomeRoute(
 
                 tabs[tab] == HomeTab.SETTINGS -> Settings(mode, state, viewModel, onDeleteAccount, onOpenVendor)
 
-                else -> Today(isOwner, state.displayName, onOpenAgenda, onAddWalkIn, onOpenCatalog, onOpenSales)
+                else -> Today(isOwner, state.displayName, onOpenAgenda, onAddWalkIn, onOpenCatalog, onOpenSales, onOpenClients)
             }
         }
     }
@@ -160,7 +162,8 @@ private fun Today(
     onOpenAgenda: () -> Unit,
     onAddWalkIn: () -> Unit,
     onOpenCatalog: () -> Unit,
-    onOpenSales: () -> Unit
+    onOpenSales: () -> Unit,
+    onOpenClients: () -> Unit
 ) {
     // OB-1: mientras falte el catálogo, lo primero es armarlo; "Agendar cliente" lleva allá.
     val steps: FirstStepsViewModel = koinViewModel()
@@ -171,32 +174,42 @@ private fun Today(
         displayName = displayName,
         onOpenAgenda = onOpenAgenda,
         headerAction = { if (isOwner) ShareCodeButton() }, // QR-1: el código siempre a la mano
-        afterHeader = { if (needsSetup) FirstStepsCard(onOpenCatalog = onOpenCatalog, viewModel = steps) }
+        afterHeader = { if (needsSetup) FirstStepsCard(onOpenCatalog = onOpenCatalog, viewModel = steps) },
+        onOpenSales = onOpenSales
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // HOME-1: acciones en cuadrícula de 2 × 2, todas del mismo alto en cualquier pantalla.
+        BarberTileRow {
             BarberTile(
                 title = stringResource(R.string.home_walkin),
                 subtitle = stringResource(if (needsSetup) R.string.home_walkin_locked else R.string.home_walkin_sub),
                 onClick = if (needsSetup) onOpenCatalog else onAddWalkIn,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             )
             if (isOwner) {
                 BarberTile(
                     title = stringResource(R.string.home_catalog),
                     subtitle = stringResource(R.string.home_catalog_sub),
                     onClick = onOpenCatalog,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
         }
         if (isOwner && !needsSetup) {
-            // VEN-1: cuánto se cobró en el mes y a qué horas llega más gente.
-            BarberTile(
-                title = stringResource(R.string.home_sales),
-                subtitle = stringResource(R.string.home_sales_sub),
-                onClick = onOpenSales,
-                modifier = Modifier.fillMaxWidth()
-            )
+            BarberTileRow {
+                // VT-1: cuánto se cobró en el mes y a qué horas llega más gente.
+                BarberTile(
+                    title = stringResource(R.string.home_sales),
+                    subtitle = stringResource(R.string.home_sales_sub),
+                    onClick = onOpenSales,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+                BarberTile(
+                    title = stringResource(R.string.home_clients),
+                    subtitle = stringResource(R.string.home_clients_sub),
+                    onClick = onOpenClients,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            }
         }
     }
 }

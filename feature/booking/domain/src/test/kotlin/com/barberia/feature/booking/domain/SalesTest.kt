@@ -23,7 +23,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** VEN-1: ventas del mes y horas pico, sumadas al marcar (1 documento por mes: 1 lectura para verlas). */
+/** VT-1: ventas del mes y horas pico, sumadas al marcar (1 documento por mes: 1 lectura para verlas). */
 class SalesTest {
     private val monday = LocalDate.of(2026, 11, 16)
 

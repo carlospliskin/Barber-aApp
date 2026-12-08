@@ -267,6 +267,12 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] VT-3. Las reglas no pueden comprobar que el monto sumado sea exactamente el precio de la cita (Firestore no compara incrementos con otro documento); un empleado con acceso podría inflar sus números hasta el tope por operación (P3, aceptable para el MVP).
 - [ ] VT-4. Los extras (PROD-2) no se suman a las ventas; solo el precio del servicio (P3).
 
+### Inicio y agenda del dueño (diciembre 2026, ronda 2)
+- [x] AG-4. En la agenda, lo ya hecho va en una lista corrida (una fila por cita, ~52 dp) en vez de tarjetas grandes; "No llegó" tachado.
+- [x] HOME-1. Tarjetas del inicio del mismo alto en cualquier pantalla (`BarberTileRow` + `IntrinsicSize.Min`, textos a 1–2 líneas) y acciones en cuadrícula 2 × 2 (Agendar, Catálogo, Ventas, Clientes).
+- [x] HOME-2. "Cobrado hoy" con el historial de cortes del día (las 3 últimas en el inicio y todas en una hoja, con enlace a Ventas del mes). Sin lecturas extra: sale de la agenda del día que ya se escucha.
+- [x] HOME-3. Siguiente cita en una franja (hora en bloque dorado, cliente, servicio · barbero, precio); sin pendientes dice cuántas se atendieron.
+
 ### Huecos del rediseño (bloque 12)
 - [x] R-0. El inicio era una columna de botones y tarjetas de ajustes mezcladas → "Hoy" (`TodayViewModel`, `todayOverview`) + pestañas de texto; sin íconos.
 - [x] R-1. Inicio del cliente sin íconos: pestañas Inicio · Mis citas · Ajustes; "Tu próxima cita" grande (hora, servicio, barbero, "en N min / h / días" que se refresca cada minuto) y cancelar en rojo solo si todavía se puede. Probado en el emulador con una cita real.

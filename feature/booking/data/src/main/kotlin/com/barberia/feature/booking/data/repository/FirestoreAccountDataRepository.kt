@@ -47,7 +47,7 @@ internal class FirestoreAccountDataRepository(private val gateway: AccountDataGa
         gateway.inviteCodes(tenantId).map { "staffInvites/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
         gateway.revokedIds(tenantId).map { "$root/revoked/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
         gateway.licenseHistoryIds(tenantId).map { "$root/licenseHistory/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
-        gateway.statsIds(tenantId).map { "$root/stats/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) } // VEN-1
+        gateway.statsIds(tenantId).map { "$root/stats/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) } // VT-1
         val code = gateway.shareCodeOf(tenantId)
         // La barbería va al final: mientras exista, el reintento sabe qué falta (y su código).
         gateway.deleteAll(listOfNotNull("$root/catalog/main", code?.let { "shareCodes/$it" }, root))

@@ -49,11 +49,11 @@ internal interface BookingGateway {
         status: String,
         clientUid: String?,
         updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?,
-        /** VEN-1: (mes `yyyy-MM`, lo que se suma al resumen) en la misma transacción; null = no cambia. */
+        /** VT-1: (mes `yyyy-MM`, lo que se suma al resumen) en la misma transacción; null = no cambia. */
         sales: Pair<String, Map<String, Any?>>? = null
     )
 
-    /** VEN-1: resumen del mes (null si aún no hay nada). */
+    /** VT-1: resumen del mes (null si aún no hay nada). */
     fun observeSales(tenantId: String, monthId: String): Flow<Map<String, Any?>?>
 
     suspend fun getAppointment(tenantId: String, id: String): Map<String, Any?>?

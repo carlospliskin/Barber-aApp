@@ -35,4 +35,14 @@ class TodayOverviewTest {
         assertNull(todayOverview(list, at("11:00")).next)
         assertNull(todayOverview(emptyList(), at("11:00")).next)
     }
+
+    @Test fun `HOME-2 historial de hoy, lo ultimo atendido primero`() {
+        val list = listOf(
+            appt("a", 9, AppointmentStatus.COMPLETED),
+            appt("b", 11, AppointmentStatus.COMPLETED),
+            appt("c", 10, AppointmentStatus.NO_SHOW),
+            appt("d", 12)
+        )
+        assertEquals(listOf("b", "a"), todayOverview(list, at("12:00")).done.map { it.id })
+    }
 }

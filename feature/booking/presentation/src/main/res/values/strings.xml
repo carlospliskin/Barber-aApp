@@ -203,6 +203,14 @@
     <string name="today_agenda_sub">citas hoy · %1$d pendientes</string>
     <string name="today_expected">Esperado hoy</string>
     <string name="today_earned">%1$s ya cobrado</string>
+    <string name="today_earned_title">Cobrado hoy</string>
+    <string name="today_of_expected">de %1$s esperado</string>
+    <string name="today_next_none_done">Ya no hay citas pendientes hoy · %1$d atendidas</string>
+    <string name="today_history">Cortes de hoy</string>
+    <string name="today_history_all">Ver todos (%1$d)</string>
+    <string name="today_history_total">%1$d atendidos · %2$s cobrado</string>
+    <string name="today_history_empty">Aún no hay cortes atendidos hoy. Aparecen aquí al marcar una cita como "Atendida".</string>
+    <string name="today_month_sales">Ver ventas del mes</string>
     <string name="booking_share_open">QR y compartir</string>
     <!-- R-1: inicio del cliente sin íconos -->
     <string name="client_tab_home">Inicio</string>
@@ -254,7 +262,7 @@
     <string name="client_cancel_title">¿Cancelar tu cita?</string>
     <string name="client_cancel_body">El horario se libera para otra persona y no se puede deshacer.</string>
     <string name="client_cancel_keep">Conservar</string>
-    <!-- VEN-1: ventas y horas pico -->
+    <!-- VT-1: ventas y horas pico -->
     <string name="sales_title">Ventas</string>
     <string name="sales_previous_month">Mes anterior</string>
     <string name="sales_next_month">Mes siguiente</string>
