@@ -515,5 +515,15 @@
         "large": "beard_english_lg"
       }
     }
+  ],
+  "popular": [
+    "full_beard",
+    "short_boxed",
+    "designer_stubble",
+    "goatee",
+    "van_dyke",
+    "beard_fade",
+    "circle_beard",
+    "corporate_beard"
   ]
 }

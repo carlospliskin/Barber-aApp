@@ -64,7 +64,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 17,
+      "kotlinFiles": 18,
       "unitTests": 4
     },
     {
@@ -154,7 +154,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 10,
-      "unitTests": 73
+      "unitTests": 74
     },
     {
       "path": ":feature:catalog:data",
@@ -179,7 +179,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 43
+      "unitTests": 44
     },
     {
       "path": ":feature:booking:domain",
@@ -945,6 +945,7 @@
         "DayToggled",
         "DismissDialog",
         "DismissFailure",
+        "ExtraKindChanged",
         "ExtraMinutesChanged",
         "ExtraNameChanged",
         "ExtraOccupiesChanged",

@@ -152,3 +152,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | AG-3 | (ver git) | Tarjeta de cita de la agenda compacta (hora, quién, precio y estado de un vistazo) |
 | 2026-12-07 | VT-1 | (ver git) | Ventas y horas pico del dueño: un doc por mes sumado en la misma transacción de Atendida; KPIs, barras por día, mapa de calor y top; reglas + 7 tests |
 | 2026-12-08 | AG-4 · HOME-1…3 | (ver git) | Agenda con lo hecho en lista compacta; inicio con tarjetas parejas 2 × 2, siguiente cita en franja e historial de cortes de hoy |
+| 2026-12-08 | UI-2 · PRD-1 · BR-4 · ST-1 | (ver git) | Diálogos de la marca, productos separados de extras, logo y splash negro y oro, cortes más pedidos a un toque |

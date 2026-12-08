@@ -45,7 +45,9 @@ sealed interface CatalogDialog {
         val price: String = "",
         val minutes: String = "0",
         val occupiesBarber: Boolean = false,
-        override val errors: Set<CatalogError> = emptySet()
+        override val errors: Set<CatalogError> = emptySet(),
+        /** PRD-1: producto (sin tiempo) o servicio extra (con minutos). */
+        val product: Boolean = true
     ) : CatalogDialog
 
     /** Primeros pasos: elegir de una lista lo que ofrece la barbería. [selected] son índices de [options]. */
@@ -143,6 +145,7 @@ sealed interface CatalogIntent : UiIntent {
     data class ExtraPriceChanged(val value: String) : CatalogIntent
     data class ExtraMinutesChanged(val value: String) : CatalogIntent
     data class ExtraOccupiesChanged(val value: Boolean) : CatalogIntent
+    data class ExtraKindChanged(val product: Boolean) : CatalogIntent
     data class SetExtraActive(val id: String, val active: Boolean) : CatalogIntent
 
     data object OpenSuggestions : CatalogIntent

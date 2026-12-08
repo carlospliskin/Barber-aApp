@@ -110,6 +110,7 @@ class CatalogViewModelTest {
     @Test fun `PROD-1 un masaje con minutos que ocupa al barbero`() {
         val vm = vm()
         vm.onIntent(CatalogIntent.OpenNewExtra)
+        vm.onIntent(CatalogIntent.ExtraKindChanged(product = false))
         vm.onIntent(CatalogIntent.ExtraNameChanged("Masaje"))
         vm.onIntent(CatalogIntent.ExtraPriceChanged("80"))
         vm.onIntent(CatalogIntent.ExtraMinutesChanged("15"))
@@ -121,6 +122,7 @@ class CatalogViewModelTest {
     @Test fun `PROD-1 precio o minutos que no son numero marcan el campo`() {
         val vm = vm()
         vm.onIntent(CatalogIntent.OpenNewExtra)
+        vm.onIntent(CatalogIntent.ExtraKindChanged(product = false))
         vm.onIntent(CatalogIntent.ExtraNameChanged("Cera"))
         vm.onIntent(CatalogIntent.ExtraPriceChanged("abc"))
         vm.onIntent(CatalogIntent.ExtraMinutesChanged("x"))
@@ -138,10 +140,27 @@ class CatalogViewModelTest {
         )
         val vm = vm()
         vm.onIntent(CatalogIntent.OpenEditExtra("x1"))
-        assertEquals(CatalogDialog.ExtraForm("x1", "Masaje", "80.50", "15", true), vm.state.value.dialog)
+        assertEquals(CatalogDialog.ExtraForm("x1", "Masaje", "80.50", "15", true, product = false), vm.state.value.dialog)
         vm.onIntent(CatalogIntent.DismissDialog)
         vm.onIntent(CatalogIntent.SetExtraActive("x1", false))
         assertTrue(catalogRepo.stored.value.bookableExtras.isEmpty())
+    }
+
+    @Test fun `PRD-1 un producto (cera, perfume) se guarda sin tiempo aunque se hayan escrito minutos`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewExtra)
+        assertTrue((vm.state.value.dialog as CatalogDialog.ExtraForm).product) // lo nuevo arranca como producto
+        vm.onIntent(CatalogIntent.ExtraNameChanged("Perfume"))
+        vm.onIntent(CatalogIntent.ExtraPriceChanged("350"))
+        vm.onIntent(CatalogIntent.ExtraKindChanged(product = false))
+        vm.onIntent(CatalogIntent.ExtraMinutesChanged("10"))
+        vm.onIntent(CatalogIntent.ExtraOccupiesChanged(true))
+        vm.onIntent(CatalogIntent.ExtraKindChanged(product = true))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        val saved = catalogRepo.stored.value.extras.single()
+        assertEquals(0, saved.minutes)
+        assertFalse(saved.occupiesBarber)
+        assertTrue(saved.isProduct)
     }
 
     @Test fun `muestra el catalogo en vivo de la barberia del duenio`() {

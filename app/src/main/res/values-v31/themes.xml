@@ -1,0 +1,11 @@
+<resources>
+    <!-- BR-4: splash del sistema (Android 12+) en obsidiana con el poste dorado; sin el blanco por defecto. -->
+    <style name="Theme.Barberia" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0A0A0B</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#FF0A0A0B</item>
+        <item name="android:windowSplashScreenBackground">#FF0A0A0B</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#FF0A0A0B</item>
+    </style>
+</resources>

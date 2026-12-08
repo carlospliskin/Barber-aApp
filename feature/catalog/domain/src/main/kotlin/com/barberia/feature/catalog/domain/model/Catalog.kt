@@ -123,6 +123,9 @@ data class Extra(
 ) {
     /** Minutos que alarga la cita: solo los que ocupan al barbero. */
     val blockingMinutes: Int get() = if (occupiesBarber) minutes else 0
+
+    /** PRD-1: algo que se vende (cera, gel, perfume): no lleva tiempo. Lo demás es un servicio extra (masaje). */
+    val isProduct: Boolean get() = minutes == 0
 }
 
 data class ExtraDraft(val name: String, val price: Money, val minutes: Int = 0, val occupiesBarber: Boolean = false)

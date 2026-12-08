@@ -273,6 +273,14 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] HOME-2. "Cobrado hoy" con el historial de cortes del día (las 3 últimas en el inicio y todas en una hoja, con enlace a Ventas del mes). Sin lecturas extra: sale de la agenda del día que ya se escucha.
 - [x] HOME-3. Siguiente cita en una franja (hora en bloque dorado, cliente, servicio · barbero, precio); sin pendientes dice cuántas se atendieron.
 
+### Diálogos, productos, marca y estilos (diciembre 2026, ronda 3)
+- [x] UI-2. Diálogos con diseño propio en toda la app (`BarberFormDialog`): línea del color de la barbería arriba, título con subtítulo opcional y botones a lo ancho (principal relleno; rojo si borra). La invitación del barbero ya no usa el `AlertDialog` genérico.
+- [x] PRD-1. Productos (cera, gel, perfume, aceite…) separados de los servicios extra: al agregar se elige "Producto" (solo nombre y precio, sin tiempo) o "Servicio extra" (minutos y si ocupa al barbero); el catálogo los lista en dos secciones. Sin cambio de datos ni reglas (un producto es un extra de 0 min).
+- [ ] PRD-2. Vender un producto sin cita (venta de mostrador) y sumarlo a Ventas (P2; hoy se vende agregándolo a una cita).
+- [x] BR-4. Marca en negro y oro: poste dorado sobre obsidiana en el ícono, splash del sistema (Android 12+, sin el blanco por defecto), splash de la app e inicio de sesión ("THE ROOM · BARBERÍA" en oro).
+- [ ] BR-5. Subir a Play el ícono 512 y el gráfico destacado en la versión negro y oro (los de `TheRoom-PlayStore` siguen en crema).
+- [x] ST-1. "Estilos" en vez de "íconos": los 16 cortes más pedidos (8 barbas en servicios de barba) a la vista dentro del servicio, un toque para agregar; "Ver todos los cortes" abre la galería con "Más pedidos" primero. El orden de elección es el que ve el cliente (los mejores primero).
+
 ### Huecos del rediseño (bloque 12)
 - [x] R-0. El inicio era una columna de botones y tarjetas de ajustes mezcladas → "Hoy" (`TodayViewModel`, `todayOverview`) + pestañas de texto; sin íconos.
 - [x] R-1. Inicio del cliente sin íconos: pestañas Inicio · Mis citas · Ajustes; "Tu próxima cita" grande (hora, servicio, barbero, "en N min / h / días" que se refresca cada minuto) y cancelar en rojo solo si todavía se puede. Probado en el emulador con una cita real.

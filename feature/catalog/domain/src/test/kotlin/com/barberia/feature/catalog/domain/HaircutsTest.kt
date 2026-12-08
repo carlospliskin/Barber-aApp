@@ -42,4 +42,14 @@ class HaircutsTest {
         assertEquals("fade", Haircuts.categoriesFor("Corte clásico").first().id)
         assertEquals(16, Haircuts.categoriesFor("Barba").size)
     }
+
+    @Test fun `ST-1 los mas pedidos primero, de corte o de barba segun el servicio`() {
+        val cuts = Haircuts.featuredFor("Corte clásico")
+        assertEquals(16, cuts.size)
+        assertEquals("Low Fade", cuts.first().name)
+        assertTrue(cuts.none { it.id in Haircuts.beardIds })
+        val beards = Haircuts.featuredFor("Arreglo de barba")
+        assertEquals(8, beards.size)
+        assertTrue(beards.all { it.id in Haircuts.beardIds })
+    }
 }

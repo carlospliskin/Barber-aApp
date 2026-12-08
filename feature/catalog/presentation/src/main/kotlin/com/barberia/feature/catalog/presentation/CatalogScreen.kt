@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -55,8 +56,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberButton
@@ -231,19 +234,25 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             )
         }
 
-        is CatalogDialog.Invite -> AlertDialog(
-            onDismissRequest = { onIntent(CatalogIntent.DismissDialog) },
-            title = { Text(stringResource(R.string.catalog_invite_title, d.barberName)) },
-            text = {
-                Column {
-                    Text(d.code, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.catalog_invite_hint))
+        is CatalogDialog.Invite -> BarberFormDialog(
+            title = stringResource(R.string.catalog_invite_title, d.barberName),
+            onDismiss = { onIntent(CatalogIntent.DismissDialog) },
+            confirmText = stringResource(R.string.catalog_done),
+            onConfirm = { onIntent(CatalogIntent.DismissDialog) }
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Text(
+                        d.code,
+                        Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        letterSpacing = 6.sp
+                    )
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { onIntent(CatalogIntent.DismissDialog) }) { Text(stringResource(R.string.catalog_done)) }
+                Text(stringResource(R.string.catalog_invite_hint), Modifier.padding(top = 12.dp), textAlign = TextAlign.Center)
             }
-        )
+        }
 
         null -> Unit
     }
@@ -289,15 +298,31 @@ private fun ExtrasList(extras: List<Extra>, canEdit: Boolean, onIntent: (Catalog
             )
         }
         if (extras.isEmpty()) item(key = "empty") { EmptyText(R.string.catalog_empty_extras) }
-        items(extras, key = { it.id }) { x ->
-            ListItem(
-                headlineContent = { Text(x.name) },
-                supportingContent = { Text(x.summary()) },
-                trailingContent = { Switch(x.active, { onIntent(CatalogIntent.SetExtraActive(x.id, it)) }, enabled = canEdit) },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
-                modifier = Modifier.clickable(enabled = canEdit) { onIntent(CatalogIntent.OpenEditExtra(x.id)) }
-            )
-            HorizontalDivider()
+        // PRD-1: lo que se vende (cera, gel, perfume) separado de los servicios extra (masaje).
+        val (products, services) = extras.partition { it.isProduct }
+        listOf(
+            R.string.catalog_section_products to products,
+            R.string.catalog_section_extra_services to services
+        ).forEach { (title, list) ->
+            if (list.isEmpty()) return@forEach
+            item(key = "h-$title") {
+                Text(
+                    stringResource(title),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)
+                )
+            }
+            items(list, key = { it.id }) { x ->
+                ListItem(
+                    headlineContent = { Text(x.name) },
+                    supportingContent = { Text(x.summary()) },
+                    trailingContent = { Switch(x.active, { onIntent(CatalogIntent.SetExtraActive(x.id, it)) }, enabled = canEdit) },
+                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
+                    modifier = Modifier.clickable(enabled = canEdit) { onIntent(CatalogIntent.OpenEditExtra(x.id)) }
+                )
+                HorizontalDivider()
+            }
         }
     }
 }
@@ -310,15 +335,33 @@ private fun Extra.summary(): String = when {
     else -> stringResource(R.string.catalog_extra_line_free, price.label, minutes)
 }
 
-/** PROD-1: nombre, precio, minutos (0 = producto) y si ocupa al barbero. Sugerencias solo llenan el nombre. */
+/**
+ * PROD-1 / PRD-1: primero qué es (producto o servicio extra); un producto solo pide nombre y precio, un servicio
+ * extra además minutos y si ocupa al barbero. Las sugerencias solo llenan el nombre.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExtraDialog(form: CatalogDialog.ExtraForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    FormDialog(stringResource(R.string.catalog_extra), isSaving, onIntent) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val title = stringResource(if (form.product) R.string.catalog_product else R.string.catalog_extra_service)
+    FormDialog(title, isSaving, onIntent) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BarberChip(stringResource(R.string.catalog_kind_product), form.product, { onIntent(CatalogIntent.ExtraKindChanged(true)) })
+                BarberChip(
+                    stringResource(R.string.catalog_kind_extra_service),
+                    !form.product,
+                    { onIntent(CatalogIntent.ExtraKindChanged(false)) }
+                )
+            }
+            Text(
+                stringResource(if (form.product) R.string.catalog_kind_product_hint else R.string.catalog_kind_extra_service_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (form.editingId == null && form.name.isBlank()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    stringArrayResource(R.array.catalog_extra_suggestions).forEach { name ->
+                val suggestions = if (form.product) R.array.catalog_product_suggestions else R.array.catalog_extra_suggestions
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    stringArrayResource(suggestions).forEach { name ->
                         BarberChip(name, false, { onIntent(CatalogIntent.ExtraNameChanged(name)) })
                     }
                 }
@@ -326,7 +369,7 @@ private fun ExtraDialog(form: CatalogDialog.ExtraForm, isSaving: Boolean, onInte
             BarberTextField(
                 form.name,
                 { onIntent(CatalogIntent.ExtraNameChanged(it)) },
-                stringResource(R.string.catalog_extra_name),
+                stringResource(if (form.product) R.string.catalog_product_name else R.string.catalog_extra_name),
                 error = form.errors.textFor(
                     CatalogError.NAME_REQUIRED,
                     CatalogError.NAME_TOO_LONG,
@@ -341,26 +384,34 @@ private fun ExtraDialog(form: CatalogDialog.ExtraForm, isSaving: Boolean, onInte
                 keyboardType = KeyboardType.Decimal,
                 error = form.errors.textFor(CatalogError.PRICE_INVALID)
             )
-            BarberTextField(
-                form.minutes,
-                { onIntent(CatalogIntent.ExtraMinutesChanged(it)) },
-                stringResource(R.string.catalog_extra_minutes),
-                keyboardType = KeyboardType.Number,
-                error = form.errors.textFor(CatalogError.DURATION_INVALID)
-            )
-            val hasTime = (form.minutes.trim().toIntOrNull() ?: 0) > 0
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.catalog_extra_occupies), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(
-                            if (form.occupiesBarber && hasTime) R.string.catalog_extra_occupies_on else R.string.catalog_extra_occupies_off
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            if (!form.product) {
+                BarberTextField(
+                    form.minutes,
+                    { onIntent(CatalogIntent.ExtraMinutesChanged(it)) },
+                    stringResource(R.string.catalog_extra_minutes),
+                    keyboardType = KeyboardType.Number,
+                    error = form.errors.textFor(CatalogError.DURATION_INVALID)
+                )
+                val hasTime = (form.minutes.trim().toIntOrNull() ?: 0) > 0
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.catalog_extra_occupies), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(
+                                if (form.occupiesBarber &&
+                                    hasTime
+                                ) {
+                                    R.string.catalog_extra_occupies_on
+                                } else {
+                                    R.string.catalog_extra_occupies_off
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(form.occupiesBarber && hasTime, { onIntent(CatalogIntent.ExtraOccupiesChanged(it)) }, enabled = hasTime)
                 }
-                Switch(form.occupiesBarber && hasTime, { onIntent(CatalogIntent.ExtraOccupiesChanged(it)) }, enabled = hasTime)
             }
         }
     }
@@ -529,8 +580,9 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
 }
 
 /**
- * R-14/R-17: estilos del servicio. Arriba los elegidos (tocar uno lo quita); "Elegir con íconos" abre la
- * galería por categoría (máx. 20 por categoría, sin scroll infinito) y "Otro estilo" para los que no estén.
+ * R-14/R-17/ST-1: estilos del servicio. Arriba los elegidos (tocar uno lo quita), luego los más pedidos a un
+ * toque, "Ver todos los cortes" abre la galería por categoría y "Otro estilo" para los que no estén.
+ * El orden en que el dueño los elige es el orden en que el cliente los ve: sus mejores van primero.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -556,6 +608,23 @@ private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) 
     form.errors.textFor(CatalogError.STYLES_INVALID)?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
+    // ST-1: los más pedidos ya a la vista (un toque los agrega o quita); el resto en "Ver todos".
+    val featured = remember(form.name) { Haircuts.featuredFor(form.name) }
+    Text(
+        stringResource(R.string.catalog_styles_featured),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 4.dp)
+    )
+    BarberTileGrid(featured) { cut, modifier ->
+        BarberHaircutTile(
+            cut.name,
+            HaircutIcons.small(cut.id),
+            form.styles.any { it.equals(cut.name, ignoreCase = true) },
+            { onIntent(CatalogIntent.ToggleServiceStyle(cut.name)) },
+            modifier
+        )
+    }
     OutlinedButton({ gallery = true }, Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.catalog_styles_gallery))
     }
@@ -579,6 +648,9 @@ private fun HaircutGallery(form: ServiceForm, onIntent: (CatalogIntent) -> Unit,
     var category by rememberSaveable { mutableIntStateOf(0) }
     // R-18: un servicio de barba abre en las categorías de barba.
     val categories = remember(form.name) { Haircuts.categoriesFor(form.name) }
+    // ST-1: la primera pestaña es "Más pedidos".
+    val featured = remember(form.name) { Haircuts.featuredFor(form.name) }
+    val featuredName = stringResource(R.string.catalog_styles_featured)
     BarberSheet(onClose) {
         Text(
             stringResource(R.string.catalog_styles_gallery_title, form.name.ifBlank { stringResource(R.string.catalog_service) }),
@@ -593,11 +665,13 @@ private fun HaircutGallery(form: ServiceForm, onIntent: (CatalogIntent) -> Unit,
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            BarberChip(featuredName, category == 0, { category = 0 })
             categories.forEachIndexed { i, cat ->
-                BarberChip(cat.name, i == category, { category = i })
+                BarberChip(cat.name, i + 1 == category, { category = i + 1 })
             }
         }
-        BarberTileGrid(Haircuts.cutsOf(categories[category])) { cut, modifier ->
+        val cuts = if (category == 0) featured else Haircuts.cutsOf(categories[category - 1])
+        BarberTileGrid(cuts) { cut, modifier ->
             BarberHaircutTile(
                 cut.name,
                 HaircutIcons.small(cut.id),

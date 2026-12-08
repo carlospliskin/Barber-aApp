@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Room: poste de barbero (oro, crema y cobre). Dibujo en 512x512 como icono-512 de TheRoom-PlayStore; cabe en la zona segura (66dp de 108dp). -->
+<!-- BR-4: The Room en negro y oro (tapas y franjas doradas, cuerpo obsidiana). Dibujo en 512x512 como icono-512 de TheRoom-PlayStore; cabe en la zona segura (66dp de 108dp). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="512" android:viewportHeight="512">
-    <path android:fillColor="#FFC9A84C" android:pathData="M256,98 A12,12 0 1,1 255.99,98 Z" />
-    <path android:fillColor="#FFD4562C" android:pathData="M214,124 L298,124 A15,15 0 0,1 298,154 L214,154 A15,15 0 0,1 214,124 Z" />
-    <path android:fillColor="#FFD4562C" android:pathData="M214,357 L298,357 A15,15 0 0,1 298,387 L214,387 A15,15 0 0,1 214,357 Z" />
-    <path android:fillColor="#FFF6E3CF" android:pathData="M212,198 A44,44 0 0,1 300,198 L300,312 A44,44 0 0,1 212,312 Z" />
+    <path android:fillColor="#FFC9A84C" android:pathData="M256,94 A13,13 0 1,1 255.99,94 Z" />
+    <path android:fillColor="#FFC9A84C" android:pathData="M214,124 L298,124 A15,15 0 0,1 298,154 L214,154 A15,15 0 0,1 214,124 Z" />
+    <path android:fillColor="#FFC9A84C" android:pathData="M214,357 L298,357 A15,15 0 0,1 298,387 L214,387 A15,15 0 0,1 214,357 Z" />
+    <path android:fillColor="#FF1B1813" android:strokeColor="#FFC9A84C" android:strokeWidth="6" android:pathData="M212,198 A44,44 0 0,1 300,198 L300,312 A44,44 0 0,1 212,312 Z" />
     <group>
-        <clip-path android:pathData="M212,198 A44,44 0 0,1 300,198 L300,312 A44,44 0 0,1 212,312 Z" />
+        <clip-path android:pathData="M215,198 A41,41 0 0,1 297,198 L297,312 A41,41 0 0,1 215,312 Z" />
         <path android:fillColor="#FFC9A84C" android:pathData="M200,139 L312,88 L312,128 L200,179 Z" />
         <path android:fillColor="#FFC9A84C" android:pathData="M200,213 L312,162 L312,202 L200,253 Z" />
         <path android:fillColor="#FFC9A84C" android:pathData="M200,287 L312,236 L312,276 L200,327 Z" />

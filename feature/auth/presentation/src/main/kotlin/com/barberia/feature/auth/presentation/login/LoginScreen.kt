@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.BarberBrandMark
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.theme.BarberTheme
@@ -75,12 +76,9 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(48.dp))
-        Text(
-            stringResource(R.string.auth_app_name),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Spacer(Modifier.height(24.dp))
+        BarberBrandMark(poleHeight = 80.dp) // BR-4
+        Spacer(Modifier.height(12.dp))
         Text(
             stringResource(R.string.auth_tagline),
             style = MaterialTheme.typography.bodyLarge,

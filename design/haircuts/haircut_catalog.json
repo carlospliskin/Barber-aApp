@@ -2527,5 +2527,23 @@
         "large": "cut_skinhead_lg"
       }
     }
+  ],
+  "popular": [
+    "low_fade",
+    "mid_fade",
+    "high_fade",
+    "taper_fade",
+    "skin_fade",
+    "burst_fade",
+    "classic_scissor",
+    "crew_cut",
+    "buzz_cut",
+    "side_part",
+    "french_crop",
+    "textured_crop",
+    "mexican_edgar",
+    "takuache_cut",
+    "modern_mullet",
+    "pompadour"
   ]
 }

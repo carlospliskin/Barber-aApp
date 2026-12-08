@@ -56,6 +56,10 @@ def main() -> int:
     if missing:
         print("Faltan drawables:", missing[:5], file=sys.stderr)
         return 1
+    for pop in (data["popular"], beards["popular"]):
+        if any(i not in ids for i in pop):
+            print("Un corte de 'popular' no existe", file=sys.stderr)
+            return 1
     for cat in data["categories"]:
         unknown = [i for i in cat["cuts"] if i not in ids]
         if unknown:
@@ -94,6 +98,18 @@ def main() -> int:
     lines.append("        // \"Bigote\" abre directo en bigotes")
     lines.append("        val first = if (\"bigote\" in name) beard.sortedBy { if (it.id == \"bigote\") 0 else 1 } else beard")
     lines.append("        return first + hair")
+    lines.append("    }\n")
+    def klist(kind: str, ids: list) -> str:
+        return f"{kind}(\n" + "".join(f"        {kstr(i)},\n" for i in ids) + "    )"
+
+    lines.append(f"    val beardIds: Set<String> = {klist('setOf', [b['id'] for b in beards['beards']])}\n")
+    lines.append("    /** ST-1: los más pedidos, en orden; se ven primero al elegir los estilos de un servicio. */")
+    lines.append(f"    private val popularCuts = {klist('listOf', data['popular'])}")
+    lines.append(f"    private val popularBeards = {klist('listOf', beards['popular'])}\n")
+    lines.append("    fun featuredFor(serviceName: String): List<Haircut> {")
+    lines.append("        val name = serviceName.lowercase()")
+    lines.append("        val ids = if (beardWords.any { it in name }) popularBeards else popularCuts")
+    lines.append("        return ids.mapNotNull(byId::get)")
     lines.append("    }")
     lines.append("}\n")
     lines.append("data class HaircutCategory(val id: String, val name: String, val cutIds: List<String>)\n")

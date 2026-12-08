@@ -1679,6 +1679,77 @@ object Haircuts {
         val first = if ("bigote" in name) beard.sortedBy { if (it.id == "bigote") 0 else 1 } else beard
         return first + hair
     }
+
+    val beardIds: Set<String> = setOf(
+        "full_beard",
+        "short_boxed",
+        "boxed_beard",
+        "corporate_beard",
+        "garibaldi",
+        "verdi",
+        "ducktail",
+        "bandholz",
+        "long_beard",
+        "beard_fade",
+        "hollywoodian",
+        "light_stubble",
+        "heavy_stubble",
+        "designer_stubble",
+        "goatee",
+        "extended_goatee",
+        "circle_beard",
+        "van_dyke",
+        "balbo",
+        "anchor",
+        "soul_patch",
+        "chin_strap",
+        "chin_curtain",
+        "mutton_chops",
+        "friendly_mutton",
+        "chevron",
+        "handlebar",
+        "horseshoe",
+        "pencil",
+        "walrus",
+        "fu_manchu",
+        "english"
+    )
+
+    /** ST-1: los más pedidos, en orden; se ven primero al elegir los estilos de un servicio. */
+    private val popularCuts = listOf(
+        "low_fade",
+        "mid_fade",
+        "high_fade",
+        "taper_fade",
+        "skin_fade",
+        "burst_fade",
+        "classic_scissor",
+        "crew_cut",
+        "buzz_cut",
+        "side_part",
+        "french_crop",
+        "textured_crop",
+        "mexican_edgar",
+        "takuache_cut",
+        "modern_mullet",
+        "pompadour"
+    )
+    private val popularBeards = listOf(
+        "full_beard",
+        "short_boxed",
+        "designer_stubble",
+        "goatee",
+        "van_dyke",
+        "beard_fade",
+        "circle_beard",
+        "corporate_beard"
+    )
+
+    fun featuredFor(serviceName: String): List<Haircut> {
+        val name = serviceName.lowercase()
+        val ids = if (beardWords.any { it in name }) popularBeards else popularCuts
+        return ids.mapNotNull(byId::get)
+    }
 }
 
 data class HaircutCategory(val id: String, val name: String, val cutIds: List<String>)

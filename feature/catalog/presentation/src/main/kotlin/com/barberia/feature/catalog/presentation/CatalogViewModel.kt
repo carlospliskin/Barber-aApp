@@ -138,7 +138,16 @@ class CatalogViewModel(
             CatalogIntent.OpenNewExtra -> openIfEditable(CatalogDialog.ExtraForm())
 
             is CatalogIntent.OpenEditExtra -> currentState.catalog.extras.find { it.id == intent.id }?.let {
-                openIfEditable(CatalogDialog.ExtraForm(it.id, it.name, it.price.toInput(), it.minutes.toString(), it.occupiesBarber))
+                openIfEditable(
+                    CatalogDialog.ExtraForm(
+                        it.id,
+                        it.name,
+                        it.price.toInput(),
+                        it.minutes.toString(),
+                        it.occupiesBarber,
+                        product = it.isProduct
+                    )
+                )
             }
 
             is CatalogIntent.ExtraNameChanged -> editExtra { copy(name = intent.value, errors = errors - NAME_ERRORS) }
@@ -149,6 +158,10 @@ class CatalogViewModel(
                 editExtra { copy(minutes = intent.value, errors = errors - CatalogError.DURATION_INVALID) }
 
             is CatalogIntent.ExtraOccupiesChanged -> editExtra { copy(occupiesBarber = intent.value) }
+
+            is CatalogIntent.ExtraKindChanged -> editExtra {
+                copy(product = intent.product, errors = errors - CatalogError.DURATION_INVALID)
+            }
 
             is CatalogIntent.SetExtraActive -> save { t -> extras.setActive(t, intent.id, intent.active) }
 
@@ -291,13 +304,13 @@ class CatalogViewModel(
 
             is CatalogDialog.ExtraForm -> {
                 val price = parsePrice(d.price)
-                val minutes = d.minutes.trim().ifEmpty { "0" }.toIntOrNull()?.takeIf { it >= 0 }
+                val minutes = if (d.product) 0 else d.minutes.trim().ifEmpty { "0" }.toIntOrNull()?.takeIf { it >= 0 }
                 val formErrors = buildSet {
                     if (price == null) add(CatalogError.PRICE_INVALID)
                     if (minutes == null) add(CatalogError.DURATION_INVALID)
                 }
                 if (formErrors.isNotEmpty()) return setState { copy(dialog = d.copy(errors = formErrors)) }
-                val draft = ExtraDraft(d.name, price!!, minutes!!, d.occupiesBarber)
+                val draft = ExtraDraft(d.name, price!!, minutes!!, d.occupiesBarber && minutes > 0)
                 save { t -> d.editingId?.let { extras.update(t, it, draft) } ?: extras.add(t, draft) }
             }
 

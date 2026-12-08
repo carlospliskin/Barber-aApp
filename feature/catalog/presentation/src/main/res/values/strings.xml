@@ -2,26 +2,43 @@
     <string name="catalog_title">Catálogo</string>
     <string name="catalog_tab_services">Servicios</string>
     <string name="catalog_tab_barbers">Barberos</string>
-    <string name="catalog_tab_extras">Extras</string>
-    <string name="catalog_add_extra">Agregar extra</string>
+    <string name="catalog_tab_extras">Productos</string>
+    <string name="catalog_add_extra">Agregar producto o extra</string>
     <string name="catalog_extra">Extra</string>
-    <string name="catalog_extra_name">Nombre (cera, masaje…)</string>
-    <string name="catalog_extra_minutes">Minutos (0 si es un producto)</string>
+    <string name="catalog_extra_name">Nombre (masaje, mascarilla…)</string>
+    <string name="catalog_product_name">Nombre (cera, gel, perfume…)</string>
+    <string name="catalog_product">Producto</string>
+    <string name="catalog_extra_service">Servicio extra</string>
+    <string name="catalog_kind_product">Producto</string>
+    <string name="catalog_kind_extra_service">Servicio extra</string>
+    <string name="catalog_kind_product_hint">Algo que vendes: no toma tiempo del barbero. El cliente lo agrega al reservar o el barbero al cobrar.</string>
+    <string name="catalog_kind_extra_service_hint">Algo que se hace en la silla (masaje, mascarilla): puede alargar la cita.</string>
+    <string name="catalog_section_products">Productos a la venta</string>
+    <string name="catalog_section_extra_services">Servicios extra</string>
+    <string name="catalog_extra_minutes">Minutos que toma</string>
     <string name="catalog_extra_occupies">Ocupa al barbero</string>
     <string name="catalog_extra_occupies_on">La cita se alarga esos minutos.</string>
     <string name="catalog_extra_occupies_off">El barbero puede atender a otro mientras.</string>
-    <string name="catalog_extras_hint">Lo que el cliente puede agregar a su cita: productos (cera, gel) o servicios cortos (masaje). Tú pones nombre, precio y tiempo.</string>
-    <string name="catalog_empty_extras">Todavía no tienes extras.</string>
+    <string name="catalog_extras_hint">Lo que vendes además de los cortes: productos (cera, gel, perfume) o servicios cortos (masaje). El cliente los agrega al reservar y el barbero al cobrar.</string>
+    <string name="catalog_empty_extras">Todavía no tienes productos ni extras. Agrega lo que vendes (cera, gel, perfume…) o servicios cortos (masaje).</string>
     <string name="catalog_extra_line_product">%1$s · producto, sin tiempo</string>
     <string name="catalog_extra_line_busy">%1$s · %2$d min · ocupa al barbero</string>
     <string name="catalog_extra_line_free">%1$s · %2$d min · puede atender a otro</string>
     <string-array name="catalog_extra_suggestions">
+        <item>Masaje capilar</item>
+        <item>Mascarilla</item>
+        <item>Lavado</item>
+        <item>Cejas</item>
+        <item>Toalla caliente</item>
+    </string-array>
+    <string-array name="catalog_product_suggestions">
         <item>Cera</item>
         <item>Gel</item>
         <item>Pomada</item>
+        <item>Perfume</item>
+        <item>Aceite para barba</item>
         <item>Shampoo</item>
-        <item>Masaje capilar</item>
-        <item>Mascarilla</item>
+        <item>Minoxidil</item>
     </string-array>
     <string name="catalog_add_service">Agregar servicio</string>
     <string name="catalog_add_barber">Agregar barbero</string>
@@ -63,9 +80,10 @@
     <string name="catalog_error_overlap">Los horarios se enciman</string>
     <string name="catalog_error_time_off_past">Esa fecha ya pasó</string>
     <string name="catalog_error_styles">Hasta 60 estilos de máximo 24 letras</string>
-    <string name="catalog_styles_title">Estilos (opcional) · %1$d de %2$d</string>
-    <string name="catalog_styles_hint">El cliente elige uno al reservar viendo su dibujo. Toca un estilo para quitarlo.</string>
-    <string name="catalog_styles_gallery">Elegir con íconos</string>
+    <string name="catalog_styles_title">Cortes que ofreces · %1$d de %2$d</string>
+    <string name="catalog_styles_hint">El cliente elige uno al reservar. Los que eliges primero salen primero: empieza por tus mejores. Toca uno para quitarlo.</string>
+    <string name="catalog_styles_gallery">Ver todos los cortes</string>
+    <string name="catalog_styles_featured">Más pedidos</string>
     <string name="catalog_styles_gallery_title">Estilos de %1$s</string>
     <string name="catalog_styles_count">%1$d de %2$d elegidos · toca para agregar o quitar</string>
     <string name="catalog_styles_done">Listo</string>

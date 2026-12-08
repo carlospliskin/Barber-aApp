@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BR-4: The Room en negro y oro. Poste de barbero de TheRoom-PlayStore con tapas y franjas doradas sobre cuerpo obsidiana. Recortado al poste (viewport 180..332 x 80..400). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="101dp"
+    android:viewportWidth="152" android:viewportHeight="320">
+    <group android:translateX="-180" android:translateY="-80">
+    <path android:fillColor="#FFC9A84C" android:pathData="M256,94 A13,13 0 1,1 255.99,94 Z" />
+    <path android:fillColor="#FFC9A84C" android:pathData="M214,124 L298,124 A15,15 0 0,1 298,154 L214,154 A15,15 0 0,1 214,124 Z" />
+    <path android:fillColor="#FFC9A84C" android:pathData="M214,357 L298,357 A15,15 0 0,1 298,387 L214,387 A15,15 0 0,1 214,357 Z" />
+    <path android:fillColor="#FF1B1813" android:strokeColor="#FFC9A84C" android:strokeWidth="6" android:pathData="M212,198 A44,44 0 0,1 300,198 L300,312 A44,44 0 0,1 212,312 Z" />
+    <group>
+        <clip-path android:pathData="M215,198 A41,41 0 0,1 297,198 L297,312 A41,41 0 0,1 215,312 Z" />
+        <path android:fillColor="#FFC9A84C" android:pathData="M200,139 L312,88 L312,128 L200,179 Z" />
+        <path android:fillColor="#FFC9A84C" android:pathData="M200,213 L312,162 L312,202 L200,253 Z" />
+        <path android:fillColor="#FFC9A84C" android:pathData="M200,287 L312,236 L312,276 L200,327 Z" />
+        <path android:fillColor="#FFC9A84C" android:pathData="M200,361 L312,310 L312,350 L200,401 Z" />
+    </group>
+    </group>
+</vector>
