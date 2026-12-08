@@ -91,7 +91,6 @@ Encontrados revisando el código ya implementado.
 | Q7 | ✅ | S | **Tests de reglas con fechas fijas** (20 nov y 1 dic de 2026): al pasar esas fechas 5 tests fallaban y el CI se habría puesto en rojo. | Ahora la cita es "dentro de 20 días". |
 | U15 | ✅ | S | **El inicio del dueño no se desplazaba:** con las tarjetas nuevas los botones quedaban fuera de la pantalla. | Se desplaza; arriba lo diario (código, Agenda, Catálogo, Clientes) y abajo "Ajustes de la barbería". |
 | Q3 | ✅ · parcial | S | **ktlint** corre en el CI (kotlinter 5.7.0, reglas en `.editorconfig`). **detekt** espera versión estable para Kotlin 2.4 (hoy solo 2.0.0-alpha). | Retomar detekt cuando salga 2.0 estable. |
-| Q5 | P2 | M | Accesibilidad revisada solo en puntos sueltos (botón flotante, etiquetas de estado). | Revisión completa: contraste, tamaños táctiles, TalkBack en cada pantalla. |
 
 ## 5. Arquitectura
 

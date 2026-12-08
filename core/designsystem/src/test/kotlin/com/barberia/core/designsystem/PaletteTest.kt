@@ -14,9 +14,9 @@ class PaletteTest {
         return (hi + 0.05) / (lo + 0.05)
     }
 
-    private fun check(name: String, fg: Color, bg: Color) {
+    private fun check(name: String, fg: Color, bg: Color, min: Double = 4.5) {
         val c = contrast(fg, bg)
-        assertTrue("$name: contraste ${"%.2f".format(c)} < 4.5", c >= 4.5)
+        assertTrue("$name: contraste ${"%.2f".format(c)} < $min", c >= min)
     }
 
     @Test fun `hay seis temas y el primero es Obsidiana y oro`() {
@@ -34,6 +34,29 @@ class PaletteTest {
             check("$p acento/fondo", s.primary, s.background)
             check("$p error/fondo", s.error, s.background)
         }
+    }
+
+    /** Q5: los pares que faltaban (texto gris en tarjetas, chips y cajas de color, bordes de campos). */
+    @Test fun `Q5 texto secundario, contenedores y bordes se leen en todos los temas`() {
+        val failures = mutableListOf<String>()
+        fun check(name: String, fg: Color, bg: Color, min: Double = 4.5) {
+            val c = contrast(fg, bg)
+            if (c < min) failures += "$name ${"%.2f".format(c)} < $min"
+        }
+        BarberPalette.entries.forEach { p ->
+            val s = p.colorScheme
+            check("$p texto secundario/tarjeta", s.onSurfaceVariant, s.surface)
+            check("$p texto secundario/fondo", s.onSurfaceVariant, s.background)
+            check("$p acento/tarjeta", s.primary, s.surface)
+            check("$p caja de acento", s.onPrimaryContainer, s.primaryContainer)
+            check("$p caja secundaria", s.onSecondaryContainer, s.secondaryContainer)
+            check("$p boton secundario", s.onSecondary, s.secondary)
+            check("$p texto sobre error", s.onError, s.error)
+            // WCAG 1.4.11: bordes de campos y controles, 3:1
+            check("$p borde/fondo", s.outline, s.background, min = 3.0)
+            check("$p borde/tarjeta", s.outline, s.surface, min = 3.0)
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     @Test fun `solo Poste clasico es claro (iconos oscuros en la barra de estado)`() {

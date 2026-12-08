@@ -162,3 +162,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-08 | CON-1 | (ver git) | Consola: proyecto como Producción y remitente «The Room» en los correos de Auth |
 | 2026-12-08 | T1-b · UX-6 · VT-2 · F7-11 · Q6 | (ver git) | Colores según el modo, cierre de UX-6/VT-2, costo de marcar documentado, script de versiones y parches AGP/lifecycle/kotlinter |
 | 2026-12-08 | Q4 | (ver git) | Pruebas de pantallas con Robolectric: login y reserva |
+| 2026-12-08 | Q5 | (ver git) | Contraste de las 6 paletas corregido y chequeo de accesibilidad (TalkBack, 48 dp) en login, reserva y agenda |

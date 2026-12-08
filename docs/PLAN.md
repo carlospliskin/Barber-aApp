@@ -369,6 +369,10 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] F7-11. Costo de marcar una cita medido desde las reglas: 3–4 lecturas y 3 escrituras (tabla en FIREBASE.md).
 - [x] Q6. `scripts/versions.py` revisa n/n-1; se aplicaron los parches AGP 9.5.3, lifecycle 2.11.1 y kotlinter 5.7.1.
 - [x] Q4. Pruebas de pantallas en la JVM (Robolectric 4.18.1 + `ui-test-junit4` del BOM, con tamaño de teléfono `w411dp-h891dp`): `LoginScreenTest` (ViewModel real + Auth falso: entrar, correo inválido, credenciales malas) y `BookingScreenTest` (elegir servicio, día que no trabaja deshabilitado, hora y confirmar). Corren en `./gradlew test` y en el CI; el plugin `barberia.android.compose` ya trae las dependencias.
+- [x] Q5. Accesibilidad (8 dic):
+  - **Contraste:** `PaletteTest` ahora revisa también texto secundario sobre tarjeta y fondo, cajas de acento y secundarias, botón secundario, texto sobre error y bordes de campos (3:1, WCAG 1.4.11). Fallaban 14 pares; se ajustaron bordes (más claros en los temas oscuros), las cajas de acento de Obsidiana y Verde inglés y el azul de Poste de noche.
+  - **Tacto y TalkBack:** módulo `:core:ui-testing` con `assertAccessible()`: todo lo que se toca tiene nombre para TalkBack, área táctil de 48 dp y se ve de al menos 24 dp (WCAG 2.5.8). Se aplica en login, reserva y agenda; el plugin `barberia.android.compose` lo agrega a las pruebas. Los chequeos de Google (ATF) no corren con Robolectric (comprobado), por eso el propio.
+  - Ningún botón de ícono sin descripción. Falta: probar con TalkBack en un teléfono y extender `assertAccessible()` a más pantallas.
 
 - [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).

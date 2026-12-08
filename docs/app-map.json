@@ -65,7 +65,15 @@
       "layer": "Android + Compose",
       "dependsOn": [],
       "kotlinFiles": 19,
-      "unitTests": 4
+      "unitTests": 7
+    },
+    {
+      "path": ":core:ui-testing",
+      "folder": "core/ui-testing",
+      "layer": "Android",
+      "dependsOn": [],
+      "kotlinFiles": 1,
+      "unitTests": 0
     },
     {
       "path": ":feature:license:domain",
@@ -143,7 +151,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 47
+      "unitTests": 48
     },
     {
       "path": ":feature:catalog:domain",
@@ -216,7 +224,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 28,
-      "unitTests": 131
+      "unitTests": 133
     }
   ],
   "navigation": {

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.theme.BarberTheme
+import com.barberia.core.uitesting.assertAccessible
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.testing.FakeAuthRepository
 import com.barberia.feature.auth.domain.usecase.SendPasswordResetUseCase
@@ -69,5 +70,10 @@ class LoginScreenTest {
         compose.onNodeWithText(text(R.string.auth_password)).performTextInput("mala1234")
         compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.auth_error_credentials)).assertIsDisplayed()
+    }
+
+    @Test fun `Q5 todo lo que se toca tiene nombre y tamano suficiente`() {
+        show()
+        compose.assertAccessible()
     }
 }

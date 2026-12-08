@@ -71,6 +71,7 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             add("testImplementation", platform(bom))
             add("testImplementation", libs.findLibrary("compose-ui-test-junit4").get())
             add("testImplementation", libs.findLibrary("robolectric").get())
+            add("testImplementation", project(":core:ui-testing")) // Q5: assertAccessible()
             add("debugImplementation", libs.findLibrary("compose-ui-test-manifest").get())
         }
     }

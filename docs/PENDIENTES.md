@@ -59,7 +59,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | F7-9 | M | Marcar atendida o no-show sin red falla; falta un "reintentar" claro. |
 | F7-10 | S | Probar en el teléfono el canje de premio (necesita 10 visitas sembradas). |
 | R2 | S | El precio de la cita lo escribe la app del cliente; solo importa si algún día se cobra en la app. |
-| Q5 | M | Revisión completa de accesibilidad: contraste, tamaños táctiles y TalkBack. |
 | AR2 | M | Sacar el home de `:app` a su propio módulo. |
 | AR3 | M | Dividir `feature:booking` (reservas, agenda, clientes y lealtad) en módulos más chicos. |
 

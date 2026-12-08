@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.barberia.core.designsystem.theme.BarberTheme
+import com.barberia.core.uitesting.assertAccessible
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.catalog.domain.model.Barber
@@ -67,5 +68,18 @@ class BookingScreenTest {
         show(base.copy(selectedServiceId = "s1", selectedBarberId = "b1", selectedDate = monday, slots = listOf(630), selectedSlot = 630))
         compose.onNodeWithText(text(R.string.booking_confirm, monday.shortLabel(), "10:30")).assertIsEnabled().performClick()
         assertEquals(listOf<BookingIntent>(BookingIntent.Confirm), sent)
+    }
+
+    @Test fun `Q5 todo lo que se toca tiene nombre y tamano suficiente`() {
+        show(
+            base.copy(
+                selectedServiceId = "s1",
+                selectedBarberId = "b1",
+                selectedDate = monday,
+                slots = listOf(630, 660),
+                selectedSlot = 630
+            )
+        )
+        compose.assertAccessible()
     }
 }
