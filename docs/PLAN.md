@@ -303,7 +303,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
 
 - [x] L1-a. Proyecto real creado en Firebase (Spark): `barberiashop-5c9da`. La app Android quedó registrada como `com.barberiashop.app`, así que el `applicationId` cambió a ese (el `namespace` y los paquetes de Kotlin siguen `com.barberia.app`). `firebase.properties` se arma del `google-services.json` (los dos fuera de git).
-- [ ] L1-b. Falta: activar Google en Authentication (da el `webClientId`), crear la base de Firestore, SHA-1 de la llave de subida y `firebase deploy --only firestore` (P1 al publicar).
+- [x] L1-b. Consola (7 dic): Google y correo/contraseña activados, `webClientId` en `firebase.properties`, SHA-1 de debug en la app, Firestore Standard creado en `northamerica-south1` (México, modo producción; la ubicación ya no cambia).
+- [ ] L1-c. Publicar reglas e índices: `firebase deploy --only firestore --project prod --account <cuenta del proyecto>` (la cuenta del proyecto debe entrar antes con `firebase login:add`). Falta también la SHA-1 de la llave de subida (P1 al publicar).
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
