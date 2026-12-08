@@ -117,7 +117,7 @@ Encontrados revisando el código ya implementado.
 | ID | Prioridad | Esfuerzo | Falta | Notas |
 |---|---|---|---|---|
 | L1 | **P0** | S | **Proyecto real de Firebase** (Spark), `firebase.properties` y publicar reglas e índices. | Pasos en [FIREBASE.md](FIREBASE.md). Lo hace el dueño de la cuenta de Google. |
-| L2 | **P0 · parcial** | S | **Firma de release.** El build ya firma con `keystore.properties` (probado con una llave de prueba). Falta que el dueño cree su llave de subida. | Pasos en [RELEASE.md](RELEASE.md). |
+| ~~L2~~ ✅ | P0 | S | Llave real creada el 7 dic (`~/keys/barberia-upload.jks`). **Firma de release.** El build ya firma con `keystore.properties` (probado con una llave de prueba). Falta que el dueño cree su llave de subida. | Pasos en [RELEASE.md](RELEASE.md). |
 | L3 | ✅ | S | **Ícono de la app y fuentes.** | Ícono adaptativo ✅; fuentes Syne + Manrope en `core:designsystem` (ver T1; reemplazan a Playfair/DM Sans por decisión del dueño). |
 | L4 | ✅ | S | **Crashlytics y Analytics** (fase 8). | Gratis en Spark. Sin datos personales en los eventos. |
 

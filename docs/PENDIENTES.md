@@ -35,7 +35,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Qué hacer | Dónde están los pasos |
 |---|---|---|---|
 | L1 | **P0** | Crear el proyecto real de Firebase (plan Spark), llenar `firebase.properties` y publicar reglas e índices. | [FIREBASE.md](FIREBASE.md) |
-| L2 | **P0** | Crear tu llave de subida (`keytool`) y llenar `keystore.properties`. El build ya firma con ella. | [RELEASE.md](RELEASE.md) |
 | PLAY-1 | **P0** | Decirme responsable y correo de contacto para las páginas de privacidad y borrado; activar GitHub Pages y publicarlas; llenar el formulario «Seguridad de los datos» en Play Console. | [RELEASE.md](RELEASE.md) |
 | N6-a | P1 | Después de L1: poner `webClientId` (ID de cliente web de OAuth, en Firebase → Authentication → Google) en `firebase.properties` y registrar las huellas SHA-1 de debug y de la llave de subida. Sin eso el botón de Google dice "no disponible". | [FIREBASE.md](FIREBASE.md) |
 | V3 | **P0** | Después de L1: activar App Check (Play Integrity) en modo monitor una semana y luego exigirlo. | [RELEASE.md](RELEASE.md) |

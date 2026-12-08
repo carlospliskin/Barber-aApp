@@ -250,7 +250,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] Q1-b. Los instrumentados corren en el CI (job `instrumented`).
 - [x] A7-d. Límite diario de Spark: mensaje claro y se reintenta al día siguiente.
 - [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). Páginas en `web/`; falta publicarlas.
-- [x] L2-a. `release` se firma con `keystore.properties` (ver RELEASE.md); falta la llave real.
+- [x] L2-a. `release` se firma con `keystore.properties` (ver RELEASE.md).
+- [x] L2. Llave de subida real creada (7 dic) con `scripts/crear-llave.sh` en `~/keys/barberia-upload.jks` (la contraseña se pide en una ventana de la Mac; no pasa por la terminal ni por git). `assembleRelease` y `bundleRelease` salen firmados (verificado con `apksigner`).
 
 ### Huecos de uso (diciembre 2026, antes del rediseño)
 - [x] UX-1. El teclado tapaba los formularios en modales (catálogo) y en pantallas con campos → `BarberFormDialog` (se recorre con `imePadding` y se desplaza) e `imePadding` en las pantallas con campos.
@@ -305,7 +306,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] L1-a. Proyecto real creado en Firebase (Spark): `barberiashop-5c9da`. La app Android quedó registrada como `com.barberiashop.app`, así que el `applicationId` cambió a ese (el `namespace` y los paquetes de Kotlin siguen `com.barberia.app`). `firebase.properties` se arma del `google-services.json` (los dos fuera de git).
 - [x] L1-b. Consola (7 dic): Google y correo/contraseña activados, `webClientId` en `firebase.properties`, SHA-1 de debug en la app, Firestore Standard creado en `northamerica-south1` (México, modo producción; la ubicación ya no cambia).
 - [x] L1-c. Reglas e índices publicados en prod (7 dic): `firebase deploy --only firestore --project prod --account <cuenta del proyecto>`. Repetirlo cada vez que cambien `firestore.rules` o los índices.
-- [ ] L1-d. SHA-1 (y SHA-256 para App Check) de la llave de subida en la app de Firebase, cuando exista la llave (P1 al publicar).
+- [x] L1-d. SHA-1 y SHA-256 de la llave de subida (y SHA-1 de debug) registradas en la app Android de Firebase.
+- [ ] L1-e. Al activar Play App Signing, registrar en Firebase la SHA-1/SHA-256 de la **llave de firma de la app** de Play Console, o Google Sign-In falla en las instalaciones desde Play (P0 al publicar).
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.

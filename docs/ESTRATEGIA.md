@@ -53,8 +53,8 @@ Meta: un AAB firmado en la **pista de prueba interna** de Play, contra el Fireba
 |---|---|---|---|---|
 | [ ] | L1 | Carlos | Crear el proyecto real (Spark), `firebase.properties`; luego `firebase deploy --only firestore --project <id>` | — |
 | [x] | VEN-2 | Claude | (Índices desplegados el 7 dic; falta probar el panel contra prod.) Con L1: desplegar índices y comprobar que el panel del CEO suma ingresos | L1 |
-| [ ] | N6-a | Carlos | `webClientId` y huellas SHA-1 (debug y subida) en Firebase; probar Google real | L1, L2 |
-| [ ] | L2 | Carlos | Llave de subida (`keytool`) y `keystore.properties` | — |
+| [ ] | N6-a | Carlos | ~~`webClientId` y huellas SHA-1 (debug y subida) en Firebase~~ ✅; falta probar Google real con el release | L1, L2 |
+| [x] | L2 | Carlos | Llave de subida (`keytool`) y `keystore.properties` | — |
 | [ ] | PLAY-1 | Carlos + Claude | Responsable y correo; Claude ajusta las páginas; Carlos activa GitHub Pages y llena «Seguridad de los datos» | — |
 | [ ] | Q-R-a | Claude | Publicar `web/unirse.html` con PLAY-1; probar el QR con un teléfono real | PLAY-1 |
 | [ ] | R-12 | Claude | Install Referrer: el cliente que instala desde el QR entra ya unido a la barbería | — |
@@ -142,3 +142,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | R-18 | bb9571c | 32 íconos de barba en el catálogo de estilos (193 en 16 categorías); un servicio "Barba" abre la galería en las barbas. Probado en el emulador del dueño |
 | 2026-12-07 | LIC-1 | 155882b | Las reglas cuentan los barberos activos y respetan `maxBarbers` del plan (199 tests de reglas); guardar el catálogo sigue funcionando en el emulador |
 | 2026-12-07 | L1 · VEN-2 | (ver git) | Proyecto real barberiashop-5c9da: Google y correo activados, Firestore en México, reglas (con LIC-1) e índices desplegados; applicationId com.barberiashop.app |
+| 2026-12-07 | L2 · L1-d | (ver git) | Llave de subida real (`scripts/crear-llave.sh`, contraseña en ventana de la Mac); release y bundle firmados; huellas SHA-1/SHA-256 en Firebase |

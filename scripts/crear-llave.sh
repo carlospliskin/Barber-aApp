@@ -18,8 +18,16 @@ if [[ -e keystore.properties ]]; then
   exit 1
 fi
 
-read -r -s -p "Contraseña para la llave (mín. 6 caracteres): " PASS; echo
-read -r -s -p "Repítela: " PASS2; echo
+# En la Mac pide la contraseña en una ventana (oculta); si no hay ventana, en la terminal.
+ventana() {
+  osascript -e "text returned of (display dialog \"$1\" default answer \"\" with hidden answer with title \"Llave de subida\")" 2>/dev/null
+}
+if [[ "$(uname)" == "Darwin" ]] && PASS="$(ventana 'Contraseña para la llave (mín. 6 caracteres):')"; then
+  PASS2="$(ventana 'Repítela:')" || { echo "Cancelado." >&2; exit 1; }
+else
+  read -r -s -p "Contraseña para la llave (mín. 6 caracteres): " PASS; echo
+  read -r -s -p "Repítela: " PASS2; echo
+fi
 [[ "$PASS" == "$PASS2" ]] || { echo "No coinciden." >&2; exit 1; }
 [[ ${#PASS} -ge 6 ]] || { echo "Muy corta." >&2; exit 1; }
 
