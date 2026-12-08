@@ -149,3 +149,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | BR-2 | (ver git) | El dueño recién registrado entra directo a su barbería (sin elegir modo otra vez); probado en el emulador |
 | 2026-12-07 | BR-3 | (ver git) | Pantalla de eliminar cuenta rediseñada (tarjetas, aviso del dueño, casilla en caja, botón rojo) |
 | 2026-12-07 | WI-1…6 · OB-1 · QR-1 · AG-2 | (ver git) | «Agendar cliente» arreglado (autoselección, qué falta, catálogo vacío, tel. 10 dígitos), dueño guiado a armar su catálogo, QR arriba a la derecha y agenda con semana tocable |
+| 2026-12-07 | AG-3 | (ver git) | Tarjeta de cita de la agenda compacta (hora, quién, precio y estado de un vistazo) |

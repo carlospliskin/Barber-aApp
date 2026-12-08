@@ -331,6 +331,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] QR-1. El código y el QR van arriba a la derecha del inicio del dueño (botón con el ícono QR y el código); al tocarlo abre una hoja con el QR grande, WhatsApp, cartel y copiar enlace. Se quitó la tarjeta de abajo.
 - [x] AG-2. Agenda: barra superior con «Hoy» (solo si se está en otro día), mes con flechas para cambiar de semana, semana de lunes a domingo tocable con «hoy» marcado, filtro por barbero solo si hay más de uno, vacío con ícono y botón flotante «+ Agendar cliente».
 - [x] WI-6. Con el teclado abierto se recortaba el formulario (relleno del teclado aplicado dos veces); corregido.
+- [x] AG-3. Tarjeta de cita compacta: hora grande a la izquierda con barra del color del estado, cliente y servicio en medio, precio y etiqueta de estado (Reservada/Atendida/No llegó) a la derecha; acciones solo si sigue reservada y lo hecho se atenúa. Con 10 citas caben ~5 por pantalla (antes 3). Probado con 10 citas sembradas en el emulador.
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.

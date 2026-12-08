@@ -1,18 +1,25 @@
 package com.barberia.feature.booking.presentation.agenda
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -33,9 +40,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberChip
@@ -255,6 +265,11 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
     }
 }
 
+/**
+ * AG-3: tarjeta de cita compacta. Hora grande a la izquierda (con una barra del color del estado), quién y qué
+ * en medio, precio y estado a la derecha. Las acciones solo aparecen mientras la cita sigue reservada; lo ya
+ * hecho se atenúa para que resalte lo que falta.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AgendaCard(
@@ -270,95 +285,138 @@ private fun AgendaCard(
     shopName: String?,
     onIntent: (AgendaIntent) -> Unit
 ) {
+    val cs = MaterialTheme.colorScheme
+    val booked = a.status == AppointmentStatus.BOOKED
+    val statusColor = when (a.status) {
+        AppointmentStatus.BOOKED -> if (highlight) cs.primary else cs.onSurfaceVariant
+        AppointmentStatus.COMPLETED -> cs.primary
+        AppointmentStatus.NO_SHOW -> cs.error
+        AppointmentStatus.CANCELLED -> cs.outlineVariant
+    }
     Card(
-        Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        border = if (highlight) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+        Modifier.fillMaxWidth().alpha(if (booked) 1f else 0.72f),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant),
+        border = if (highlight) BorderStroke(1.5.dp, cs.primary) else null
     ) {
-        Column(Modifier.padding(16.dp)) {
-            val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "${TimeRange.label(a.startMinute)}–${TimeRange.label(a.endMinute)} · $who",
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Text("${a.serviceLabel} · ${a.barberName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(a.price.label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 8.dp))
-                // R-17-c: el barbero ve de un vistazo el corte que pidió.
-                a.haircut()?.let { cut ->
-                    HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, Modifier.padding(start = 8.dp)) }
-                }
-            }
-            // PROD-1-b: qué extras lleva (el barbero sabe qué vender o preparar).
-            if (a.extras.isNotEmpty()) {
-                FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    a.extras.forEach { e ->
-                        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(Modifier.width(4.dp).fillMaxHeight().background(statusColor))
+            Column(Modifier.padding(start = 12.dp, top = 12.dp, end = 14.dp, bottom = if (booked) 4.dp else 12.dp)) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(Modifier.width(58.dp)) {
+                        Text(
+                            TimeRange.label(a.startMinute),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = cs.onSurface
+                        )
+                        Text(TimeRange.label(a.endMinute), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
+                        Text(
+                            who,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${a.serviceLabel} · ${a.barberName}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (a.isWalkIn) {
                             Text(
-                                stringResource(R.string.agenda_extra, e.name),
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                listOfNotNull(stringResource(R.string.agenda_walkin_tag), a.clientPhone).joinToString(" · "),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.tertiary
                             )
                         }
                     }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            a.price.label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurface
+                        )
+                        StatusPill(a.status, statusColor)
+                    }
+                    // R-17-c: el barbero ve de un vistazo el corte que pidió.
+                    a.haircut()?.let { cut ->
+                        HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, Modifier.padding(start = 8.dp)) }
+                    }
                 }
-            }
-            if (a.isWalkIn) {
-                Text(
-                    listOfNotNull(stringResource(R.string.agenda_walkin_tag), a.clientPhone).joinToString(" · "),
-                    color = MaterialTheme.colorScheme.tertiary,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            when (a.status) {
-                AppointmentStatus.BOOKED -> FlowRow {
-                    // U7: solo se ofrece cuando ya se puede (antes daba error).
-                    if (canComplete) {
-                        TextButton(onClick = { onIntent(AgendaIntent.Complete(a.id)) }, enabled = !busy) {
-                            Text(stringResource(R.string.agenda_complete))
-                        }
-                    }
-                    if (canNoShow) {
-                        TextButton(onClick = { onIntent(AgendaIntent.NoShow(a.id)) }, enabled = !busy) {
-                            Text(stringResource(R.string.agenda_no_show))
-                        }
-                    }
-                    // PROD-2: productos que se venden al cobrar
-                    if (canAddExtras) {
-                        TextButton(onClick = { onIntent(AgendaIntent.OpenAddExtras(a.id)) }, enabled = !busy) {
-                            Text(stringResource(R.string.agenda_add_extra))
-                        }
-                    }
-                    if (whatsApp != null) WhatsAppButton(a, whatsApp, shopName)
-                    if (canCancel) {
-                        TextButton(onClick = { onIntent(AgendaIntent.Cancel(a.id)) }, enabled = !busy) {
-                            Text(stringResource(R.string.booking_cancel), color = MaterialTheme.colorScheme.error)
+                // PROD-1-b: qué extras lleva (el barbero sabe qué vender o preparar).
+                if (a.extras.isNotEmpty()) {
+                    FlowRow(Modifier.padding(start = 58.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        a.extras.forEach { e ->
+                            Surface(shape = MaterialTheme.shapes.small, color = cs.surface) {
+                                Text(
+                                    stringResource(R.string.agenda_extra, e.name),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
                         }
                     }
                 }
-
-                AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (a.status == AppointmentStatus.COMPLETED) {
-                        Text(stringResource(R.string.agenda_status_completed), color = MaterialTheme.colorScheme.primary)
-                    } else {
-                        Text(stringResource(R.string.agenda_status_no_show), color = MaterialTheme.colorScheme.tertiary)
+                if (booked) {
+                    FlowRow(Modifier.padding(start = 46.dp)) {
+                        // U7: solo se ofrece cuando ya se puede (antes daba error).
+                        if (canComplete) {
+                            TextButton(onClick = { onIntent(AgendaIntent.Complete(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_complete))
+                            }
+                        }
+                        if (canNoShow) {
+                            TextButton(onClick = { onIntent(AgendaIntent.NoShow(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_no_show))
+                            }
+                        }
+                        // PROD-2: productos que se venden al cobrar
+                        if (canAddExtras) {
+                            TextButton(onClick = { onIntent(AgendaIntent.OpenAddExtras(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_add_extra))
+                            }
+                        }
+                        if (whatsApp != null) WhatsAppButton(a, whatsApp, shopName)
+                        if (canCancel) {
+                            TextButton(onClick = { onIntent(AgendaIntent.Cancel(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.booking_cancel), color = cs.error)
+                            }
+                        }
                     }
+                } else if (canUndo) {
                     // F7-2: corregir un toque por error (solo el dueño, 15 min)
-                    if (canUndo) {
-                        TextButton(onClick = { onIntent(AgendaIntent.Undo(a.id)) }, enabled = !busy) {
-                            Text(stringResource(R.string.agenda_undo))
-                        }
+                    TextButton(onClick = {
+                        onIntent(AgendaIntent.Undo(a.id))
+                    }, enabled = !busy, modifier = Modifier.padding(start = 46.dp)) {
+                        Text(stringResource(R.string.agenda_undo))
                     }
                 }
-
-                AppointmentStatus.CANCELLED -> Text(
-                    stringResource(R.string.booking_cancelled),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
+    }
+}
+
+@Composable
+private fun StatusPill(status: AppointmentStatus, color: androidx.compose.ui.graphics.Color) {
+    val text = when (status) {
+        AppointmentStatus.BOOKED -> stringResource(R.string.agenda_status_booked)
+        AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
+        AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
+        AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
+    }
+    Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.16f), modifier = Modifier.padding(top = 4.dp)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (status == AppointmentStatus.CANCELLED) MaterialTheme.colorScheme.onSurfaceVariant else color,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
     }
 }
 

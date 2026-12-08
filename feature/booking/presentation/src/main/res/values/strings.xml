@@ -104,8 +104,9 @@
     <string name="agenda_extra_option">%1$s · %2$s</string>
     <string name="agenda_complete">Atendida</string>
     <string name="agenda_no_show">No llegó</string>
-    <string name="agenda_status_completed">✓ Atendida</string>
-    <string name="agenda_status_no_show">✗ No llegó</string>
+    <string name="agenda_status_booked">Reservada</string>
+    <string name="agenda_status_completed">Atendida</string>
+    <string name="agenda_status_no_show">No llegó</string>
     <string name="booking_error_too_early">Todavía no es la hora de la cita (no-show: 10 min de tolerancia).</string>
 
     <string name="invite_title">¿Eres barbero?</string>
