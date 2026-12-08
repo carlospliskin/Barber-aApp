@@ -304,7 +304,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 
 - [x] L1-a. Proyecto real creado en Firebase (Spark): `barberiashop-5c9da`. La app Android quedó registrada como `com.barberiashop.app`, así que el `applicationId` cambió a ese (el `namespace` y los paquetes de Kotlin siguen `com.barberia.app`). `firebase.properties` se arma del `google-services.json` (los dos fuera de git).
 - [x] L1-b. Consola (7 dic): Google y correo/contraseña activados, `webClientId` en `firebase.properties`, SHA-1 de debug en la app, Firestore Standard creado en `northamerica-south1` (México, modo producción; la ubicación ya no cambia).
-- [ ] L1-c. Publicar reglas e índices: `firebase deploy --only firestore --project prod --account <cuenta del proyecto>` (la cuenta del proyecto debe entrar antes con `firebase login:add`). Falta también la SHA-1 de la llave de subida (P1 al publicar).
+- [x] L1-c. Reglas e índices publicados en prod (7 dic): `firebase deploy --only firestore --project prod --account <cuenta del proyecto>`. Repetirlo cada vez que cambien `firestore.rules` o los índices.
+- [ ] L1-d. SHA-1 (y SHA-256 para App Check) de la llave de subida en la app de Firebase, cuando exista la llave (P1 al publicar).
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
@@ -318,7 +319,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 ### Huecos del bloque 11 (panel del CEO)
 - [x] VEN-0. Probado en el emulador del dueño (Gina como proveedor): activar Básico 1 año con $1,200 y nota, suspender (con confirmación en rojo) y reanudar; los números del mes se actualizan.
 - [ ] VEN-1. La entrada al panel solo está en Ajustes del personal (dueño/barbero); un proveedor que solo sea cliente no la ve (P3).
-- [ ] VEN-2. Producción: desplegar `firestore.indexes.json` (exención del índice de grupo `licenseHistory.at`) antes de usar el panel, o la consulta de ingresos falla (P1 al publicar).
+- [x] VEN-2. (Desplegado el 7 dic.) Producción: desplegar `firestore.indexes.json` (exención del índice de grupo `licenseHistory.at`) antes de usar el panel, o la consulta de ingresos falla (P1 al publicar).
 - [ ] VEN-3. El panel lee todas las barberías en cada "Actualizar" (1 lectura por barbería); con cientos convendrá paginar (P3).
 
 ### Limitaciones por usar solo Spark (decisiones conscientes)

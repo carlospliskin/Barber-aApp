@@ -59,7 +59,7 @@ Encontrados revisando el código ya implementado.
 | PROD-1-b | ✅ | S | La agenda y "Tu próxima cita" no decían qué extras lleva la cita. | Etiquetas en la agenda y "Con …" en la próxima cita. |
 | PROD-2 | ✅ | M | El barbero no podía agregar productos al cobrar. | "+ Producto" en la agenda; regla `addsExtras` (solo agregar, hasta 10, su barbero o el dueño). Queda PROD-2-b (quitar por error, P3). |
 | PROD-1-c | P3 | S | Con la sesión vencida, guardar en el catálogo espera sin aviso. | Tiempo límite o escuchar `INVALID_REFRESH_TOKEN` y mandar al login. |
-| VEN-2 | P1 | S | El panel del CEO consulta `licenseHistory` como grupo; en producción hay que desplegar `firestore.indexes.json`. | `firebase deploy --only firestore:indexes` antes de publicar. |
+| ~~VEN-2~~ ✅ | P1 | S | Desplegado el 7 dic. El panel del CEO consulta `licenseHistory` como grupo; en producción hay que desplegar `firestore.indexes.json`. | `firebase deploy --only firestore:indexes` antes de publicar. |
 | VEN-1 | P3 | S | La entrada al panel solo está en Ajustes del personal. | Agregarla también en Ajustes del cliente si el proveedor no es dueño. |
 | A7 | ✅ | M | **Eliminar cuenta y datos** (obligatorio en Google Play). | Ver «Resueltos». |
 | A7-b | ✅ | S | **Barberos de una barbería borrada** seguían con un rol que apuntaba a nada. | Ver «Resueltos» (junto con A16). |

@@ -58,7 +58,7 @@ Así se prueban los problemas de R8 antes de publicar.
    ```
    `webClientId` (N6): en Authentication → Método de acceso → **Google** → activar; el "ID de cliente web" aparece ahí.
    Registra también las huellas **SHA-1** de la llave de debug y de la de subida en la app Android (Configuración del proyecto).
-3. Publicar reglas e índices: `firebase deploy --only firestore --project tu-proyecto`.
+3. Publicar reglas e índices: `firebase/node_modules/.bin/firebase deploy --only firestore --project prod --account <cuenta del proyecto>` (alias `prod` = `barberiashop-5c9da` en `.firebaserc`; la cuenta entra una vez con `firebase login:add`). Repetirlo cada vez que cambien las reglas o los índices.
 4. **App Check (V3):** en la consola → App Check → registrar la app Android con Play Integrity (huella SHA-256 de la firma de release).
    Dejarlo unos días en **modo monitor** para ver que las peticiones legítimas llegan con token; luego **Enforce** para Firestore.
    El código ya instala Play Integrity en release (`app/src/release/.../AppCheckSetup.kt`); debug y QA no, porque usan el emulador.
