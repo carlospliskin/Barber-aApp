@@ -364,7 +364,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] L1-g. Consola (7 dic): plantillas de correo en español (Latinoamérica) y nombre público «The Room». Release instalado en el teléfono físico (SM-A336M). Mapa de R8 subido a Crashlytics con el CLI.
 - [ ] CR-1. La subida automática del mapa a Crashlytics pide el plugin google-services; sin él el `mapping_file_id` sale en ceros y cada subida pisa la anterior. Opción: aplicar google-services solo en release con `missingGoogleServicesStrategy` para debug/qa (P2).
 - [x] V3-a. App Check registrado con Play Integrity (7 dic; Carlos autorizó aceptar las condiciones de la API). Firestore y Authentication en «No se aplica» (monitor).
-- [ ] V3-b. Tras publicar en Play y ver una semana de métricas con tokens válidos, pasar Firestore a «Aplicar» (Enforce) (P1).
+- [x] V3-b. App Check **aplicado** en Cloud Firestore el 2026-12-09 por decisión de Carlos, antes de publicar en Play (0% verificadas en ese momento). Consecuencia: las apps instaladas a mano (adb) en prod no pueden leer ni escribir Firestore; solo las bajadas de Play pasan Play Integrity. Authentication sigue en Supervisión. Para volver atrás: App Check → APIs → Cloud Firestore → ⋮ → «Quitar la aplicación forzosa».
 
 - [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
