@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.barberia.core.designsystem.R
 import com.barberia.core.designsystem.theme.BarberColors
 
@@ -58,13 +59,15 @@ fun BarberHomeHeader(
                     modifier = Modifier.size(width = 19.dp, height = 40.dp)
                 )
                 Column(Modifier.weight(1f)) {
+                    // HOME-5: el nombre completo, sin «…»: hasta dos renglones y, si no cabe, letra más chica.
+                    val title = MaterialTheme.typography.titleLarge
                     Text(
                         shopName.orEmpty(),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = title,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = title.fontSize, stepSize = 1.sp)
                     )
                 }
                 action()

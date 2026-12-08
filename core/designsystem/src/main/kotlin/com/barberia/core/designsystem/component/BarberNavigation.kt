@@ -6,12 +6,14 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -97,28 +99,28 @@ fun BarberNavBar(items: List<BarberNavItem>, selected: Int, onSelect: (Int) -> U
     }
 }
 
+/** NAV-1: cada pestaña con su ícono y su nombre siempre visibles; la elegida resaltada en el color de acento. */
 @Composable
 private fun NavPill(item: BarberNavItem, active: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val bg by animateColorAsState(if (active) cs.primary else Color.Transparent, label = "navBg")
     val fg by animateColorAsState(if (active) cs.onPrimary else cs.onSurfaceVariant, label = "navFg")
-    Row(
-        Modifier.clip(RoundedCornerShape(50)).background(bg)
+    Column(
+        Modifier.clip(RoundedCornerShape(26.dp)).background(bg)
             .selectable(selected = active, onClick = onClick, role = Role.Tab)
-            .heightIn(min = 52.dp)
-            .padding(horizontal = if (active) 18.dp else 16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .heightIn(min = 56.dp)
+            .widthIn(min = 76.dp)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Icon(item.icon, contentDescription = if (active) null else item.label, tint = fg, modifier = Modifier.size(24.dp))
-        AnimatedVisibility(active) {
-            Text(
-                item.label,
-                color = fg,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp)
-            )
-        }
+        Icon(item.icon, contentDescription = null, tint = fg, modifier = Modifier.size(22.dp))
+        Text(
+            item.label,
+            color = fg,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
     }
 }

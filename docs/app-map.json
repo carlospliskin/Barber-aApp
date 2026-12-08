@@ -68,7 +68,7 @@
       "layer": "Android + Compose",
       "dependsOn": [],
       "kotlinFiles": 19,
-      "unitTests": 7
+      "unitTests": 9
     },
     {
       "path": ":core:ui-testing",
