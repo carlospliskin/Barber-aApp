@@ -3,7 +3,7 @@
 Lo que ya está listo en el repo y lo que te toca hacer a ti (cuenta de Google, contraseñas, Play Console).
 
 ## L1 · Proyecto real de Firebase (tú)
-Pasos en [FIREBASE.md](FIREBASE.md): crear el proyecto en Spark, registrar la app `com.barberia.app`,
+Pasos en [FIREBASE.md](FIREBASE.md): crear el proyecto en Spark, registrar la app `com.barberiashop.app`,
 llenar `firebase.properties` y publicar reglas e índices.
 
 ## L2 · Firma de release

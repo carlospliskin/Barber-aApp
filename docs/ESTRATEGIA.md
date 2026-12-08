@@ -12,7 +12,7 @@ cortado la sesión a la mitad. Junta lo que falta de [PENDIENTES.md](PENDIENTES.
 4. Para cada punto, lo de siempre (CLAUDE.md):
    - test que falla → código → `./gradlew test lintKotlin`
    - reglas: `(cd firebase && npm test)`
-   - probarlo en los emuladores (`scripts/test-emulator.sh ver todos`; app QA `com.barberia.app.qa`)
+   - probarlo en los emuladores (`scripts/test-emulator.sh ver todos`; app QA `com.barberiashop.app.qa`)
    - `python3 scripts/app_map.py`
    - marcar `[x]` aquí y en PLAN.md
    - un commit por punto, push y CI en verde

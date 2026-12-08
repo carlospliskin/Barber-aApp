@@ -48,7 +48,7 @@ En el CI los corre el job `instrumented` (emulador API 34 + `firebase emulators:
 Así se prueban los problemas de R8 antes de publicar.
 
 ## Producción (cuando exista el proyecto real)
-1. Crear el proyecto en la consola de Firebase (plan Spark) y una app Android `com.barberia.app`.
+1. Crear el proyecto en la consola de Firebase (plan Spark) y una app Android `com.barberiashop.app`.
 2. Crear `firebase.properties` en la raíz (está en `.gitignore`):
    ```properties
    projectId=tu-proyecto

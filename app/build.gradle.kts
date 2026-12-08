@@ -24,7 +24,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.barberia.app"
+        applicationId = "com.barberiashop.app" // el mismo que en Firebase (barberiashop-5c9da); namespace sigue com.barberia.app
         minSdk = 26
         targetSdk = 36
         versionCode = 1
