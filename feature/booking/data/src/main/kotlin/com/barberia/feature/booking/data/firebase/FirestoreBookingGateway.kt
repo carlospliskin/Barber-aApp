@@ -92,6 +92,17 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double) {
+        firebaseCall {
+            val now = FieldValue.serverTimestamp()
+            // NS-4: solo minutos y distancia (las reglas no aceptan otros campos: nunca coordenadas).
+            val onTheWay = mapOf("at" to now, "etaMinutes" to etaMinutes, "distanceKm" to distanceKm)
+            tenantRef(tenantId).collection("appointments").document(apptId)
+                .update(mapOf("onTheWay" to onTheWay, "updatedAt" to now))
+                .await()
+        }
+    }
+
     override suspend fun approve(tenantId: String, apptId: String) {
         firebaseCall {
             tenantRef(tenantId).collection("appointments").document(apptId)
@@ -325,7 +336,14 @@ private fun Map<String, Any?>.asIncrements(): Map<String, Any?> = mapValues { (_
 private fun Map<String, Any?>.toFirestore(): Map<String, Any?> =
     mapValues { (_, v) -> if (v is Instant) Timestamp(v.epochSecond, v.nano) else v }
 
-internal fun Map<String, Any?>.fromFirestore(): Map<String, Any?> =
-    mapValues { (_, v) -> if (v is Timestamp) Instant.ofEpochSecond(v.seconds, v.nanoseconds.toLong()) else v }
+/** Timestamp → Instant, también dentro de mapas anidados (NS-4: `onTheWay.at`). */
+@Suppress("UNCHECKED_CAST")
+internal fun Map<String, Any?>.fromFirestore(): Map<String, Any?> = mapValues { (_, v) ->
+    when (v) {
+        is Timestamp -> Instant.ofEpochSecond(v.seconds, v.nanoseconds.toLong())
+        is Map<*, *> -> (v as Map<String, Any?>).fromFirestore()
+        else -> v
+    }
+}
 
 private const val NEW_LIMIT = 20L

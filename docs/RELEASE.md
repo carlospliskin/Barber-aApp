@@ -43,7 +43,8 @@ Play pide dos enlaces públicos: el aviso de privacidad y una página para pedir
 | Información personal | Nombre, correo, teléfono → Funcionalidad de la app, gestión de la cuenta. Obligatorios. |
 | Actividad en la app | Citas e historial (visitas, faltas) → Funcionalidad de la app. |
 | Información y rendimiento de la app | Registros de fallos y diagnóstico (Crashlytics) → Análisis/diagnóstico. No identifican. |
-| Ubicación, fotos, contactos, pagos, mensajes | No. |
+| Ubicación aproximada | Sí, **opcional** (NS-4 «Voy en camino»): se lee una vez en el teléfono para calcular cuánto le falta; solo se envía la distancia (1 decimal) y los minutos, nunca coordenadas. Funcionalidad de la app. No se comparte. El dueño también guarda la ubicación de su barbería (LOC-1), que es pública para sus clientes. |
+| Fotos, contactos, pagos, mensajes | No. |
 | Publicidad | No. |
 
 ## Lista final antes de subir

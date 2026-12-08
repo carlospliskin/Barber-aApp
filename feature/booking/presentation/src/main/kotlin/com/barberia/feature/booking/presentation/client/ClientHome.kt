@@ -13,6 +13,7 @@ import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.CutSuggestion
 import com.barberia.feature.booking.domain.model.LastVisit
 import com.barberia.feature.booking.domain.model.Revisit
+import com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.CancelReminderUseCase
 import com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase
@@ -53,6 +54,10 @@ data class ClientHomeState(
     val cancellingId: String? = null,
     /** NS-2: cita que se está confirmando (botón ocupado). */
     val confirmingId: String? = null,
+    /** NS-4: avisando «voy en camino» (pidiendo la ubicación o guardando). */
+    val announcingId: String? = null,
+    /** NS-4: no se pudo saber dónde está (sin permiso o sin señal). */
+    val noLocation: Boolean = false,
     /** R-5: cita que el cliente quiere cancelar; se pide confirmar porque no se deshace. */
     val confirmCancel: Appointment? = null,
     val failure: BookingFailure? = null,
@@ -87,6 +92,9 @@ data class ClientHomeState(
             a.status == com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED &&
                 now.isBefore(a.startsAt.minus(cancelWindow))
     }
+
+    /** NS-4: «Voy en camino» si la barbería puso su ubicación en el mapa. */
+    fun canAnnounce(a: Appointment) = shop?.location?.hasCoordinates == true && a.canAnnounce(now)
 
     /** NS-2: «Confirmo que voy» en las 24 h previas, una vez. */
     fun canConfirm(a: Appointment) = a.canConfirm(now)
@@ -128,6 +136,11 @@ sealed interface ClientHomeIntent : UiIntent {
     /** NS-2: «Confirmo que voy». */
     data class ConfirmAttendance(val appointmentId: String) : ClientHomeIntent
 
+    /** NS-4: la pantalla pide la ubicación; [lat]/[lng] solo sirven para calcular la distancia (no se guardan). */
+    data class StartAnnounce(val appointmentId: String) : ClientHomeIntent
+    data class AnnounceOnTheWay(val appointmentId: String, val lat: Double, val lng: Double) : ClientHomeIntent
+    data object NoLocation : ClientHomeIntent
+
     /** R-1: cada minuto, para que "en N min" de la próxima cita no se quede viejo. */
     data object Tick : ClientHomeIntent
 }
@@ -150,7 +163,8 @@ class ClientHomeViewModel(
     private val observeLastVisit: ObserveLastVisitUseCase,
     private val syncRevisit: SyncRevisitReminderUseCase,
     observeCatalog: ObserveCatalogUseCase,
-    private val confirmAttendance: ConfirmAttendanceUseCase
+    private val confirmAttendance: ConfirmAttendanceUseCase,
+    private val announceOnTheWay: AnnounceOnTheWayUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
     ClientHomeState(now = clock.instant(), cancelWindow = java.time.Duration.ofHours(policy.cancelHoursBefore))
 ) {
@@ -245,6 +259,18 @@ class ClientHomeViewModel(
             }
 
             ClientHomeIntent.DismissCancel -> setState { copy(confirmCancel = null) }
+
+            is ClientHomeIntent.StartAnnounce -> setState { copy(announcingId = intent.appointmentId, noLocation = false) }
+
+            ClientHomeIntent.NoLocation -> setState { copy(announcingId = null, noLocation = true) }
+
+            is ClientHomeIntent.AnnounceOnTheWay -> {
+                val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return
+                val uid = currentState.uid ?: return
+                setState { copy(announcingId = appt.id, noLocation = false, now = clock.instant()) }
+                val r = announceOnTheWay(appt, uid, currentState.shop?.location, intent.lat, intent.lng)
+                setState { copy(announcingId = null, failure = (r as? AppResult.Failure)?.error) }
+            }
 
             is ClientHomeIntent.ConfirmAttendance -> {
                 val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return

@@ -106,6 +106,10 @@ class BookingDataTest {
         var addedExtras: Triple<String, List<Map<String, Any>>, Long>? = null
         var confirmed: Pair<String, String>? = null
         var approved: String? = null
+        var onTheWay: Triple<String, Int, Double>? = null
+        override suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double) {
+            onTheWay = Triple(apptId, etaMinutes, distanceKm)
+        }
         override suspend fun approve(tenantId: String, apptId: String) {
             approved = apptId
         }
@@ -355,6 +359,14 @@ class BookingDataTest {
         gw.dayError = GatewayError.PermissionDenied()
         val e = runCatching { repo.observeUpcoming("t", "cli", cita.date).first() }.exceptionOrNull()
         assertEquals(BookingFailure.NoAccess, (e as com.barberia.feature.booking.domain.model.BookingException).failure)
+    }
+
+    @Test fun `NS-4 en camino se escribe y se lee sin coordenadas`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.announceOnTheWay(cita, 12, 3.4))
+        assertEquals(Triple(cita.id, 12, 3.4), gw.onTheWay)
+        val at = Instant.parse("2026-11-20T10:00:00Z")
+        val m = AppointmentMapper.toMap(cita) + ("onTheWay" to mapOf("at" to at, "etaMinutes" to 12L, "distanceKm" to 3.4))
+        assertEquals(com.barberia.feature.booking.domain.model.OnTheWay(at, 12, 3.4), AppointmentMapper.fromMap("a1", "t", m)!!.onTheWay)
     }
 
     @Test fun `NS-2 confirmar escribe en la cita y la hora se lee de confirmedAt`() = runTest {

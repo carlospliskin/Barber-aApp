@@ -395,6 +395,22 @@ private fun AgendaCard(
                                     )
                                 }
                             }
+                            // NS-4: el cliente avisó que va en camino (solo minutos: no se sabe dónde está).
+                            a.onTheWay?.let { ot ->
+                                val left = ot.minutesLeft(now)
+                                Text(
+                                    if (left >
+                                        0
+                                    ) {
+                                        stringResource(R.string.agenda_on_the_way, left)
+                                    } else {
+                                        stringResource(R.string.agenda_on_the_way_arriving)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = cs.tertiary
+                                )
+                            }
                         }
                     }
                     Column(horizontalAlignment = Alignment.End) {

@@ -1,5 +1,8 @@
 package com.barberia.feature.booking.presentation.client
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,9 +74,11 @@ import com.barberia.feature.booking.domain.model.LastVisit
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.ShopHoursSheet
 import com.barberia.feature.booking.presentation.common.Until
+import com.barberia.feature.booking.presentation.common.currentPosition
 import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.greeting
 import com.barberia.feature.booking.presentation.common.haircut
+import com.barberia.feature.booking.presentation.common.hasLocationPermission
 import com.barberia.feature.booking.presentation.common.headerStatus
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
@@ -91,6 +97,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -345,7 +352,56 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
                 )
             }
             AttendanceConfirmation(next, state, onIntent)
+            OnTheWayButton(next, state, onIntent)
             CancelOrNote(next, state.cancellingId == next.id, state.canCancel(next), state.hasStarted(next), onIntent)
+        }
+    }
+}
+
+/**
+ * NS-4: «Voy en camino» (90 min antes a 15 min después). Pide solo la ubicación aproximada, una vez, y la usa
+ * para calcular cuánto falta; a la barbería solo le llegan los minutos y la distancia.
+ */
+@Composable
+private fun OnTheWayButton(a: Appointment, state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    fun locate() {
+        onIntent(ClientHomeIntent.StartAnnounce(a.id))
+        scope.launch {
+            val fix = currentPosition(context)
+            onIntent(if (fix == null) ClientHomeIntent.NoLocation else ClientHomeIntent.AnnounceOnTheWay(a.id, fix.first, fix.second))
+        }
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) locate() else onIntent(ClientHomeIntent.NoLocation)
+    }
+    val sent = a.onTheWay
+    when {
+        sent != null && a.status == AppointmentStatus.BOOKED -> Text(
+            stringResource(R.string.client_on_the_way_sent, sent.minutesLeft(state.now)),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        state.canAnnounce(a) -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val busy = state.announcingId == a.id
+            OutlinedButton(
+                onClick = {
+                    if (hasLocationPermission(context)) locate() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(if (busy) R.string.client_on_the_way_locating else R.string.client_on_the_way))
+            }
+            Text(
+                stringResource(if (state.noLocation) R.string.client_on_the_way_no_fix else R.string.client_on_the_way_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (state.noLocation) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

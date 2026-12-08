@@ -95,7 +95,8 @@ class BookingPresentationTest {
         com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase(lastVisits),
         com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase(revisits, clock),
         ObserveCatalogUseCase(catalog),
-        com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase(bookings, clock)
+        com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase(bookings, clock)
     )
 
     private fun booking() = BookingViewModel(
@@ -413,6 +414,29 @@ class BookingPresentationTest {
         assertEquals(AppointmentStatus.PENDING, next.status)
         assertTrue(vm.state.value.canCancel(next))
         assertFalse(vm.state.value.canConfirm(next))
+    }
+
+    @Test fun `NS-4 voy en camino solo si la barberia tiene mapa, y guarda minutos sin coordenadas`() = runTest {
+        store.save("uid-1", "t1")
+        val vm = clientHome()
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600)) // 10:00; son las 08:00
+        b.onIntent(BookingIntent.Confirm)
+        val cita = vm.state.value.appointments.single()
+        assertFalse(vm.state.value.canAnnounce(cita)) // faltan 2 h y la barbería no tiene mapa
+
+        bookings.barbershops["t1"] =
+            gold.copy(location = com.barberia.feature.booking.domain.model.ShopLocation("Centro", 19.4326, -99.1332))
+        store.save("uid-1", "t1")
+        val vm2 = clientHome(Clock.fixed(Instant.parse("2026-11-16T15:00:00Z"), ZoneId.of("UTC"))) // 09:00
+        assertTrue(vm2.state.value.canAnnounce(cita))
+        vm2.onIntent(ClientHomeIntent.AnnounceOnTheWay(cita.id, 19.4026, -99.1332))
+        val ot = vm2.state.value.appointments.single().onTheWay!!
+        assertEquals(10, ot.etaMinutes)
+        assertFalse(vm2.state.value.canAnnounce(vm2.state.value.appointments.single()))
     }
 
     @Test fun `NS-2 el cliente confirma que va y ya no se le vuelve a ofrecer`() = runTest {

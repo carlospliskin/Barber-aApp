@@ -12,6 +12,8 @@ import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.BookingRequest
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientTrust
+import com.barberia.feature.booking.domain.model.OnTheWay
+import com.barberia.feature.booking.domain.model.ShopLocation
 import com.barberia.feature.booking.domain.model.WalkInRequest
 import com.barberia.feature.booking.domain.model.slotKeys
 import com.barberia.feature.booking.domain.model.trust
@@ -280,6 +282,27 @@ class CancelAppointmentUseCase(private val bookings: BookingRepository, private 
             return AppResult.Failure(BookingFailure.CancelTooLate) // B7
         }
         return bookings.cancel(appointment)
+    }
+}
+
+/**
+ * NS-4: «Voy en camino». [lat]/[lng] es dónde está el cliente AHORA: solo se usa aquí para calcular la distancia
+ * a la barbería; no se guarda ni se envía.
+ */
+class AnnounceOnTheWayUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(
+        appointment: Appointment,
+        byUid: String,
+        shop: ShopLocation?,
+        lat: Double,
+        lng: Double
+    ): BookingResult<Unit> {
+        if (appointment.clientUid != byUid) return AppResult.Failure(BookingFailure.NotYours)
+        val shopLat = shop?.lat ?: return AppResult.Failure(BookingFailure.NoShopLocation)
+        val shopLng = shop.lng ?: return AppResult.Failure(BookingFailure.NoShopLocation)
+        if (!appointment.canAnnounce(clock.instant())) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        val km = OnTheWay.distanceKm(lat, lng, shopLat, shopLng)
+        return bookings.announceOnTheWay(appointment, OnTheWay.etaMinutes(km), OnTheWay.roundKm(km))
     }
 }
 

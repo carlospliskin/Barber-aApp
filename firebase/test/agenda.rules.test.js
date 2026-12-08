@@ -265,3 +265,36 @@ describe("NS-2: el cliente confirma que va a su cita", () => {
     await assertFails(confirm("cli"));
   });
 });
+
+describe("NS-4: «Voy en camino» (solo distancia y minutos, nunca coordenadas)", () => {
+  const go = (uid, onTheWay = {}, id = "a1") =>
+    updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), {
+      onTheWay: { at: serverTimestamp(), etaMinutes: 12, distanceKm: 3.4, ...onTheWay }, updatedAt: serverTimestamp(),
+    });
+
+  test("el cliente avisa en la hora y media previa (o hasta 15 min tarde)", async () => {
+    await world({ startsAt: inMin(60) });
+    await assertSucceeds(go("cli"));
+    await world({ startsAt: ago(10) });
+    await assertSucceeds(go("cli"));
+  });
+
+  test("ni muy temprano, ni muy tarde, ni dos veces, ni otro", async () => {
+    await world({ startsAt: inMin(120) });
+    await assertFails(go("cli"));
+    await world({ startsAt: ago(20) });
+    await assertFails(go("cli"));
+    await world({ startsAt: inMin(30) });
+    await assertFails(go("luis"));
+    await assertSucceeds(go("cli"));
+    await assertFails(go("cli"));
+  });
+
+  test("no se guardan coordenadas ni datos raros", async () => {
+    await world({ startsAt: inMin(30) });
+    await assertFails(go("cli", { lat: 19.4, lng: -99.1 }));
+    await assertFails(go("cli", { etaMinutes: 9999 }));
+    await assertFails(go("cli", { distanceKm: -1 }));
+    await assertFails(go("cli", { at: inMin(0) }));
+  });
+});

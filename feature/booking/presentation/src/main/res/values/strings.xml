@@ -76,6 +76,13 @@
     <string name="agenda_walkin_tag">Sin app</string>
     <string name="client_pending">⏳ Por aprobar: la barbería revisará tu solicitud. Tu horario ya está apartado.</string>
     <string name="client_pending_withdraw">Retirar solicitud</string>
+    <string name="client_on_the_way">🚗 Voy en camino</string>
+    <string name="client_on_the_way_locating">Calculando cuánto te falta…</string>
+    <string name="client_on_the_way_hint">La barbería solo verá cuántos minutos te faltan, no tu ubicación.</string>
+    <string name="client_on_the_way_no_fix">No pudimos saber dónde estás. Revisa el permiso de ubicación e intenta de nuevo.</string>
+    <string name="client_on_the_way_sent">✓ Avisaste que vas en camino (~%1$d min)</string>
+    <string name="agenda_on_the_way">🚗 En camino · ~%1$d min</string>
+    <string name="agenda_on_the_way_arriving">🚗 Llegando</string>
     <string name="client_confirm_attendance">Confirmo que voy</string>
     <string name="client_confirm_hint">Si ya no puedes, cancela para que alguien más tome tu horario.</string>
     <string name="client_confirmed">✓ Confirmaste que vas</string>

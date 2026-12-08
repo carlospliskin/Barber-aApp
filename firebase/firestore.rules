@@ -484,9 +484,25 @@ service cloud.firestore {
           && request.time < resource.data.startsAt;
       }
 
+      // NS-4: «Voy en camino»: una vez, de 90 min antes a 15 min después del inicio. Solo minutos y distancia
+      // (hasOnly: nunca coordenadas del cliente); la hora la pone el servidor.
+      function announcesOnTheWay() {
+        let ot = request.resource.data.onTheWay;
+        return isMine()
+          && resource.data.status == 'BOOKED'
+          && !('onTheWay' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onTheWay', 'updatedAt'])
+          && ot is map && ot.keys().hasOnly(['at', 'etaMinutes', 'distanceKm'])
+          && ot.at == request.time
+          && ot.etaMinutes is int && ot.etaMinutes >= 0 && ot.etaMinutes <= 600
+          && ot.distanceKm is number && ot.distanceKm >= 0 && ot.distanceKm <= 1000
+          && request.time >= resource.data.startsAt - duration.value(90, 'm')
+          && request.time < resource.data.startsAt + duration.value(15, 'm');
+      }
+
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || (resource.data.status in ['BOOKED', 'PENDING']
+        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || announcesOnTheWay() || (resource.data.status in ['BOOKED', 'PENDING']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
           // NS-3: su barbero o el dueño aprueban la solicitud antes de la hora (el horario ya estaba apartado).

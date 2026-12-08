@@ -42,6 +42,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | V3 | **P0** | Después de L1: activar App Check (Play Integrity) en modo monitor una semana y luego exigirlo. | [RELEASE.md](RELEASE.md) |
 | DEP-2 | **P0** | ~~Publicar reglas e índices en prod~~ (hecho el 2026-12-08). Falta: capturar banco, CLABE y precios en el panel del vendedor. | [FIREBASE.md](FIREBASE.md) |
 | AN-2 | **P0** | En Firebase: ligar el proyecto a Google Analytics. En Play: declarar Analytics y Diagnóstico de fallos en Seguridad de los datos. | [RELEASE.md](RELEASE.md) |
+| NS-4-b | P1 | En Play «Seguridad de los datos»: declarar **ubicación aproximada** (opcional, «Voy en camino»; solo se envían minutos y distancia). | [RELEASE.md](RELEASE.md) |
 | BR-5 | P2 | Subir a Play el ícono y el gráfico destacado en negro y oro (el de la app ya cambió, BR-4). | [RELEASE.md](RELEASE.md) |
 
 ## 2. Antes de publicar (los hago yo)

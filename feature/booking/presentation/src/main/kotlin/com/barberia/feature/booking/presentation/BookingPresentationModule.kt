@@ -3,6 +3,7 @@ package com.barberia.feature.booking.presentation
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
+import com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase
 import com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase
 import com.barberia.feature.booking.domain.usecase.BookAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.BookWalkInUseCase
@@ -63,6 +64,7 @@ val bookingPresentationModule = module {
     factoryOf(::CancelAppointmentUseCase)
     factoryOf(::ConfirmAttendanceUseCase)
     factoryOf(::ApproveRequestUseCase)
+    factoryOf(::AnnounceOnTheWayUseCase)
     factoryOf(::ObserveMyAppointmentsUseCase)
     factoryOf(::JoinBarbershopUseCase)
     factoryOf(::ObserveJoinedBarbershopUseCase)

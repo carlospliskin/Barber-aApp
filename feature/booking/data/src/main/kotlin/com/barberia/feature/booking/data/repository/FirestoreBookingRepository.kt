@@ -89,6 +89,10 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double) = attempt {
+        gateway.announceOnTheWay(appointment.tenantId, appointment.id, etaMinutes, distanceKm)
+    }
+
     override suspend fun approve(appointment: Appointment) = attempt {
         gateway.approve(appointment.tenantId, appointment.id)
     }

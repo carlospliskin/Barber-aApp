@@ -37,6 +37,9 @@ interface BookingRepository {
         price: com.barberia.feature.catalog.domain.model.Money
     ): BookingResult<Unit>
 
+    /** NS-4: el cliente avisa que va en camino ([OnTheWay.at] lo pone el servidor). */
+    suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double): BookingResult<Unit>
+
     /** NS-3: el personal aprueba una cita pedida (PENDING → BOOKED). */
     suspend fun approve(appointment: Appointment): BookingResult<Unit>
 

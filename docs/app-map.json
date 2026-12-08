@@ -200,8 +200,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 24,
-      "unitTests": 177
+      "kotlinFiles": 25,
+      "unitTests": 182
     },
     {
       "path": ":feature:booking:data",
@@ -213,7 +213,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 56
+      "unitTests": 57
     },
     {
       "path": ":feature:booking:presentation",
@@ -226,8 +226,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 17,
-      "unitTests": 51
+      "kotlinFiles": 18,
+      "unitTests": 52
     },
     {
       "path": ":feature:agenda:presentation",
@@ -806,6 +806,7 @@
         }
       ],
       "intents": [
+        "AnnounceOnTheWay",
         "AskCancel",
         "Cancel",
         "Check",
@@ -815,12 +816,15 @@
         "DismissFailure",
         "Join",
         "Leave",
+        "NoLocation",
         "Resend",
         "Scanned",
         "SignOut",
+        "StartAnnounce",
         "Tick"
       ],
       "useCases": [
+        "AnnounceOnTheWayUseCase",
         "CancelAppointmentUseCase",
         "CancelReminderUseCase",
         "CheckEmailVerifiedUseCase",
@@ -1213,6 +1217,13 @@
       "uses": [
         "CatalogEditor",
         "CatalogRepository"
+      ]
+    },
+    {
+      "name": "AnnounceOnTheWayUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {
@@ -1906,5 +1917,5 @@
       ]
     }
   ],
-  "rulesTests": 221
+  "rulesTests": 224
 }

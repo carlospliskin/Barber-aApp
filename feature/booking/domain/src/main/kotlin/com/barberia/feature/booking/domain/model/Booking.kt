@@ -53,8 +53,14 @@ data class Appointment(
     /** PROD-1: extras que agregó (cera, masaje…) con el precio de ese momento; [price] ya los incluye. */
     val extras: List<BookedExtra> = emptyList(),
     /** NS-2: cuándo confirmó el cliente que viene (hora del servidor); null = no ha confirmado. */
-    val confirmedAt: Instant? = null
+    val confirmedAt: Instant? = null,
+    /** NS-4: el cliente avisó que va en camino (minutos y distancia; nunca su ubicación). */
+    val onTheWay: OnTheWay? = null
 ) {
+    /** NS-4: «Voy en camino» una vez, de 90 min antes a 15 min después del inicio, si sigue reservada. */
+    fun canAnnounce(now: Instant): Boolean = status == AppointmentStatus.BOOKED && onTheWay == null &&
+        !now.isBefore(startsAt.minus(OnTheWay.BEFORE)) && now.isBefore(startsAt.plus(OnTheWay.AFTER))
+
     /** NS-3: reservada o pedida: aparta su horario y todavía puede cancelarse. */
     val isActive: Boolean get() = status == AppointmentStatus.BOOKED || status == AppointmentStatus.PENDING
 
@@ -182,6 +188,9 @@ sealed interface BookingFailure {
     /** U14: el personal ya no puede cancelar porque pasó la hora: se marca atendida o «no llegó». */
     data object StaffCancelAfterStart : BookingFailure
     data object NotYours : BookingFailure
+
+    /** NS-4: la barbería no ha puesto su ubicación en el mapa (no se puede calcular cuánto falta). */
+    data object NoShopLocation : BookingFailure
     data object AlreadyClosed : BookingFailure
     data object InvalidCode : BookingFailure
 

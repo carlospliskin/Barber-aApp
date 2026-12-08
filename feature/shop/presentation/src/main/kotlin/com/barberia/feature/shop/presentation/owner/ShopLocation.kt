@@ -1,13 +1,8 @@
 package com.barberia.feature.shop.presentation.owner
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.location.Geocoder
-import android.location.LocationManager
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,8 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
@@ -53,6 +46,8 @@ import com.barberia.feature.booking.domain.model.ShopLocation
 import com.barberia.feature.booking.domain.usecase.ChangeShopLocationUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.currentPosition
+import com.barberia.feature.booking.presentation.common.hasLocationPermission
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.openDirections
 import java.util.Locale
@@ -237,27 +232,6 @@ fun ShopLocationCard(modifier: Modifier = Modifier, viewModel: ShopLocationViewM
             }
         }
     }
-}
-
-private fun hasLocationPermission(context: Context): Boolean =
-    listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
-
-/** Un punto actual del teléfono (GPS o red); null si no hay señal en 15 s o el usuario lo tiene apagado. */
-@SuppressLint("MissingPermission")
-private suspend fun currentPosition(context: Context): Pair<Double, Double>? {
-    if (!hasLocationPermission(context)) return null
-    val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
-    val provider = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-        .firstOrNull { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) } ?: return null
-    val fix = withTimeoutOrNull(15_000) {
-        suspendCancellableCoroutine { cont ->
-            val signal = androidx.core.os.CancellationSignal()
-            cont.invokeOnCancellation { signal.cancel() }
-            LocationManagerCompat.getCurrentLocation(lm, provider, signal, ContextCompat.getMainExecutor(context)) { cont.resume(it) }
-        }
-    } ?: runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
-    return fix?.let { it.latitude to it.longitude }
 }
 
 /** Dirección sugerida con el Geocoder de Android (gratis, sin llave); null si no la encuentra. */

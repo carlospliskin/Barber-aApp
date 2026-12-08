@@ -3,6 +3,7 @@ package com.barberia.feature.booking.data.mapper
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookedExtra
+import com.barberia.feature.booking.domain.model.OnTheWay
 import com.barberia.feature.booking.domain.model.dayId
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.Instant
@@ -58,6 +59,13 @@ internal object AppointmentMapper {
             markedAt = m["updatedAt"] as? Instant, // F7-2 (la pone el servidor)
             style = m["style"] as? String,
             confirmedAt = m["confirmedAt"] as? Instant, // NS-2
+            onTheWay = (m["onTheWay"] as? Map<*, *>)?.let { ot ->
+                // NS-4
+                val at = ot["at"] as? Instant ?: return@let null
+                val eta = (ot["etaMinutes"] as? Number)?.toInt() ?: return@let null
+                val km = (ot["distanceKm"] as? Number)?.toDouble() ?: return@let null
+                OnTheWay(at, eta, km)
+            },
             extras = (m["extras"] as? List<*>).orEmpty().mapNotNull { e ->
                 val em = e as? Map<*, *> ?: return@mapNotNull null
                 val name = em["name"] as? String ?: return@mapNotNull null
