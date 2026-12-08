@@ -127,3 +127,14 @@ curl -s -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/
   "http://localhost:8085/v1/projects/demo-barberia/databases/(default)/documents/tenants/ID?updateMask.fieldPaths=license" \
   -d '{"fields":{"license":{"mapValue":{"fields":{"status":{"stringValue":"ACTIVE"},"plan":{"stringValue":"BASIC"},"expiresAt":{"nullValue":null}}}}}}'
 ```
+
+## Probar en un teléfono físico (USB)
+El build QA busca el Emulator Suite en `10.0.2.2` (la Mac vista desde el emulador de Android). En un teléfono:
+```bash
+adb -s <serial> reverse tcp:9199 tcp:9199 && adb -s <serial> reverse tcp:8085 tcp:8085
+./gradlew :app:assembleQa -PfirebaseEmulatorHost=localhost
+adb -s <serial> install -r app/build/outputs/apk/qa/app-qa.apk
+```
+La app QA (`com.barberiashop.app.qa`) convive con la de producción sin tocar sus datos. `localhost` ya está permitido
+en `network_security_config` de qa/debug.
+

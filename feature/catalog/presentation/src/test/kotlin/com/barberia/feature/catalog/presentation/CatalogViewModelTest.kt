@@ -464,6 +464,13 @@ class CatalogViewModelTest {
         assertEquals(conflicts.toNotify, (vm.state.value.dialog as CatalogDialog.TimeOffConflicts).toNotify)
     }
 
+    @Test fun `N2-d el enlace de WhatsApp lleva el numero y el mensaje con espacios y acentos`() {
+        assertEquals(
+            "https://wa.me/525512345678?text=Hola%20Pedro%2C%20se%20cancel%C3%B3",
+            whatsAppLink("525512345678", "Hola Pedro, se canceló")
+        )
+    }
+
     @Test fun `N2-b dejarlas no cancela nada`() {
         twoBarbers()
         conflicts.affected = 1

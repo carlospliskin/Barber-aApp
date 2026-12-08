@@ -122,7 +122,7 @@
         <item quantity="one">Ese día hay %1$d cita reservada</item>
         <item quantity="other">Ese día hay %1$d citas reservadas</item>
     </plurals>
-    <string name="catalog_timeoff_conflicts_hint">El día libre ya quedó guardado. Si cancelas las citas se libera su horario y los clientes con la app lo ven en «Mis citas». A los clientes sin app avísales tú por teléfono.</string>
+    <string name="catalog_timeoff_conflicts_hint">El día libre ya quedó guardado. Si cancelas las citas se libera su horario y los clientes con la app lo ven en «Mis citas». A los clientes sin app te ayudamos a avisarles por WhatsApp.</string>
     <plurals name="catalog_timeoff_conflicts_cancel">
         <item quantity="one">Cancelar la cita</item>
         <item quantity="other">Cancelar %1$d citas</item>

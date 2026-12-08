@@ -42,6 +42,10 @@ android {
         }
     }
 
+    // Dónde está el Emulator Suite para debug y qa (por defecto la Mac vista desde el emulador de Android).
+    val emulatorHost = providers.gradleProperty("firebaseEmulatorHost").orElse("10.0.2.2").get()
+        .also { require(it.matches(Regex("[A-Za-z0-9.-]+"))) { "firebaseEmulatorHost inválido: $it" } }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -50,8 +54,9 @@ android {
             buildConfigField("String", "FIREBASE_PROJECT_ID", "\"demo-barberia\"")
             buildConfigField("String", "FIREBASE_APP_ID", "\"1:000000000000:android:0000000000000000\"")
             buildConfigField("String", "FIREBASE_API_KEY", "\"demo-api-key\"")
-            // 10.0.2.2 = la Mac vista desde el emulador de Android
-            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
+            // 10.0.2.2 = la Mac vista desde el emulador de Android. En teléfono físico:
+            // -PfirebaseEmulatorHost=localhost + `adb reverse tcp:9199 tcp:9199` y `tcp:8085 tcp:8085`.
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$emulatorHost\"")
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
         }
         release {
@@ -90,7 +95,7 @@ android {
             buildConfigField("String", "FIREBASE_PROJECT_ID", "\"demo-barberia\"")
             buildConfigField("String", "FIREBASE_APP_ID", "\"1:000000000000:android:0000000000000000\"")
             buildConfigField("String", "FIREBASE_API_KEY", "\"demo-api-key\"")
-            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$emulatorHost\"")
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
             resValue("string", "google_app_id", "1:000000000000:android:0000000000000000")
             resValue("string", "project_id", "demo-barberia")

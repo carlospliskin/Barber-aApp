@@ -38,6 +38,7 @@ scripts/test-emulator.sh ver todos      # 3 emuladores CON ventana: cliente, due
 scripts/test-emulator.sh start          # igual pero sin ventana (tests)
 scripts/android-tests.sh                # tests instrumentados (SDK real + reglas) en ese emulador; requiere Firebase
 scripts/test-emulator.sh stop
+./gradlew :app:assembleQa -PfirebaseEmulatorHost=localhost   # QA para teléfono físico (con adb reverse 9199 y 8085)
 ```
 
 ## Al cambiar algo
