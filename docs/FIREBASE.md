@@ -62,7 +62,15 @@ Así se prueban los problemas de R8 antes de publicar.
 4. **App Check (V3):** en la consola → App Check → registrar la app Android con Play Integrity (huella SHA-256 de la firma de release).
    Dejarlo unos días en **modo monitor** para ver que las peticiones legítimas llegan con token; luego **Enforce** para Firestore.
    El código ya instala Play Integrity en release (`app/src/release/.../AppCheckSetup.kt`); debug y QA no, porque usan el emulador.
-5. **Crashlytics:** activar `mappingFileUploadEnabled = true` en `app/build.gradle.kts` para ver los fallos sin ofuscar.
+5. **Crashlytics:** la subida automática del mapa de R8 exige el plugin google-services (no lo usamos). Por ahora, después de cada `assembleRelease`/`bundleRelease`:
+   ```bash
+   firebase/node_modules/.bin/firebase crashlytics:mappingfile:upload --project prod --account <cuenta del proyecto> \
+     --app="$(grep '^appId=' firebase.properties | cut -d= -f2)" \
+     --resource-file=app/build/generated/res/injectCrashlyticsMappingFileIdRelease/values/com_google_firebase_crashlytics_mappingfileid.xml \
+     app/build/outputs/mapping/release/mapping.txt
+   ```
+   Con la subida apagada el `mapping_file_id` sale en ceros: cada subida reemplaza la anterior (ver CR-1).
+6. **Correos de Authentication:** plantillas en español (Latinoamérica); el nombre público del proyecto («The Room») es el `%APP_NAME%` de los correos y de la pantalla de Google.
 
 ## Reglas para no gastar cuota
 - Leer catálogos y configuración como **un documento** por barbería, no una colección.

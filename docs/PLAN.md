@@ -313,6 +313,10 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] L1-f. Release firmado probado en el emulador contra `barberiashop-5c9da`: abre en «Producción», sin fallos de R8 ni de Firebase.
 - [ ] N6-a. Entrar con Google y con correo en el release real (necesita la cuenta de Google del dueño en el teléfono; lo hace Carlos) (P0 al publicar).
 
+- [x] L1-g. Consola (7 dic): plantillas de correo en español (Latinoamérica) y nombre público «The Room». Release instalado en el teléfono físico (SM-A336M). Mapa de R8 subido a Crashlytics con el CLI.
+- [ ] CR-1. La subida automática del mapa a Crashlytics pide el plugin google-services; sin él el `mapping_file_id` sale en ceros y cada subida pisa la anterior. Opción: aplicar google-services solo en release con `missingGoogleServicesStrategy` para debug/qa (P2).
+- [ ] V3-a. App Check: registrar la app con Play Integrity en la consola (SHA-256 ya precargada) y dejarlo en monitor; guardar implica aceptar las condiciones de la API de Play Integrity (lo decide Carlos) (P1 al publicar).
+
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.
 - [x] LIC-0-b. La tarjeta de la licencia salía dos veces cuando era urgente (inicio y Ajustes) → solo en un lugar según urgencia.
