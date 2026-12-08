@@ -261,6 +261,12 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] UX-5. El calendario y el reloj salen en el idioma del teléfono (en un teléfono en inglés, "December"). Aceptable; revisar si se fija a español (P3).
 - [ ] UX-6. "Agendar cliente" (sin app) y la reserva del cliente aún eligen fecha con sus propios controles; unificarlos con `BarberDateField` en el rediseño (P3).
 
+### Ventas y horas pico (VT, diciembre 2026)
+- [x] VT-1. Pantalla "Ventas" del dueño: cobrado, cortes, ticket promedio, no llegaron, ventas por día, mapa de horas pico (día × hora) y top de servicios y barberos. Pensado para Spark: **un documento por mes** (`tenants/{t}/stats/{yyyy-MM}`) que se suma con `FieldValue.increment` en la **misma transacción** que marca Atendida / No llegó / Deshacer; ver un mes cuesta **1 lectura**. Las reglas atan cada escritura a la cita cambiada en el mismo lote (`lastOp`, misma `updatedAt`, mismo mes) y limitan el paso (±1 cita, tope de dinero). Probado en el emulador (Atendida sumó en vivo).
+- [ ] VT-2. No hay respaldo de meses anteriores: solo cuenta desde que existe la pantalla (P3; se podría recalcular una vez leyendo las citas del mes).
+- [ ] VT-3. Las reglas no pueden comprobar que el monto sumado sea exactamente el precio de la cita (Firestore no compara incrementos con otro documento); un empleado con acceso podría inflar sus números hasta el tope por operación (P3, aceptable para el MVP).
+- [ ] VT-4. Los extras (PROD-2) no se suman a las ventas; solo el precio del servicio (P3).
+
 ### Huecos del rediseño (bloque 12)
 - [x] R-0. El inicio era una columna de botones y tarjetas de ajustes mezcladas → "Hoy" (`TodayViewModel`, `todayOverview`) + pestañas de texto; sin íconos.
 - [x] R-1. Inicio del cliente sin íconos: pestañas Inicio · Mis citas · Ajustes; "Tu próxima cita" grande (hora, servicio, barbero, "en N min / h / días" que se refresca cada minuto) y cancelar en rojo solo si todavía se puede. Probado en el emulador con una cita real.

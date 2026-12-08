@@ -5,6 +5,7 @@ import com.barberia.core.firebase.GatewayError
 import com.barberia.feature.booking.data.gateway.BookingGateway
 import com.barberia.feature.booking.data.gateway.SlotTakenException
 import com.barberia.feature.booking.data.mapper.AppointmentMapper
+import com.barberia.feature.booking.data.mapper.Increment
 import com.barberia.feature.booking.data.repository.FirestoreBookingRepository
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
@@ -159,12 +160,17 @@ class BookingDataTest {
             apptId: String,
             status: String,
             clientUid: String?,
-            updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?
+            updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?,
+            sales: Pair<String, Map<String, Any?>>?
         ) {
             this.status = apptId to status
+            this.sales = sales
             clientWritten = updateClient?.invoke(client)
         }
         override suspend fun getClient(tenantId: String, uid: String) = client
+        var sales: Pair<String, Map<String, Any?>>? = null
+        var salesDoc: Map<String, Any?>? = null
+        override fun observeSales(tenantId: String, monthId: String) = kotlinx.coroutines.flow.flowOf(salesDoc)
         val appointments = mutableMapOf<String, Map<String, Any?>>()
         override suspend fun getAppointment(tenantId: String, id: String) = appointments[id]
         override fun observeClient(tenantId: String, uid: String) = kotlinx.coroutines.flow.flowOf(client)
@@ -230,6 +236,45 @@ class BookingDataTest {
         assertEquals(AppResult.Success(Unit), repo.setStatus(cita.copy(clientUid = null), AppointmentStatus.COMPLETED, null))
         assertEquals("a1" to "COMPLETED", gw.status)
         assertEquals(null, gw.clientWritten)
+    }
+
+    @Test fun `VEN-1 atender suma al resumen del mes en el mismo cambio`() = runTest {
+        repo.setStatus(cita, AppointmentStatus.COMPLETED, null)
+        val (month, inc) = gw.sales!!
+        assertEquals("2026-11", month)
+        assertEquals(Increment(1), inc["completed"])
+        assertEquals(Increment(15_000), inc["cents"])
+        assertEquals(mapOf("s1" to mapOf("name" to "Corte", "n" to Increment(1), "cents" to Increment(15_000))), inc["services"])
+        assertEquals(mapOf("FRIDAY_10" to Increment(1)), inc["hours"])
+        assertEquals(mapOf("20" to Increment(15_000)), inc["days"])
+    }
+
+    @Test fun `VEN-1 cancelar no toca el resumen`() = runTest {
+        repo.setStatus(cita, AppointmentStatus.CANCELLED, null)
+        assertEquals(null, gw.sales)
+    }
+
+    @Test fun `VEN-1 el resumen guardado se lee como ventas del mes`() = runTest {
+        gw.salesDoc = mapOf(
+            "completed" to 3L,
+            "noShows" to 1L,
+            "cents" to 40_000L,
+            "services" to mapOf("s1" to mapOf("name" to "Corte", "n" to 2L, "cents" to 30_000L)),
+            "barbers" to mapOf("b1" to mapOf("name" to "Luis", "n" to 3L, "cents" to 40_000L)),
+            "hours" to mapOf("SATURDAY_11" to 2L, "MONDAY_x" to 9L),
+            "days" to mapOf("7" to 40_000L)
+        )
+        val m = repo.observeMonthSales("t", java.time.YearMonth.of(2026, 12)).first()
+        assertEquals(3, m.completed)
+        assertEquals(Money(40_000), m.revenue)
+        assertEquals(listOf(com.barberia.feature.booking.domain.model.SalesLine("s1", "Corte", 2, Money(30_000))), m.services)
+        assertEquals(mapOf(com.barberia.feature.booking.domain.model.WeekHour(java.time.DayOfWeek.SATURDAY, 11) to 2), m.hours)
+        assertEquals(mapOf(7 to Money(40_000)), m.days)
+        gw.salesDoc = null
+        assertEquals(
+            com.barberia.feature.booking.domain.model.MonthSales.EMPTY,
+            repo.observeMonthSales("t", java.time.YearMonth.of(2026, 12)).first()
+        )
     }
 
     @Test fun `B3 si el gateway detecta choque es SlotTaken`() = runTest {

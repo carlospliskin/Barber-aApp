@@ -1,0 +1,67 @@
+package com.barberia.feature.booking.data.mapper
+
+import com.barberia.feature.booking.domain.model.MonthSales
+import com.barberia.feature.booking.domain.model.SalesDelta
+import com.barberia.feature.booking.domain.model.SalesLine
+import com.barberia.feature.booking.domain.model.WeekHour
+import com.barberia.feature.catalog.domain.model.Money
+import java.time.DayOfWeek
+import java.time.YearMonth
+
+/** VEN-1: sumar [by] al número que haya (el gateway lo convierte en `FieldValue.increment`). */
+internal data class Increment(val by: Long) {
+    constructor(by: Int) : this(by.toLong())
+}
+
+/**
+ * VEN-1: resumen del mes `tenants/{t}/stats/{yyyy-MM}`:
+ * `completed`, `noShows`, `cents`, `services.{id}.{name,n,cents}`, `barbers.{id}.{name,n,cents}`,
+ * `hours.{MONDAY_10}` (clientes atendidos) y `days.{16}` (centavos cobrados).
+ */
+internal object SalesMapper {
+    fun monthId(month: YearMonth): String = month.toString()
+
+    fun increments(d: SalesDelta): Map<String, Any?> = buildMap {
+        put("completed", Increment(d.completed))
+        put("noShows", Increment(d.noShows))
+        put("cents", Increment(d.cents))
+        if (d.completed != 0) {
+            put("services", mapOf(d.serviceId to line(d.serviceName, d)))
+            put("barbers", mapOf(d.barberId to line(d.barberName, d)))
+            put("hours", mapOf("${d.hour.day.name}_${d.hour.hour}" to Increment(d.completed)))
+            put("days", mapOf(d.day.toString() to Increment(d.cents)))
+        }
+    }
+
+    private fun line(name: String, d: SalesDelta) = mapOf("name" to name, "n" to Increment(d.completed), "cents" to Increment(d.cents))
+
+    fun fromMap(raw: Map<String, Any?>?): MonthSales {
+        raw ?: return MonthSales.EMPTY
+        return MonthSales(
+            completed = raw.int("completed"),
+            noShows = raw.int("noShows"),
+            revenue = Money(raw.long("cents")),
+            services = lines(raw["services"]),
+            barbers = lines(raw["barbers"]),
+            hours = (raw["hours"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->
+                val parts = (k as? String)?.split('_') ?: return@mapNotNull null
+                val day = DayOfWeek.entries.find { it.name == parts.getOrNull(0) } ?: return@mapNotNull null
+                val hour = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 0..23 } ?: return@mapNotNull null
+                WeekHour(day, hour) to ((v as? Number)?.toInt() ?: 0)
+            }.toMap(),
+            days = (raw["days"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->
+                val day = (k as? String)?.toIntOrNull()?.takeIf { it in 1..31 } ?: return@mapNotNull null
+                day to Money((v as? Number)?.toLong() ?: 0)
+            }.toMap()
+        )
+    }
+
+    private fun lines(any: Any?): List<SalesLine> = (any as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->
+        val id = k as? String ?: return@mapNotNull null
+        val m = v as? Map<*, *> ?: return@mapNotNull null
+        SalesLine(id, m["name"] as? String ?: id, (m["n"] as? Number)?.toInt() ?: 0, Money((m["cents"] as? Number)?.toLong() ?: 0))
+    }
+
+    private fun Map<String, Any?>.long(key: String) = (this[key] as? Number)?.toLong() ?: 0L
+    private fun Map<String, Any?>.int(key: String) = (this[key] as? Number)?.toInt() ?: 0
+}

@@ -463,6 +463,38 @@ service cloud.firestore {
       allow delete: if isSelf(tenantId); // A7
     }
 
+    // VEN-1: ventas del mes (un documento: verlas cuesta 1 lectura). Se suman en el MISMO batch en que el personal
+    // cambia el estado de una cita ([lastOp], escrita ahora y de ese mes), de a una cita y con tope de dinero.
+    match /tenants/{tenantId}/stats/{month} {
+      function prevNum(f) {
+        return resource == null ? 0 : resource.data.get(f, 0);
+      }
+
+      function step(d, f, max) {
+        return d.get(f, 0) is int && d.get(f, 0) - prevNum(f) >= -max && d.get(f, 0) - prevNum(f) <= max;
+      }
+
+      function apptNow(d) {
+        return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(d.lastOp)).data;
+      }
+
+      function validStats(d) {
+        return d.keys().hasOnly(['completed', 'noShows', 'cents', 'services', 'barbers', 'hours', 'days', 'lastOp', 'updatedAt'])
+          && d.updatedAt == request.time
+          && d.lastOp is string
+          && step(d, 'completed', 1) && step(d, 'noShows', 1)
+          // $100,000 por cita como máximo (cortes + productos)
+          && step(d, 'cents', 10000000)
+          && d.get('services', {}) is map && d.get('barbers', {}) is map
+          && d.get('hours', {}) is map && d.get('days', {}) is map
+          && apptNow(d).updatedAt == request.time
+          && apptNow(d).date.matches(month + '-[0-9]{2}');
+      }
+
+      allow get: if isSelf(tenantId);
+      allow create, update: if isStaffOfTenant(tenantId) && validStats(request.resource.data);
+    }
+
     match /tenants/{tenantId}/days/{dayId} {
       function apptAfter() {
         return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(request.resource.data.lastOp)).data;

@@ -136,12 +136,27 @@ class FakeBookingRepository : BookingRepository {
     ): BookingResult<Unit> {
         statusCrash?.let { throw it }
         lastStatus = status
+        // VEN-1: como el real, el resumen del mes se suma en el mismo cambio.
+        com.barberia.feature.booking.domain.model.salesDelta(appointment, status)?.let { d ->
+            val key = appointment.tenantId to d.month
+            with(com.barberia.feature.booking.domain.model.MonthSales) {
+                sales.value =
+                    sales.value + (key to (sales.value[key] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY).plus(d))
+            }
+        }
         all.value = all.value.map { if (it.id == appointment.id) it.copy(status = status, markedAt = serverNow ?: it.markedAt) else it }
         val uid = appointment.clientUid
         if (uid != null && updateClient != null) clients[uid] = updateClient(clients[uid])
         publishClients()
         return AppResult.Success(Unit)
     }
+
+    val sales = kotlinx.coroutines.flow.MutableStateFlow(
+        emptyMap<Pair<String, java.time.YearMonth>, com.barberia.feature.booking.domain.model.MonthSales>()
+    )
+
+    override fun observeMonthSales(tenantId: String, month: java.time.YearMonth) =
+        sales.map { it[tenantId to month] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY }
 
     override suspend fun client(tenantId: String, uid: String): BookingResult<ClientRecord?> = AppResult.Success(clients[uid])
 

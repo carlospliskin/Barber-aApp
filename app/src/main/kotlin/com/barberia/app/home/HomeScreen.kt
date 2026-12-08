@@ -79,6 +79,7 @@ fun HomeRoute(
     onBookAgain: (com.barberia.feature.booking.domain.model.LastVisit) -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
+    onOpenSales: () -> Unit = {},
     onOpenVendor: () -> Unit = {},
     onAddWalkIn: () -> Unit,
     onDeleteAccount: () -> Unit,
@@ -146,14 +147,21 @@ fun HomeRoute(
 
                 tabs[tab] == HomeTab.SETTINGS -> Settings(mode, state, viewModel, onDeleteAccount, onOpenVendor)
 
-                else -> Today(isOwner, state.displayName, onOpenAgenda, onAddWalkIn, onOpenCatalog)
+                else -> Today(isOwner, state.displayName, onOpenAgenda, onAddWalkIn, onOpenCatalog, onOpenSales)
             }
         }
     }
 }
 
 @Composable
-private fun Today(isOwner: Boolean, displayName: String, onOpenAgenda: () -> Unit, onAddWalkIn: () -> Unit, onOpenCatalog: () -> Unit) {
+private fun Today(
+    isOwner: Boolean,
+    displayName: String,
+    onOpenAgenda: () -> Unit,
+    onAddWalkIn: () -> Unit,
+    onOpenCatalog: () -> Unit,
+    onOpenSales: () -> Unit
+) {
     // OB-1: mientras falte el catálogo, lo primero es armarlo; "Agendar cliente" lleva allá.
     val steps: FirstStepsViewModel = koinViewModel()
     val progress by steps.state.collectAsStateWithLifecycle()
@@ -180,6 +188,15 @@ private fun Today(isOwner: Boolean, displayName: String, onOpenAgenda: () -> Uni
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+        if (isOwner && !needsSetup) {
+            // VEN-1: cuánto se cobró en el mes y a qué horas llega más gente.
+            BarberTile(
+                title = stringResource(R.string.home_sales),
+                subtitle = stringResource(R.string.home_sales_sub),
+                onClick = onOpenSales,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

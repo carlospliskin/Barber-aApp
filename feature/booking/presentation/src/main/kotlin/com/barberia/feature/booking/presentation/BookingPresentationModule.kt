@@ -25,6 +25,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveMonthSalesUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
@@ -45,6 +46,7 @@ import com.barberia.feature.booking.presentation.owner.ShopLicenseViewModel
 import com.barberia.feature.booking.presentation.owner.ShopRewardsViewModel
 import com.barberia.feature.booking.presentation.owner.ShopThemeViewModel
 import com.barberia.feature.booking.presentation.owner.ShopZoneViewModel
+import com.barberia.feature.booking.presentation.sales.SalesViewModel
 import com.barberia.feature.booking.presentation.today.TodayViewModel
 import com.barberia.feature.booking.presentation.walkin.WalkInViewModel
 import com.barberia.feature.catalog.domain.usecase.RedeemBarberInviteUseCase
@@ -101,6 +103,8 @@ val bookingPresentationModule = module {
     factoryOf(::ObserveClientsUseCase)
     factoryOf(::ObserveMyLoyaltyUseCase)
     viewModelOf(::ClientsViewModel)
+    factoryOf(::ObserveMonthSalesUseCase) // VEN-1
+    viewModelOf(::SalesViewModel)
 
     // Fase 8: recordatorios
     factoryOf(::SyncRemindersUseCase)

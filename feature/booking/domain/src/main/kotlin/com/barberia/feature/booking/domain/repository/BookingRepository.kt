@@ -81,6 +81,12 @@ interface BookingRepository {
         updateClient: ((ClientRecord?) -> ClientRecord)?
     ): BookingResult<Unit>
 
+    /**
+     * VEN-1: [setStatus] también suma al resumen del mes ([com.barberia.feature.booking.domain.model.salesDelta])
+     * en la misma transacción. Aquí se lee ese resumen: un documento por mes.
+     */
+    fun observeMonthSales(tenantId: String, month: java.time.YearMonth): Flow<com.barberia.feature.booking.domain.model.MonthSales>
+
     suspend fun client(tenantId: String, uid: String): BookingResult<ClientRecord?>
 
     fun observeClient(tenantId: String, uid: String): Flow<ClientRecord?>

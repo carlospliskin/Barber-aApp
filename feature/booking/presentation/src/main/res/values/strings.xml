@@ -254,4 +254,22 @@
     <string name="client_cancel_title">¿Cancelar tu cita?</string>
     <string name="client_cancel_body">El horario se libera para otra persona y no se puede deshacer.</string>
     <string name="client_cancel_keep">Conservar</string>
+    <!-- VEN-1: ventas y horas pico -->
+    <string name="sales_title">Ventas</string>
+    <string name="sales_previous_month">Mes anterior</string>
+    <string name="sales_next_month">Mes siguiente</string>
+    <string name="sales_kpi_revenue">Cobrado</string>
+    <string name="sales_kpi_completed">Cortes atendidos</string>
+    <string name="sales_kpi_ticket">Ticket promedio</string>
+    <string name="sales_kpi_no_shows">No llegaron</string>
+    <string name="sales_by_day">Ventas por día</string>
+    <string name="sales_best_day">Mejor día: el %1$d (%2$s)</string>
+    <string name="sales_peak_hours">Horas pico</string>
+    <string name="sales_peak">Más clientes: %1$s a las %2$d:00 (%3$d atendidos)</string>
+    <string name="sales_top_services">Servicios que más venden</string>
+    <string name="sales_top_barbers">Por barbero</string>
+    <string name="sales_line">%1$d · %2$s</string>
+    <string name="sales_empty">Aún no hay ventas este mes. Se suman solas cuando marcas una cita como "Atendida" en la agenda.</string>
+    <string name="sales_footnote">Solo cuenta las citas marcadas como atendidas desde que existe esta pantalla. Los extras no se incluyen.</string>
+    <string name="sales_no_access">Las ventas de la barbería solo las ve el dueño.</string>
 </resources>

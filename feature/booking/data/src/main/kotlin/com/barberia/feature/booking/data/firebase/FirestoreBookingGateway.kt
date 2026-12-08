@@ -5,6 +5,7 @@ import com.barberia.core.firebase.firebaseCall
 import com.barberia.core.firebase.toGatewayError
 import com.barberia.feature.booking.data.gateway.BookingGateway
 import com.barberia.feature.booking.data.gateway.SlotTakenException
+import com.barberia.feature.booking.data.mapper.Increment
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -136,10 +137,12 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         apptId: String,
         status: String,
         clientUid: String?,
-        updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?
+        updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?,
+        sales: Pair<String, Map<String, Any?>>?
     ) {
         firebaseCall {
             val apptRef = tenantRef(tenantId).collection("appointments").document(apptId)
+            val salesRef = sales?.let { tenantRef(tenantId).collection("stats").document(it.first) }
             val clientRef = clientUid?.let { tenantRef(tenantId).collection("clients").document(it) }
             db.runTransaction { tx ->
                 val next = if (clientRef != null && updateClient != null) {
@@ -150,8 +153,23 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
                 }
                 tx.update(apptRef, mapOf("status" to status, "updatedAt" to FieldValue.serverTimestamp()))
                 if (clientRef != null && next != null) tx.set(clientRef, next)
+                // VEN-1: el resumen del mes se suma en el mismo cambio (si falla uno, no se aplica ninguno).
+                if (salesRef != null && sales != null) {
+                    tx.set(
+                        salesRef,
+                        sales.second.asIncrements() + ("lastOp" to apptId) + ("updatedAt" to FieldValue.serverTimestamp()),
+                        com.google.firebase.firestore.SetOptions.merge()
+                    )
+                }
             }.await()
         }
+    }
+
+    override fun observeSales(tenantId: String, monthId: String): Flow<Map<String, Any?>?> = callbackFlow {
+        val registration = tenantRef(tenantId).collection("stats").document(monthId).addSnapshotListener { snapshot, error ->
+            if (error != null) close(error.toGatewayError()) else trySend(snapshot?.data)
+        }
+        awaitClose { registration.remove() }
     }
 
     override suspend fun getAppointment(tenantId: String, id: String): Map<String, Any?>? = firebaseCall {
@@ -256,6 +274,16 @@ internal suspend fun <T> unwrapSlotTaken(block: suspend () -> T): T = try {
 } catch (e: GatewayError) {
     if (generateSequence<Throwable>(e) { it.cause }.any { it is SlotTakenException }) throw SlotTakenException()
     throw e
+}
+
+/** VEN-1: [Increment] → `FieldValue.increment`, también dentro de mapas anidados. */
+@Suppress("UNCHECKED_CAST")
+private fun Map<String, Any?>.asIncrements(): Map<String, Any?> = mapValues { (_, v) ->
+    when (v) {
+        is Increment -> FieldValue.increment(v.by)
+        is Map<*, *> -> (v as Map<String, Any?>).asIncrements()
+        else -> v
+    }
 }
 
 private fun Map<String, Any?>.toFirestore(): Map<String, Any?> =

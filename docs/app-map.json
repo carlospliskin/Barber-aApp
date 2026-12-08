@@ -189,8 +189,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 18,
-      "unitTests": 138
+      "kotlinFiles": 20,
+      "unitTests": 144
     },
     {
       "path": ":feature:booking:data",
@@ -201,8 +201,8 @@
         ":core:firebase-testing",
         ":feature:booking:domain"
       ],
-      "kotlinFiles": 13,
-      "unitTests": 49
+      "kotlinFiles": 14,
+      "unitTests": 52
     },
     {
       "path": ":feature:booking:presentation",
@@ -215,8 +215,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 24,
-      "unitTests": 108
+      "kotlinFiles": 25,
+      "unitTests": 111
     }
   ],
   "navigation": {
@@ -257,6 +257,10 @@
       {
         "route": "ClientsDest",
         "screen": "ClientsRoute"
+      },
+      {
+        "route": "SalesDest",
+        "screen": "SalesRoute"
       },
       {
         "route": "VendorDest",
@@ -307,6 +311,11 @@
       },
       {
         "from": "HomeDest",
+        "to": "SalesDest",
+        "trigger": "botón en pantalla"
+      },
+      {
+        "from": "HomeDest",
         "to": "VendorDest",
         "trigger": "botón en pantalla"
       },
@@ -327,6 +336,11 @@
       },
       {
         "from": "ClientsDest",
+        "to": "(atrás)",
+        "trigger": "volver"
+      },
+      {
+        "from": "SalesDest",
         "to": "(atrás)",
         "trigger": "volver"
       },
@@ -482,6 +496,19 @@
         },
         {
           "to": "ClientsDest",
+          "how": "tocar el botón que navega"
+        }
+      ]
+    },
+    {
+      "route": "SalesDest",
+      "steps": [
+        {
+          "to": "HomeDest",
+          "how": "la sesión resuelve **OwnerHome**"
+        },
+        {
+          "to": "SalesDest",
           "how": "tocar el botón que navega"
         }
       ]
@@ -757,6 +784,23 @@
         "ObserveClientsUseCase",
         "ObserveCurrentUserUseCase",
         "RedeemRewardUseCase"
+      ]
+    },
+    {
+      "route": "SalesDest",
+      "screen": "SalesRoute",
+      "file": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/sales/Sales.kt",
+      "viewModel": "SalesViewModel",
+      "viewModelFile": "feature/booking/presentation/src/main/kotlin/com/barberia/feature/booking/presentation/sales/Sales.kt",
+      "embedded": [],
+      "intents": [
+        "NextMonth",
+        "PreviousMonth"
+      ],
+      "useCases": [
+        "GetBarbershopUseCase",
+        "ObserveCurrentUserUseCase",
+        "ObserveMonthSalesUseCase"
       ]
     },
     {
@@ -1252,6 +1296,13 @@
       "uses": []
     },
     {
+      "name": "ObserveMonthSalesUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/SalesUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "ObserveMyAppointmentsUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1578,6 +1629,14 @@
       ]
     },
     {
+      "path": "/tenants/{tenantId}/stats/{month}",
+      "ops": [
+        "get",
+        "create",
+        "update"
+      ]
+    },
+    {
       "path": "/tenants/{tenantId}/days/{dayId}",
       "ops": [
         "get",
@@ -1634,5 +1693,5 @@
       ]
     }
   ],
-  "rulesTests": 199
+  "rulesTests": 206
 }

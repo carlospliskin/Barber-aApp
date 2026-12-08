@@ -1,0 +1,94 @@
+package com.barberia.feature.booking.domain.model
+
+import com.barberia.feature.catalog.domain.model.Money
+import java.time.DayOfWeek
+import java.time.YearMonth
+
+/** VEN-1: día de la semana y hora (0–23) en que empezó una cita: una casilla del mapa de horas pico. */
+data class WeekHour(val day: DayOfWeek, val hour: Int)
+
+/** VEN-1: una fila de "lo que más vende" (servicio o barbero). */
+data class SalesLine(val id: String, val name: String, val count: Int, val revenue: Money)
+
+/**
+ * VEN-1: lo que cambia en el resumen del mes cuando una cita cambia de estado. Se escribe en el mismo
+ * cambio de estado (un documento por mes): ver las ventas cuesta 1 lectura aunque haya cientos de citas.
+ */
+data class SalesDelta(
+    val month: YearMonth,
+    val completed: Int,
+    val noShows: Int,
+    val cents: Long,
+    val serviceId: String,
+    val serviceName: String,
+    val barberId: String,
+    val barberName: String,
+    val hour: WeekHour,
+    val day: Int
+)
+
+/** null = el cambio no mueve las ventas (p. ej. cancelar). Solo las atendidas suman dinero. */
+fun salesDelta(a: Appointment, to: AppointmentStatus): SalesDelta? {
+    fun sign(s: AppointmentStatus) = (if (to == s) 1 else 0) - (if (a.status == s) 1 else 0)
+    val completed = sign(AppointmentStatus.COMPLETED)
+    val noShows = sign(AppointmentStatus.NO_SHOW)
+    if (completed == 0 && noShows == 0) return null
+    return SalesDelta(
+        month = YearMonth.from(a.date),
+        completed = completed,
+        noShows = noShows,
+        cents = completed * a.price.cents,
+        serviceId = a.serviceId,
+        serviceName = a.serviceName,
+        barberId = a.barberId,
+        barberName = a.barberName,
+        hour = WeekHour(a.date.dayOfWeek, a.startMinute / MINUTES_PER_HOUR),
+        day = a.date.dayOfMonth
+    )
+}
+
+/** VEN-1: ventas de un mes (solo atendidas) y horas pico (clientes atendidos por día y hora). */
+data class MonthSales(
+    val completed: Int,
+    val noShows: Int,
+    val revenue: Money,
+    val services: List<SalesLine>,
+    val barbers: List<SalesLine>,
+    val hours: Map<WeekHour, Int>,
+    /** Día del mes → lo cobrado ese día. */
+    val days: Map<Int, Money>
+) {
+    val averageTicket: Money get() = if (completed <= 0) Money(0) else Money(revenue.cents / completed)
+
+    val topServices: List<SalesLine> get() = services.filter { it.count > 0 }.sortedByDescending { it.revenue.cents }
+    val topBarbers: List<SalesLine> get() = barbers.filter { it.count > 0 }.sortedByDescending { it.revenue.cents }
+
+    /** La casilla con más clientes; null si aún no hay ninguno. */
+    val peak: WeekHour? get() = hours.filterValues { it > 0 }.maxByOrNull { it.value }?.key
+
+    val bestDay: Int? get() = days.filterValues { it.cents > 0 }.maxByOrNull { it.value.cents }?.key
+
+    companion object {
+        val EMPTY = MonthSales(0, 0, Money(0), emptyList(), emptyList(), emptyMap(), emptyMap())
+
+        /** Aplica un cambio (lo usa el repositorio falso y sirve de referencia para el real). */
+        fun MonthSales.plus(d: SalesDelta): MonthSales {
+            fun List<SalesLine>.bump(id: String, name: String): List<SalesLine> {
+                val old = find { it.id == id } ?: SalesLine(id, name, 0, Money(0))
+                val new = SalesLine(id, name, old.count + d.completed, Money(old.revenue.cents + d.cents))
+                return filterNot { it.id == id } + new
+            }
+            return copy(
+                completed = completed + d.completed,
+                noShows = noShows + d.noShows,
+                revenue = Money(revenue.cents + d.cents),
+                services = if (d.completed != 0) services.bump(d.serviceId, d.serviceName) else services,
+                barbers = if (d.completed != 0) barbers.bump(d.barberId, d.barberName) else barbers,
+                hours = if (d.completed != 0) hours + (d.hour to (hours[d.hour] ?: 0) + d.completed) else hours,
+                days = if (d.completed != 0) days + (d.day to Money((days[d.day]?.cents ?: 0) + d.cents)) else days
+            )
+        }
+    }
+}
+
+private const val MINUTES_PER_HOUR = 60

@@ -51,6 +51,10 @@ internal class FirestoreAccountDataGateway(private val db: FirebaseFirestore) : 
         db.collection("tenants").document(tenantId).collection("licenseHistory").get().await().documents.map { it.id }
     }
 
+    override suspend fun statsIds(tenantId: String) = firebaseCall {
+        db.collection("tenants").document(tenantId).collection("stats").get().await().documents.map { it.id }
+    }
+
     override suspend fun shareCodeOf(tenantId: String) = firebaseCall {
         db.collection("tenants").document(tenantId).get().await().getString("shareCode")
     }

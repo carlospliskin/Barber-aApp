@@ -1,0 +1,399 @@
+package com.barberia.feature.booking.presentation.sales
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberNoticeCard
+import com.barberia.core.designsystem.component.BarberTopBar
+import com.barberia.core.designsystem.component.Tone
+import com.barberia.core.mvi.MviViewModel
+import com.barberia.core.mvi.UiEffect
+import com.barberia.core.mvi.UiIntent
+import com.barberia.core.mvi.UiState
+import com.barberia.feature.auth.domain.model.StaffRole
+import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.MonthSales
+import com.barberia.feature.booking.domain.model.SalesLine
+import com.barberia.feature.booking.domain.model.WeekHour
+import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveMonthSalesUseCase
+import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.asBookingFailure
+import com.barberia.feature.booking.presentation.common.messageRes
+import java.time.Clock
+import java.time.DayOfWeek
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import org.koin.androidx.compose.koinViewModel
+
+/** VEN-1: ventas del mes y horas pico. Lee un solo documento por mes (`stats/{yyyy-MM}`). */
+data class SalesState(
+    val tenantId: String? = null,
+    val month: YearMonth? = null,
+    val currentMonth: YearMonth? = null,
+    val sales: MonthSales = MonthSales.EMPTY,
+    val loading: Boolean = true,
+    val noAccess: Boolean = false,
+    val failure: BookingFailure? = null
+) : UiState {
+    /** No hay ventas en meses que no han llegado. */
+    val canGoNext: Boolean get() = month != null && currentMonth != null && month < currentMonth
+}
+
+sealed interface SalesIntent : UiIntent {
+    data object PreviousMonth : SalesIntent
+    data object NextMonth : SalesIntent
+}
+
+sealed interface SalesEffect : UiEffect
+
+private data class SalesQuery(val tenantId: String, val month: YearMonth)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SalesViewModel(
+    observeUser: ObserveCurrentUserUseCase,
+    private val getBarbershop: GetBarbershopUseCase,
+    observeSales: ObserveMonthSalesUseCase,
+    private val clock: Clock
+) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
+
+    private val query = MutableStateFlow<SalesQuery?>(null)
+
+    init {
+        launchInScope {
+            observeUser()
+                .map { u -> u?.staffTenantId to u?.staffRole }
+                .distinctUntilChanged()
+                .collect { (tenantId, role) ->
+                    if (tenantId == null || role == null) return@collect
+                    // Las ventas de la barbería son del dueño; el barbero no las ve.
+                    if (role != StaffRole.OWNER) {
+                        setState { copy(noAccess = true, loading = false, sales = MonthSales.EMPTY) }
+                        query.value = null
+                        return@collect
+                    }
+                    val zone = (getBarbershop(tenantId) as? AppResult.Success)?.value?.zone ?: DEFAULT_ZONE
+                    val now = YearMonth.now(clock.withZone(zone))
+                    setState { copy(tenantId = tenantId, month = now, currentMonth = now, noAccess = false) }
+                    query.value = SalesQuery(tenantId, now)
+                }
+        }
+        launchInScope {
+            query.flatMapLatest { q ->
+                if (q == null) {
+                    emptyFlow()
+                } else {
+                    observeSales(q.tenantId, q.month).catch { e ->
+                        val f = e.asBookingFailure()
+                        setState { copy(failure = f, noAccess = f == BookingFailure.NoAccess, loading = false) }
+                    }
+                }
+            }.collect { s -> setState { copy(sales = s, loading = false, failure = null) } }
+        }
+    }
+
+    override suspend fun handleIntent(intent: SalesIntent) {
+        when (intent) {
+            SalesIntent.PreviousMonth -> moveTo { it.minusMonths(1) }
+            SalesIntent.NextMonth -> if (currentState.canGoNext) moveTo { it.plusMonths(1) }
+        }
+    }
+
+    private fun moveTo(f: (YearMonth) -> YearMonth) {
+        val q = query.value ?: return
+        val month = f(q.month)
+        setState { copy(month = month, sales = MonthSales.EMPTY, loading = true) }
+        query.value = q.copy(month = month)
+    }
+
+    private companion object {
+        val DEFAULT_ZONE: ZoneId = ZoneId.of("America/Mexico_City")
+    }
+}
+
+@Composable
+fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    Scaffold(topBar = { BarberTopBar(stringResource(R.string.sales_title), onBack) }) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (state.noAccess) {
+                BarberNoticeCard(tone = Tone.DANGER) { Text(stringResource(R.string.sales_no_access), Modifier.padding(16.dp)) }
+                return@Column
+            }
+            MonthSelector(state, viewModel::onIntent)
+            state.failure?.let { f ->
+                BarberNoticeCard(tone = Tone.WARNING) { Text(stringResource(f.messageRes()), Modifier.padding(16.dp)) }
+            }
+            val s = state.sales
+            Kpis(s)
+            if (s.completed == 0 && !state.loading) {
+                BarberNoticeCard(tone = Tone.INFO) { Text(stringResource(R.string.sales_empty), Modifier.padding(16.dp)) }
+            } else {
+                state.month?.let { DailyBars(s, it) }
+                PeakHours(s)
+                Ranking(stringResource(R.string.sales_top_services), s.topServices)
+                Ranking(stringResource(R.string.sales_top_barbers), s.topBarbers)
+            }
+            Text(
+                stringResource(R.string.sales_footnote),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun MonthSelector(state: SalesState, onIntent: (SalesIntent) -> Unit) {
+    val month = state.month ?: return
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onIntent(SalesIntent.PreviousMonth) }) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.sales_previous_month))
+        }
+        Text(
+            month.label(),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+        IconButton(onClick = { onIntent(SalesIntent.NextMonth) }, enabled = state.canGoNext) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.sales_next_month))
+        }
+    }
+}
+
+private fun YearMonth.label(): String {
+    val name = month.getDisplayName(TextStyle.FULL_STANDALONE, SPANISH)
+    return "${name.replaceFirstChar { it.titlecase(SPANISH) }} $year"
+}
+
+@Composable
+private fun Kpis(s: MonthSales) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Kpi(stringResource(R.string.sales_kpi_revenue), s.revenue.label, Modifier.weight(1f), accent = true)
+            Kpi(stringResource(R.string.sales_kpi_completed), s.completed.toString(), Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Kpi(stringResource(R.string.sales_kpi_ticket), s.averageTicket.label, Modifier.weight(1f))
+            Kpi(stringResource(R.string.sales_kpi_no_shows), s.noShows.toString(), Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun Kpi(label: String, value: String, modifier: Modifier, accent: Boolean = false) {
+    val colors = if (accent) {
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    } else {
+        CardDefaults.cardColors()
+    }
+    Card(modifier, colors = colors) {
+        Column(Modifier.padding(14.dp)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                subtitle?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            content()
+        }
+    }
+}
+
+/** Barras por día del mes; la del mejor día va resaltada. */
+@Composable
+private fun DailyBars(s: MonthSales, month: YearMonth) {
+    val max = s.days.values.maxOfOrNull { it.cents }?.takeIf { it > 0 } ?: return
+    val best = s.bestDay
+    val subtitle = best?.let { stringResource(R.string.sales_best_day, it, s.days.getValue(it).label) }
+    Section(stringResource(R.string.sales_by_day), subtitle) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(BAR_HEIGHT.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            for (day in 1..month.lengthOfMonth()) {
+                val cents = s.days[day]?.cents ?: 0
+                val fraction = (cents.toFloat() / max).coerceAtLeast(if (cents > 0) MIN_BAR else 0f)
+                val color = if (day == best) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight(fraction.coerceAtLeast(EMPTY_BAR))
+                            .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
+                            .background(if (cents > 0) color else MaterialTheme.colorScheme.surfaceVariant)
+                    )
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(1, 15, month.lengthOfMonth()).forEach {
+                Text(it.toString(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Mapa de calor: clientes atendidos por día de la semana y hora. */
+@Composable
+private fun PeakHours(s: MonthSales) {
+    val used = s.hours.filterValues { it > 0 }
+    if (used.isEmpty()) return
+    val max = used.values.max()
+    val from = minOf(used.keys.minOf { it.hour }, DEFAULT_OPEN)
+    val to = maxOf(used.keys.maxOf { it.hour }, DEFAULT_CLOSE)
+    val peak = s.peak
+    val subtitle = peak?.let { stringResource(R.string.sales_peak, it.dayLabel(TextStyle.FULL), it.hour, used.getValue(it)) }
+    Section(stringResource(R.string.sales_peak_hours), subtitle) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            DayOfWeek.entries.forEach { day ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        WeekHour(day, 0).dayLabel(TextStyle.SHORT),
+                        Modifier.width(34.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip
+                    )
+                    for (h in from..to) {
+                        val n = used[WeekHour(day, h)] ?: 0
+                        val color = if (n == 0) {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.primary.copy(alpha = MIN_HEAT + (1 - MIN_HEAT) * n / max)
+                        }
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(18.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(color)
+                        )
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(start = 37.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf(from, (from + to) / 2, to).forEach {
+                    Text("${it}h", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+private fun WeekHour.dayLabel(style: TextStyle) = day.getDisplayName(style, SPANISH).replaceFirstChar { it.titlecase(SPANISH) }
+
+@Composable
+private fun Ranking(title: String, lines: List<SalesLine>) {
+    if (lines.isEmpty()) return
+    val max = lines.first().revenue.cents.coerceAtLeast(1)
+    Section(title) {
+        lines.take(MAX_RANKING).forEach { line ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(line.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.sales_line, line.count, line.revenue.label),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(line.revenue.cents.toFloat() / max)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val SPANISH = Locale.forLanguageTag("es-MX")
+private const val BAR_HEIGHT = 90
+private const val MIN_BAR = 0.06f
+private const val EMPTY_BAR = 0.03f
+private const val MIN_HEAT = 0.25f
+private const val DEFAULT_OPEN = 9
+private const val DEFAULT_CLOSE = 20
+private const val MAX_RANKING = 5

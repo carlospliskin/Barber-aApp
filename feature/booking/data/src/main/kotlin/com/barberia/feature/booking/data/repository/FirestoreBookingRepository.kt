@@ -6,6 +6,7 @@ import com.barberia.feature.booking.data.gateway.BookingGateway
 import com.barberia.feature.booking.data.gateway.SlotTakenException
 import com.barberia.feature.booking.data.mapper.AppointmentMapper
 import com.barberia.feature.booking.data.mapper.ClientMapper
+import com.barberia.feature.booking.data.mapper.SalesMapper
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
@@ -13,9 +14,11 @@ import com.barberia.feature.booking.domain.model.BookingException
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.model.dayId
+import com.barberia.feature.booking.domain.model.salesDelta
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
@@ -114,8 +117,12 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
             } else {
                 { raw -> ClientMapper.toMap(updateClient(ClientMapper.fromMap(uid, raw)), lastAppointmentId = appointment.id) }
             }
-            gateway.setStatus(appointment.tenantId, appointment.id, status.name, uid, change)
+            val sales = salesDelta(appointment, status)?.let { SalesMapper.monthId(it.month) to SalesMapper.increments(it) }
+            gateway.setStatus(appointment.tenantId, appointment.id, status.name, uid, change, sales)
         }
+
+    override fun observeMonthSales(tenantId: String, month: java.time.YearMonth): Flow<MonthSales> =
+        gateway.observeSales(tenantId, SalesMapper.monthId(month)).map(SalesMapper::fromMap).asBookingFlow()
 
     override suspend fun client(tenantId: String, uid: String) = attempt {
         ClientMapper.fromMap(uid, gateway.getClient(tenantId, uid))

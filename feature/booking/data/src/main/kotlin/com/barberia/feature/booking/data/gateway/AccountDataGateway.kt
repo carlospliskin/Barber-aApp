@@ -17,6 +17,10 @@ internal interface AccountDataGateway {
 
     /** Bloque 11: historial de pagos de la licencia (se borra con la barbería, A7). */
     suspend fun licenseHistoryIds(tenantId: String): List<String>
+
+    /** VEN-1: resúmenes de ventas por mes. */
+    suspend fun statsIds(tenantId: String): List<String>
+
     suspend fun shareCodeOf(tenantId: String): String?
 
     /** Batch de borrados (máx. 500 rutas). */

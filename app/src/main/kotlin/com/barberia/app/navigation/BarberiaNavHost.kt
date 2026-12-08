@@ -25,6 +25,7 @@ import com.barberia.feature.booking.presentation.agenda.AgendaRoute
 import com.barberia.feature.booking.presentation.book.BookingPrefill
 import com.barberia.feature.booking.presentation.book.BookingRoute
 import com.barberia.feature.booking.presentation.clients.ClientsRoute
+import com.barberia.feature.booking.presentation.sales.SalesRoute
 import com.barberia.feature.booking.presentation.walkin.WalkInRoute
 import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.vendor.presentation.VendorRoute
@@ -55,6 +56,8 @@ import org.koin.androidx.compose.koinViewModel
 @Serializable data object WalkInDest
 
 @Serializable data object ClientsDest
+
+@Serializable data object SalesDest // VEN-1
 
 @Serializable data object VendorDest
 
@@ -93,6 +96,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
                 onOpenAgenda = { navController.navigate(AgendaDest) },
                 onOpenClients = { navController.navigate(ClientsDest) },
+                onOpenSales = { navController.navigate(SalesDest) },
                 onOpenVendor = { navController.navigate(VendorDest) },
                 onAddWalkIn = { navController.navigate(WalkInDest) },
                 onDeleteAccount = { navController.navigate(DeleteAccountDest) }
@@ -100,6 +104,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         }
         composable<DeleteAccountDest> { DeleteAccountRoute(onBack = { navController.popBackStack() }) }
         composable<ClientsDest> { ClientsRoute(onBack = { navController.popBackStack() }) }
+        composable<SalesDest> { SalesRoute(onBack = { navController.popBackStack() }) }
         composable<VendorDest> { VendorRoute(onBack = { navController.popBackStack() }) } // bloque 11
         composable<AgendaDest> {
             AgendaRoute(onBack = { navController.popBackStack() }, onAddWalkIn = { navController.navigate(WalkInDest) })
