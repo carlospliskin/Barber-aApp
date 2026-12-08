@@ -24,7 +24,6 @@ Encontrados revisando el código ya implementado.
 |---|---|---|---|---|---|
 | F7-1 | ✅ | S | **Re-penalización inmediata.** Al terminar la penalización, `noShows` sigue en 3; el 4.º no-show vuelve a penalizar 14 días (`total >= 3` en `Loyalty.kt`). **Decisión:** ¿se cuenta desde cero después de cada penalización? | Opción A: penalizar cuando `noShows % 3 == 0`. Opción B: contar solo no-shows de los últimos 90 días. | Test de dominio: 3 no-shows → penaliza; 4.º → no penaliza (opción A). |
 | F7-2 | ✅ | M | **No había "deshacer"** de atendida/no-show. | Ver «Resueltos». |
-| F7-2-b | P3 | M | Deshacer el no-show que penalizó **no restaura las citas futuras** que la penalización canceló (F7-3). | La agenda ya dice cuántas se cancelaron; ofrecer volver a agendarlas (el horario puede estar tomado). |
 | F7-2-c | ✅ | S | "Deshacer" seguía visible pasados los 15 min (y "Atendida" no aparecía al llegar la hora). | Ver «Resueltos». |
 | F7-3 | ✅ | S | **Penalizado con citas futuras.** La penalización no toca las citas ya reservadas. **Decisión:** ¿se cancelan o se respetan? | Si se cancelan: en el mismo flujo del 3.er no-show, cancelar sus citas BOOKED futuras y liberar bloques. | Dominio + reglas del batch. |
 | F7-5 | P2 | M | **Lista de clientes limitada.** Solo los 50 actualizados más recientemente, sin búsqueda ni paginación. Un penalizado antiguo puede no aparecer. | Paginación (`startAfter`) y búsqueda por nombre (prefijo en un campo `nameLower`). | Gateway contra emulador; ViewModel con fake. |
@@ -70,7 +69,6 @@ Encontrados revisando el código ya implementado.
 | N1 | ✅ | L | **El personal no puede reservar por un cliente** (por teléfono o de mostrador). | Ver «Resueltos». |
 | N2 | ✅ | M | **Sin excepciones de horario.** | Ver «Resueltos». |
 | N1-b | ✅ | S | **El cliente sin app no recibía recordatorio.** | "Avisar por WhatsApp" en la agenda: abre `wa.me` con el mensaje escrito (servicio, día, hora, barbero); lo envía el personal. Solo citas sin app con teléfono válido y antes de la hora. 10 dígitos = México (+52). |
-| N1-c | P3 | M | **Un cliente sin app que después se registra** no hereda sus visitas. | Unir por teléfono cuando el dueño lo decida (pantalla de clientes). |
 | N2-b | ✅ | S | **Bloquear un día con citas ya reservadas** no avisaba ni las cancelaba. | Al guardar el día libre (un barbero o toda la barbería, día completo o rango) se cuentan las citas que choca (1 consulta del día) y se ofrece "Cancelar N citas" o "Dejarlas". Puerto `TimeOffAppointments` en catálogo; `:app` lo conecta con booking. |
 | N2-d | P3 | S | Los clientes **sin app** de las citas canceladas por un día libre no se enteran solos. | El diálogo pide avisarles por teléfono; ofrecer ahí sus enlaces de WhatsApp (N1-b). |
 | N2-c | ✅ | S | **"Hoy" del día libre salía en UTC** (el reloj de la app), no en la zona de la barbería: desde las 18 h de CDMX ya era "mañana" y no se podía bloquear el día en curso. | `ShopCalendar` en catálogo; `:app` lo conecta con la zona de booking (sin leerla: CDMX, nunca UTC). |

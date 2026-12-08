@@ -126,7 +126,7 @@ class MarkNoShowUseCase(
             is AppResult.Success -> r.value.filter { it.id != appointment.id && it.startsAt.isAfter(now) }
             is AppResult.Failure -> return AppResult.Success(NoShowOutcome(penalized = true, cancelledFuture = 0, failedToCancel = 1))
         }
-        val results = future.map { bookings.cancel(it) }
+        val results = future.map { bookings.cancelForPenalty(it, appointment.id) }
         return AppResult.Success(
             NoShowOutcome(
                 penalized = true,
@@ -238,10 +238,38 @@ fun todayOverview(appointments: List<Appointment>, now: java.time.Instant): Toda
     done = appointments.filter { it.status == AppointmentStatus.COMPLETED }.sortedByDescending { it.startsAt }
 )
 
+/** F7-2-b: cuántas citas volvieron y cuántas no porque alguien más tomó su horario. */
+data class RestoreOutcome(val restored: Int, val slotTaken: Int)
+
+/**
+ * F7-2-b: al deshacer el no-show que penalizó, se devuelven las citas futuras que esa penalización canceló (F7-3),
+ * si su horario sigue libre. Se llama después de [UndoMarkUseCase].
+ */
+class RestorePenaltyCancellationsUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(noShow: Appointment): BookingResult<RestoreOutcome> {
+        if (noShow.clientUid == null) return AppResult.Success(RestoreOutcome(0, 0))
+        val now = clock.instant()
+        val cancelled = when (val r = bookings.penaltyCancelled(noShow.tenantId, noShow.id)) {
+            is AppResult.Success -> r.value.filter { it.status == AppointmentStatus.CANCELLED && it.startsAt.isAfter(now) }
+            is AppResult.Failure -> return r
+        }
+        var restored = 0
+        var taken = 0
+        for (a in cancelled) {
+            when (val r = bookings.restore(a)) {
+                is AppResult.Success -> restored++
+                is AppResult.Failure -> if (r.error == BookingFailure.SlotTaken) taken++ else return r
+            }
+        }
+        return AppResult.Success(RestoreOutcome(restored, taken))
+    }
+}
+
 /**
  * F7-2: deshacer "atendida" o "no llegó" marcado por error. Solo el dueño (lo exigen las reglas y la
  * pantalla solo se lo ofrece a él) y dentro de 15 min. La cita vuelve a BOOKED y la ficha se corrige
- * en la misma transacción. Las citas que una penalización canceló (F7-3) no se restauran.
+ * en la misma transacción. Las citas que una penalización canceló (F7-3) las devuelve
+ * [RestorePenaltyCancellationsUseCase] (F7-2-b).
  */
 class UndoMarkUseCase(private val bookings: BookingRepository, private val policy: LoyaltyPolicy, private val clock: Clock) {
     suspend operator fun invoke(appointment: Appointment): BookingResult<Unit> {

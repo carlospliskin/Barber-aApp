@@ -18,6 +18,7 @@ import com.barberia.feature.booking.domain.usecase.CheckNewBookingsUseCase
 import com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase
 import com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
+import com.barberia.feature.booking.domain.usecase.FindWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
@@ -25,6 +26,7 @@ import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
 import com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase
 import com.barberia.feature.booking.domain.usecase.JoinBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.LinkWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
 import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
@@ -38,6 +40,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase
+import com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
@@ -88,6 +91,9 @@ val bookingPresentationModule = module {
     factory { MarkNoShowUseCase(get(), get(), get()) }
     factoryOf(::CancelByStaffUseCase)
     factoryOf(::UndoMarkUseCase) // F7-2
+    factoryOf(::RestorePenaltyCancellationsUseCase) // F7-2-b
+    factoryOf(::FindWalkInVisitsUseCase) // N1-c
+    factoryOf(::LinkWalkInVisitsUseCase)
     factoryOf(::RedeemBarberInviteUseCase)
     viewModelOf(::RedeemInviteViewModel)
 

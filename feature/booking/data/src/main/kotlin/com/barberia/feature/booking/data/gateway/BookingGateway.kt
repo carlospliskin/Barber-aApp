@@ -27,8 +27,20 @@ internal interface BookingGateway {
         newClient: Map<String, Any?>?
     )
 
-    /** Batch: cita CANCELLED + quitar sus bloques del día. */
-    suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>)
+    /** Batch: cita CANCELLED + quitar sus bloques del día. F7-2-b: [penaltyOf] = no-show que la canceló. */
+    suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>, penaltyOf: String? = null)
+
+    /** N1-c: visitas COMPLETED con `clientUid == null` y `clientPhone in` [phones] (solo igualdades; máx. 50). */
+    suspend fun walkInVisits(tenantId: String, phones: Set<String>): List<Pair<String, Map<String, Any?>>>
+
+    /** N1-c: transacción: la cita toma [clientUid] y la ficha se escribe con [updateClient] (+ `updatedAt`). */
+    suspend fun linkWalkIn(tenantId: String, apptId: String, clientUid: String, updateClient: (Map<String, Any?>?) -> Map<String, Any?>)
+
+    /** F7-2-b: citas con `penaltyOf ==` [noShowId] (solo igualdad: sin índice compuesto). */
+    suspend fun penaltyCancelled(tenantId: String, noShowId: String): List<Pair<String, Map<String, Any?>>>
+
+    /** F7-2-b: batch: cita BOOKED (sin `penaltyOf`) + volver a ocupar sus bloques. */
+    suspend fun restore(tenantId: String, apptId: String, dayId: String, keys: Set<String>)
 
     /** NS-4: `onTheWay {at (servidor), etaMinutes, distanceKm}` y `updatedAt`. */
     suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double)

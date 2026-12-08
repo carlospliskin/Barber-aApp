@@ -59,6 +59,7 @@ internal object AppointmentMapper {
             markedAt = m["updatedAt"] as? Instant, // F7-2 (la pone el servidor)
             style = m["style"] as? String,
             confirmedAt = m["confirmedAt"] as? Instant, // NS-2
+            penaltyOf = m["penaltyOf"] as? String, // F7-2-b
             onTheWay = (m["onTheWay"] as? Map<*, *>)?.let { ot ->
                 // NS-4
                 val at = ot["at"] as? Instant ?: return@let null

@@ -76,17 +76,69 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
-    override suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>) {
+    override suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>, penaltyOf: String?) {
         firebaseCall {
             val batch = db.batch()
             batch.update(
                 tenantRef(tenantId).collection("appointments").document(apptId),
-                mapOf("status" to "CANCELLED", "updatedAt" to FieldValue.serverTimestamp())
+                mapOf("status" to "CANCELLED", "updatedAt" to FieldValue.serverTimestamp()) +
+                    (penaltyOf?.let { mapOf("penaltyOf" to it) } ?: emptyMap())
             )
             batch.update(
                 tenantRef(tenantId).collection("days").document(dayId),
                 keys.associate { "booked.$it" to FieldValue.delete() } +
                     mapOf("lastOp" to apptId, "updatedAt" to FieldValue.serverTimestamp())
+            )
+            batch.commit().await()
+        }
+    }
+
+    override suspend fun walkInVisits(tenantId: String, phones: Set<String>) = firebaseCall {
+        tenantRef(tenantId).collection("appointments")
+            .whereEqualTo("clientUid", null)
+            .whereEqualTo("status", "COMPLETED")
+            .whereIn("clientPhone", phones.toList())
+            .limit(WALK_IN_LIMIT)
+            .get().await()
+            .documents.map { it.id to it.data.orEmpty().fromFirestore() }
+    }
+
+    override suspend fun linkWalkIn(
+        tenantId: String,
+        apptId: String,
+        clientUid: String,
+        updateClient: (Map<String, Any?>?) -> Map<String, Any?>
+    ) {
+        firebaseCall {
+            val apptRef = tenantRef(tenantId).collection("appointments").document(apptId)
+            val clientRef = tenantRef(tenantId).collection("clients").document(clientUid)
+            db.runTransaction { tx ->
+                val next = updateClient(tx.get(clientRef).data?.fromFirestore()).toFirestore() +
+                    ("updatedAt" to FieldValue.serverTimestamp())
+                tx.update(apptRef, mapOf("clientUid" to clientUid, "updatedAt" to FieldValue.serverTimestamp()))
+                tx.set(clientRef, next)
+            }.await()
+        }
+    }
+
+    override suspend fun penaltyCancelled(tenantId: String, noShowId: String) = firebaseCall {
+        tenantRef(tenantId).collection("appointments")
+            .whereEqualTo("penaltyOf", noShowId)
+            .get().await()
+            .documents.map { it.id to it.data.orEmpty().fromFirestore() }
+    }
+
+    override suspend fun restore(tenantId: String, apptId: String, dayId: String, keys: Set<String>) {
+        firebaseCall {
+            val now = FieldValue.serverTimestamp()
+            val batch = db.batch()
+            batch.update(
+                tenantRef(tenantId).collection("appointments").document(apptId),
+                mapOf("status" to "BOOKED", "penaltyOf" to FieldValue.delete(), "updatedAt" to now)
+            )
+            batch.update(
+                tenantRef(tenantId).collection("days").document(dayId),
+                keys.associate { "booked.$it" to apptId } + mapOf("lastOp" to apptId, "updatedAt" to now)
             )
             batch.commit().await()
         }
@@ -307,6 +359,9 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     }
 
     private companion object {
+        /** N1-c: visitas sin app que se buscan de una vez. */
+        const val WALK_IN_LIMIT = 50L
+
         const val MAX_LISTED = 20L
 
         /** NS-3: estados que apartan horario. */

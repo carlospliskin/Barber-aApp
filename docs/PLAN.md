@@ -111,7 +111,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] N2-a. El documento del catálogo podía crecer sin límite → se borran los días libres pasados al guardar; máx. 30 por barbero.
 - [x] N1-b. Recordatorio para el cliente sin app (WhatsApp desde la agenda, `wa.me`).
 - [x] N1-d. El aviso por WhatsApp no decía el nombre de la barbería → la agenda guarda el nombre y el mensaje dice "tu cita en {barbería}".
-- [ ] N1-c. Unir el historial de un cliente sin app cuando se registra.
+- [x] N1-c. Unir el historial de un cliente sin app cuando se registra: en Clientes, «Unir visitas sin app» busca por teléfono (con o sin lada) las visitas atendidas sin cuenta y las suma a la ficha (+1 por cita, en el mismo batch; reglas `linksWalkIn` / `inheritsVisit`, solo el dueño y solo a fichas que ya existen). Las faltas sin app no se heredan.
 - [x] N2-b. Bloquear un día que ya tiene citas: avisa cuántas y ofrece cancelarlas.
 - [ ] N2-d. Avisar a los clientes sin app de las citas canceladas por un día libre (P3).
 - [x] N2-c. "Hoy" del día libre en la zona de la barbería (antes salía en UTC).
@@ -239,7 +239,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R10. Marcar exige escribir la ficha en el mismo batch.
 - [x] E1/E2. Errores no manejados ya no cierran la app; "Mis citas" muestra el motivo.
 - [x] U12. Cancelar solo se ofrece al cliente con más de 2 h.
-- [ ] F7-2-b. Citas canceladas por la penalización no vuelven al deshacer (P3, **M**: las reglas tendrían que permitir CANCELLED→BOOKED y volver a apartar horarios que otro pudo tomar; caso raro: deshacer en 15 min un no-show que penalizó con citas futuras).
+- [x] F7-2-b. Deshacer el no-show que penalizó devuelve las citas que la penalización canceló: al cancelarlas se anota `penaltyOf` (regla `cancelsForPenalty`) y, ya deshecho el no-show, el dueño las vuelve a reservar si su horario sigue libre (regla `restoresAfterPenalty`, hasta 30 min). La agenda avisa cuántas volvieron y cuántas no porque alguien tomó el horario.
 - [x] F7-2-c. La agenda abierta actualiza la hora cada minuto.
 - [x] E3. Un error de carga dejaba la pantalla sin actualizarse (catch fuera del flatMapLatest).
 - [x] E4. `first()` tras `catch` en "Agendar cliente".

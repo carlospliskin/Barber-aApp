@@ -97,6 +97,44 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    override suspend fun walkInVisits(tenantId: String, phones: Set<String>): BookingResult<List<Appointment>> =
+        failure?.let { AppResult.Failure(it) } ?: AppResult.Success(
+            all.value.filter {
+                it.tenantId == tenantId && it.clientUid == null && it.status == AppointmentStatus.COMPLETED && it.clientPhone in phones
+            }
+        )
+
+    override suspend fun linkWalkIn(
+        appointment: Appointment,
+        uid: String,
+        updateClient: (ClientRecord) -> ClientRecord
+    ): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        val c = clients[uid] ?: return AppResult.Failure(BookingFailure.NotYours)
+        clients[uid] = updateClient(c)
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(clientUid = uid) else it }
+        publishClients()
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun cancelForPenalty(appointment: Appointment, noShowId: String): BookingResult<Unit> {
+        val r = cancel(appointment)
+        if (r is AppResult.Success) all.value = all.value.map { if (it.id == appointment.id) it.copy(penaltyOf = noShowId) else it }
+        return r
+    }
+
+    override suspend fun penaltyCancelled(tenantId: String, noShowId: String): BookingResult<List<Appointment>> =
+        failure?.let { AppResult.Failure(it) } ?: AppResult.Success(all.value.filter { it.penaltyOf == noShowId })
+
+    override suspend fun restore(appointment: Appointment): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        val day = days.getOrPut(dayId(appointment.barberId, appointment.date)) { mutableMapOf() }
+        if (appointment.slots.any { it in day }) return AppResult.Failure(BookingFailure.SlotTaken)
+        appointment.slots.forEach { day[it] = appointment.id }
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(status = AppointmentStatus.BOOKED, penaltyOf = null) else it }
+        return AppResult.Success(Unit)
+    }
+
     val barbershops = mutableMapOf<String, Barbershop>()
 
     /** Bloque 10: sin entrada, una licencia de por vida (los tests de antes no hablan de licencias). */

@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BookingDataTest {
@@ -100,8 +101,30 @@ class BookingDataTest {
             bookError?.let { throw it }
             this.newClient = newClient
         }
-        override suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>) {
+        val walkIns = mutableListOf<Pair<String, Map<String, Any?>>>()
+        var walkInPhones: Set<String>? = null
+        override suspend fun walkInVisits(tenantId: String, phones: Set<String>) = walkIns.also { walkInPhones = phones }
+        var linked: Pair<String, String>? = null
+        override suspend fun linkWalkIn(
+            tenantId: String,
+            apptId: String,
+            clientUid: String,
+            updateClient: (Map<String, Any?>?) -> Map<String, Any?>
+        ) {
+            linked = apptId to clientUid
+            clientWritten = updateClient(client)
+        }
+        var lastPenaltyOf: String? = null
+        override suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>, penaltyOf: String?) {
             lastCancel = keys
+            lastPenaltyOf = penaltyOf
+        }
+        val penaltyDocs = mutableListOf<Pair<String, Map<String, Any?>>>()
+        var penaltyQuery: String? = null
+        override suspend fun penaltyCancelled(tenantId: String, noShowId: String) = penaltyDocs.also { penaltyQuery = noShowId }
+        var restored: Pair<String, Set<String>>? = null
+        override suspend fun restore(tenantId: String, apptId: String, dayId: String, keys: Set<String>) {
+            restored = apptId to keys
         }
         var addedExtras: Triple<String, List<Map<String, Any>>, Long>? = null
         var confirmed: Pair<String, String>? = null
@@ -359,6 +382,46 @@ class BookingDataTest {
         gw.dayError = GatewayError.PermissionDenied()
         val e = runCatching { repo.observeUpcoming("t", "cli", cita.date).first() }.exceptionOrNull()
         assertEquals(BookingFailure.NoAccess, (e as com.barberia.feature.booking.domain.model.BookingException).failure)
+    }
+
+    @Test fun `N1-c unir una visita sin app escribe la ficha con +1 y apuntando a la cita`() = runTest {
+        val visita = cita.copy(id = "w1", clientUid = null, status = AppointmentStatus.COMPLETED, clientPhone = "5512345678")
+        gw.walkIns += "w1" to AppointmentMapper.toMap(visita)
+        val found = (repo.walkInVisits("t", setOf("5512345678")) as AppResult.Success).value.single()
+        assertEquals(setOf("5512345678"), gw.walkInPhones)
+        assertEquals("5512345678", found.clientPhone)
+
+        gw.client = null
+        assertEquals(AppResult.Failure(BookingFailure.NotYours), repo.linkWalkIn(found, "cli") { it.afterCompleted() })
+        assertNull(gw.linked)
+
+        gw.client =
+            com.barberia.feature.booking.data.mapper.ClientMapper.toMap(
+                ClientRecord("cli", "Pedro", 2, 0, 0, null),
+                lastAppointmentId = "x"
+            )
+        assertEquals(AppResult.Success(Unit), repo.linkWalkIn(found, "cli") { it.afterCompleted() })
+        assertEquals("w1" to "cli", gw.linked)
+        assertEquals(3L, (gw.clientWritten!!["completed"] as Number).toLong())
+        assertEquals("w1", gw.clientWritten!!["lastAppointmentId"])
+    }
+
+    @Test fun `F7-2-b cancelar por penalizacion anota el no-show y devolver revisa que el horario siga libre`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.cancelForPenalty(cita, "ns1"))
+        assertEquals("ns1", gw.lastPenaltyOf)
+        assertEquals(cita.slots.map { it.toString() }.toSet(), gw.lastCancel)
+
+        gw.penaltyDocs += "a1" to (AppointmentMapper.toMap(cita.copy(status = AppointmentStatus.CANCELLED)) + ("penaltyOf" to "ns1"))
+        val found = (repo.penaltyCancelled("t", "ns1") as AppResult.Success).value.single()
+        assertEquals("ns1", gw.penaltyQuery)
+        assertEquals("ns1", found.penaltyOf)
+
+        gw.day = mapOf("booked" to mapOf(cita.startMinute.toString() to "otra"))
+        assertEquals(AppResult.Failure(BookingFailure.SlotTaken), repo.restore(found))
+        assertNull(gw.restored)
+        gw.day = mapOf("booked" to emptyMap<String, Any>())
+        assertEquals(AppResult.Success(Unit), repo.restore(found))
+        assertEquals("a1" to cita.slots.map { it.toString() }.toSet(), gw.restored)
     }
 
     @Test fun `NS-4 en camino se escribe y se lee sin coordenadas`() = runTest {

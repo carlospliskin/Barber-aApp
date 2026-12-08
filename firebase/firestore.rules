@@ -500,9 +500,55 @@ service cloud.firestore {
           && request.time < resource.data.startsAt + duration.value(15, 'm');
       }
 
+      function apptData(id) {
+        return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(id)).data;
+      }
+
+      // F7-3 / F7-2-b: el personal cancela las citas futuras de un cliente penalizado y anota qué no-show
+      // la canceló (una cita del mismo cliente marcada NO_SHOW), para poder devolverla si se deshace.
+      function cancelsForPenalty() {
+        let ns = apptData(request.resource.data.penaltyOf);
+        return resource.data.status in ['BOOKED', 'PENDING']
+          && request.resource.data.status == 'CANCELLED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'penaltyOf', 'updatedAt'])
+          && request.resource.data.penaltyOf is string
+          && isStaffOfTenant(tenantId) && clientPenalized(resource.data)
+          && request.time < resource.data.startsAt
+          && ns.status == 'NO_SHOW' && ns.clientUid == resource.data.clientUid
+          && dayAfter(resource.data).lastOp == apptId;
+      }
+
+      // F7-2-b: el dueño devuelve una cita que canceló la penalización, ya deshecho ese no-show (la cita vuelve
+      // a BOOKED), hasta 30 min después de cancelada y antes de su hora. El día exige que el horario siga libre.
+      function restoresAfterPenalty() {
+        return resource.data.status == 'CANCELLED'
+          && resource.data.get('penaltyOf', null) is string
+          && request.resource.data.status == 'BOOKED'
+          && !('penaltyOf' in request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'penaltyOf', 'updatedAt'])
+          && isSelf(tenantId)
+          && request.time < resource.data.startsAt
+          && request.time < resource.data.get('updatedAt', timestamp.value(0)) + duration.value(30, 'm')
+          && apptData(resource.data.penaltyOf).status == 'BOOKED'
+          && dayAfter(resource.data).lastOp == apptId;
+      }
+
+      // N1-c: el dueño une una visita atendida sin app a un cliente registrado; la ficha suma la visita en el
+      // mismo batch (la regla de clients exige +1 y que la ficha ya exista).
+      function linksWalkIn() {
+        let client = getAfter(/databases/$(database)/documents/tenants/$(tenantId)/clients/$(request.resource.data.clientUid)).data;
+        return isSelf(tenantId)
+          && resource.data.clientUid == null
+          && resource.data.status == 'COMPLETED'
+          && request.resource.data.clientUid is string
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clientUid', 'updatedAt'])
+          && client.lastAppointmentId == apptId && client.updatedAt == request.time;
+      }
+
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || announcesOnTheWay() || (resource.data.status in ['BOOKED', 'PENDING']
+        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || announcesOnTheWay()
+          || cancelsForPenalty() || restoresAfterPenalty() || linksWalkIn() || (resource.data.status in ['BOOKED', 'PENDING']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
           // NS-3: su barbero o el dueño aprueban la solicitud antes de la hora (el horario ya estaba apartado).
@@ -723,6 +769,20 @@ service cloud.firestore {
           );
       }
 
+      // N1-c: el dueño une una visita atendida sin app (sin cuenta) a la ficha de un cliente que ya existe:
+      // la cita toma su uid en el mismo batch y se suma exactamente 1 visita.
+      function inheritsVisit(d) {
+        let before = get(apptPath(d)).data;
+        let after = getAfter(apptPath(d)).data;
+        return resource != null && isSelf(tenantId)
+          && before.clientUid == null && after.clientUid == clientUid
+          && before.status == 'COMPLETED' && after.status == 'COMPLETED'
+          && d.completed == prev('completed') + 1
+          && d.noShows == prev('noShows')
+          && d.rewardsUsed == prev('rewardsUsed')
+          && d.penaltyUntil == prevPenalty();
+      }
+
       // P4: canjear un premio (cada N visitas, RW-1: N y si está encendido los define el dueño). F7-8: solo el dueño.
       function redeemsReward(d) {
         return resource != null && isSelf(tenantId)
@@ -757,6 +817,7 @@ service cloud.firestore {
         || forgives(request.resource.data)
         || (exists(apptPath(request.resource.data)) && marksAppointment(request.resource.data))
         || (exists(apptPath(request.resource.data)) && undoesMark(request.resource.data))
+        || (exists(apptPath(request.resource.data)) && inheritsVisit(request.resource.data))
       );
       // A7: el cliente borra su ficha al eliminar su cuenta; el dueño, al cerrar la barbería.
       allow delete: if (signedIn() && request.auth.uid == clientUid) || isSelf(tenantId);

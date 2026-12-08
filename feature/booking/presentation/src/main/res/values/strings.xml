@@ -151,12 +151,39 @@
     <string name="clients_penalized">Penalizado hasta el %1$s</string>
     <string name="clients_redeem">Canjear premio</string>
     <string name="clients_forgive">Quitar penalización</string>
+    <!-- N1-c -->
+    <string name="clients_link">Unir visitas sin app</string>
+    <string name="clients_link_hint">Si antes vino sin la app, busca sus visitas por el teléfono que dio y súmalas a su ficha.</string>
+    <string name="clients_link_phone">Teléfono (10 dígitos)</string>
+    <string name="clients_link_search">Buscar visitas</string>
+    <string name="clients_link_cancel">Cancelar</string>
+    <string name="clients_link_none">No hay visitas atendidas sin app con ese teléfono.</string>
+    <plurals name="clients_link_found">
+        <item quantity="one">%1$d visita atendida sin app (%2$s):</item>
+        <item quantity="other">%1$d visitas atendidas sin app (%2$s):</item>
+    </plurals>
+    <plurals name="clients_link_confirm">
+        <item quantity="one">Unir %1$d visita</item>
+        <item quantity="other">Unir %1$d visitas</item>
+    </plurals>
+    <plurals name="clients_linked">
+        <item quantity="one">Se unió %1$d visita a su ficha.</item>
+        <item quantity="other">Se unieron %1$d visitas a su ficha.</item>
+    </plurals>
     <string name="loyalty_progress">Visitas: %1$d de %2$d para %3$s</string>
     <string name="loyalty_default_reward">corte gratis</string>
     <string name="loyalty_reward">Ya ganaste %2$s (%1$d). Pídelo en tu próxima visita.</string>
     <string name="loyalty_penalized">Por faltas sin avisar no puedes reservar hasta el %1$s.</string>
     <string name="booking_error_penalized">Por faltas sin avisar no puedes reservar por ahora.</string>
     <string name="booking_error_no_reward">Este cliente no tiene premios disponibles.</string>
+    <plurals name="agenda_restored_notice">
+        <item quantity="one">Se devolvió %1$d cita que la penalización había cancelado.</item>
+        <item quantity="other">Se devolvieron %1$d citas que la penalización había cancelado.</item>
+    </plurals>
+    <plurals name="agenda_restore_taken">
+        <item quantity="one">%1$d cita no volvió porque alguien más tomó su horario. Avísale al cliente.</item>
+        <item quantity="other">%1$d citas no volvieron porque alguien más tomó su horario. Avísale al cliente.</item>
+    </plurals>
     <plurals name="agenda_penalty_notice">
         <item quantity="one">Cliente penalizado 14 días por 3 faltas. Se canceló %1$d cita futura.</item>
         <item quantity="other">Cliente penalizado 14 días por 3 faltas. Se cancelaron %1$d citas futuras.</item>

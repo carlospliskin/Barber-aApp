@@ -157,6 +157,21 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
                 Text(stringResource(R.string.agenda_penalty_pending, n.failedToCancel), color = MaterialTheme.colorScheme.tertiary)
             }
         }
+        // F7-2-b: al deshacer el no-show vuelven las citas que la penalización canceló.
+        state.restoreNotice?.let { r ->
+            if (r.restored > 0) {
+                Text(
+                    pluralStringResource(R.plurals.agenda_restored_notice, r.restored, r.restored),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            if (r.slotTaken > 0) {
+                Text(
+                    pluralStringResource(R.plurals.agenda_restore_taken, r.slotTaken, r.slotTaken),
+                    color = MaterialTheme.colorScheme.tertiary
+                )
+            }
+        }
         if (state.appointments.isEmpty()) EmptyDay()
         AddExtrasDialog(state, onIntent)
         val sections = state.sections

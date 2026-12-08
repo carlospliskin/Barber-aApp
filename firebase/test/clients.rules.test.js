@@ -237,3 +237,140 @@ describe("F7-3 al penalizar se cancelan sus citas futuras", () => {
     await assertFails(cancelAs("luis"));
   });
 });
+
+describe("F7-2-b deshacer el no-show devuelve las citas que canceló la penalización", () => {
+  async function future(status, extra = {}) {
+    await seed("tenants/ana/appointments/f1", {
+      clientUid: "cli", clientName: "Cli", barberId: "b2", barberName: "P", serviceId: "s1", serviceName: "Corte", priceCents: 15000,
+      date: FUTURE, startMinute: 600, endMinute: 605, startsAt: inDays(5), status, slotKeys: ["600"], dayId: `b2_${FUTURE}`, createdAt: new Date(), ...extra,
+    });
+  }
+  async function noShowA1(status = "NO_SHOW") {
+    await seed("tenants/ana/appointments/a1", {
+      clientUid: "cli", clientName: "Cli", barberId: "b1", barberName: "L", serviceId: "s1", serviceName: "Corte", priceCents: 15000,
+      date: "2026-11-16", startMinute: 600, endMinute: 630, startsAt: ago(60), status, slotKeys: ["600"], dayId: "b1_2026-11-16", createdAt: new Date(), updatedAt: ago(1),
+    });
+  }
+  function cancelForPenalty(uid, penaltyOf) {
+    const d = db(uid);
+    const b = writeBatch(d);
+    b.update(doc(d, "tenants/ana/appointments/f1"), { status: "CANCELLED", penaltyOf, updatedAt: serverTimestamp() });
+    b.update(doc(d, `tenants/ana/days/b2_${FUTURE}`), { "booked.600": deleteField(), lastOp: "f1", updatedAt: serverTimestamp() });
+    return b.commit();
+  }
+  function restore(uid) {
+    const d = db(uid);
+    const b = writeBatch(d);
+    b.update(doc(d, "tenants/ana/appointments/f1"), { status: "BOOKED", penaltyOf: deleteField(), updatedAt: serverTimestamp() });
+    b.update(doc(d, `tenants/ana/days/b2_${FUTURE}`), { "booked.600": "f1", lastOp: "f1", updatedAt: serverTimestamp() });
+    return b.commit();
+  }
+
+  test("al penalizar, la cita cancelada queda anotada con el no-show que la canceló", async () => {
+    await world({ noShows: 3, penaltyUntil: inDays(14) });
+    await noShowA1();
+    await future("BOOKED");
+    await seed(`tenants/ana/days/b2_${FUTURE}`, { booked: { 600: "f1" }, lastOp: "f1", updatedAt: new Date() });
+    await assertSucceeds(cancelForPenalty("luis", "a1"));
+  });
+
+  test("no se puede anotar con una cita que no es un no-show", async () => {
+    await world({ noShows: 3, penaltyUntil: inDays(14) });
+    await noShowA1("BOOKED");
+    await future("BOOKED");
+    await seed(`tenants/ana/days/b2_${FUTURE}`, { booked: { 600: "f1" }, lastOp: "f1", updatedAt: new Date() });
+    await assertFails(cancelForPenalty("luis", "a1"));
+  });
+
+  async function cancelled({ a1 = "BOOKED", taken = false, penaltyOf = "a1", cancelledAgo = 5 } = {}) {
+    await world({ noShows: 2 });
+    await noShowA1(a1);
+    await future("CANCELLED", { ...(penaltyOf ? { penaltyOf } : {}), updatedAt: ago(cancelledAgo) });
+    await seed(`tenants/ana/days/b2_${FUTURE}`, { booked: taken ? { 600: "otra" } : {}, lastOp: "x", updatedAt: new Date() });
+  }
+
+  test("el dueño la devuelve después de deshacer el no-show", async () => {
+    await cancelled();
+    await assertSucceeds(restore("ana"));
+  });
+  test("no si el no-show sigue marcado", async () => {
+    await cancelled({ a1: "NO_SHOW" });
+    await assertFails(restore("ana"));
+  });
+  test("no si otro ya tomó el horario", async () => {
+    await cancelled({ taken: true });
+    await assertFails(restore("ana"));
+  });
+  test("no una cita cancelada por otra razón", async () => {
+    await cancelled({ penaltyOf: null });
+    await assertFails(restore("ana"));
+  });
+  test("no después de 30 min de cancelada", async () => {
+    await cancelled({ cancelledAgo: 40 });
+    await assertFails(restore("ana"));
+  });
+  test("un barbero no (deshacer es del dueño)", async () => {
+    await cancelled();
+    await assertFails(restore("luis"));
+  });
+});
+
+describe("N1-c el dueño une las visitas sin app a la ficha del cliente registrado", () => {
+  async function walkIn(status = "COMPLETED", clientUid = null) {
+    await seed("tenants/ana/appointments/w1", {
+      clientUid, clientName: "Pedro", clientPhone: "5512345678", barberId: "b1", barberName: "L", serviceId: "s1", serviceName: "Corte",
+      priceCents: 15000, date: "2026-11-10", startMinute: 600, endMinute: 630, startsAt: ago(60 * 24 * 7), status, slotKeys: ["600"],
+      dayId: "b1_2026-11-10", createdAt: new Date(), updatedAt: ago(60 * 24 * 7),
+    });
+  }
+  function link(uid, data = stats({ completed: 1 })) {
+    const d = db(uid);
+    const b = writeBatch(d);
+    b.update(doc(d, "tenants/ana/appointments/w1"), { clientUid: "cli", updatedAt: serverTimestamp() });
+    b.set(doc(d, "tenants/ana/clients/cli"), { ...data, lastAppointmentId: "w1" });
+    return b.commit();
+  }
+
+  test("el dueño une una visita atendida y suma 1", async () => {
+    await world({ completed: 0 });
+    await walkIn();
+    await assertSucceeds(link("ana"));
+  });
+  test("el dueño busca las visitas sin app por teléfono", async () => {
+    await world({ completed: 0 });
+    await walkIn();
+    await assertSucceeds(getDocs(query(collection(db("ana"), "tenants/ana/appointments"),
+      where("clientUid", "==", null), where("status", "==", "COMPLETED"), where("clientPhone", "in", ["5512345678"]))));
+  });
+  test("no suma más de 1", async () => {
+    await world({ completed: 0 });
+    await walkIn();
+    await assertFails(link("ana", stats({ completed: 2 })));
+  });
+  test("no sin sumar la visita a la ficha", async () => {
+    await world({ completed: 0 });
+    await walkIn();
+    const d = db("ana");
+    await assertFails(updateDoc(doc(d, "tenants/ana/appointments/w1"), { clientUid: "cli", updatedAt: serverTimestamp() }));
+  });
+  test("no una cita que ya tiene cliente", async () => {
+    await world({ completed: 0 });
+    await walkIn("COMPLETED", "otro");
+    await assertFails(link("ana"));
+  });
+  test("no una cita que no fue atendida", async () => {
+    await world({ completed: 0 });
+    await walkIn("NO_SHOW");
+    await assertFails(link("ana"));
+  });
+  test("un barbero no", async () => {
+    await world({ completed: 0 });
+    await walkIn();
+    await assertFails(link("luis"));
+  });
+  test("no a un cliente sin ficha (que nunca reservó)", async () => {
+    await world();
+    await walkIn();
+    await assertFails(link("ana"));
+  });
+});

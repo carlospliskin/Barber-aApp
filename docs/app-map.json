@@ -201,7 +201,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 182
+      "unitTests": 188
     },
     {
       "path": ":feature:booking:data",
@@ -213,7 +213,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 57
+      "unitTests": 59
     },
     {
       "path": ":feature:booking:presentation",
@@ -258,7 +258,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 38
+      "unitTests": 40
     },
     {
       "path": ":feature:home:presentation",
@@ -869,15 +869,22 @@
       "viewModelFile": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt",
       "embedded": [],
       "intents": [
+        "CancelLink",
+        "ConfirmLink",
         "DismissFailure",
+        "FindWalkIns",
         "Forgive",
+        "LinkPhoneChanged",
         "QueryChanged",
         "Redeem",
-        "ShowMore"
+        "ShowMore",
+        "StartLink"
       ],
       "useCases": [
+        "FindWalkInVisitsUseCase",
         "ForgivePenaltyUseCase",
         "GetBarbershopUseCase",
+        "LinkWalkInVisitsUseCase",
         "ObserveClientsUseCase",
         "ObserveCurrentUserUseCase",
         "RedeemRewardUseCase"
@@ -981,6 +988,7 @@
         "ObserveAgendaUseCase",
         "ObserveCatalogUseCase",
         "ObserveCurrentUserUseCase",
+        "RestorePenaltyCancellationsUseCase",
         "UndoMarkUseCase"
       ]
     },
@@ -1372,6 +1380,13 @@
       ]
     },
     {
+      "name": "FindWalkInVisitsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "ForgivePenaltyUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
       "uses": [
@@ -1441,6 +1456,13 @@
       "uses": [
         "AuthRepository",
         "SessionRepository"
+      ]
+    },
+    {
+      "name": "LinkWalkInVisitsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {
@@ -1617,6 +1639,13 @@
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
         "AuthRepository"
+      ]
+    },
+    {
+      "name": "RestorePenaltyCancellationsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {
@@ -1917,5 +1946,5 @@
       ]
     }
   ],
-  "rulesTests": 224
+  "rulesTests": 240
 }

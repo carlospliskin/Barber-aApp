@@ -26,6 +26,8 @@ import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
 import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
 import com.barberia.feature.booking.domain.usecase.NoShowOutcome
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
+import com.barberia.feature.booking.domain.usecase.RestoreOutcome
+import com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
 import com.barberia.feature.booking.domain.usecase.agendaSections
 import com.barberia.feature.booking.domain.usecase.summarize
@@ -74,6 +76,8 @@ data class AgendaState(
     val noAccess: Boolean = false,
     /** F7-3: resultado del último no-show que penalizó (para avisar cuántas citas se cancelaron). */
     val penaltyNotice: NoShowOutcome? = null,
+    /** F7-2-b: al deshacer el no-show, cuántas citas canceladas por la penalización volvieron. */
+    val restoreNotice: RestoreOutcome? = null,
     /** Momento en que se calculó la vista; decide qué acciones se ofrecen (U7). */
     val now: Instant = Instant.EPOCH,
     /** AG-2: para marcar "hoy" en la tira de días. */
@@ -153,6 +157,7 @@ class AgendaViewModel(
     private val addExtras: AddExtrasUseCase,
     private val clientsTrust: ClientsTrustUseCase,
     private val approve: ApproveRequestUseCase,
+    private val restorePenalty: RestorePenaltyCancellationsUseCase,
     private val clock: Clock
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
@@ -268,12 +273,18 @@ class AgendaViewModel(
                 act(intent.id, intent) { a ->
                     undo(a).also { r ->
                         // si se deshizo el no-show que penalizó, el aviso de penalización ya no es cierto
-                        if (r is AppResult.Success && a.status == AppointmentStatus.NO_SHOW) setState { copy(penaltyNotice = null) }
+                        if (r is AppResult.Success && a.status == AppointmentStatus.NO_SHOW) {
+                            setState { copy(penaltyNotice = null) }
+                            // F7-2-b: vuelven las citas que esa penalización canceló (si su horario sigue libre)
+                            val back = (restorePenalty(a) as? AppResult.Success)?.value
+                            if (back != null && back.restored + back.slotTaken > 0) setState { copy(restoreNotice = back) }
+                            a.clientUid?.let { loadTrust(setOf(it)) }
+                        }
                     }
                 }
             }
 
-            AgendaIntent.DismissFailure -> setState { copy(failure = null, penaltyNotice = null, retry = null) }
+            AgendaIntent.DismissFailure -> setState { copy(failure = null, penaltyNotice = null, restoreNotice = null, retry = null) }
 
             AgendaIntent.Retry -> currentState.retry?.let { again ->
                 setState { copy(retry = null, failure = null) }

@@ -30,6 +30,24 @@ interface BookingRepository {
     /** Marca la cita como cancelada y libera sus bloques, de forma atómica. */
     suspend fun cancel(appointment: Appointment): BookingResult<Unit>
 
+    /** N1-c: visitas atendidas sin cuenta (clientUid null) con alguno de estos teléfonos. */
+    suspend fun walkInVisits(tenantId: String, phones: Set<String>): BookingResult<List<Appointment>>
+
+    /**
+     * N1-c: la visita sin cuenta pasa a [uid] y su ficha cambia con [updateClient], en una transacción.
+     * NotYours si el cliente no tiene ficha en esta barbería.
+     */
+    suspend fun linkWalkIn(appointment: Appointment, uid: String, updateClient: (ClientRecord) -> ClientRecord): BookingResult<Unit>
+
+    /** F7-3 / F7-2-b: cancela por la penalización del no-show [noShowId] (queda anotado para poder devolverla). */
+    suspend fun cancelForPenalty(appointment: Appointment, noShowId: String): BookingResult<Unit>
+
+    /** F7-2-b: citas que canceló la penalización del no-show [noShowId]. */
+    suspend fun penaltyCancelled(tenantId: String, noShowId: String): BookingResult<List<Appointment>>
+
+    /** F7-2-b: vuelve a reservar una cita cancelada por la penalización; SlotTaken si su horario ya se ocupó. */
+    suspend fun restore(appointment: Appointment): BookingResult<Unit>
+
     /** PROD-2: el personal agrega productos al cobrar (lista completa y nuevo total). */
     suspend fun addExtras(
         appointment: Appointment,

@@ -15,6 +15,8 @@ import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
 import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
 import com.barberia.feature.booking.domain.usecase.NoShowOutcome
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
+import com.barberia.feature.booking.domain.usecase.RestoreOutcome
+import com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.Money
@@ -31,6 +33,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -108,6 +111,35 @@ class LoyaltyTest {
 
         assertEquals(NoShowOutcome(penalized = true, cancelledFuture = 2, failedToCancel = 0), r.value)
         assertTrue(repo.created.filter { it.id in setOf("f1", "f2") }.all { it.status == AppointmentStatus.CANCELLED })
+    }
+
+    @Test fun `F7-2-b deshacer el no-show devuelve las citas que la penalizacion cancelo, si su horario sigue libre`() = runTest {
+        repo.clients["cli"] = ClientRecord("cli", "Ana", 5, 2, 0, null)
+        val futura1 = appt("f1").copy(barberId = "b2", date = monday.plusDays(3), startsAt = now.plus(Duration.ofDays(3)))
+        val futura2 = appt("f2").copy(date = monday.plusDays(5), startsAt = now.plus(Duration.ofDays(5)))
+        repo.book(futura1)
+        repo.book(futura2)
+        repo.book(appt("otra").copy(clientUid = "x", status = AppointmentStatus.CANCELLED)) // no es de la penalización
+        MarkNoShowUseCase(repo, clock, loyalty)(appt("a1"))
+        assertEquals(setOf("f1", "f2"), repo.created.filter { it.penaltyOf == "a1" }.map { it.id }.toSet())
+        // mientras tanto otro cliente tomó el horario de f2
+        repo.book(appt("ajeno").copy(clientUid = "y", date = monday.plusDays(5), startsAt = now.plus(Duration.ofDays(5))))
+
+        val r = RestorePenaltyCancellationsUseCase(repo, clock)(appt("a1")) as AppResult.Success
+
+        assertEquals(RestoreOutcome(restored = 1, slotTaken = 1), r.value)
+        assertEquals(AppointmentStatus.BOOKED, repo.created.single { it.id == "f1" }.status)
+        assertNull(repo.created.single { it.id == "f1" }.penaltyOf)
+        assertEquals(AppointmentStatus.CANCELLED, repo.created.single { it.id == "f2" }.status)
+    }
+
+    @Test fun `F7-2-b no devuelve citas que ya pasaron`() = runTest {
+        repo.clients["cli"] = ClientRecord("cli", "Ana", 5, 2, 0, null)
+        repo.book(appt("f1").copy(date = monday.plusDays(1), startsAt = now.plus(Duration.ofDays(1))))
+        MarkNoShowUseCase(repo, clock, loyalty)(appt("a1"))
+        val later = Clock.fixed(now.plus(Duration.ofDays(2)), ZoneId.of("UTC"))
+        val r = RestorePenaltyCancellationsUseCase(repo, later)(appt("a1")) as AppResult.Success
+        assertEquals(RestoreOutcome(restored = 0, slotTaken = 0), r.value)
     }
 
     @Test fun `F7-3 sin penalizacion no se cancela nada`() = runTest {

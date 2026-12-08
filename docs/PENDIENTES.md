@@ -65,8 +65,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Esfuerzo | Qué falta |
 |---|---|---|
-| F7-2-b | M | Deshacer el no-show que penalizó no recupera las citas que la penalización canceló. |
-| N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
 | LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |

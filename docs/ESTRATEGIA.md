@@ -114,7 +114,7 @@ Orden: domain → mvi → designsystem → presentation → data → app iOS.
 ## Cuando haya tiempo (P3)
 
 Los P3 de [PENDIENTES.md](PENDIENTES.md) §4 se hacen como "relleno" entre olas, uno por commit:
-F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
+F7-4, F7-7, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 ## Decisiones que esperan tu respuesta
 
@@ -170,3 +170,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-08 | NS-2 | (ver git) | El cliente confirma su asistencia; la agenda dice quién confirmó (reglas en prod) |
 | 2026-12-08 | NS-3 | (ver git) | Clientes con faltas piden la cita y el personal la aprueba o rechaza (reglas en prod) |
 | 2026-12-08 | NS-4 | (ver git) | «Voy en camino» con minutos y distancia, sin coordenadas (reglas en prod) |
+| 2026-12-08 | F7-2-b, N1-c | (ver git) | Deshacer el no-show devuelve las citas canceladas; unir visitas sin app por teléfono (reglas en prod) |

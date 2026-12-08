@@ -1,6 +1,8 @@
 package com.barberia.feature.booking.domain.usecase
 
 import com.barberia.core.common.AppResult
+import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
@@ -67,4 +69,46 @@ class ChangeShopRewardsUseCase(private val bookings: BookingRepository) {
 class ClientsTrustUseCase(private val bookings: BookingRepository) {
     suspend operator fun invoke(tenantId: String, uids: Set<String>, now: Instant): Map<String, ClientTrust> =
         uids.mapNotNull { uid -> (bookings.client(tenantId, uid) as? AppResult.Success)?.let { uid to it.value.trust(now) } }.toMap()
+}
+
+/** N1-c: el teléfono como se pudo haber guardado (con o sin lada de México); vacío si es muy corto. */
+fun phoneVariants(raw: String): Set<String> {
+    val plus = raw.trim().startsWith("+")
+    val digits = raw.filter { it.isDigit() }
+    if (digits.length < LOCAL_PHONE) return emptySet()
+    val local = when {
+        digits.length == LOCAL_PHONE -> digits
+        digits.length == LOCAL_PHONE + MX.length && digits.startsWith(MX) -> digits.drop(MX.length)
+        else -> return setOf(if (plus) "+$digits" else digits)
+    }
+    return setOf(local, "+$MX$local", "$MX$local")
+}
+
+private const val LOCAL_PHONE = 10
+private const val MX = "52"
+
+/** N1-c: visitas atendidas de un cliente sin app, buscadas por su teléfono (1 consulta). */
+class FindWalkInVisitsUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, phone: String): BookingResult<List<Appointment>> {
+        val phones = phoneVariants(phone)
+        if (phones.isEmpty()) return AppResult.Success(emptyList())
+        return when (val r = bookings.walkInVisits(tenantId, phones)) {
+            is AppResult.Success -> AppResult.Success(r.value.sortedBy { it.startsAt })
+            is AppResult.Failure -> r
+        }
+    }
+}
+
+/** N1-c: el dueño une esas visitas a la ficha del cliente registrado (+1 visita por cita). Devuelve cuántas unió. */
+class LinkWalkInVisitsUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, uid: String, visits: List<Appointment>): BookingResult<Int> {
+        var linked = 0
+        for (v in visits.filter { it.tenantId == tenantId && it.clientUid == null && it.status == AppointmentStatus.COMPLETED }) {
+            when (val r = bookings.linkWalkIn(v, uid) { it.afterCompleted() }) {
+                is AppResult.Success -> linked++
+                is AppResult.Failure -> return if (linked == 0) r else AppResult.Success(linked)
+            }
+        }
+        return AppResult.Success(linked)
+    }
 }

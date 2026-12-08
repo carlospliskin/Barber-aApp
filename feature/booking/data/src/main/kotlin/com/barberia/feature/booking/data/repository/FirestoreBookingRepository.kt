@@ -89,6 +89,50 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override suspend fun walkInVisits(tenantId: String, phones: Set<String>) = attempt {
+        gateway.walkInVisits(tenantId, phones).mapNotNull { (id, m) -> AppointmentMapper.fromMap(id, tenantId, m) }
+    }
+
+    // N1-c: solo a un cliente con ficha (las reglas lo exigen); se revisa antes para dar un error claro.
+    override suspend fun linkWalkIn(
+        appointment: Appointment,
+        uid: String,
+        updateClient: (ClientRecord) -> ClientRecord
+    ): BookingResult<Unit> {
+        val current = when (val r = client(appointment.tenantId, uid)) {
+            is AppResult.Success -> r.value ?: return AppResult.Failure(BookingFailure.NotYours)
+            is AppResult.Failure -> return r
+        }
+        return attempt {
+            gateway.linkWalkIn(appointment.tenantId, appointment.id, uid) { raw ->
+                ClientMapper.toMap(updateClient(ClientMapper.fromMap(uid, raw) ?: current), lastAppointmentId = appointment.id)
+            }
+        }
+    }
+
+    override suspend fun cancelForPenalty(appointment: Appointment, noShowId: String) = attempt(onDenied = BookingFailure.CancelTooLate) {
+        gateway.cancel(
+            appointment.tenantId,
+            appointment.id,
+            dayId(appointment.barberId, appointment.date),
+            appointment.slots.map { it.toString() }.toSet(),
+            penaltyOf = noShowId
+        )
+    }
+
+    override suspend fun penaltyCancelled(tenantId: String, noShowId: String) = attempt {
+        gateway.penaltyCancelled(tenantId, noShowId).mapNotNull { (id, m) -> AppointmentMapper.fromMap(id, tenantId, m) }
+    }
+
+    // F7-2-b: se revisa el día antes (1 lectura) para no confundir "horario tomado" con otro rechazo.
+    override suspend fun restore(appointment: Appointment) = attempt(onDenied = BookingFailure.SlotTaken) {
+        val day = dayId(appointment.barberId, appointment.date)
+        val keys = appointment.slots.map { it.toString() }.toSet()
+        val booked = gateway.getDay(appointment.tenantId, day)?.get("booked") as? Map<*, *> ?: emptyMap<String, Any>()
+        if (keys.any { it in booked.keys }) throw SlotTakenException()
+        gateway.restore(appointment.tenantId, appointment.id, day, keys)
+    }
+
     override suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double) = attempt {
         gateway.announceOnTheWay(appointment.tenantId, appointment.id, etaMinutes, distanceKm)
     }

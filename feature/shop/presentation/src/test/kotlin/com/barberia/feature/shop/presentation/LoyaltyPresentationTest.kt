@@ -57,6 +57,8 @@ class LoyaltyPresentationTest {
         com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
         RedeemRewardUseCase(repo, loyalty),
         ForgivePenaltyUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.FindWalkInVisitsUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.LinkWalkInVisitsUseCase(repo),
         loyalty,
         clock
     )
@@ -66,6 +68,38 @@ class LoyaltyPresentationTest {
         assertEquals(listOf("Beto", "Ana"), vm.state.value.clients.map { it.name })
         assertTrue(vm.state.value.isPenalized(vm.state.value.clients[0]))
         assertEquals(1, vm.state.value.rewards(vm.state.value.clients[1]))
+    }
+
+    @Test fun `N1-c el duenio busca por telefono las visitas sin app y las une a la ficha`() = kotlinx.coroutines.runBlocking {
+        repo.book(
+            com.barberia.feature.booking.domain.model.Appointment(
+                "w1", "t1", null, "Ana sin app", "b1", "Luis", "s1", "Corte", com.barberia.feature.catalog.domain.model.Money(15_000),
+                java.time.LocalDate.of(2026, 11, 2), 600, 630, com.barberia.feature.booking.domain.model.AppointmentStatus.COMPLETED,
+                Instant.parse("2026-11-02T16:00:00Z"), clientPhone = "5512345678"
+            )
+        )
+        val vm = clientsVm()
+        vm.onIntent(ClientsIntent.StartLink("c1"))
+        assertEquals("c1", vm.state.value.linkingUid)
+        vm.onIntent(ClientsIntent.LinkPhoneChanged("55 1234 5678"))
+        vm.onIntent(ClientsIntent.FindWalkIns)
+        assertEquals(listOf("w1"), vm.state.value.walkIns?.map { it.id })
+
+        vm.onIntent(ClientsIntent.ConfirmLink)
+        assertEquals(13, repo.clients["c1"]!!.completed)
+        assertEquals(null, vm.state.value.linkingUid)
+        assertEquals(1, vm.state.value.linkedCount)
+    }
+
+    @Test fun `N1-c si no hay visitas con ese telefono lo dice y no une nada`() {
+        val vm = clientsVm()
+        vm.onIntent(ClientsIntent.StartLink("c1"))
+        vm.onIntent(ClientsIntent.LinkPhoneChanged("5599999999"))
+        vm.onIntent(ClientsIntent.FindWalkIns)
+        assertEquals(emptyList<Any>(), vm.state.value.walkIns)
+        vm.onIntent(ClientsIntent.CancelLink)
+        assertEquals(null, vm.state.value.linkingUid)
+        assertEquals(12, repo.clients["c1"]!!.completed)
     }
 
     @Test fun `P4 canjear premio y P5 perdonar`() {

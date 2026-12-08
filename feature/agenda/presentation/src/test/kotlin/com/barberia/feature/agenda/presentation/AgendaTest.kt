@@ -94,6 +94,7 @@ class AgendaTest {
         com.barberia.feature.booking.domain.usecase.AddExtrasUseCase(catalog, bookings),
         com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase(bookings),
         com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase(bookings, clock),
         clock
     )
 
@@ -280,8 +281,12 @@ class AgendaTest {
         val vm = vm(StaffRole.OWNER)
         vm.onIntent(AgendaIntent.NoShow("a1"))
         assertTrue(vm.state.value.penaltyNotice?.penalized == true)
+        assertEquals(AppointmentStatus.CANCELLED, bookings.created.first { it.id == "a2" }.status) // F7-3
         vm.onIntent(AgendaIntent.Undo("a1"))
         assertNull(vm.state.value.penaltyNotice)
+        // F7-2-b: la cita de las 12:00 que canceló la penalización vuelve
+        assertEquals(AppointmentStatus.BOOKED, bookings.created.first { it.id == "a2" }.status)
+        assertEquals(com.barberia.feature.booking.domain.usecase.RestoreOutcome(1, 0), vm.state.value.restoreNotice)
     }
 
     @Test fun `F7-2 el barbero no ve deshacer`() {
