@@ -68,6 +68,10 @@ sealed interface CatalogDialog {
         override val errors: Set<CatalogError> = emptySet()
     ) : CatalogDialog
 
+    /** W3: el barbero ya tiene cuenta; confirmar crea otra invitación de todos modos. */
+    data class SecondInvite(val barberId: String, val barberName: String, override val errors: Set<CatalogError> = emptySet()) :
+        CatalogDialog
+
     /**
      * A16: quitar el acceso de la app a las cuentas de un barbero. [revoked] null = pidiendo confirmación;
      * con número = ya se hizo (cuántas cuentas).

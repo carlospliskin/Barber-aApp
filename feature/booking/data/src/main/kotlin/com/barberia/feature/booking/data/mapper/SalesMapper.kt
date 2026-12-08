@@ -15,7 +15,7 @@ internal data class Increment(val by: Long) {
 
 /**
  * VT-1: resumen del mes `tenants/{t}/stats/{yyyy-MM}`:
- * `completed`, `noShows`, `cents`, `services.{id}.{name,n,cents}`, `barbers.{id}.{name,n,cents}`,
+ * `completed`, `noShows`, `cents`, `extrasCents` (VT-4), `services.{id}.{name,n,cents}`, `barbers.{id}.{name,n,cents}`,
  * `hours.{MONDAY_10}` (clientes atendidos) y `days.{16}` (centavos cobrados).
  */
 internal object SalesMapper {
@@ -25,6 +25,8 @@ internal object SalesMapper {
         put("completed", Increment(d.completed))
         put("noShows", Increment(d.noShows))
         put("cents", Increment(d.cents))
+        // VT-4: solo si hubo extras (las citas sin extras no necesitan el campo nuevo de las reglas).
+        if (d.extrasCents != 0L) put("extrasCents", Increment(d.extrasCents))
         if (d.completed != 0) {
             put("services", mapOf(d.serviceId to line(d.serviceName, d)))
             put("barbers", mapOf(d.barberId to line(d.barberName, d)))
@@ -41,6 +43,7 @@ internal object SalesMapper {
             completed = raw.int("completed"),
             noShows = raw.int("noShows"),
             revenue = Money(raw.long("cents")),
+            extras = Money(raw.long("extrasCents")),
             services = lines(raw["services"]),
             barbers = lines(raw["barbers"]),
             hours = (raw["hours"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->

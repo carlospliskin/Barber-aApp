@@ -256,6 +256,13 @@ class BookingDataTest {
         assertEquals(mapOf("s1" to mapOf("name" to "Corte", "n" to Increment(1), "cents" to Increment(15_000))), inc["services"])
         assertEquals(mapOf("FRIDAY_10" to Increment(1)), inc["hours"])
         assertEquals(mapOf("20" to Increment(15_000)), inc["days"])
+        assertEquals(false, inc.containsKey("extrasCents"))
+    }
+
+    @Test fun `VT-4 los extras de la cita se suman aparte en el resumen`() = runTest {
+        val conExtras = cita.copy(extras = listOf(com.barberia.feature.booking.domain.model.BookedExtra("Cera", Money(3_000))))
+        repo.setStatus(conExtras, AppointmentStatus.COMPLETED, null)
+        assertEquals(Increment(3_000), gw.sales!!.second["extrasCents"])
     }
 
     @Test fun `VT-1 cancelar no toca el resumen`() = runTest {
@@ -268,6 +275,7 @@ class BookingDataTest {
             "completed" to 3L,
             "noShows" to 1L,
             "cents" to 40_000L,
+            "extrasCents" to 6_000L,
             "services" to mapOf("s1" to mapOf("name" to "Corte", "n" to 2L, "cents" to 30_000L)),
             "barbers" to mapOf("b1" to mapOf("name" to "Luis", "n" to 3L, "cents" to 40_000L)),
             "hours" to mapOf("SATURDAY_11" to 2L, "MONDAY_x" to 9L),
@@ -276,6 +284,7 @@ class BookingDataTest {
         val m = repo.observeMonthSales("t", java.time.YearMonth.of(2026, 12)).first()
         assertEquals(3, m.completed)
         assertEquals(Money(40_000), m.revenue)
+        assertEquals(Money(6_000), m.extras)
         assertEquals(listOf(com.barberia.feature.booking.domain.model.SalesLine("s1", "Corte", 2, Money(30_000))), m.services)
         assertEquals(mapOf(com.barberia.feature.booking.domain.model.WeekHour(java.time.DayOfWeek.SATURDAY, 11) to 2), m.hours)
         assertEquals(mapOf(7 to Money(40_000)), m.days)

@@ -24,8 +24,8 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - El barbero agrega productos al cobrar desde la agenda (PROD-2) ✅.
 - Íconos de barba en el catálogo de estilos (R-18) ✅.
 - Cliente sin cita: "¿Ya te toca?" con su último corte y "Reservar lo mismo" (SUG-1) y aviso a los 21 días (REM-1) ✅. 21 días confirmado por Carlos.
-- Sigue: R-12 (código automático al instalar), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1), RW-2. La tableta (R-2) va al final.
-- Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Faltan: meses anteriores (VT-2), extras en ventas (VT-4).
+- Sigue: R-12 (código automático al instalar), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1) La tableta (R-2) va al final.
+- Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Faltan: meses anteriores (VT-2). Extras por separado (VT-4) ✅.
 - Índices y reglas de Firestore ya desplegados en prod (VEN-2) ✅. Falta la SHA-1 de la llave de subida (L1-d).
 - Horario de atención (HR-1), avisos de citas nuevas (NT-1), planes y pago (PL-1) ✅. Ubicación con "Cómo llegar" (LOC-1) ✅.
 - Cuentas falsas (EM-1..4) ✅: formato real, sin correos temporales, sugerencia de errores de dedo y reservar solo con correo verificado. **Publicar reglas en prod** (EM-4 y LOC-1) y declarar ubicación en Play (LOC-2).
@@ -76,12 +76,9 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
-| UX-5 | S | Reloj y calendario en el idioma del teléfono (no siempre español). |
 | UX-6 | S | Unificar la fecha de "Agendar cliente" y de la reserva con el calendario nuevo. |
 | LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |
 | T1-b | S | Personal que reserva como cliente en otra barbería ve los colores de la suya. |
-| N6-b | S | Cuenta de correo sin verificar + entrar con Google con el mismo correo: Firebase deja solo Google. Falta avisarlo. |
-| W3 | S | Avisar si se crea una segunda invitación para un barbero que ya tiene cuenta. |
 | AR4 | M | `core:session` para que las pantallas no dependan de `auth:domain`. |
 | Q6 | S | Revisar versiones n/n-1 con un script o Renovate. |
 

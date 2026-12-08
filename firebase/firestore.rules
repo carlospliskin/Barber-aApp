@@ -504,12 +504,14 @@ service cloud.firestore {
       }
 
       function validStats(d) {
-        return d.keys().hasOnly(['completed', 'noShows', 'cents', 'services', 'barbers', 'hours', 'days', 'lastOp', 'updatedAt'])
+        return d.keys().hasOnly(['completed', 'noShows', 'cents', 'extrasCents', 'services', 'barbers', 'hours', 'days', 'lastOp', 'updatedAt'])
           && d.updatedAt == request.time
           && d.lastOp is string
           && step(d, 'completed', 1) && step(d, 'noShows', 1)
           // $100,000 por cita como máximo (cortes + productos)
           && step(d, 'cents', 10000000)
+          // VT-4: de esos centavos, los de extras
+          && step(d, 'extrasCents', 10000000)
           && d.get('services', {}) is map && d.get('barbers', {}) is map
           && d.get('hours', {}) is map && d.get('days', {}) is map
           && apptNow(d).updatedAt == request.time

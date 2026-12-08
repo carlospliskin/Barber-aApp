@@ -18,6 +18,7 @@ import java.util.Random
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InviteUseCasesTest {
@@ -46,6 +47,14 @@ class InviteUseCasesTest {
     }
 
     private val valid = StaffInvite("MVK234", "t1", "b1", "Luis", now.plusSeconds(60), usedBy = null)
+
+    @Test fun `W3 si el barbero ya tiene cuenta se pide confirmar antes de otra invitacion`() = runTest {
+        invites.stored["MVK234"] = valid.copy(usedBy = "luis")
+        val create = CreateBarberInviteUseCase(invites, catalog, clock, Random(5))
+        assertEquals(AppResult.Failure(CatalogFailure.BarberHasAccount), create("t1", "b1"))
+        assertEquals(1, invites.stored.size)
+        assertTrue(create("t1", "b1", allowSecond = true) is AppResult.Success)
+    }
 
     @Test fun `A1 aceptar invitacion valida`() = runTest {
         invites.stored["MVK234"] = valid

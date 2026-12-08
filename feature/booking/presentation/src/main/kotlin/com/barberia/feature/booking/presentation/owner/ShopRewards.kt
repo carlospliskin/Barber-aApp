@@ -48,6 +48,9 @@ data class ShopRewardsState(
     val failure: BookingFailure? = null
 ) : UiState {
     val dirty: Boolean get() = current != null && draft.normalized() != current
+
+    /** RW-2: con otra meta, los premios ya ganados se recalculan (nunca negativos): se avisa antes de guardar. */
+    val goalChanged: Boolean get() = current != null && current.enabled && draft.enabled && draft.visits != current.visits
 }
 
 sealed interface ShopRewardsIntent : UiIntent {
@@ -158,6 +161,12 @@ fun ShopRewardsCard(modifier: Modifier = Modifier, viewModel: ShopRewardsViewMod
                         }
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (state.goalChanged) {
+                Text(
+                    stringResource(R.string.rewards_goal_changed, state.current!!.visits, d.visits),
+                    color = MaterialTheme.colorScheme.tertiary
                 )
             }
             if (state.dirty) {

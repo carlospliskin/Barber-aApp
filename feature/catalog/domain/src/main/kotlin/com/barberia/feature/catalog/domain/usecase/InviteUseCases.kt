@@ -19,13 +19,22 @@ class CreateBarberInviteUseCase(
     private val clock: Clock,
     private val random: Random
 ) {
-    /** A1: invitación para un barbero ACTIVO del catálogo; vence en 7 días. */
-    suspend operator fun invoke(tenantId: String, barberId: String): CatalogResult<StaffInvite> {
+    /**
+     * A1: invitación para un barbero ACTIVO del catálogo; vence en 7 días.
+     * W3: si ya tiene cuenta ligada, falla con [CatalogFailure.BarberHasAccount] salvo que se confirme ([allowSecond]).
+     */
+    suspend operator fun invoke(tenantId: String, barberId: String, allowSecond: Boolean = false): CatalogResult<StaffInvite> {
         val barber = try {
             catalog.observe(tenantId).first().barbers.find { it.id == barberId && it.active }
         } catch (e: CatalogException) {
             return AppResult.Failure(e.failure)
         } ?: return AppResult.Failure(CatalogFailure.NotFound)
+        if (!allowSecond) {
+            when (val linked = invites.linkedAccounts(tenantId, barberId)) {
+                is AppResult.Failure -> return linked
+                is AppResult.Success -> if (linked.value.isNotEmpty()) return AppResult.Failure(CatalogFailure.BarberHasAccount)
+            }
+        }
         repeat(MAX_ATTEMPTS) {
             val invite = StaffInvite(
                 code = ShortCodes.generate(random),

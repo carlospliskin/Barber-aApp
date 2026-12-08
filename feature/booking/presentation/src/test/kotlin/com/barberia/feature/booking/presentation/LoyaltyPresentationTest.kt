@@ -160,6 +160,15 @@ class LoyaltyPresentationTest {
         assertTrue(vm.state.value.saved)
     }
 
+    @Test fun `RW-2 al cambiar la meta se avisa que los premios se recalculan`() {
+        val vm = rewardsVm()
+        assertFalse(vm.state.value.goalChanged)
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.RewardChanged("Barba gratis"))
+        assertFalse(vm.state.value.goalChanged) // cambiar solo el premio no avisa
+        vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.VisitsChanged(-2))
+        assertTrue(vm.state.value.goalChanged)
+    }
+
     @Test fun `RW-1 las visitas no bajan de 3 ni suben de 30`() {
         val vm = rewardsVm()
         vm.onIntent(com.barberia.feature.booking.presentation.owner.ShopRewardsIntent.VisitsChanged(-50))

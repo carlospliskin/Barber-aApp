@@ -241,16 +241,23 @@ class CatalogViewModel(
         }
     }
 
-    private suspend fun invite(barberId: String) {
+    private suspend fun invite(barberId: String, allowSecond: Boolean = false) {
         val tenantId = currentState.tenantId
         if (!currentState.canEdit || tenantId == null) return
         setState { copy(isSaving = true, failure = null) }
-        when (val r = createInvite(tenantId, barberId)) {
+        when (val r = createInvite(tenantId, barberId, allowSecond)) {
             is AppResult.Success -> setState {
                 copy(isSaving = false, dialog = CatalogDialog.Invite(r.value.barberName, r.value.code, r.value.expiresAt))
             }
 
-            is AppResult.Failure -> setState { copy(isSaving = false, failure = r.error) }
+            is AppResult.Failure -> setState {
+                val name = catalog.barbers.find { it.id == barberId }?.name.orEmpty()
+                if (r.error == CatalogFailure.BarberHasAccount) {
+                    copy(isSaving = false, dialog = CatalogDialog.SecondInvite(barberId, name))
+                } else {
+                    copy(isSaving = false, failure = r.error)
+                }
+            }
         }
     }
 
@@ -349,6 +356,8 @@ class CatalogViewModel(
 
             is CatalogDialog.RevokeAccess -> if (d.revoked != null) setState { copy(dialog = null) } else revoke(d)
 
+            is CatalogDialog.SecondInvite -> invite(d.barberId, allowSecond = true)
+
             is CatalogDialog.Invite, null -> setState { copy(dialog = null) }
         }
     }
@@ -412,6 +421,7 @@ class CatalogViewModel(
         is Schedule -> copy(errors = errors)
         is CatalogDialog.Invite -> copy(errors = errors)
         is CatalogDialog.RevokeAccess -> copy(errors = errors)
+        is CatalogDialog.SecondInvite -> copy(errors = errors)
         is CatalogDialog.TimeOffConflicts -> copy(errors = errors)
         is TimeOffForm -> copy(errors = errors)
     }

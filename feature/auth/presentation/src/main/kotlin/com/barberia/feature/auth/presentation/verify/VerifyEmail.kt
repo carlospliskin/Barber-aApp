@@ -101,6 +101,12 @@ fun VerifyEmailCard(modifier: Modifier = Modifier, viewModel: VerifyEmailViewMod
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.verify_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.verify_hint, s.email), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // N6-b: Firebase deja solo Google si el correo no estaba verificado; mejor decirlo antes.
+            Text(
+                stringResource(R.string.verify_google_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (s.sent) Text(stringResource(R.string.verify_sent), color = MaterialTheme.colorScheme.primary)
             if (s.notYet) Text(stringResource(R.string.verify_not_yet), color = MaterialTheme.colorScheme.tertiary)
             s.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }

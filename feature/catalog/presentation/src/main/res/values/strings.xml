@@ -107,6 +107,9 @@
     <string name="catalog_failure_unknown">No se pudo guardar. Intenta de nuevo.</string>
     <!-- A16: quitar acceso -->
     <string name="catalog_revoke">Quitar acceso a la app</string>
+    <string name="catalog_second_invite_title">%1$s ya tiene cuenta</string>
+    <string name="catalog_second_invite_hint">%1$s ya entró con su invitación. Si creas otra, otra cuenta más quedará ligada a él. Si cambió de teléfono o de correo, mejor quítale el acceso anterior primero.</string>
+    <string name="catalog_second_invite_confirm">Crear otra invitación</string>
     <string name="catalog_revoke_title">¿Quitar el acceso de %1$s?</string>
     <string name="catalog_revoke_hint">Las cuentas que entraron con una invitación de este barbero dejan de ver la agenda y las fichas de tus clientes. Sus citas no se borran. Para devolverle el acceso, mándale una invitación nueva.</string>
     <string name="catalog_revoke_confirm">Quitar acceso</string>

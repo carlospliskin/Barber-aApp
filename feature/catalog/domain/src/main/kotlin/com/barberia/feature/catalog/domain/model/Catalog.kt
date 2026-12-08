@@ -174,6 +174,9 @@ sealed interface CatalogFailure {
     data object InviteExpired : CatalogFailure
     data object AlreadyStaff : CatalogFailure
 
+    /** W3: ese barbero ya tiene una cuenta ligada; otra invitación ligaría una segunda. */
+    data object BarberHasAccount : CatalogFailure
+
     /** Bloque 10: el plan ya tiene [max] barberos activos. */
     data class BarberLimit(val max: Int) : CatalogFailure
     data class Unknown(val detail: String? = null) : CatalogFailure

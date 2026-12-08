@@ -130,7 +130,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
   (oscuro/claro según el tema). Si la cuenta de Google no tiene perfil, la sesión queda en `NeedsProfile` → "Completa tu registro"
   (cliente o dueño). Para borrar la cuenta se confirma con Google en vez de contraseña. Contra el emulador se usa un token de prueba.
 - [x] N6-a. Probar Google de verdad (Carlos entró como dueño con Google en el release del teléfono, 2026-12-07): necesita L1 + `webClientId` en `firebase.properties` y las huellas SHA-1 (debug y subida) en Firebase (tú).
-- [ ] N6-b. Quien se registró con correo **sin verificarlo** y luego entra con Google con el mismo correo pierde su contraseña
+- [x] N6-b. Quien se registró con correo **sin verificarlo** y luego entra con Google con el mismo correo pierde su contraseña **Hecho (8 dic):** la pantalla de verificar avisa que entrar con Google con ese correo deja solo Google.
   (Firebase deja solo Google, por seguridad). Avisarlo en la pantalla o documentarlo en la ayuda (P3).
 
 ### Operación
@@ -156,7 +156,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 
 ### Fase 7 (clientes, lealtad y penalizaciones)
 - [x] W2. Invitación de un barbero que el dueño desactivó después → ya no sirve.
-- [ ] W3. Dos invitaciones para el mismo barbero ligan dos cuentas a él (riesgo bajo).
+- [x] W3. Dos invitaciones para el mismo barbero ligan dos cuentas a él (riesgo bajo). **Hecho (8 dic):** si el barbero ya tiene cuenta, crear otra invitación pide confirmar (`BarberHasAccount` → diálogo).
 - [x] W4. El personal podía cancelar después de la hora y **esconder un no-show** → solo antes de la hora (app y reglas).
 - [x] P1. Al 3er no-show, penalización de 14 días (reglas limitan cuándo y cuánto).
 - [x] P2. Penalizado no reserva (app y reglas; 1 lectura extra por reserva).
@@ -258,14 +258,14 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] UX-2. Rojo en todos lados (errores de red, avisos, "sin horario", plan) → color de **aviso ámbar** (`tertiary`, `Tone.WARNING`) en los 6 temas, probado en `PaletteTest`. El rojo queda **solo** para borrar, cancelar citas y quitar acceso.
 - [x] UX-3. Primeros pasos del dueño: elegir de una lista lo que ofrece (`ServiceSuggestions`, `AddServicesUseCase`, todo o nada) y tarjeta "Primeros pasos" en el inicio (`SetupProgress`) que se va sola.
 - [x] UX-4. Horarios: horas con reloj en vez de teclado (`BarberTimeField`), fecha del día libre con calendario (`BarberDateField`, sin días pasados) y "copiar este horario a los demás días".
-- [ ] UX-5. El calendario y el reloj salen en el idioma del teléfono (en un teléfono en inglés, "December"). Aceptable; revisar si se fija a español (P3).
+- [x] UX-5. El calendario y el reloj salen en el idioma del teléfono (en un teléfono en inglés, "December"). Aceptable; revisar si se fija a español (P3). **Hecho (8 dic):** el reloj y el calendario se muestran siempre en español (`InSpanish` en BarberPickers).
 - [ ] UX-6. "Agendar cliente" (sin app) y la reserva del cliente aún eligen fecha con sus propios controles; unificarlos con `BarberDateField` en el rediseño (P3).
 
 ### Ventas y horas pico (VT, diciembre 2026)
 - [x] VT-1. Pantalla "Ventas" del dueño: cobrado, cortes, ticket promedio, no llegaron, ventas por día, mapa de horas pico (día × hora) y top de servicios y barberos. Pensado para Spark: **un documento por mes** (`tenants/{t}/stats/{yyyy-MM}`) que se suma con `FieldValue.increment` en la **misma transacción** que marca Atendida / No llegó / Deshacer; ver un mes cuesta **1 lectura**. Las reglas atan cada escritura a la cita cambiada en el mismo lote (`lastOp`, misma `updatedAt`, mismo mes) y limitan el paso (±1 cita, tope de dinero). Probado en el emulador (Atendida sumó en vivo).
 - [ ] VT-2. No hay respaldo de meses anteriores: solo cuenta desde que existe la pantalla (P3; se podría recalcular una vez leyendo las citas del mes).
 - [ ] VT-3. Las reglas no pueden comprobar que el monto sumado sea exactamente el precio de la cita (Firestore no compara incrementos con otro documento); un empleado con acceso podría inflar sus números hasta el tope por operación (P3, aceptable para el MVP).
-- [ ] VT-4. Los extras (PROD-2) suman dentro del precio de la cita, pero no se ven por separado en Ventas (P3).
+- [x] VT-4. Los extras (PROD-2) suman dentro del precio de la cita, pero no se ven por separado en Ventas (P3). **Hecho (8 dic):** el resumen guarda `extrasCents` (reglas con tope) y Ventas muestra «De servicios» / «De extras» cuando hubo; cuentan desde esta versión.
 
 ### Inicio y agenda del dueño (diciembre 2026, ronda 2)
 - [x] AG-4. En la agenda, lo ya hecho va en una lista corrida (una fila por cita, ~52 dp) en vez de tarjetas grandes; "No llegó" tachado.
@@ -318,7 +318,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-6. Navegación con íconos (Carlos: el "Volver" de texto y las pestañas de solo texto no se veían bien): flecha `BarberBackButton` / `BarberTopBar` y barra inferior `BarberNavBar` con ícono + texto (Hoy · Clientes · Ajustes y Inicio · Mis citas · Ajustes). Íconos de `material-icons-core`.
 - [x] R-7. Reservar: el cliente no veía el costo al elegir la hora. Resumen fijo abajo con servicio, barbero, día, hora y **Total**, y el botón de confirmar siempre a la vista.
 - [x] RW-1. Premios por visitas definidos por cada dueño (`tenants/{t}.rewards`: encendido, 3–30 visitas, premio ≤ 40 letras). Ajustes → "Premios por visitas". El cliente ve "Visitas: X de N para {premio}"; canjear y deshacer usan la meta de la barbería (reglas incluidas). Probado en los emuladores.
-- [ ] RW-2. Si el dueño cambia la meta, los premios ya ganados se recalculan con la nueva (nunca negativos). Avisarlo en la tarjeta (P3).
+- [x] RW-2. Si el dueño cambia la meta, los premios ya ganados se recalculan con la nueva (nunca negativos). Avisarlo en la tarjeta (P3). **Hecho (8 dic):** la tarjeta de premios avisa al cambiar la meta (de X a Y visitas).
 - [x] EMU-1. Emuladores de prueba visibles: `scripts/test-emulator.sh ver todos` enciende 3 teléfonos con ventana (cliente 5700, dueño 5702, barbero 5704), fuera del adb de Android Studio.
 - [x] R-4. La tarjeta "Siguiente" vista en el emulador con una cita de hoy: decía "en 591 min" → ahora "en 10 h" (`Until`, mismo cálculo para cliente y personal).
 - [x] R-8. Reservar más claro: cada paso es una pregunta con número/palomita; servicios como tarjetas (nombre, minutos, precio); barberos con inicial en círculo; días como calendario (Hoy, Mañana, Mié 9 dic). La hora se quedó igual. "Tu próxima cita": fecha en bloque, hora grande, total, cuánto falta en pastilla y "Cancelar cita" como botón rojo de ancho completo. Premios como sellos (un círculo por visita).

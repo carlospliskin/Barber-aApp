@@ -2,7 +2,9 @@ package com.barberia.feature.booking.domain
 
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.BookedExtra
 import com.barberia.feature.booking.domain.model.MonthSales
+import com.barberia.feature.booking.domain.model.MonthSales.Companion.plus
 import com.barberia.feature.booking.domain.model.SalesLine
 import com.barberia.feature.booking.domain.model.WeekHour
 import com.barberia.feature.booking.domain.model.salesDelta
@@ -55,6 +57,18 @@ class SalesTest {
         assertEquals(1, d.noShows)
         assertEquals(0L, d.cents)
         assertEquals(-1, salesDelta(appt(AppointmentStatus.NO_SHOW), to = AppointmentStatus.BOOKED)!!.noShows)
+    }
+
+    @Test fun `VT-4 los extras de la cita se cuentan aparte (y tambien dentro del total)`() {
+        val a = appt(cents = 20_000).copy(extras = listOf(BookedExtra("Cera", Money(3_000)), BookedExtra("Masaje", Money(2_000))))
+        val d = salesDelta(a, to = AppointmentStatus.COMPLETED)!!
+        assertEquals(20_000L, d.cents)
+        assertEquals(5_000L, d.extrasCents)
+        assertEquals(-5_000L, salesDelta(a.copy(status = AppointmentStatus.COMPLETED), to = AppointmentStatus.BOOKED)!!.extrasCents)
+        assertEquals(0L, salesDelta(a, to = AppointmentStatus.NO_SHOW)!!.extrasCents)
+        val m = MonthSales.EMPTY.plus(d)
+        assertEquals(Money(5_000), m.extras)
+        assertEquals(Money(15_000), m.servicesOnly)
     }
 
     @Test fun `cancelar no cambia las ventas`() {

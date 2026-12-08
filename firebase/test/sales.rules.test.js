@@ -80,6 +80,13 @@ describe("VT-1 ventas del mes", () => {
     await assertFails(complete("ana", inc(50_000_000)));
   });
 
+  test("VT-4 los extras se suman aparte, una cita a la vez y con tope", async () => {
+    await world();
+    await assertFails(complete("ana", { ...inc(), extrasCents: increment(50_000_000) }));
+    await assertFails(complete("ana", { ...inc(), extrasCents: "x" }));
+    await assertSucceeds(complete("ana", { ...inc(), extrasCents: increment(3000) }));
+  });
+
   test("el mes del resumen es el de la cita y no se agregan campos raros", async () => {
     await world();
     await assertFails(complete("ana", inc(), "2001-01"));

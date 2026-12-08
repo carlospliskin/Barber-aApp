@@ -154,7 +154,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 80
+      "unitTests": 81
     },
     {
       "path": ":feature:catalog:data",
@@ -179,7 +179,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 44
+      "unitTests": 45
     },
     {
       "path": ":feature:booking:domain",
@@ -190,7 +190,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 161
+      "unitTests": 162
     },
     {
       "path": ":feature:booking:data",
@@ -202,7 +202,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 54
+      "unitTests": 55
     },
     {
       "path": ":feature:booking:presentation",
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 28,
-      "unitTests": 126
+      "unitTests": 127
     }
   ],
   "navigation": {
@@ -1819,5 +1819,5 @@
       ]
     }
   ],
-  "rulesTests": 211
+  "rulesTests": 212
 }

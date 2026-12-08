@@ -204,6 +204,20 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
 
         is CatalogDialog.TimeOffForm -> TimeOffDialog(d, state.isSaving, onIntent)
 
+        // W3: ya tiene cuenta; otra invitación ligaría una segunda cuenta a él.
+        is CatalogDialog.SecondInvite -> BarberFormDialog(
+            title = stringResource(R.string.catalog_second_invite_title, d.barberName),
+            onDismiss = { onIntent(CatalogIntent.DismissDialog) },
+            confirmText = stringResource(R.string.catalog_second_invite_confirm),
+            onConfirm = { onIntent(CatalogIntent.SaveDialog) },
+            dismissText = stringResource(R.string.catalog_cancel),
+            confirmEnabled = !state.isSaving,
+            confirmTone = Tone.INFO,
+            icon = Icons.Filled.Lock
+        ) {
+            Text(stringResource(R.string.catalog_second_invite_hint, d.barberName))
+        }
+
         // A16: quitar el acceso no se deshace (vuelve solo con invitación nueva): botón en rojo.
         is CatalogDialog.RevokeAccess -> BarberFormDialog(
             title = stringResource(R.string.catalog_revoke_title, d.barberName),

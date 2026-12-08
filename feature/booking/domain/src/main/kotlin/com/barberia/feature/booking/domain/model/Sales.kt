@@ -24,7 +24,9 @@ data class SalesDelta(
     val barberId: String,
     val barberName: String,
     val hour: WeekHour,
-    val day: Int
+    val day: Int,
+    // VT-4: de [cents], lo que vino de extras (cera, masaje…).
+    val extrasCents: Long = 0
 )
 
 /** null = el cambio no mueve las ventas (p. ej. cancelar). Solo las atendidas suman dinero. */
@@ -43,7 +45,8 @@ fun salesDelta(a: Appointment, to: AppointmentStatus): SalesDelta? {
         barberId = a.barberId,
         barberName = a.barberName,
         hour = WeekHour(a.date.dayOfWeek, a.startMinute / MINUTES_PER_HOUR),
-        day = a.date.dayOfMonth
+        day = a.date.dayOfMonth,
+        extrasCents = completed * a.extras.sumOf { it.price.cents }
     )
 }
 
@@ -56,8 +59,13 @@ data class MonthSales(
     val barbers: List<SalesLine>,
     val hours: Map<WeekHour, Int>,
     /** Día del mes → lo cobrado ese día. */
-    val days: Map<Int, Money>
+    val days: Map<Int, Money>,
+    /** VT-4: de [revenue], lo que vino de extras. */
+    val extras: Money = Money(0)
 ) {
+    /** VT-4: lo cobrado sin contar extras (cortes y servicios). */
+    val servicesOnly: Money get() = Money(revenue.cents - extras.cents)
+
     val averageTicket: Money get() = if (completed <= 0) Money(0) else Money(revenue.cents / completed)
 
     val topServices: List<SalesLine> get() = services.filter { it.count > 0 }.sortedByDescending { it.revenue.cents }
@@ -82,6 +90,7 @@ data class MonthSales(
                 completed = completed + d.completed,
                 noShows = noShows + d.noShows,
                 revenue = Money(revenue.cents + d.cents),
+                extras = Money(extras.cents + d.extrasCents),
                 services = if (d.completed != 0) services.bump(d.serviceId, d.serviceName) else services,
                 barbers = if (d.completed != 0) barbers.bump(d.barberId, d.barberName) else barbers,
                 hours = if (d.completed != 0) hours + (d.hour to (hours[d.hour] ?: 0) + d.completed) else hours,

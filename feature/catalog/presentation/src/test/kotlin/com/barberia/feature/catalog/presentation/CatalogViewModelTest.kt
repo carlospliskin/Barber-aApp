@@ -348,6 +348,24 @@ class CatalogViewModelTest {
         assertEquals(invites.stored.keys.single(), d.code)
     }
 
+    @Test fun `W3 otra invitacion para un barbero con cuenta pide confirmar`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewBarber)
+        vm.onIntent(CatalogIntent.BarberNameChanged("Luis"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        vm.onIntent(CatalogIntent.InviteBarber("id-1"))
+        val code = invites.stored.keys.single()
+        invites.stored[code] = invites.stored.getValue(code).copy(usedBy = "luis")
+        vm.onIntent(CatalogIntent.DismissDialog)
+
+        vm.onIntent(CatalogIntent.InviteBarber("id-1"))
+        assertEquals(CatalogDialog.SecondInvite("id-1", "Luis"), vm.state.value.dialog)
+        assertEquals(1, invites.stored.size)
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertTrue(vm.state.value.dialog is CatalogDialog.Invite)
+        assertEquals(2, invites.stored.size)
+    }
+
     @Test fun `A16 quitar acceso pide confirmar y dice a cuantas cuentas`() {
         val vm = vm()
         vm.onIntent(CatalogIntent.OpenNewBarber)

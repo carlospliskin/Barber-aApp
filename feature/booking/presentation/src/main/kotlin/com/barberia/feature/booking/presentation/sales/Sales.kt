@@ -231,6 +231,13 @@ private fun Kpis(s: MonthSales) {
             Kpi(stringResource(R.string.sales_kpi_ticket), s.averageTicket.label, Modifier.weight(1f))
             Kpi(stringResource(R.string.sales_kpi_no_shows), s.noShows.toString(), Modifier.weight(1f))
         }
+        // VT-4: de lo cobrado, cuánto fue de extras (solo si hubo; se cuentan desde esta versión).
+        if (s.extras.cents > 0) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Kpi(stringResource(R.string.sales_kpi_services), s.servicesOnly.label, Modifier.weight(1f))
+                Kpi(stringResource(R.string.sales_kpi_extras), s.extras.label, Modifier.weight(1f))
+            }
+        }
     }
 }
 

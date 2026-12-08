@@ -264,6 +264,7 @@
     <string name="rewards_preview">Tus clientes verán: «%1$d visitas para %2$s».</string>
     <string name="rewards_save">Guardar premios</string>
     <string name="rewards_saved">Guardado.</string>
+    <string name="rewards_goal_changed">Ojo: de %1$d a %2$d visitas. Los premios de tus clientes se recalculan con la nueva meta (a nadie le quedan negativos).</string>
     <string name="agenda_retry">Reintentar</string>
     <!-- N4 -->
     <string name="booking_reschedule">Cambiar hora</string>
@@ -299,6 +300,8 @@
     <string name="sales_kpi_completed">Cortes atendidos</string>
     <string name="sales_kpi_ticket">Ticket promedio</string>
     <string name="sales_kpi_no_shows">No llegaron</string>
+    <string name="sales_kpi_services">De servicios</string>
+    <string name="sales_kpi_extras">De extras</string>
     <string name="sales_by_day">Ventas por día</string>
     <string name="sales_best_day">Mejor día: el %1$d (%2$s)</string>
     <string name="sales_peak_hours">Horas pico</string>
