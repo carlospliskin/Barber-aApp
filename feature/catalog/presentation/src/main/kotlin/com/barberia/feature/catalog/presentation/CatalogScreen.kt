@@ -1,5 +1,6 @@
 package com.barberia.feature.catalog.presentation
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -48,6 +59,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
@@ -55,6 +68,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -196,7 +210,8 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             onConfirm = { onIntent(CatalogIntent.SaveDialog) },
             dismissText = if (d.revoked == null) stringResource(R.string.catalog_cancel) else null,
             confirmEnabled = !state.isSaving,
-            confirmTone = if (d.revoked == null) Tone.DANGER else Tone.INFO
+            confirmTone = if (d.revoked == null) Tone.DANGER else Tone.INFO,
+            icon = if (d.revoked == null) Icons.Filled.Lock else Icons.Filled.Check
         ) {
             Text(
                 when (d.revoked) {
@@ -224,7 +239,8 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             dismissText = if (d.cancelled == null) stringResource(R.string.catalog_timeoff_conflicts_keep) else null,
             confirmEnabled = !state.isSaving,
             // Cancelar citas no se deshace: rojo.
-            confirmTone = if (d.cancelled == null) Tone.DANGER else Tone.INFO
+            confirmTone = if (d.cancelled == null) Tone.DANGER else Tone.INFO,
+            icon = if (d.cancelled == null) Icons.Filled.Warning else Icons.Filled.Check
         ) {
             Text(
                 when (d.cancelled) {
@@ -238,21 +254,9 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             title = stringResource(R.string.catalog_invite_title, d.barberName),
             onDismiss = { onIntent(CatalogIntent.DismissDialog) },
             confirmText = stringResource(R.string.catalog_done),
-            onConfirm = { onIntent(CatalogIntent.DismissDialog) }
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                    Text(
-                        d.code,
-                        Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                        style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        letterSpacing = 6.sp
-                    )
-                }
-                Text(stringResource(R.string.catalog_invite_hint), Modifier.padding(top = 12.dp), textAlign = TextAlign.Center)
-            }
-        }
+            onConfirm = { onIntent(CatalogIntent.DismissDialog) },
+            icon = Icons.Filled.Share
+        ) { InviteCode(d.code) }
 
         null -> Unit
     }
@@ -343,7 +347,7 @@ private fun Extra.summary(): String = when {
 @Composable
 private fun ExtraDialog(form: CatalogDialog.ExtraForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
     val title = stringResource(if (form.product) R.string.catalog_product else R.string.catalog_extra_service)
-    FormDialog(title, isSaving, onIntent) {
+    FormDialog(title, isSaving, onIntent, if (form.product) Icons.Filled.ShoppingCart else Icons.Filled.Add) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BarberChip(stringResource(R.string.catalog_kind_product), form.product, { onIntent(CatalogIntent.ExtraKindChanged(true)) })
@@ -500,9 +504,16 @@ private fun Set<CatalogError>.textFor(vararg errors: CatalogError): String? =
 
 /** Formularios del catálogo: se recorren sobre el teclado (BarberFormDialog). */
 @Composable
-private fun FormDialog(title: String, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit, content: @Composable () -> Unit) {
+private fun FormDialog(
+    title: String,
+    isSaving: Boolean,
+    onIntent: (CatalogIntent) -> Unit,
+    icon: ImageVector? = null,
+    content: @Composable () -> Unit
+) {
     BarberFormDialog(
         title = title,
+        icon = icon,
         onDismiss = { onIntent(CatalogIntent.DismissDialog) },
         confirmText = stringResource(R.string.catalog_save),
         onConfirm = { onIntent(CatalogIntent.SaveDialog) },
@@ -520,7 +531,8 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
         confirmText = pluralStringResource(R.plurals.catalog_suggestions_add, form.selected.size, form.selected.size),
         onConfirm = { onIntent(CatalogIntent.SaveDialog) },
         dismissText = stringResource(R.string.catalog_cancel),
-        confirmEnabled = !isSaving && form.selected.isNotEmpty()
+        confirmEnabled = !isSaving && form.selected.isNotEmpty(),
+        icon = Icons.Filled.Add
     ) {
         Text(stringResource(R.string.catalog_suggestions_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
@@ -547,7 +559,7 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
 
 @Composable
 private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    FormDialog(stringResource(R.string.catalog_service), isSaving, onIntent) {
+    FormDialog(stringResource(R.string.catalog_service), isSaving, onIntent, Icons.Filled.Build) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BarberTextField(
                 form.name,
@@ -689,7 +701,7 @@ private fun HaircutGallery(form: ServiceForm, onIntent: (CatalogIntent) -> Unit,
 
 @Composable
 private fun BarberDialog(form: BarberForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    FormDialog(stringResource(R.string.catalog_barber), isSaving, onIntent) {
+    FormDialog(stringResource(R.string.catalog_barber), isSaving, onIntent, Icons.Filled.Person) {
         BarberTextField(
             form.name,
             { onIntent(CatalogIntent.BarberNameChanged(it)) },
@@ -707,7 +719,7 @@ private fun BarberDialog(form: BarberForm, isSaving: Boolean, onIntent: (Catalog
 /** Horario: horas con reloj (sin teclado) y "copiar a los demás días" para no repetir lo mismo 6 veces. */
 @Composable
 private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    FormDialog(stringResource(R.string.catalog_schedule_of, form.barberName), isSaving, onIntent) {
+    FormDialog(stringResource(R.string.catalog_schedule_of, form.barberName), isSaving, onIntent, Icons.Filled.DateRange) {
         form.errors.textFor(CatalogError.SCHEDULE_RANGE_INVALID, CatalogError.SCHEDULE_OVERLAP)?.let {
             BarberNotice(it)
             Spacer(Modifier.height(8.dp))
@@ -765,7 +777,7 @@ private fun TimeOff.label(): String {
 @Composable
 private fun TimeOffDialog(form: CatalogDialog.TimeOffForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
     val title = form.barberName?.let { stringResource(R.string.catalog_time_off_of, it) } ?: stringResource(R.string.catalog_close_shop)
-    FormDialog(title, isSaving, onIntent) {
+    FormDialog(title, isSaving, onIntent, Icons.Filled.DateRange) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (form.barberId ==
                 null
@@ -826,4 +838,44 @@ private fun CatalogPreview() = BarberTheme {
         {},
         {}
     )
+}
+
+/** UI-3: el código grande en un recuadro punteado dorado; tocarlo lo copia. */
+@Composable
+private fun InviteCode(code: String) {
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            onClick = {
+                clipboard.setText(AnnotatedString(code))
+                copied = true
+            },
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    code,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 6.sp
+                )
+                Text(
+                    stringResource(if (copied) R.string.catalog_invite_copied else R.string.catalog_invite_tap_copy),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Text(
+            stringResource(R.string.catalog_invite_hint),
+            Modifier.padding(top = 12.dp),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }

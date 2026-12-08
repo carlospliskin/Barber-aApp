@@ -100,6 +100,9 @@
     <string name="agenda_add_extra">+ Producto</string>
     <string name="agenda_add_extra_title">Agregar a la cita de %1$s</string>
     <string name="agenda_add_extra_confirm">Agregar · total %1$s</string>
+    <string name="agenda_add_extra_with">%1$s · con %2$s</string>
+    <string name="agenda_add_extra_pick">Agregar</string>
+    <string name="agenda_add_extra_total">Total</string>
     <string name="agenda_add_extra_cancel">Cancelar</string>
     <string name="agenda_extra_option">%1$s · %2$s</string>
     <string name="agenda_complete">Atendida</string>
@@ -261,6 +264,7 @@
     <string name="client_shop">Tu barbería</string>
     <string name="client_cancel_title">¿Cancelar tu cita?</string>
     <string name="client_cancel_body">El horario se libera para otra persona y no se puede deshacer.</string>
+    <string name="client_cancel_with">con %1$s · %2$s</string>
     <string name="client_cancel_keep">Conservar</string>
     <!-- VT-1: ventas y horas pico -->
     <string name="sales_title">Ventas</string>

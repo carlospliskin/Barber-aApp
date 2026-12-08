@@ -70,7 +70,11 @@ android {
             // N6: ID de cliente web (OAuth) del proyecto real; Google lo pide para dar el idToken.
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", firebase("webClientId"))
             // AN-1: Analytics lee el id de la app de este recurso (no hay google-services.json).
+            // AN-3: con google_app_id, FirebaseInitProvider crea la app por defecto DESDE RECURSOS antes que
+            // Koin; sin project_id ni google_api_key Firestore truena al abrir. Van los tres juntos.
             resValue("string", "google_app_id", firebaseProps.getProperty("appId", ""))
+            resValue("string", "project_id", firebaseProps.getProperty("projectId", ""))
+            resValue("string", "google_api_key", firebaseProps.getProperty("apiKey", ""))
         }
         // QA: el mismo build que release (R8 activado) pero contra el emulador de Firebase.
         // Sirve para encontrar problemas de R8 antes de publicar.
@@ -89,6 +93,8 @@ android {
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"10.0.2.2\"")
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
             resValue("string", "google_app_id", "1:000000000000:android:0000000000000000")
+            resValue("string", "project_id", "demo-barberia")
+            resValue("string", "google_api_key", "demo-api-key")
         }
     }
 

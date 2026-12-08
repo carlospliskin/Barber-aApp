@@ -154,3 +154,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-08 | AG-4 · HOME-1…3 | (ver git) | Agenda con lo hecho en lista compacta; inicio con tarjetas parejas 2 × 2, siguiente cita en franja e historial de cortes de hoy |
 | 2026-12-08 | UI-2 · PRD-1 · BR-4 · ST-1 | (ver git) | Diálogos de la marca, productos separados de extras, logo y splash negro y oro, cortes más pedidos a un toque |
 | 2026-12-08 | AN-1 · CR-1 | (ver git) | Analytics (pantallas y 4 eventos, sin datos personales ni ID de publicidad) y Crashlytics con uid y rol |
+| 2026-12-08 | UI-3 · AN-3 | (ver git) | Diálogos con ícono, contexto y desglose de cobro; arreglo del arranque con Firebase desde recursos (release y QA) |

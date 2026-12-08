@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
@@ -47,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberDangerButton
 import com.barberia.core.designsystem.component.BarberDateBadge
+import com.barberia.core.designsystem.component.BarberDialogContext
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
 import com.barberia.core.designsystem.component.BarberNavBar
@@ -410,6 +412,8 @@ private fun AccountActions(onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
     BarberDangerButton(stringResource(R.string.booking_delete_account), onDeleteAccount) // R-9: rojo y grande
 }
 
+private val WEEKDAY_SHORT = DateTimeFormatter.ofPattern("EEE", Locale.forLanguageTag("es-MX"))
+
 private val DATE = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-MX"))
 
 /** R-5: cancelar no se deshace; se confirma con el botón en rojo y "Conservar" no cambia nada. */
@@ -421,12 +425,17 @@ private fun ConfirmCancelDialog(a: Appointment, onIntent: (ClientHomeIntent) -> 
         confirmText = stringResource(R.string.booking_cancel),
         onConfirm = { onIntent(ClientHomeIntent.Cancel(a.id)) },
         dismissText = stringResource(R.string.client_cancel_keep),
-        confirmTone = Tone.DANGER
+        confirmTone = Tone.DANGER,
+        icon = Icons.Filled.Close
     ) {
-        Text(
-            stringResource(R.string.booking_appt_line, a.serviceLabel, a.date.shortLabel(), TimeRange.label(a.startMinute)),
-            style = MaterialTheme.typography.titleSmall
+        // UI-3: la cita que se cancela, con su fecha en el bloque dorado.
+        BarberDialogContext(
+            badgeTop = a.date.format(WEEKDAY_SHORT).trimEnd('.'),
+            badgeMain = a.date.dayOfMonth.toString(),
+            title = "${TimeRange.label(a.startMinute)} · ${a.serviceLabel}",
+            subtitle = stringResource(R.string.client_cancel_with, a.barberName, a.price.label)
         )
+        Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.client_cancel_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

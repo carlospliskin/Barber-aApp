@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -122,7 +124,8 @@ fun VendorScreen(state: VendorState, onIntent: (VendorIntent) -> Unit, onBack: (
             onConfirm = { onIntent(VendorIntent.ConfirmSuspend) },
             dismissText = stringResource(R.string.vendor_cancel),
             confirmEnabled = !state.busy,
-            confirmTone = Tone.DANGER
+            confirmTone = Tone.DANGER,
+            icon = Icons.Filled.Warning
         ) { Text(stringResource(R.string.vendor_suspend_body), color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
         null -> Unit
@@ -208,7 +211,8 @@ private fun ActivateDialog(d: VendorDialog.Activate, state: VendorState, onInten
         confirmText = stringResource(R.string.vendor_activate_confirm),
         onConfirm = { onIntent(VendorIntent.ConfirmActivate) },
         dismissText = stringResource(R.string.vendor_cancel),
-        confirmEnabled = !state.busy
+        confirmEnabled = !state.busy,
+        icon = Icons.Filled.CheckCircle
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.vendor_plan), style = MaterialTheme.typography.labelLarge)

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -54,8 +55,10 @@ import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
+import com.barberia.core.designsystem.component.BarberReceipt
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HaircutIcons
+import com.barberia.core.designsystem.component.ReceiptLine
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.presentation.R
@@ -194,8 +197,25 @@ private fun AddExtrasDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit
         confirmText = stringResource(R.string.agenda_add_extra_confirm, total.label),
         onConfirm = { onIntent(AgendaIntent.ConfirmAddExtras) },
         dismissText = stringResource(R.string.agenda_add_extra_cancel),
-        confirmEnabled = chosen.isNotEmpty()
+        confirmEnabled = chosen.isNotEmpty(),
+        subtitle = stringResource(R.string.agenda_add_extra_with, TimeRange.label(a.startMinute), a.barberName),
+        icon = Icons.Filled.ShoppingCart
     ) {
+        // UI-3: desglose en vivo: servicio, lo que ya traía y lo que se agrega; el total en grande.
+        val service = Money(a.price.cents - a.extras.sumOf { it.price.cents })
+        BarberReceipt(
+            lines = listOf(ReceiptLine(a.serviceLabel, service.label)) +
+                a.extras.map { ReceiptLine(it.name, it.price.label) } +
+                chosen.map { ReceiptLine("+ ${it.name}", it.price.label) },
+            totalLabel = stringResource(R.string.agenda_add_extra_total),
+            total = total.label
+        )
+        Text(
+            stringResource(R.string.agenda_add_extra_pick).uppercase(),
+            Modifier.padding(top = 16.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.extras.forEach { e ->
                 BarberChip(
