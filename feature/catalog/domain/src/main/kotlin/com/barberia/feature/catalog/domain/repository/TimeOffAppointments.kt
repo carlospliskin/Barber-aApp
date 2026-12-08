@@ -12,5 +12,11 @@ interface TimeOffAppointments {
     suspend fun affected(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<Int>
 
     /** Las cancela y libera sus horarios; devuelve cuántas se cancelaron (las que ya empezaron se quedan). */
-    suspend fun cancel(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<Int>
+    suspend fun cancel(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<TimeOffCancelled>
 }
+
+/** N2-b / N2-d: cuántas se cancelaron y a quién avisar por WhatsApp (clientes sin app; los de la app lo ven ahí). */
+data class TimeOffCancelled(val count: Int, val toNotify: List<NotifyContact> = emptyList())
+
+/** N2-d: cliente sin app con teléfono: [whatsApp] es el número para `wa.me`; [startMinute], la hora de su cita. */
+data class NotifyContact(val name: String, val whatsApp: String, val startMinute: Int)

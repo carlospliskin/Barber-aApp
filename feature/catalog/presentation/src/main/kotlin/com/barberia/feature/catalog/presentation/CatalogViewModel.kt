@@ -278,7 +278,10 @@ class CatalogViewModel(
         if (!currentState.canEdit || tenantId == null || currentState.isSaving) return
         setState { copy(isSaving = true, failure = null) }
         when (val r = conflicts.cancel(tenantId, d.barberId, d.off)) {
-            is AppResult.Success -> setState { copy(isSaving = false, dialog = d.copy(cancelled = r.value)) }
+            is AppResult.Success -> setState {
+                copy(isSaving = false, dialog = d.copy(cancelled = r.value.count, toNotify = r.value.toNotify))
+            }
+
             is AppResult.Failure -> setState { copy(isSaving = false, dialog = null, failure = r.error) }
         }
     }

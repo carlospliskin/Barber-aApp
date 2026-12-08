@@ -106,6 +106,8 @@ sealed interface CatalogDialog {
         val off: com.barberia.feature.catalog.domain.model.TimeOff,
         val affected: Int,
         val cancelled: Int? = null,
+        /** N2-d: clientes sin app de las citas canceladas, para avisarles por WhatsApp. */
+        val toNotify: List<com.barberia.feature.catalog.domain.repository.NotifyContact> = emptyList(),
         override val errors: Set<CatalogError> = emptySet()
     ) : CatalogDialog
 

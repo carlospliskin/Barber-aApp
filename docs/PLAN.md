@@ -113,7 +113,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] N1-d. El aviso por WhatsApp no decía el nombre de la barbería → la agenda guarda el nombre y el mensaje dice "tu cita en {barbería}".
 - [x] N1-c. Unir el historial de un cliente sin app cuando se registra: en Clientes, «Unir visitas sin app» busca por teléfono (con o sin lada) las visitas atendidas sin cuenta y las suma a la ficha (+1 por cita, en el mismo batch; reglas `linksWalkIn` / `inheritsVisit`, solo el dueño y solo a fichas que ya existen). Las faltas sin app no se heredan.
 - [x] N2-b. Bloquear un día que ya tiene citas: avisa cuántas y ofrece cancelarlas.
-- [ ] N2-d. Avisar a los clientes sin app de las citas canceladas por un día libre (P3).
+- [x] N2-d. Avisar a los clientes sin app de las citas canceladas por un día libre: al cancelarlas, el diálogo muestra «Avisar a Pedro (11:00)» por cada cliente sin app con teléfono, que abre WhatsApp con el mensaje escrito (`TimeOffCancelled.toNotify`, sin servidor).
 - [x] N2-c. "Hoy" del día libre en la zona de la barbería (antes salía en UTC).
 - [x] N5. El dueño elige la zona horaria (no con citas por venir).
 - [x] U14. Al personal, cancelar después de la hora (o un rechazo de las reglas) ahora dice "Ya pasó la hora: márcala como atendida o «no llegó»" (`StaffCancelAfterStart`).

@@ -447,8 +447,21 @@ class CatalogViewModelTest {
         vm.onIntent(CatalogIntent.SaveDialog) // "Cancelar citas"
         assertEquals(listOf("b1" to off), conflicts.cancelled)
         assertEquals(2, (vm.state.value.dialog as CatalogDialog.TimeOffConflicts).cancelled)
+        assertEquals(emptyList<Any>(), (vm.state.value.dialog as CatalogDialog.TimeOffConflicts).toNotify)
         vm.onIntent(CatalogIntent.SaveDialog) // "Listo"
         assertNull(vm.state.value.dialog)
+    }
+
+    @Test fun `N2-d tras cancelar muestra a quien avisar por WhatsApp`() {
+        twoBarbers()
+        conflicts.affected = 2
+        conflicts.toNotify = listOf(com.barberia.feature.catalog.domain.repository.NotifyContact("Pedro", "525512345678", 660))
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenTimeOff("b1"))
+        vm.onIntent(CatalogIntent.TimeOffDateChanged("24/12/2026"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        vm.onIntent(CatalogIntent.SaveDialog) // "Cancelar citas"
+        assertEquals(conflicts.toNotify, (vm.state.value.dialog as CatalogDialog.TimeOffConflicts).toNotify)
     }
 
     @Test fun `N2-b dejarlas no cancela nada`() {

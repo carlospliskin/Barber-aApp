@@ -258,12 +258,15 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             confirmTone = if (d.cancelled == null) Tone.DANGER else Tone.INFO,
             icon = if (d.cancelled == null) Icons.Filled.Warning else Icons.Filled.Check
         ) {
-            Text(
-                when (d.cancelled) {
-                    null -> stringResource(R.string.catalog_timeoff_conflicts_hint)
-                    else -> pluralStringResource(R.plurals.catalog_timeoff_conflicts_done, d.cancelled, d.cancelled)
-                }
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    when (d.cancelled) {
+                        null -> stringResource(R.string.catalog_timeoff_conflicts_hint)
+                        else -> pluralStringResource(R.plurals.catalog_timeoff_conflicts_done, d.cancelled, d.cancelled)
+                    }
+                )
+                if (d.cancelled != null && d.toNotify.isNotEmpty()) NotifyWalkIns(d)
+            }
         }
 
         is CatalogDialog.Invite -> BarberFormDialog(
@@ -277,6 +280,27 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
         null -> Unit
     }
 }
+
+/** N2-d: un botón de WhatsApp por cada cliente sin app; el mensaje ya va escrito, el dueño solo envía. */
+@Composable
+private fun NotifyWalkIns(d: CatalogDialog.TimeOffConflicts) {
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    val date = "${d.off.date.dayOfMonth}/${d.off.date.monthValue}"
+    Text(stringResource(R.string.catalog_timeoff_notify_hint), style = MaterialTheme.typography.bodySmall)
+    d.toNotify.forEach { c ->
+        val time = "%d:%02d".format(c.startMinute / 60, c.startMinute % 60)
+        val message = stringResource(R.string.catalog_timeoff_notify_message, c.name, date, time)
+        androidx.compose.material3.OutlinedButton(
+            onClick = { runCatching { uri.openUri(whatsAppLink(c.whatsApp, message)) } },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.catalog_timeoff_notify, c.name, time))
+        }
+    }
+}
+
+internal fun whatsAppLink(number: String, message: String): String =
+    "https://wa.me/$number?text=" + java.net.URLEncoder.encode(message, Charsets.UTF_8).replace("+", "%20")
 
 @Composable
 private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit) {

@@ -3,13 +3,16 @@ package com.barberia.app.di
 import com.barberia.core.common.AppResult
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.whatsAppNumber
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.editor.CatalogResult
 import com.barberia.feature.catalog.domain.model.CatalogFailure
 import com.barberia.feature.catalog.domain.model.TimeOff
+import com.barberia.feature.catalog.domain.repository.NotifyContact
 import com.barberia.feature.catalog.domain.repository.TimeOffAppointments
+import com.barberia.feature.catalog.domain.repository.TimeOffCancelled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
@@ -20,12 +23,17 @@ class BookingTimeOffAppointments(private val bookings: BookingRepository, privat
     override suspend fun affected(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<Int> =
         hit(tenantId, barberId, off).map { it.size }
 
-    override suspend fun cancel(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<Int> =
+    override suspend fun cancel(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<TimeOffCancelled> =
         when (val r = hit(tenantId, barberId, off)) {
             is AppResult.Failure -> r
 
             // Las que ya empezaron (W4) o fallan se quedan: se cuentan solo las canceladas.
-            is AppResult.Success -> AppResult.Success(r.value.count { cancelByStaff(it) is AppResult.Success })
+            is AppResult.Success -> {
+                val done = r.value.filter { cancelByStaff(it) is AppResult.Success }
+                // N2-d: los clientes sin app no se enteran solos; se avisa por WhatsApp desde el teléfono del dueño.
+                val notify = done.mapNotNull { a -> a.whatsAppNumber?.let { NotifyContact(a.clientName, it, a.startMinute) } }
+                AppResult.Success(TimeOffCancelled(done.size, notify.sortedBy { it.startMinute }))
+            }
         }
 
     private suspend fun hit(tenantId: String, barberId: String?, off: TimeOff): CatalogResult<List<Appointment>> = try {

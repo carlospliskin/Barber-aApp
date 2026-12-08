@@ -129,6 +129,10 @@
     </plurals>
     <string name="catalog_timeoff_saved">Día libre guardado</string>
     <string name="catalog_timeoff_conflicts_keep">Dejarlas</string>
+    <!-- N2-d -->
+    <string name="catalog_timeoff_notify_hint">Estos clientes no tienen la app: avísales por WhatsApp.</string>
+    <string name="catalog_timeoff_notify">Avisar a %1$s (%2$s)</string>
+    <string name="catalog_timeoff_notify_message">Hola %1$s, tu cita del %2$s a las %3$s se canceló porque ese día no vamos a atender. Disculpa la molestia. ¿Te agendamos otro día?</string>
     <plurals name="catalog_timeoff_conflicts_done">
         <item quantity="one">Se canceló %1$d cita.</item>
         <item quantity="other">Se cancelaron %1$d citas.</item>

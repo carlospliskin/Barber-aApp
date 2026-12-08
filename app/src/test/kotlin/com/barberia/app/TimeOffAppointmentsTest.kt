@@ -9,6 +9,7 @@ import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.domain.model.TimeRange
+import com.barberia.feature.catalog.domain.repository.NotifyContact
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -53,11 +54,30 @@ class TimeOffAppointmentsTest {
         assertEquals(AppResult.Success(2), bridge.affected("t1", null, TimeOff(day)))
     }
 
+    @Test fun `N2-d devuelve a quien avisar por WhatsApp (solo clientes sin app con telefono)`() = runTest {
+        book("a1", "b1", 600) // con app: le llega en su app
+        repo.book(
+            Appointment(
+                "w1", "t1", null, "Pedro", "b1", "b1", "s1", "Corte", Money(100), day, 660, 690,
+                AppointmentStatus.BOOKED, day.atStartOfDay(cdmx).plusMinutes(660).toInstant(), clientPhone = "5512345678"
+            )
+        )
+        repo.book(
+            Appointment(
+                "w2", "t1", null, "Sin tel", "b1", "b1", "s1", "Corte", Money(100), day, 720, 750,
+                AppointmentStatus.BOOKED, day.atStartOfDay(cdmx).plusMinutes(720).toInstant()
+            )
+        )
+        val r = (bridge.cancel("t1", "b1", TimeOff(day)) as AppResult.Success).value
+        assertEquals(3, r.count)
+        assertEquals(listOf(NotifyContact("Pedro", "525512345678", 660)), r.toNotify)
+    }
+
     @Test fun `cancela las que choca y deja las demas`() = runTest {
         book("a1", "b1", 600)
         book("a2", "b1", 900)
         book("a3", "b2", 600)
-        assertEquals(AppResult.Success(2), bridge.cancel("t1", "b1", TimeOff(day)))
+        assertEquals(2, (bridge.cancel("t1", "b1", TimeOff(day)) as AppResult.Success).value.count)
         assertEquals(
             mapOf("a1" to AppointmentStatus.CANCELLED, "a2" to AppointmentStatus.CANCELLED, "a3" to AppointmentStatus.BOOKED),
             repo.created.associate { it.id to it.status }
