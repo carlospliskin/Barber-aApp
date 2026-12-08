@@ -25,7 +25,7 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Íconos de barba en el catálogo de estilos (R-18) ✅.
 - Cliente sin cita: "¿Ya te toca?" con su último corte y "Reservar lo mismo" (SUG-1) y aviso a los 21 días (REM-1) ✅. 21 días confirmado por Carlos.
 - Sigue: R-12 (código automático al instalar), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1), RW-2. La tableta (R-2) va al final.
-- Ventas y horas pico del dueño (VT-1) ✅: un documento por mes, 1 lectura por mes visto. Faltan: meses anteriores (VT-2), extras en ventas (VT-4).
+- Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Faltan: meses anteriores (VT-2), extras en ventas (VT-4).
 - Índices y reglas de Firestore ya desplegados en prod (VEN-2) ✅. Falta la SHA-1 de la llave de subida (L1-d).
 - CI en verde: tests unitarios, ktlint, reglas de Firestore (206) y tests instrumentados (10).
 
@@ -38,7 +38,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | L1 | **P0** | Crear el proyecto real de Firebase (plan Spark), llenar `firebase.properties` y publicar reglas e índices. | [FIREBASE.md](FIREBASE.md) |
 | PLAY-1 | **P0** | Decirme responsable y correo de contacto para las páginas de privacidad y borrado; activar GitHub Pages y publicarlas; llenar el formulario «Seguridad de los datos» en Play Console. | [RELEASE.md](RELEASE.md) |
 | V3 | **P0** | Después de L1: activar App Check (Play Integrity) en modo monitor una semana y luego exigirlo. | [RELEASE.md](RELEASE.md) |
-| VT-1-d | **P0** | Publicar las reglas de Firestore en prod (ventas del mes): sin ellas, marcar "Atendida" falla en prod. `firebase deploy --only firestore --project prod`. | [FIREBASE.md](FIREBASE.md) |
 | BR-5 | P2 | Subir a Play el ícono y el gráfico destacado en negro y oro (el de la app ya cambió, BR-4). | [RELEASE.md](RELEASE.md) |
 
 ## 2. Antes de publicar (los hago yo)
