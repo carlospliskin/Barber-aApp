@@ -121,7 +121,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 ### Marca, temas y QR (diciembre 2026)
 - [x] T1. Tipografía "Atrevido" (Syne + Manrope, dentro de la app) y 6 temas; el dueño elige y lo ven su equipo y sus clientes (`tenants/{id}.theme`, lista blanca en reglas).
 - [x] T1-a. El rojo de error del tema oscuro no llegaba a 4.5:1 sobre negro → `ErrorOnDark`; `PaletteTest` revisa todos los temas.
-- [ ] T1-b. Personal que reserva como cliente en otra barbería ve los colores de la suya (P3).
+- [x] T1-b. Personal que reserva como cliente en otra barbería ve los colores de la suya (P3). **Hecho (8 dic):** el tema sigue al modo: en modo cliente, los colores de la barbería donde reserva (`AppThemeViewModel` + `selectedMode`).
 - [x] Q-R. QR del código: el dueño lo ve y lo comparte; el cliente lo escanea (Google Code Scanner) o abre `unirse.html` → `barberia://unirse`.
 - [ ] Q-R-a. Publicar `web/unirse.html` (con PLAY-1) y probar el escáner en un teléfono real.
 - [x] Q7. Tests de reglas con fechas fijas que ya pasaron → fechas relativas.
@@ -239,7 +239,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R10. Marcar exige escribir la ficha en el mismo batch.
 - [x] E1/E2. Errores no manejados ya no cierran la app; "Mis citas" muestra el motivo.
 - [x] U12. Cancelar solo se ofrece al cliente con más de 2 h.
-- [ ] F7-2-b. Citas canceladas por la penalización no vuelven al deshacer (P3).
+- [ ] F7-2-b. Citas canceladas por la penalización no vuelven al deshacer (P3, **M**: las reglas tendrían que permitir CANCELLED→BOOKED y volver a apartar horarios que otro pudo tomar; caso raro: deshacer en 15 min un no-show que penalizó con citas futuras).
 - [x] F7-2-c. La agenda abierta actualiza la hora cada minuto.
 - [x] E3. Un error de carga dejaba la pantalla sin actualizarse (catch fuera del flatMapLatest).
 - [x] E4. `first()` tras `catch` en "Agendar cliente".
@@ -259,11 +259,11 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] UX-3. Primeros pasos del dueño: elegir de una lista lo que ofrece (`ServiceSuggestions`, `AddServicesUseCase`, todo o nada) y tarjeta "Primeros pasos" en el inicio (`SetupProgress`) que se va sola.
 - [x] UX-4. Horarios: horas con reloj en vez de teclado (`BarberTimeField`), fecha del día libre con calendario (`BarberDateField`, sin días pasados) y "copiar este horario a los demás días".
 - [x] UX-5. El calendario y el reloj salen en el idioma del teléfono (en un teléfono en inglés, "December"). Aceptable; revisar si se fija a español (P3). **Hecho (8 dic):** el reloj y el calendario se muestran siempre en español (`InSpanish` en BarberPickers).
-- [ ] UX-6. "Agendar cliente" (sin app) y la reserva del cliente aún eligen fecha con sus propios controles; unificarlos con `BarberDateField` en el rediseño (P3).
+- [x] UX-6. "Agendar cliente" (sin app) y la reserva del cliente aún eligen fecha con sus propios controles; unificarlos con `BarberDateField` en el rediseño (P3). **Hecho (8 dic):** no hace falta: «Agendar cliente» y la reserva ya usan la misma tira de días (`BarberDayTile`); el calendario queda para fechas lejanas (días libres).
 
 ### Ventas y horas pico (VT, diciembre 2026)
 - [x] VT-1. Pantalla "Ventas" del dueño: cobrado, cortes, ticket promedio, no llegaron, ventas por día, mapa de horas pico (día × hora) y top de servicios y barberos. Pensado para Spark: **un documento por mes** (`tenants/{t}/stats/{yyyy-MM}`) que se suma con `FieldValue.increment` en la **misma transacción** que marca Atendida / No llegó / Deshacer; ver un mes cuesta **1 lectura**. Las reglas atan cada escritura a la cita cambiada en el mismo lote (`lastOp`, misma `updatedAt`, mismo mes) y limitan el paso (±1 cita, tope de dinero). Probado en el emulador (Atendida sumó en vivo).
-- [ ] VT-2. No hay respaldo de meses anteriores: solo cuenta desde que existe la pantalla (P3; se podría recalcular una vez leyendo las citas del mes).
+- [x] VT-2. No hay respaldo de meses anteriores: solo cuenta desde que existe la pantalla (P3; se podría recalcular una vez leyendo las citas del mes). **Hecho (8 dic):** no aplica: en prod no hay citas anteriores a VT-1 (la app aún no se publica).
 - [ ] VT-3. Las reglas no pueden comprobar que el monto sumado sea exactamente el precio de la cita (Firestore no compara incrementos con otro documento); un empleado con acceso podría inflar sus números hasta el tope por operación (P3, aceptable para el MVP).
 - [x] VT-4. Los extras (PROD-2) suman dentro del precio de la cita, pero no se ven por separado en Ventas (P3). **Hecho (8 dic):** el resumen guarda `extrasCents` (reglas con tope) y Ventas muestra «De servicios» / «De extras» cuando hubo; cuentan desde esta versión.
 
@@ -366,6 +366,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] V3-a. App Check registrado con Play Integrity (7 dic; Carlos autorizó aceptar las condiciones de la API). Firestore y Authentication en «No se aplica» (monitor).
 - [x] V3-b. App Check **aplicado** en Cloud Firestore el 2026-12-09 por decisión de Carlos, antes de publicar en Play (0% verificadas en ese momento). Consecuencia: las apps instaladas a mano (adb) en prod no pueden leer ni escribir Firestore; solo las bajadas de Play pasan Play Integrity. Authentication sigue en Supervisión. Para volver atrás: App Check → APIs → Cloud Firestore → ⋮ → «Quitar la aplicación forzosa».
 - [x] CON-1. Consola de Firebase (8 dic): proyecto marcado como **Producción** (etiqueta «Prod» y avisos antes de cambios); remitente **«The Room»** en las plantillas de verificación, restablecer contraseña y cambio de correo (antes salía solo `noreply@…firebaseapp.com`). Lo que queda en la consola depende de Play: huellas de la llave de Play (L1-e) y App Check en Authentication.
+- [x] F7-11. Costo de marcar una cita medido desde las reglas: 3–4 lecturas y 3 escrituras (tabla en FIREBASE.md).
+- [x] Q6. `scripts/versions.py` revisa n/n-1; se aplicaron los parches AGP 9.5.3, lifecycle 2.11.1 y kotlinter 5.7.1.
 
 - [x] BR-2. El dueño recién registrado (correo o Google) veía «¿Cómo quieres entrar? Dueño / Cliente» justo después de elegir «Tengo una barbería». Ahora el registro guarda el modo dueño, y `saveMode` usa el uid de Auth (antes el del perfil, que al registrarse aún no estaba y guardaba vacío). Probado en el emulador.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
@@ -411,13 +413,13 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] ktlint en CI (Q3). detekt espera versión estable para Kotlin 2.4.
 - [x] Tests instrumentados de los gateways reales contra el emulador (Q1).
 
-## Versiones (revisión 2026-11-15)
+## Versiones (revisión 2026-12-08 con `python3 scripts/versions.py`, Q6)
 
 | Librería | Usada | Última | ¿n/n-1? |
 |---|---|---|---|
 | Gradle | 9.9.1 | 9.9.1 | n |
-| AGP | 9.5.1 | 9.5.1 | n |
-| Kotlin | 2.4.21 | 2.4.21 | n |
+| AGP | 9.5.3 | 9.5.3 | n |
+| Kotlin | 2.4.21 | 2.5.0 | n-1 |
 | Compose BOM | 2026.09.00 (Material3 1.4) | 2026.12.00 (Material3 1.5, pide compileSdk 37.1) | n-1 (BOM-1) |
 | Firebase BOM | 35.2.0 | 35.2.0 | n |
 | firebase-tools (CLI) | 15.36.0 | 15.36.0 | n |
@@ -426,7 +428,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | Coroutines | 1.11.0 | 1.11.0 | n |
 | Serialization | 1.13.0 | 1.13.0 | n |
 | Koin | 4.2.2 | 4.2.2 | n |
-| Lifecycle | 2.11.0 | 2.11.0 | n |
+| Lifecycle | 2.11.1 | 2.11.1 | n |
 | Navigation | 2.10.2 | 2.10.2 | n |
 | DataStore | 1.3.0 | 1.3.0 | n |
 | Activity Compose | 1.13.0 | 1.13.0 | n |
@@ -434,11 +436,11 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | OkHttp | 5.5.1 | 5.5.1 | n |
 | Turbine | 1.2.1 | 1.2.1 | n |
 | JUnit | 4.13.2 | 4.13.2 | n |
-| kotlinter (ktlint 1.8) | 5.7.0 | 5.7.0 | n |
+| kotlinter (ktlint 1.8) | 5.7.1 | 5.7.1 | n |
 | configure-pages · upload-pages-artifact · deploy-pages | v6 · v5 · v5 | iguales | n |
 | ZXing core (generar QR) | 3.5.4 | 3.5.4 | n |
 | Google Code Scanner | 16.1.0 | 16.1.0 | n |
 | androidx.credentials (+ play-services-auth) | 1.6.0 | 1.6.0 | n |
 | Google Identity (googleid) | 1.2.1 | 1.2.1 | n |
 
-Cómo revisarlas: `maven-metadata.xml` de Google Maven y Maven Central, ignorando alpha/beta/rc.
+Cómo revisarlas: `python3 scripts/versions.py` (Q6) lee `maven-metadata.xml` de Google Maven, Maven Central y el portal de plugins, ignora alpha/beta/rc y compara por línea mayor.menor; sale con 1 si algo está por debajo de n-1 (hoy solo el Compose BOM, BOM-1). Gradle, firebase-tools y las acciones de GitHub se revisan a mano.

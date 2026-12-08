@@ -25,7 +25,7 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Íconos de barba en el catálogo de estilos (R-18) ✅.
 - Cliente sin cita: "¿Ya te toca?" con su último corte y "Reservar lo mismo" (SUG-1) y aviso a los 21 días (REM-1) ✅. 21 días confirmado por Carlos.
 - Sigue: R-12 (código automático al instalar), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1) La tableta (R-2) va al final.
-- Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Faltan: meses anteriores (VT-2). Extras por separado (VT-4) ✅.
+- Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Extras por separado (VT-4) ✅; meses anteriores (VT-2) no aplica.
 - Índices y reglas de Firestore ya desplegados en prod (VEN-2) ✅. Falta la SHA-1 de la llave de subida (L1-d).
 - Horario de atención (HR-1), avisos de citas nuevas (NT-1), planes y pago (PL-1) ✅. Ubicación con "Cómo llegar" (LOC-1) ✅.
 - Cuentas falsas (EM-1..4) ✅: formato real, sin correos temporales, sugerencia de errores de dedo y reservar solo con correo verificado. **Publicar reglas en prod** (EM-4 y LOC-1) y declarar ubicación en Play (LOC-2).
@@ -58,7 +58,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | F7-5 | M | Lista de clientes: hoy solo los 50 más recientes, sin búsqueda ni paginación. |
 | F7-9 | M | Marcar atendida o no-show sin red falla; falta un "reintentar" claro. |
 | F7-10 | S | Probar en el teléfono el canje de premio (necesita 10 visitas sembradas). |
-| N4 | M | Reagendar en un solo paso (hoy es cancelar y volver a reservar, y pierde la regla de 2 h). |
 | R2 | S | El precio de la cita lo escribe la app del cliente; solo importa si algún día se cobra en la app. |
 | Q4 | M | Tests de pantallas con Compose (login y reserva). |
 | Q5 | M | Revisión completa de accesibilidad: contraste, tamaños táctiles y TalkBack. |
@@ -69,18 +68,12 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Esfuerzo | Qué falta |
 |---|---|---|
-| F7-2-b | S | Deshacer el no-show que penalizó no recupera las citas que la penalización canceló. |
-| F7-4 | S | Clientes y lealtad no actualizan la hora con la pantalla abierta (la agenda y el inicio del cliente ya sí). |
-| F7-7 | S | El nombre en la ficha del cliente no se actualiza si él lo cambia. |
-| F7-11 | S | Medir el costo en lecturas de marcar una cita. |
+| F7-2-b | M | Deshacer el no-show que penalizó no recupera las citas que la penalización canceló. |
 | N1-c | M | Un cliente sin app que luego se registra no hereda sus visitas. |
 | N2-d | S | Avisar (WhatsApp) a los clientes sin app de las citas canceladas por un día libre. |
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
-| UX-6 | S | Unificar la fecha de "Agendar cliente" y de la reserva con el calendario nuevo. |
 | LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |
-| T1-b | S | Personal que reserva como cliente en otra barbería ve los colores de la suya. |
 | AR4 | M | `core:session` para que las pantallas no dependan de `auth:domain`. |
-| Q6 | S | Revisar versiones n/n-1 con un script o Renovate. |
 
 ## 5. Parciales o sin verificar
 

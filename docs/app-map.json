@@ -23,7 +23,7 @@
         ":feature:vendor:presentation"
       ],
       "kotlinFiles": 14,
-      "unitTests": 23
+      "unitTests": 24
     },
     {
       "path": ":core:common",

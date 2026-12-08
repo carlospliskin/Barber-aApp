@@ -78,6 +78,21 @@ Así se prueban los problemas de R8 antes de publicar.
 - Evitar `get()`/`exists()` en reglas: cada uno cuenta como lectura. Por eso `tenants/{id}` usa el uid del dueño.
 - Lo que la app lee de la caché local no se cobra (caché persistente de 50 MB configurada en `core/firebase`).
 
+### Costo de marcar una cita (F7-11)
+Atendida o no llegó, con cliente con cuenta (lo más caro), contado desde las reglas:
+
+| Qué | Lecturas | Escrituras |
+|---|---|---|
+| Transacción: leer la ficha del cliente | 1 | — |
+| Reglas: perfil de quien marca (`myProfile`, solo barbero; el dueño entra por `isSelf`) | 0–1 | — |
+| Reglas: `getAfter` de la ficha y de la cita (cada documento se cobra una vez por petición) | 2 | — |
+| Batch: cita + ficha + resumen del mes (VT-1) | — | 3 |
+| **Total** | **3–4** | **3** |
+
+Cita sin cuenta (N1): sin ficha, ~2 lecturas y 2 escrituras. Un no-show que penaliza suma 1 consulta de sus
+citas futuras y 2 escrituras por cada una que cancela. Con el límite de Spark (50 000 lecturas al día) alcanza
+para más de 10 000 citas marcadas al día. Vigilar en la consola → Firestore → Uso.
+
 ## Probar a mano con datos que se conservan
 
 ```bash

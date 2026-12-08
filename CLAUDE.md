@@ -33,6 +33,7 @@ App Android nativa (Kotlin + Compose) para barberías, con Firebase en plan **Sp
 (cd firebase && npm test)               # reglas de Firestore en el emulador
 (cd firebase && npm run emulators)      # Auth 9199 · Firestore 8085 · UI 4005
 python3 scripts/app_map.py              # regenerar el mapa (el CI falla si está desactualizado)
+python3 scripts/versions.py             # revisar la regla n/n-1 de las librerías (Q6)
 scripts/test-emulator.sh ver todos      # 3 emuladores CON ventana: cliente, dueño y barbero (adb privado 5038)
 scripts/test-emulator.sh start          # igual pero sin ventana (tests)
 scripts/android-tests.sh                # tests instrumentados (SDK real + reglas) en ese emulador; requiere Firebase

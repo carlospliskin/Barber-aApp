@@ -3,6 +3,7 @@ package com.barberia.app
 import com.barberia.app.theme.AppThemeViewModel
 import com.barberia.app.theme.ThemeCache
 import com.barberia.core.designsystem.theme.BarberPalette
+import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthUser
 import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.model.StaffRole
@@ -70,6 +71,16 @@ class AppThemeTest {
         joined.saved["eva"] = "leo"
         signIn(AuthUser("eva", "e@x.com", "Eva", true))
         assertEquals(BarberPalette.POLE_CLASSIC, vm().palette.value)
+    }
+
+    @Test fun `T1-b el personal que reserva como cliente ve los colores de esa barberia`() = runTest {
+        joined.saved["ana"] = "leo"
+        session.modeFlow.value = AppMode.CLIENT
+        signIn(AuthUser("ana", "a@x.com", "Ana", true, staffTenantId = "ana", staffRole = StaffRole.OWNER))
+        val vm = vm()
+        assertEquals(BarberPalette.POLE_CLASSIC, vm.palette.value)
+        session.modeFlow.value = AppMode.OWNER
+        assertEquals(BarberPalette.WHISKY, vm.palette.value)
     }
 
     @Test fun `el cliente sin barberia ve el de por defecto`() = runTest {

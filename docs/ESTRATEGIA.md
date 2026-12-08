@@ -160,3 +160,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-08 | R-12 · F7-5 · N4 · F7-9 · F7-4 · PROD-1-c | (ver git) | Código desde Play, buscar clientes, cambiar hora, reintentar sin red, hora viva, tope de espera; reglas EM-4/LOC-1 en prod |
 | 2026-12-08 | RW-2 · N6-b · W3 · UX-5 · VT-4 | (ver git) | Aviso al cambiar la meta de premios, nota de Google al verificar, confirmar segunda invitación, reloj/calendario en español, extras aparte en Ventas |
 | 2026-12-08 | CON-1 | (ver git) | Consola: proyecto como Producción y remitente «The Room» en los correos de Auth |
+| 2026-12-08 | T1-b · UX-6 · VT-2 · F7-11 · Q6 | (ver git) | Colores según el modo, cierre de UX-6/VT-2, costo de marcar documentado, script de versiones y parches AGP/lifecycle/kotlinter |

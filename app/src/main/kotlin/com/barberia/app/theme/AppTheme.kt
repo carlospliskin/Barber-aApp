@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.barberia.core.designsystem.theme.BarberPalette
+import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.repository.SessionRepository
 import com.barberia.feature.booking.domain.repository.JoinedBarbershopStore
@@ -13,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -39,7 +41,7 @@ class PrefsThemeCache(context: Context) : ThemeCache {
 
 /**
  * T1: colores con los que se pinta la app.
- * - Personal (dueño o barbero): los de su barbería.
+ * - Personal (dueño o barbero): los de su barbería; en modo cliente (T1-b), los de la barbería donde reserva.
  * - Cliente: los de la barbería que eligió; sin elegir, los de por defecto.
  * - Sin sesión: los de por defecto. Mientras se sabe (Loading/Unavailable) se queda el último.
  */
@@ -62,10 +64,11 @@ class AppThemeViewModel(
                     else -> null
                 }
             }
-            .flatMapLatest { u ->
+            .combine(session.selectedMode) { u, mode -> u to mode }
+            .flatMapLatest { (u, mode) ->
                 when {
                     u === NO_USER -> flowOf(null)
-                    u.staffTenantId != null -> flowOf(u.staffTenantId)
+                    u.staffTenantId != null && mode != AppMode.CLIENT -> flowOf(u.staffTenantId)
                     else -> joined.tenantId(u.uid)
                 }
             }

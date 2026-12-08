@@ -24,17 +24,14 @@ Encontrados revisando el código ya implementado.
 |---|---|---|---|---|---|
 | F7-1 | ✅ | S | **Re-penalización inmediata.** Al terminar la penalización, `noShows` sigue en 3; el 4.º no-show vuelve a penalizar 14 días (`total >= 3` en `Loyalty.kt`). **Decisión:** ¿se cuenta desde cero después de cada penalización? | Opción A: penalizar cuando `noShows % 3 == 0`. Opción B: contar solo no-shows de los últimos 90 días. | Test de dominio: 3 no-shows → penaliza; 4.º → no penaliza (opción A). |
 | F7-2 | ✅ | M | **No había "deshacer"** de atendida/no-show. | Ver «Resueltos». |
-| F7-2-b | P3 | S | Deshacer el no-show que penalizó **no restaura las citas futuras** que la penalización canceló (F7-3). | La agenda ya dice cuántas se cancelaron; ofrecer volver a agendarlas (el horario puede estar tomado). |
+| F7-2-b | P3 | M | Deshacer el no-show que penalizó **no restaura las citas futuras** que la penalización canceló (F7-3). | La agenda ya dice cuántas se cancelaron; ofrecer volver a agendarlas (el horario puede estar tomado). |
 | F7-2-c | ✅ | S | "Deshacer" seguía visible pasados los 15 min (y "Atendida" no aparecía al llegar la hora). | Ver «Resueltos». |
 | F7-3 | ✅ | S | **Penalizado con citas futuras.** La penalización no toca las citas ya reservadas. **Decisión:** ¿se cancelan o se respetan? | Si se cancelan: en el mismo flujo del 3.er no-show, cancelar sus citas BOOKED futuras y liberar bloques. | Dominio + reglas del batch. |
-| F7-4 | P3 · parcial | S | **Pantallas desactualizadas.** La agenda y el inicio del cliente ("Mis citas", R-1) ya refrescan la hora cada minuto; faltan clientes y lealtad. "Penalizado hasta", y los botones atendida, no-show y cancelar, se calculan al llegar datos. Con la pantalla abierta no se actualizan al pasar la hora. | Un "reloj" en el ViewModel que actualice `now` cada minuto. | ViewModel con reloj de prueba: avanzar el tiempo cambia `canComplete` y `penalizedUntil`. |
 | F7-5 | P2 | M | **Lista de clientes limitada.** Solo los 50 actualizados más recientemente, sin búsqueda ni paginación. Un penalizado antiguo puede no aparecer. | Paginación (`startAfter`) y búsqueda por nombre (prefijo en un campo `nameLower`). | Gateway contra emulador; ViewModel con fake. |
 | F7-6 | ✅ | S | **Clientes sin ficha.** Quien solo ha reservado (sin visita marcada) no aparece en la lista. **Decisión:** ¿deben aparecer? | Crear la ficha al reservar: 1 escritura más por reserva y su regla. | Reglas + dominio. |
-| F7-7 | P3 | S | El nombre de la ficha se copia una vez; si el cliente lo cambia, no se actualiza. | Actualizar `name` en cada atendida o no-show (la regla ya permite el campo). | Dominio. |
 | F7-8 | ✅ | S | **Barberos canjean premios.** La regla usa `isTenantStaff()`. **Decisión:** ¿solo el dueño? | Cambiar a `isSelf(tenantId)` si se decide. | Reglas. |
 | F7-9 | P2 | M | **Marcar estado requiere internet.** Es una transacción, y sin red falla. Hay barberías con conexión mala. | Mostrar claramente "sin conexión, reintenta" con un botón de reintentar. Cola offline más adelante. | ViewModel con repo que falla por red. |
 | F7-10 | P2 | S | **Canje de premio sin probar en dispositivo.** Necesita 10 visitas. | Sembrar 10 visitas en el emulador y canjear desde la pantalla de clientes. | Prueba de punta a punta (ver sección 4). |
-| F7-11 | P3 | S | **Costo de marcar estado sin medir.** Unas 4 lecturas de reglas + 1 de la transacción por cita. | Documentarlo en FIREBASE.md y vigilar el uso en la consola. | — |
 
 ## 2. Seguridad y abuso
 
@@ -78,11 +75,9 @@ Encontrados revisando el código ya implementado.
 | N2-d | P3 | S | Los clientes **sin app** de las citas canceladas por un día libre no se enteran solos. | El diálogo pide avisarles por teléfono; ofrecer ahí sus enlaces de WhatsApp (N1-b). |
 | N2-c | ✅ | S | **"Hoy" del día libre salía en UTC** (el reloj de la app), no en la zona de la barbería: desde las 18 h de CDMX ya era "mañana" y no se podía bloquear el día en curso. | `ShopCalendar` en catálogo; `:app` lo conecta con la zona de booking (sin leerla: CDMX, nunca UTC). |
 | N3 | ✅ | M | **Recordatorios de cita** (fase 8). | Notificaciones locales con WorkManager. Push del servidor requiere Blaze (no). |
-| N4 | P2 | M | **Reagendar.** Hoy es cancelar y volver a reservar, y pierde la regla de 2 h. | Caso de uso que haga las dos cosas en una transacción. |
 | N5 | ✅ | S | **Zona horaria fija.** | Tarjeta "Zona horaria" en el inicio del dueño (18 zonas; la regla valida la misma lista y un test las compara). No se cambia con citas por venir: su hora quedaría corrida (1 lectura, índice `status + date`). |
 | N6 | ✅ · parcial | M | **Registrarse e iniciar sesión con Google** (además del correo), según los lineamientos de Google. | Credential Manager (`GetSignInWithGoogleOption`) + Firebase Auth (gratis en Spark). Botón con la "G" y colores de marca; sin perfil → "Completa tu registro" (cliente o dueño); borrar cuenta confirma con Google. Probado de punta a punta en el emulador con un token de prueba. N6-a ✅: probado con Google real en el release del teléfono (2026-12-07). |
 | T1 | ✅ | M | **Un solo tema y la fuente del sistema** (no era la tipografía pedida). | Tipografía "Atrevido": Syne (títulos) + Manrope (texto), OFL, dentro de la app. 6 temas (Obsidiana y oro por defecto, Poste clásico claro, Poste nocturno, Whisky y cuero, Verde inglés, Vino y carbón). El dueño elige en "Ajustes de la barbería"; se guarda en `tenants/{id}.theme` (regla con lista blanca + test que la compara con `ShopTheme`) y lo ven su equipo y sus clientes. Sin lecturas extra: viene con el documento de la barbería. `PaletteTest` exige contraste WCAG AA en todos. |
-| T1-b | P3 | S | Quien es personal de una barbería y reserva como cliente en **otra** ve los colores de la suya. | Elegir el tema según el modo (dueño/barbero/cliente) en `AppThemeViewModel`. |
 | Q-R | ✅ · parcial | M | **Compartir la barbería con un QR.** | El dueño ve el QR en su tarjeta y lo comparte como imagen (ZXing, en el teléfono). El cliente toca "Escanear QR" (Google Code Scanner, sin permiso de cámara) o abre el enlace: `unirse.html?c=` → `barberia://unirse?c=` → se une solo. **Falta:** publicar `web/unirse.html` (PLAY-1) y probar el escáner con un teléfono real. |
 | — | Fuera | — | Pagos en la app (MercadoPago) y push del servidor. | Requieren Cloud Functions → plan Blaze. Se retoman si se cambia de plan. |
 
@@ -98,7 +93,6 @@ Encontrados revisando el código ya implementado.
 | Q3 | ✅ · parcial | S | **ktlint** corre en el CI (kotlinter 5.7.0, reglas en `.editorconfig`). **detekt** espera versión estable para Kotlin 2.4 (hoy solo 2.0.0-alpha). | Retomar detekt cuando salga 2.0 estable. |
 | Q4 | P2 | M | Sin tests de UI (Compose) ni capturas de referencia. | Compose UI Test para formularios críticos (login, reserva). |
 | Q5 | P2 | M | Accesibilidad revisada solo en puntos sueltos (botón flotante, etiquetas de estado). | Revisión completa: contraste, tamaños táctiles, TalkBack en cada pantalla. |
-| Q6 | P3 | S | La revisión de versiones n/n-1 es manual. | Script que compare el catálogo de versiones con Maven, o Renovate con política "n-1". |
 
 ## 5. Arquitectura
 
