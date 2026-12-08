@@ -68,8 +68,17 @@ data class AgendaState(
     /** F7-3: resultado del último no-show que penalizó (para avisar cuántas citas se cancelaron). */
     val penaltyNotice: NoShowOutcome? = null,
     /** Momento en que se calculó la vista; decide qué acciones se ofrecen (U7). */
-    val now: Instant = Instant.EPOCH
+    val now: Instant = Instant.EPOCH,
+    /** AG-2: para marcar "hoy" en la tira de días. */
+    val today: LocalDate? = null
 ) : UiState {
+    /** AG-2: la semana (lunes a domingo) del día que se ve; se toca un día para ir a él. */
+    val week: List<LocalDate>
+        get() = date?.let { d -> d.minusDays((d.dayOfWeek.value - 1).toLong()).let { m -> (0L..6L).map(m::plusDays) } }.orEmpty()
+
+    /** AG-2: con un solo barbero no hay qué filtrar. */
+    val showFilter: Boolean get() = canFilter && barbers.size > 1
+
     /** AG-1: "Ahora", "Después" y "Hecho" según la hora. */
     val sections: AgendaSections get() = agendaSections(appointments, now)
 
@@ -97,6 +106,7 @@ sealed interface AgendaIntent : UiIntent {
     data object PreviousDay : AgendaIntent
     data object NextDay : AgendaIntent
     data object Today : AgendaIntent
+    data class SelectDate(val date: LocalDate) : AgendaIntent
     data class FilterBarber(val barberId: String?) : AgendaIntent
     data class Complete(val id: String) : AgendaIntent
     data class NoShow(val id: String) : AgendaIntent
@@ -142,7 +152,14 @@ class AgendaViewModel(
                     val isOwner = role == StaffRole.OWNER
                     val filter = if (isOwner) null else barberId
                     setState {
-                        copy(tenantId = tenantId, shopName = shop?.name, canFilter = isOwner, barberFilter = filter, date = today())
+                        copy(
+                            tenantId = tenantId,
+                            shopName = shop?.name,
+                            canFilter = isOwner,
+                            barberFilter = filter,
+                            date = today(),
+                            today = today()
+                        )
                     }
                     query.value = Query(tenantId, today(), filter)
                 }
@@ -197,6 +214,8 @@ class AgendaViewModel(
             AgendaIntent.NextDay -> moveTo { it.plusDays(1) }
 
             AgendaIntent.Today -> moveTo { today() }
+
+            is AgendaIntent.SelectDate -> moveTo { intent.date }
 
             is AgendaIntent.FilterBarber -> if (currentState.canFilter) {
                 setState { copy(barberFilter = intent.barberId) }

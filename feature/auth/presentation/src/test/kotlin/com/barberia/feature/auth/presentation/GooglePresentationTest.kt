@@ -82,6 +82,12 @@ class GooglePresentationTest {
         assertFalse(s.isOwner)
     }
 
+    @Test fun `WI-4 completar perfil corta el telefono a 10 digitos`() {
+        val vm = complete()
+        vm.onIntent(CompleteProfileIntent.PhoneChanged("55 1234 5678 0"))
+        assertEquals("5512345678", vm.state.value.phone)
+    }
+
     @Test fun `como cliente pide nombre y telefono`() {
         val vm = complete()
         vm.onIntent(CompleteProfileIntent.PhoneChanged("5512345678"))

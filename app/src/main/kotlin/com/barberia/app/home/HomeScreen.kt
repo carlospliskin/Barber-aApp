@@ -53,11 +53,12 @@ import com.barberia.feature.auth.presentation.account.StaffAccessCard
 import com.barberia.feature.auth.presentation.common.labelRes
 import com.barberia.feature.auth.presentation.verify.VerifyEmailCard
 import com.barberia.feature.booking.presentation.client.ClientHomeRoute
-import com.barberia.feature.booking.presentation.owner.ShareCodeCard
+import com.barberia.feature.booking.presentation.owner.ShareCodeButton
 import com.barberia.feature.booking.presentation.owner.ShopLicenseCard
 import com.barberia.feature.booking.presentation.owner.ShopSettingsSection
 import com.barberia.feature.booking.presentation.today.TodayPanel
 import com.barberia.feature.catalog.presentation.FirstStepsCard
+import com.barberia.feature.catalog.presentation.FirstStepsViewModel
 import com.barberia.feature.vendor.presentation.VendorEntryCard
 import org.koin.androidx.compose.koinViewModel
 
@@ -153,13 +154,22 @@ fun HomeRoute(
 
 @Composable
 private fun Today(isOwner: Boolean, displayName: String, onOpenAgenda: () -> Unit, onAddWalkIn: () -> Unit, onOpenCatalog: () -> Unit) {
+    // OB-1: mientras falte el catálogo, lo primero es armarlo; "Agendar cliente" lleva allá.
+    val steps: FirstStepsViewModel = koinViewModel()
+    val progress by steps.state.collectAsStateWithLifecycle()
+    val needsSetup = isOwner && progress.progress?.done == false
     if (isOwner) ShopLicenseCard(urgentSlot = true) else StaffAccessCard() // solo aparecen si hace falta
-    TodayPanel(displayName = displayName, onOpenAgenda = onOpenAgenda) {
+    TodayPanel(
+        displayName = displayName,
+        onOpenAgenda = onOpenAgenda,
+        headerAction = { if (isOwner) ShareCodeButton() }, // QR-1: el código siempre a la mano
+        afterHeader = { if (needsSetup) FirstStepsCard(onOpenCatalog = onOpenCatalog, viewModel = steps) }
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BarberTile(
                 title = stringResource(R.string.home_walkin),
-                subtitle = stringResource(R.string.home_walkin_sub),
-                onClick = onAddWalkIn,
+                subtitle = stringResource(if (needsSetup) R.string.home_walkin_locked else R.string.home_walkin_sub),
+                onClick = if (needsSetup) onOpenCatalog else onAddWalkIn,
                 modifier = Modifier.weight(1f)
             )
             if (isOwner) {
@@ -171,10 +181,6 @@ private fun Today(isOwner: Boolean, displayName: String, onOpenAgenda: () -> Uni
                 )
             }
         }
-    }
-    if (isOwner) {
-        FirstStepsCard(onOpenCatalog = onOpenCatalog) // se va sola cuando ya se puede reservar
-        ShareCodeCard(compact = true)
     }
 }
 

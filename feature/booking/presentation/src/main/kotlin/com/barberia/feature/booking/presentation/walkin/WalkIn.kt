@@ -4,19 +4,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,10 +27,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
-import com.barberia.core.designsystem.component.BarberBackButton
+import com.barberia.core.common.PhoneInput
+import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberTextField
+import com.barberia.core.designsystem.component.BarberTopBar
+import com.barberia.core.designsystem.component.Tone
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
@@ -43,9 +49,12 @@ import com.barberia.feature.booking.domain.usecase.BookWalkInUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.book.StepHeader
 import com.barberia.feature.booking.presentation.common.asBookingFailure
+import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
+import com.barberia.feature.booking.presentation.common.weekdayLabel
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.model.TimeRange
@@ -79,12 +88,29 @@ data class WalkInState(
     val slotsLoading: Boolean = false,
     val selectedSlot: Int? = null,
     val isBooking: Boolean = false,
-    val failure: BookingFailure? = null
+    val failure: BookingFailure? = null,
+    /** WI-3: ya llegó el catálogo (antes no se decide si falta configurarlo). */
+    val catalogLoaded: Boolean = false
 ) : UiState {
     fun isSelectable(date: LocalDate) = selectedBarberId == null || barbers.find { it.id == selectedBarberId }?.worksOn(date) == true
 
     val canConfirm: Boolean get() = selectedSlot != null && name.isNotBlank() && !isBooking
+
+    /** WI-1: con un solo barbero no se pregunta (se elige solo). */
+    val showBarberPicker: Boolean get() = canChooseBarber && barbers.size > 1
+
+    /** WI-3: sin servicios o sin barberos con horario no hay nada que agendar: se manda al catálogo. */
+    val needsSetup: Boolean get() = catalogLoaded && (services.isEmpty() || barbers.isEmpty())
+
+    /** WI-2: qué falta para poder ver las horas. */
+    val missing: WalkInMissing? get() = when {
+        selectedServiceId == null -> WalkInMissing.SERVICE
+        selectedBarberId == null -> WalkInMissing.BARBER
+        else -> null
+    }
 }
+
+enum class WalkInMissing { SERVICE, BARBER }
 
 sealed interface WalkInIntent : UiIntent {
     data class NameChanged(val value: String) : WalkInIntent
@@ -133,7 +159,21 @@ class WalkInViewModel(
                     observeCatalog(tenantId)
                         .catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                         .firstOrNull() // con error el flujo termina vacío: first() lanzaba NoSuchElementException
-                        ?.let { c -> setState { copy(services = c.bookableServices, barbers = c.bookableBarbers) } }
+                        ?.let { c ->
+                            val services = c.bookableServices
+                            val barbers = c.bookableBarbers
+                            setState {
+                                copy(
+                                    services = services,
+                                    barbers = barbers,
+                                    catalogLoaded = true,
+                                    // WI-1: si solo hay uno, ya va elegido
+                                    selectedServiceId = selectedServiceId ?: services.singleOrNull()?.id,
+                                    selectedBarberId = selectedBarberId ?: barbers.singleOrNull()?.id?.takeIf { canChooseBarber }
+                                )
+                            }
+                            select { firstWorkingDate() }
+                        }
                 }
         }
     }
@@ -141,13 +181,30 @@ class WalkInViewModel(
     override suspend fun handleIntent(intent: WalkInIntent) {
         when (intent) {
             is WalkInIntent.NameChanged -> setState { copy(name = intent.value, failure = null) }
-            is WalkInIntent.PhoneChanged -> setState { copy(phone = intent.value, failure = null) }
+
+            is WalkInIntent.PhoneChanged -> setState { copy(phone = PhoneInput.clean(intent.value), failure = null) }
+
             is WalkInIntent.SelectService -> select { copy(selectedServiceId = intent.id) }
-            is WalkInIntent.SelectBarber -> if (currentState.canChooseBarber) select { copy(selectedBarberId = intent.id) }
+
+            // WI-5: si el barbero no trabaja el día elegido, se pasa a su siguiente día de trabajo.
+            is WalkInIntent.SelectBarber -> if (currentState.canChooseBarber) {
+                select {
+                    copy(selectedBarberId = intent.id).firstWorkingDate()
+                }
+            }
+
             is WalkInIntent.SelectDate -> if (currentState.isSelectable(intent.date)) select { copy(selectedDate = intent.date) }
+
             is WalkInIntent.SelectSlot -> setState { copy(selectedSlot = intent.minute.takeIf { it in slots }) }
+
             WalkInIntent.Confirm -> confirm()
         }
+    }
+
+    private fun WalkInState.firstWorkingDate(): WalkInState {
+        val date = selectedDate
+        if (date != null && isSelectable(date)) return this
+        return copy(selectedDate = dates.firstOrNull { isSelectable(it) } ?: date)
     }
 
     private suspend fun select(change: WalkInState.() -> WalkInState) {
@@ -208,79 +265,146 @@ class WalkInViewModel(
 // ── UI ───────────────────────────────────────────────────────────────────────
 
 @Composable
-fun WalkInRoute(onDone: () -> Unit, onBack: () -> Unit, viewModel: WalkInViewModel = koinViewModel()) {
+fun WalkInRoute(onDone: () -> Unit, onBack: () -> Unit, onOpenCatalog: () -> Unit, viewModel: WalkInViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffects(viewModel.effects) { if (it == WalkInEffect.Booked) onDone() }
-    WalkInScreen(state, viewModel::onIntent, onBack)
+    WalkInScreen(state, viewModel::onIntent, onBack, onOpenCatalog)
 }
 
+/**
+ * WI: pasos numerados como la reserva del cliente. Lo que solo tiene una opción no se pregunta, las horas
+ * dicen qué falta para verlas y el botón de agendar siempre está abajo, con lo que falta escrito.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WalkInScreen(state: WalkInState, onIntent: (WalkInIntent) -> Unit, onBack: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BarberBackButton(onBack)
-            Text(stringResource(R.string.walkin_title), style = MaterialTheme.typography.titleLarge)
-        }
-        Text(stringResource(R.string.walkin_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        BarberTextField(state.name, { onIntent(WalkInIntent.NameChanged(it)) }, stringResource(R.string.walkin_name))
-        BarberTextField(
-            state.phone,
-            { onIntent(WalkInIntent.PhoneChanged(it)) },
-            stringResource(R.string.walkin_phone),
-            keyboardType = KeyboardType.Phone
-        )
-        Text(stringResource(R.string.booking_step_service), style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.services.forEach { s ->
-                BarberChip("${s.name} · ${s.durationMinutes} min", s.id == state.selectedServiceId, {
-                    onIntent(WalkInIntent.SelectService(s.id))
-                })
+fun WalkInScreen(state: WalkInState, onIntent: (WalkInIntent) -> Unit, onBack: () -> Unit, onOpenCatalog: () -> Unit = {}) {
+    Scaffold(
+        topBar = { BarberTopBar(stringResource(R.string.walkin_title), onBack) },
+        bottomBar = { if (!state.needsSetup) ConfirmBar(state, onIntent) },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (state.needsSetup) {
+                SetupNeeded(isOwner = state.canChooseBarber, onOpenCatalog = onOpenCatalog)
+                return@Column
             }
-        }
-        if (state.canChooseBarber) {
-            Text(stringResource(R.string.booking_step_barber), style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.barbers.forEach { b ->
-                    BarberChip(b.name, b.id == state.selectedBarberId, { onIntent(WalkInIntent.SelectBarber(b.id)) })
+            Text(stringResource(R.string.walkin_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var step = 1
+            StepHeader(step++, stringResource(R.string.walkin_section_client), done = state.name.isNotBlank())
+            BarberTextField(state.name, { onIntent(WalkInIntent.NameChanged(it)) }, stringResource(R.string.walkin_name))
+            BarberTextField(
+                state.phone,
+                { onIntent(WalkInIntent.PhoneChanged(it)) },
+                stringResource(R.string.walkin_phone),
+                keyboardType = KeyboardType.Phone
+            )
+            if (state.phone.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.walkin_phone_counter, state.phone.length),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.End)
+                )
+            }
+            StepHeader(step++, stringResource(R.string.booking_ask_service), done = state.selectedServiceId != null)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                state.services.forEach { s ->
+                    BarberChip("${s.name} · ${s.durationMinutes} min", s.id == state.selectedServiceId, {
+                        onIntent(WalkInIntent.SelectService(s.id))
+                    })
                 }
             }
-        }
-        Text(stringResource(R.string.booking_step_day), style = MaterialTheme.typography.titleMedium)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(state.dates) { d ->
-                BarberChip(d.shortLabel(), d == state.selectedDate, {
-                    onIntent(WalkInIntent.SelectDate(d))
-                }, enabled = state.isSelectable(d))
+            if (state.showBarberPicker) {
+                StepHeader(step++, stringResource(R.string.booking_ask_barber), done = state.selectedBarberId != null)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(state.barbers, key = { it.id }) { b ->
+                        BarberAvatarOption(b.name, b.id == state.selectedBarberId, { onIntent(WalkInIntent.SelectBarber(b.id)) })
+                    }
+                }
             }
-        }
-        if (state.selectedServiceId != null && state.selectedBarberId != null) {
-            Text(stringResource(R.string.booking_step_time), style = MaterialTheme.typography.titleMedium)
+            StepHeader(step++, stringResource(R.string.booking_ask_day), done = state.selectedDate != null)
+            val today = state.dates.firstOrNull()
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(state.dates) { d ->
+                    val parts = d.dayParts(today ?: d)
+                    BarberDayTile(
+                        weekday = parts.weekdayLabel(),
+                        day = parts.day,
+                        month = parts.month,
+                        selected = d == state.selectedDate,
+                        onClick = { onIntent(WalkInIntent.SelectDate(d)) },
+                        enabled = state.isSelectable(d)
+                    )
+                }
+            }
+            StepHeader(step, stringResource(R.string.booking_ask_time), done = state.selectedSlot != null)
             when {
+                state.missing == WalkInMissing.SERVICE -> Hint(stringResource(R.string.walkin_pick_service))
+
+                state.missing == WalkInMissing.BARBER -> Hint(stringResource(R.string.walkin_pick_barber))
+
                 state.slotsLoading -> CircularProgressIndicator()
 
-                state.slots.isEmpty() -> Text(stringResource(R.string.booking_no_slots), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                state.slots.isEmpty() -> Hint(stringResource(R.string.booking_no_slots))
 
-                else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     state.slots.forEach { m ->
                         BarberChip(TimeRange.label(m), m == state.selectedSlot, { onIntent(WalkInIntent.SelectSlot(m)) })
                     }
                 }
             }
+            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
-        val slot = state.selectedSlot
-        val date = state.selectedDate
-        if (slot != null && date != null) {
+    }
+}
+
+@Composable
+private fun Hint(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun ConfirmBar(state: WalkInState, onIntent: (WalkInIntent) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background, tonalElevation = 3.dp) {
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val slot = state.selectedSlot
+            val date = state.selectedDate
+            when {
+                slot == null -> Hint(stringResource(R.string.walkin_need_slot))
+                state.name.isBlank() -> Hint(stringResource(R.string.walkin_need_name))
+            }
             BarberButton(
-                stringResource(R.string.walkin_confirm, date.shortLabel(), TimeRange.label(slot)),
+                if (slot != null && date != null) {
+                    stringResource(R.string.walkin_confirm, date.shortLabel(), TimeRange.label(slot))
+                } else {
+                    stringResource(R.string.walkin_confirm_idle)
+                },
                 { onIntent(WalkInIntent.Confirm) },
                 isLoading = state.isBooking,
                 enabled = state.canConfirm
             )
         }
     }
+}
+
+/** WI-3: sin servicios o sin barberos con horario no hay qué agendar; el dueño va directo al catálogo. */
+@Composable
+private fun SetupNeeded(isOwner: Boolean, onOpenCatalog: () -> Unit) {
+    BarberNoticeCard(tone = Tone.WARNING) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.walkin_setup_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (isOwner) R.string.walkin_setup_body else R.string.walkin_setup_body_barber),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+    if (isOwner) BarberButton(stringResource(R.string.walkin_setup_go), onOpenCatalog)
 }

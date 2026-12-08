@@ -30,8 +30,8 @@
       "folder": "core/common",
       "layer": "Kotlin puro",
       "dependsOn": [],
-      "kotlinFiles": 2,
-      "unitTests": 2
+      "kotlinFiles": 3,
+      "unitTests": 3
     },
     {
       "path": ":core:mvi",
@@ -64,7 +64,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 16,
+      "kotlinFiles": 17,
       "unitTests": 4
     },
     {
@@ -118,7 +118,7 @@
         ":core:common"
       ],
       "kotlinFiles": 6,
-      "unitTests": 50
+      "unitTests": 53
     },
     {
       "path": ":feature:auth:data",
@@ -131,7 +131,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 6,
-      "unitTests": 27
+      "unitTests": 28
     },
     {
       "path": ":feature:auth:presentation",
@@ -143,7 +143,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 42
+      "unitTests": 44
     },
     {
       "path": ":feature:catalog:domain",
@@ -216,7 +216,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 24,
-      "unitTests": 99
+      "unitTests": 108
     }
   ],
   "navigation": {
@@ -344,6 +344,11 @@
         "from": "AgendaDest",
         "to": "(atrás)",
         "trigger": "volver"
+      },
+      {
+        "from": "WalkInDest",
+        "to": "CatalogDest",
+        "trigger": "botón en pantalla"
       },
       {
         "from": "WalkInDest",
@@ -813,6 +818,7 @@
         "NoShow",
         "OpenAddExtras",
         "PreviousDay",
+        "SelectDate",
         "Today",
         "ToggleDraftExtra",
         "Undo"
@@ -1069,7 +1075,8 @@
       "name": "CompleteProfileUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
-        "AuthRepository"
+        "AuthRepository",
+        "SessionRepository"
       ]
     },
     {
@@ -1305,7 +1312,8 @@
       "name": "RegisterOwnerUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
-        "AuthRepository"
+        "AuthRepository",
+        "SessionRepository"
       ]
     },
     {

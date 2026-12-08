@@ -129,7 +129,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] N6. Registro e inicio con Google (Credential Manager + Firebase Auth), además del correo. Botón con la marca de Google
   (oscuro/claro según el tema). Si la cuenta de Google no tiene perfil, la sesión queda en `NeedsProfile` → "Completa tu registro"
   (cliente o dueño). Para borrar la cuenta se confirma con Google en vez de contraseña. Contra el emulador se usa un token de prueba.
-- [ ] N6-a. Probar Google de verdad: necesita L1 + `webClientId` en `firebase.properties` y las huellas SHA-1 (debug y subida) en Firebase (tú).
+- [x] N6-a. Probar Google de verdad (Carlos entró como dueño con Google en el release del teléfono, 2026-12-07): necesita L1 + `webClientId` en `firebase.properties` y las huellas SHA-1 (debug y subida) en Firebase (tú).
 - [ ] N6-b. Quien se registró con correo **sin verificarlo** y luego entra con Google con el mismo correo pierde su contraseña
   (Firebase deja solo Google, por seguridad). Avisarlo en la pantalla o documentarlo en la ayuda (P3).
 
@@ -311,7 +311,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 
 - [x] BR-1. Marca «The Room» (carpeta `TheRoom-PlayStore`, fuera de git): nombre de la app y del inicio de sesión, y el ícono adaptativo redibujado en vector (poste de barbero oro, crema y cobre sobre #0E0E0E; monocromo para íconos temáticos). Probado en el emulador.
 - [x] L1-f. Release firmado probado en el emulador contra `barberiashop-5c9da`: abre en «Producción», sin fallos de R8 ni de Firebase.
-- [ ] N6-a. Entrar con Google y con correo en el release real (necesita la cuenta de Google del dueño en el teléfono; lo hace Carlos) (P0 al publicar).
+- [x] N6-a. Entrar con Google y con correo en el release real (hecho por Carlos en el teléfono, 2026-12-07) (necesita la cuenta de Google del dueño en el teléfono; lo hace Carlos) (P0 al publicar).
 
 - [x] L1-g. Consola (7 dic): plantillas de correo en español (Latinoamérica) y nombre público «The Room». Release instalado en el teléfono físico (SM-A336M). Mapa de R8 subido a Crashlytics con el CLI.
 - [ ] CR-1. La subida automática del mapa a Crashlytics pide el plugin google-services; sin él el `mapping_file_id` sale en ceros y cada subida pisa la anterior. Opción: aplicar google-services solo en release con `missingGoogleServicesStrategy` para debug/qa (P2).
@@ -322,6 +322,15 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] BR-2-b. Revisar lo mismo para el barbero al aceptar su invitación (hoy le preguntaría Barbero / Cliente una vez) (P3).
 
 - [x] BR-3. Pantalla «Eliminar cuenta» rediseñada: barra con flecha, encabezado con ícono, tarjeta «Qué se borra» con íconos, aviso rojo aparte para el dueño, casilla en su propia caja (borde rojo al marcarla), botón final rojo lleno y «Cancelar» de ancho completo. Antes todo iba en texto corrido y la casilla pegada al texto. Probado en el emulador.
+- [x] WI-1. «Agendar cliente»: con un solo barbero o un solo servicio ya va elegido y no se pregunta; el selector de barbero solo aparece si hay más de uno. Antes el dueño tenía que elegir barbero y, si no lo hacía, tocar el día no mostraba nada.
+- [x] WI-2. Las horas siempre se ven en su paso y, si falta algo, lo dicen («Elige un servicio / un barbero para ver las horas»). El botón «Agendar» está siempre abajo y dice qué falta (hora o nombre). Pasos numerados como en la reserva del cliente y días tipo calendario.
+- [x] WI-3. Sin servicios o sin barberos con horario, «Agendar cliente» no muestra un formulario vacío: avisa y lleva al catálogo (al barbero le pide hablar con el dueño).
+- [x] WI-4. Teléfonos a 10 dígitos (solo números) al agendar, registrarse y completar el perfil con Google; contador «x/10». `PhoneInput` en `core/common`.
+- [x] WI-5. Si el dueño elige un barbero que no trabaja el día marcado, salta al siguiente día que sí trabaja.
+- [x] OB-1. Dueño nuevo: «Primeros pasos» va justo debajo del saludo y «Agendar cliente» lleva al catálogo («primero arma tu catálogo») hasta que haya servicio y barbero con horario.
+- [x] QR-1. El código y el QR van arriba a la derecha del inicio del dueño (botón con el ícono QR y el código); al tocarlo abre una hoja con el QR grande, WhatsApp, cartel y copiar enlace. Se quitó la tarjeta de abajo.
+- [x] AG-2. Agenda: barra superior con «Hoy» (solo si se está en otro día), mes con flechas para cambiar de semana, semana de lunes a domingo tocable con «hoy» marcado, filtro por barbero solo si hay más de uno, vacío con ícono y botón flotante «+ Agendar cliente».
+- [x] WI-6. Con el teclado abierto se recortaba el formulario (relleno del teclado aplicado dos veces); corregido.
 
 ### Huecos del bloque 10 (licencias)
 - [x] LIC-0. Ninguna barbería tenía licencia → prueba de 15 días forzada por las reglas al crearla; reservas y citas sin app exigen `licensed()`.

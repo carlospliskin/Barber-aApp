@@ -9,12 +9,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,14 +38,16 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
+import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.presentation.R
+import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.haircut
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
@@ -52,28 +65,47 @@ fun AgendaRoute(onBack: () -> Unit, onAddWalkIn: () -> Unit, viewModel: AgendaVi
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: () -> Unit, onAddWalkIn: () -> Unit = {}) {
+    val canAdd = !state.noAccess && state.tenantId != null // A16-d
+    Scaffold(
+        topBar = {
+            BarberTopBar(stringResource(R.string.agenda_title), onBack) {
+                if (state.date != state.today) {
+                    TextButton(onClick = { onIntent(AgendaIntent.Today) }) { Text(stringResource(R.string.agenda_today)) }
+                }
+            }
+        },
+        // N1: quien llama o llega al local, siempre a la mano
+        floatingActionButton = {
+            if (canAdd) {
+                ExtendedFloatingActionButton(
+                    onClick = onAddWalkIn,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) { Text(stringResource(R.string.agenda_add_walkin)) }
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        AgendaContent(state, onIntent, Modifier.padding(padding))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, modifier: Modifier) {
     Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BarberBackButton(onBack)
-            Text(stringResource(R.string.agenda_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            // N1: quien llama o llega al local
-            if (!state.noAccess) { // A16-d
-                TextButton(onClick = onAddWalkIn, enabled = state.tenantId != null) { Text(stringResource(R.string.agenda_add_walkin)) }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { onIntent(AgendaIntent.PreviousDay) }) { Text("‹") }
-            Text(state.date?.shortLabel().orEmpty(), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { onIntent(AgendaIntent.NextDay) }) { Text("›") }
-            TextButton(onClick = { onIntent(AgendaIntent.Today) }) { Text(stringResource(R.string.agenda_today)) }
-        }
-        if (state.canFilter) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BarberChip(stringResource(R.string.agenda_all), state.barberFilter == null, { onIntent(AgendaIntent.FilterBarber(null)) })
-                state.barbers.forEach { b ->
+        WeekStrip(state, onIntent)
+        if (state.showFilter) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    BarberChip(stringResource(R.string.agenda_all), state.barberFilter == null, {
+                        onIntent(AgendaIntent.FilterBarber(null))
+                    })
+                }
+                items(state.barbers, key = { it.id }) { b ->
                     BarberChip(b.name, state.barberFilter == b.id, { onIntent(AgendaIntent.FilterBarber(b.id)) })
                 }
             }
@@ -102,9 +134,7 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
                 Text(stringResource(R.string.agenda_penalty_pending, n.failedToCancel), color = MaterialTheme.colorScheme.tertiary)
             }
         }
-        if (state.appointments.isEmpty()) {
-            Text(stringResource(R.string.agenda_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        if (state.appointments.isEmpty()) EmptyDay()
         AddExtrasDialog(state, onIntent)
         val sections = state.sections
         listOf(
@@ -160,6 +190,60 @@ private fun AddExtrasDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit
         }
     }
 }
+
+/** AG-2: mes con flechas para cambiar de semana y los 7 días tocables, con "hoy" marcado. */
+@Composable
+private fun WeekStrip(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val date = state.date ?: return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            date.format(MONTH).replaceFirstChar(Char::uppercase),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f)
+        )
+        IconButton(onClick = { onIntent(AgendaIntent.SelectDate(date.minusWeeks(1))) }) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.agenda_prev_week))
+        }
+        IconButton(onClick = { onIntent(AgendaIntent.SelectDate(date.plusWeeks(1))) }) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.agenda_next_week))
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        state.week.forEach { d ->
+            val parts = d.dayParts(state.today ?: d)
+            BarberDayTile(
+                weekday = parts.weekday,
+                day = parts.day,
+                month = if (d == state.today) stringResource(R.string.agenda_today_short) else parts.month,
+                selected = d == date,
+                onClick = { onIntent(AgendaIntent.SelectDate(d)) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyDay() {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(Icons.Filled.DateRange, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.agenda_empty), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.agenda_empty_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+    }
+}
+
+private val MONTH = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.forLanguageTag("es-MX"))
 
 @Composable
 private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {

@@ -30,6 +30,12 @@ class RegisterViewModelTest {
         onIntent(RegisterIntent.PhoneChanged("5512345678"))
     }
 
+    @Test fun `WI-4 el telefono queda en 10 digitos`() {
+        val vm = vm()
+        vm.onIntent(RegisterIntent.PhoneChanged("+52 55 1234 5678"))
+        assertEquals("5255123456", vm.state.value.phone)
+    }
+
     @Test fun `cliente registra con sus datos`() = runTest {
         val vm = vm()
         vm.fill(AccountType.CLIENT)

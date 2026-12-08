@@ -27,7 +27,9 @@ class RegisterViewModel(private val registerOwner: RegisterOwnerUseCase, private
             is RegisterIntent.BusinessNameChanged ->
                 edit(FieldError.BUSINESS_NAME_REQUIRED) { copy(businessName = intent.value) }
 
-            is RegisterIntent.PhoneChanged -> edit(FieldError.PHONE_INVALID) { copy(phone = intent.value) }
+            is RegisterIntent.PhoneChanged -> edit(FieldError.PHONE_INVALID) {
+                copy(phone = com.barberia.core.common.PhoneInput.clean(intent.value))
+            }
 
             RegisterIntent.Back -> sendEffect(RegisterEffect.Close)
 

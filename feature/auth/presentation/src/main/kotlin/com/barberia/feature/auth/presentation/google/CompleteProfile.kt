@@ -96,7 +96,7 @@ class CompleteProfileViewModel(
 
             is CompleteProfileIntent.PhoneChanged -> setState {
                 copy(
-                    phone = intent.value,
+                    phone = com.barberia.core.common.PhoneInput.clean(intent.value),
                     fieldErrors =
                         fieldErrors - FieldError.PHONE_INVALID
                 )

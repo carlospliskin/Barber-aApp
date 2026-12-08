@@ -53,7 +53,7 @@ Meta: un AAB firmado en la **pista de prueba interna** de Play, contra el Fireba
 |---|---|---|---|---|
 | [ ] | L1 | Carlos | Crear el proyecto real (Spark), `firebase.properties`; luego `firebase deploy --only firestore --project <id>` | — |
 | [x] | VEN-2 | Claude | (Índices desplegados el 7 dic; falta probar el panel contra prod.) Con L1: desplegar índices y comprobar que el panel del CEO suma ingresos | L1 |
-| [ ] | N6-a | Carlos | ~~`webClientId` y huellas SHA-1 (debug y subida) en Firebase~~ ✅; falta probar Google real con el release | L1, L2 |
+| [x] | N6-a | Carlos | ~~`webClientId` y huellas SHA-1 (debug y subida) en Firebase~~ ✅; Google real probado en el teléfono ✅ | L1, L2 |
 | [x] | L2 | Carlos | Llave de subida (`keytool`) y `keystore.properties` | — |
 | [ ] | PLAY-1 | Carlos + Claude | Responsable y correo; Claude ajusta las páginas; Carlos activa GitHub Pages y llena «Seguridad de los datos» | — |
 | [ ] | Q-R-a | Claude | Publicar `web/unirse.html` con PLAY-1; probar el QR con un teléfono real | PLAY-1 |
@@ -148,3 +148,4 @@ F7-2-b, F7-4, F7-7, N1-c, N2-d, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hech
 | 2026-12-07 | V3-a | (ver git) | App Check con Play Integrity registrado, en modo monitor |
 | 2026-12-07 | BR-2 | (ver git) | El dueño recién registrado entra directo a su barbería (sin elegir modo otra vez); probado en el emulador |
 | 2026-12-07 | BR-3 | (ver git) | Pantalla de eliminar cuenta rediseñada (tarjetas, aviso del dueño, casilla en caja, botón rojo) |
+| 2026-12-07 | WI-1…6 · OB-1 · QR-1 · AG-2 | (ver git) | «Agendar cliente» arreglado (autoselección, qué falta, catálogo vacío, tel. 10 dígitos), dueño guiado a armar su catálogo, QR arriba a la derecha y agenda con semana tocable |

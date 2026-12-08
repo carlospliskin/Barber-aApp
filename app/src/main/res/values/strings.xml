@@ -13,6 +13,7 @@
     <string name="home_tab_today">Hoy</string>
     <string name="home_tab_settings">Ajustes</string>
     <string name="home_walkin">+ Agendar cliente</string>
+    <string name="home_walkin_locked">primero arma tu catálogo</string>
     <string name="home_walkin_sub">por teléfono o en el local</string>
     <string name="home_catalog_sub">servicios, barberos y horarios</string>
     <string name="home_account">Tu cuenta</string>

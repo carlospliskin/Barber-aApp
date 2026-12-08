@@ -104,7 +104,13 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         composable<AgendaDest> {
             AgendaRoute(onBack = { navController.popBackStack() }, onAddWalkIn = { navController.navigate(WalkInDest) })
         }
-        composable<WalkInDest> { WalkInRoute(onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() }) }
+        composable<WalkInDest> {
+            WalkInRoute(
+                onDone = { navController.popBackStack() },
+                onBack = { navController.popBackStack() },
+                onOpenCatalog = { navController.navigate(CatalogDest) { popUpTo<WalkInDest> { inclusive = true } } }
+            )
+        }
         composable<BookingDest> { entry ->
             val dest = entry.toRoute<BookingDest>()
             BookingRoute(

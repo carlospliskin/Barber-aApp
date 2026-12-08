@@ -11,6 +11,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -122,22 +123,30 @@ fun TodayPanel(
     onOpenAgenda: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = koinViewModel(),
+    /** Arriba a la derecha del saludo (el dueño pone ahí su QR). */
+    headerAction: @Composable () -> Unit = {},
+    /** Justo debajo del saludo (el dueño pone ahí sus primeros pasos mientras falten). */
+    afterHeader: @Composable () -> Unit = {},
     extraTiles: @Composable () -> Unit = {}
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column {
-            s.shopName?.let {
-                Text(it.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                s.shopName?.let {
+                    Text(it.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+                Text(
+                    stringResource(R.string.today_hello, displayName.substringBefore(' ').ifBlank { displayName }),
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                s.date?.let {
+                    Text(it.format(DATE).replaceFirstChar(Char::uppercase), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            Text(
-                stringResource(R.string.today_hello, displayName.substringBefore(' ').ifBlank { displayName }),
-                style = MaterialTheme.typography.headlineMedium
-            )
-            s.date?.let {
-                Text(it.format(DATE).replaceFirstChar(Char::uppercase), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            headerAction()
         }
+        afterHeader()
         NextCard(s)
         val summary = s.overview?.summary
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

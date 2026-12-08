@@ -126,6 +126,48 @@ fun ShareCodeCard(modifier: Modifier = Modifier, compact: Boolean = false, viewM
 }
 
 /**
+ * QR-1: el código siempre a la mano, arriba a la derecha del inicio. Al tocarlo se abre el QR grande con
+ * las opciones para compartir (WhatsApp, cartel, copiar enlace).
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun ShareCodeButton(modifier: Modifier = Modifier, viewModel: ShareCodeViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.material3.Surface(
+        onClick = { open = true },
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(
+                com.barberia.core.designsystem.icon.BarberIcons.QrCode,
+                contentDescription = stringResource(R.string.booking_share_qr_cd),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+            Text(
+                state.code ?: "······",
+                style = MaterialTheme.typography.titleSmall,
+                letterSpacing = 2.sp,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 6.dp)
+            )
+        }
+    }
+    if (open) {
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = { open = false },
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            val qr = remember(state.code) { state.code?.let { qrBitmap(ShareCodes.link(it)) } }
+            Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) { ShareOptions(state, qr, Modifier) }
+        }
+    }
+}
+
+/**
  * R-11: lo que más funciona para que lleguen clientes: el QR grande (lo escanean con la cámara en el local),
  * mandarlo directo por WhatsApp y un cartel listo para imprimir o subir a estados.
  */

@@ -137,6 +137,22 @@ class AgendaTest {
         assertEquals(listOf("a2"), vm.state.value.appointments.map { it.id })
     }
 
+    @Test fun `AG-2 la semana del dia elegido va de lunes a domingo y se salta a un dia tocandolo`() {
+        val vm = vm(StaffRole.OWNER)
+        assertEquals((0L..6L).map { monday.plusDays(it) }, vm.state.value.week)
+        vm.onIntent(AgendaIntent.SelectDate(monday.plusDays(3)))
+        assertEquals(monday.plusDays(3), vm.state.value.date)
+        assertEquals(monday, vm.state.value.week.first())
+        repeat(4) { vm.onIntent(AgendaIntent.NextDay) }
+        assertEquals(monday.plusDays(7), vm.state.value.week.first()) // pasó a la semana siguiente
+        assertEquals(monday, vm.state.value.today)
+    }
+
+    @Test fun `AG-2 el filtro por barbero solo aparece si hay mas de uno`() {
+        assertTrue(vm(StaffRole.OWNER).state.value.showFilter)
+        assertEquals(false, vm(StaffRole.BARBER, barberId = "b1").state.value.showFilter)
+    }
+
     @Test fun `A16 sin acceso no muestra citas de la cache y lo dice`() {
         bookings.agendaError = BookingFailure.NoAccess
         val vm = vm(StaffRole.BARBER, barberId = "b1")

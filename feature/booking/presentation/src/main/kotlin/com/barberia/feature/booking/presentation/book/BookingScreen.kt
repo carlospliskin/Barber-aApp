@@ -314,7 +314,7 @@ private fun ExtrasPicker(state: BookingState, onIntent: (BookingIntent) -> Unit)
 
 /** Número del paso en un círculo (palomita cuando ya se eligió) y la pregunta. */
 @Composable
-private fun StepHeader(number: Int, title: String, done: Boolean) {
+internal fun StepHeader(number: Int, title: String, done: Boolean) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
