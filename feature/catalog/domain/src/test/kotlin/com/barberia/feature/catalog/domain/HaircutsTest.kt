@@ -50,6 +50,8 @@ class HaircutsTest {
         val combo = Haircuts.categoriesFor("Corte y barba")
         assertEquals(16, combo.size)
         assertEquals("fade", combo.first().id)
+        // R-18-b: «Corte + barba» abre en los cortes, no en las barbas
+        assertEquals("fade", Haircuts.categoriesFor("Corte + barba").first().id)
         val featured = Haircuts.featuredFor("Corte y barba")
         assertEquals(24, featured.size)
         assertTrue(featured.any { it.id in Haircuts.beardIds })
