@@ -21,8 +21,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
-import com.barberia.feature.auth.domain.usecase.RetrySessionUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.RefreshSessionUseCase
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.catalog.domain.model.CatalogFailure
 import com.barberia.feature.catalog.domain.usecase.RedeemBarberInviteUseCase
@@ -46,9 +46,9 @@ sealed interface RedeemInviteEffect : UiEffect
 
 /** A1/A9: un cliente acepta la invitación de su barbería y la sesión se refresca (aparece el modo Barbero). */
 class RedeemInviteViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val redeem: RedeemBarberInviteUseCase,
-    private val refreshSession: RetrySessionUseCase
+    private val refreshSession: RefreshSessionUseCase
 ) : MviViewModel<RedeemInviteState, RedeemInviteIntent, RedeemInviteEffect>(RedeemInviteState()) {
 
     init {

@@ -21,6 +21,7 @@ rootProject.name = "BarberiaApp"
 
 include(":app")
 include(":core:common")
+include(":core:session")
 include(":core:mvi")
 include(":core:firebase")
 include(":core:firebase-testing")

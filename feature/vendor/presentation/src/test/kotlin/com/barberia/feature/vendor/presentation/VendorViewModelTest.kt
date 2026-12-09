@@ -1,9 +1,8 @@
 package com.barberia.feature.vendor.presentation
 
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.LicenseTerm
@@ -49,7 +48,7 @@ class VendorViewModelTest {
         shops += VendorShop("t2", "Navaja", now, ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, now.plus(Duration.ofDays(300))))
     }
 
-    private fun session(uid: String) = ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user().copy(uid = uid))))
+    private fun session(uid: String) = ObserveSessionUserUseCase(FakeUserSession(user().copy(uid = uid)))
 
     private fun vm(uid: String = "ceo") = VendorViewModel(
         session(uid),

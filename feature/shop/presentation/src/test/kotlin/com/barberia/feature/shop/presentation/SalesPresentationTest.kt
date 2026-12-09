@@ -1,10 +1,9 @@
 package com.barberia.feature.shop.presentation
 
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.testing.FakeBookingRepository
@@ -47,7 +46,7 @@ class SalesPresentationTest {
     }
 
     private fun vm(role: StaffRole = StaffRole.OWNER) = SalesViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(role).copy(staffTenantId = "t1")))),
+        ObserveSessionUserUseCase(FakeUserSession(user(role).copy(staffTenantId = "t1"))),
         GetBarbershopUseCase(bookings),
         ObserveMonthSalesUseCase(bookings),
         clock

@@ -35,8 +35,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
@@ -64,7 +64,7 @@ sealed interface ShareCodeEffect : UiEffect
 
 /** R7: el dueño ve (y si no existe, se crea) el código de su barbería. */
 class ShareCodeViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val ensure: EnsureShareCodeUseCase,
     private val getBarbershop: GetBarbershopUseCase
 ) : MviViewModel<ShareCodeState, ShareCodeIntent, ShareCodeEffect>(ShareCodeState()) {

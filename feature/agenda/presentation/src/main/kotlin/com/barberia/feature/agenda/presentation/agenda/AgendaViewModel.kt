@@ -7,8 +7,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
@@ -146,7 +146,7 @@ private data class Query(val tenantId: String, val date: LocalDate, val barberId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AgendaViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val getBarbershop: GetBarbershopUseCase,
     observeCatalog: ObserveCatalogUseCase,
     observeAgenda: ObserveAgendaUseCase,

@@ -1,11 +1,10 @@
 package com.barberia.feature.booking.presentation
 
 import app.cash.turbine.test
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookingFailure
@@ -74,14 +73,14 @@ class BookingPresentationTest {
         shareCodes["ABC234"] = "t1"
     }
     private val store = FakeJoinedStore()
-    private val session = FakeSessionRepository(SessionState.SignedIn(user()))
+    private val session = FakeUserSession(user())
     private var n = 0
     private val reminders = com.barberia.feature.booking.domain.testing.FakeReminderScheduler()
     private val lastVisits = com.barberia.feature.booking.domain.testing.FakeLastVisitStore()
     private val revisits = com.barberia.feature.booking.domain.testing.FakeRevisitScheduler()
 
     private fun clientHome(clock: Clock = this.clock) = ClientHomeViewModel(
-        ObserveCurrentUserUseCase(session),
+        ObserveSessionUserUseCase(session),
         ObserveJoinedBarbershopUseCase(bookings, store),
         JoinBarbershopUseCase(bookings, store),
         LeaveBarbershopUseCase(bookings, store),
@@ -100,7 +99,7 @@ class BookingPresentationTest {
     )
 
     private fun booking() = BookingViewModel(
-        ObserveCurrentUserUseCase(session),
+        ObserveSessionUserUseCase(session),
         ObserveJoinedBarbershopUseCase(bookings, store),
         ObserveCatalogUseCase(catalog),
         GetAvailableSlotsUseCase(catalog, bookings, policy, clock),

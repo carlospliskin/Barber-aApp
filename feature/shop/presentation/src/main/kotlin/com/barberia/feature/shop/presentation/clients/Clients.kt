@@ -29,8 +29,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
@@ -123,7 +123,7 @@ sealed interface ClientsEffect : UiEffect
 /** P4/P5: clientes del dueño, premios y quitar penalizaciones. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClientsViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     observeClients: ObserveClientsUseCase,
     private val getShop: GetBarbershopUseCase,
     private val redeem: RedeemRewardUseCase,

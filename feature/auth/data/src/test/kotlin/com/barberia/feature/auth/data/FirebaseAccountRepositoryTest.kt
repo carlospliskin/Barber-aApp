@@ -2,6 +2,7 @@ package com.barberia.feature.auth.data
 
 import com.barberia.core.common.AppResult
 import com.barberia.core.firebase.GatewayError
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.data.gateway.AccountInfo
 import com.barberia.feature.auth.data.gateway.AuthGateway
 import com.barberia.feature.auth.data.gateway.ModeStore
@@ -13,7 +14,6 @@ import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.model.SignInMethod
-import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
 import com.barberia.feature.auth.domain.repository.ProfileCompletion

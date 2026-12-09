@@ -1,6 +1,6 @@
 package com.barberia.app.alerts
 
-import com.barberia.feature.auth.domain.model.StaffRole
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.domain.testing.user
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -1,10 +1,9 @@
 package com.barberia.feature.catalog.presentation
 
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.Service
@@ -32,7 +31,7 @@ class FirstStepsViewModelTest {
     private val repo = FakeCatalogRepository()
 
     private fun vm(role: StaffRole?) = FirstStepsViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(role)))),
+        ObserveSessionUserUseCase(FakeUserSession(user(role))),
         ObserveCatalogUseCase(repo)
     )
 

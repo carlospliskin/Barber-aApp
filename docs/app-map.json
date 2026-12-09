@@ -9,6 +9,7 @@
         ":core:designsystem",
         ":core:firebase",
         ":core:mvi",
+        ":core:session",
         ":feature:agenda:presentation",
         ":feature:auth:data",
         ":feature:auth:domain",
@@ -35,6 +36,14 @@
       "dependsOn": [],
       "kotlinFiles": 4,
       "unitTests": 3
+    },
+    {
+      "path": ":core:session",
+      "folder": "core/session",
+      "layer": "Kotlin puro",
+      "dependsOn": [],
+      "kotlinFiles": 1,
+      "unitTests": 0
     },
     {
       "path": ":core:mvi",
@@ -115,7 +124,7 @@
       "dependsOn": [
         ":core:designsystem",
         ":core:mvi",
-        ":feature:auth:domain",
+        ":core:session",
         ":feature:vendor:domain"
       ],
       "kotlinFiles": 4,
@@ -126,10 +135,11 @@
       "folder": "feature/auth/domain",
       "layer": "Kotlin puro",
       "dependsOn": [
-        ":core:common"
+        ":core:common",
+        ":core:session"
       ],
-      "kotlinFiles": 6,
-      "unitTests": 56
+      "kotlinFiles": 7,
+      "unitTests": 60
     },
     {
       "path": ":feature:auth:data",
@@ -186,7 +196,7 @@
       "dependsOn": [
         ":core:designsystem",
         ":core:mvi",
-        ":feature:auth:domain",
+        ":core:session",
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
@@ -222,7 +232,7 @@
       "dependsOn": [
         ":core:designsystem",
         ":core:mvi",
-        ":feature:auth:domain",
+        ":core:session",
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
@@ -236,7 +246,7 @@
       "dependsOn": [
         ":core:designsystem",
         ":core:mvi",
-        ":feature:auth:domain",
+        ":core:session",
         ":feature:booking:domain",
         ":feature:booking:presentation",
         ":feature:catalog:domain"
@@ -251,7 +261,7 @@
       "dependsOn": [
         ":core:designsystem",
         ":core:mvi",
-        ":feature:auth:domain",
+        ":core:session",
         ":feature:booking:domain",
         ":feature:booking:presentation",
         ":feature:catalog:domain",
@@ -836,6 +846,7 @@
         "ObserveJoinedBarbershopUseCase",
         "ObserveLastVisitUseCase",
         "ObserveMyAppointmentsUseCase",
+        "ObserveSessionUserUseCase",
         "RememberLastVisitUseCase",
         "ResendVerificationEmailUseCase",
         "SignOutUseCase",
@@ -886,7 +897,7 @@
         "GetBarbershopUseCase",
         "LinkWalkInVisitsUseCase",
         "ObserveClientsUseCase",
-        "ObserveCurrentUserUseCase",
+        "ObserveSessionUserUseCase",
         "RedeemRewardUseCase"
       ]
     },
@@ -903,8 +914,8 @@
       ],
       "useCases": [
         "GetBarbershopUseCase",
-        "ObserveCurrentUserUseCase",
-        "ObserveMonthSalesUseCase"
+        "ObserveMonthSalesUseCase",
+        "ObserveSessionUserUseCase"
       ]
     },
     {
@@ -946,7 +957,7 @@
         "GetVendorContactUseCase",
         "IsVendorUseCase",
         "LoadVendorPanelUseCase",
-        "ObserveCurrentUserUseCase",
+        "ObserveSessionUserUseCase",
         "ResumeLicenseUseCase",
         "SaveVendorContactUseCase",
         "SuspendLicenseUseCase"
@@ -987,7 +998,7 @@
         "MarkNoShowUseCase",
         "ObserveAgendaUseCase",
         "ObserveCatalogUseCase",
-        "ObserveCurrentUserUseCase",
+        "ObserveSessionUserUseCase",
         "RestorePenaltyCancellationsUseCase",
         "UndoMarkUseCase"
       ]
@@ -1013,7 +1024,7 @@
         "GetAvailableSlotsUseCase",
         "GetBarbershopUseCase",
         "ObserveCatalogUseCase",
-        "ObserveCurrentUserUseCase"
+        "ObserveSessionUserUseCase"
       ]
     },
     {
@@ -1038,9 +1049,9 @@
         "BookAppointmentUseCase",
         "GetAvailableSlotsUseCase",
         "ObserveCatalogUseCase",
-        "ObserveCurrentUserUseCase",
         "ObserveJoinedBarbershopUseCase",
         "ObserveMyAppointmentsUseCase",
+        "ObserveSessionUserUseCase",
         "RescheduleAppointmentUseCase"
       ]
     },
@@ -1101,7 +1112,7 @@
         "CreateBarberInviteUseCase",
         "ManageExtrasUseCase",
         "ObserveCatalogUseCase",
-        "ObserveCurrentUserUseCase",
+        "ObserveSessionUserUseCase",
         "RemoveTimeOffUseCase",
         "RenameBarberUseCase",
         "RevokeBarberAccessUseCase",
@@ -1168,7 +1179,7 @@
         "CreateBarberInviteUseCase",
         "ManageExtrasUseCase",
         "ObserveCatalogUseCase",
-        "ObserveCurrentUserUseCase",
+        "ObserveSessionUserUseCase",
         "RemoveTimeOffUseCase",
         "RenameBarberUseCase",
         "RevokeBarberAccessUseCase",
@@ -1570,6 +1581,11 @@
       ]
     },
     {
+      "name": "ObserveSessionUserUseCase",
+      "file": "core/session/src/main/kotlin/com/barberia/core/session/Session.kt",
+      "uses": []
+    },
+    {
       "name": "ObserveShopThemeUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
       "uses": [
@@ -1590,6 +1606,11 @@
       "uses": [
         "BookingRepository"
       ]
+    },
+    {
+      "name": "RefreshSessionUseCase",
+      "file": "core/session/src/main/kotlin/com/barberia/core/session/Session.kt",
+      "uses": []
     },
     {
       "name": "RegisterClientUseCase",

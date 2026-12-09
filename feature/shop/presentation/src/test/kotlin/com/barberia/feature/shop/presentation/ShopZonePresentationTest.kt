@@ -1,10 +1,9 @@
 package com.barberia.feature.shop.presentation
 
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
@@ -45,7 +44,7 @@ class ShopZonePresentationTest {
     private val repo = FakeBookingRepository().apply { barbershops["uid-1"] = Barbershop("uid-1", "Gold", cdmx, null) }
 
     private fun vm(role: StaffRole = StaffRole.OWNER) = ShopZoneViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(role).copy(emailVerified = true)))),
+        ObserveSessionUserUseCase(FakeUserSession(user(role).copy(emailVerified = true))),
         GetBarbershopUseCase(repo),
         ChangeShopZoneUseCase(repo, clock)
     )

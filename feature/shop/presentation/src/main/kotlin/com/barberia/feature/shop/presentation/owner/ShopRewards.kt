@@ -26,8 +26,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase
@@ -64,7 +64,7 @@ sealed interface ShopRewardsEffect : UiEffect
 
 /** RW-1: el dueño define su programa de lealtad: cada cuántas visitas y qué premio (o lo apaga). */
 class ShopRewardsViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val getShop: GetBarbershopUseCase,
     private val change: ChangeShopRewardsUseCase
 ) : MviViewModel<ShopRewardsState, ShopRewardsIntent, ShopRewardsEffect>(ShopRewardsState()) {

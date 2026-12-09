@@ -32,7 +32,7 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
@@ -76,7 +76,7 @@ sealed interface LoyaltyEffect : UiEffect
 /** P6: progreso de lealtad y penalización del cliente en su barbería. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoyaltyViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     observeJoined: ObserveJoinedBarbershopUseCase,
     observeMine: ObserveMyLoyaltyUseCase,
     private val loyalty: LoyaltyPolicy,

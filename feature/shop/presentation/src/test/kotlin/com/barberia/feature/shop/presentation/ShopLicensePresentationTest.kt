@@ -1,10 +1,9 @@
 package com.barberia.feature.shop.presentation
 
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
@@ -40,7 +39,7 @@ class ShopLicensePresentationTest {
     private val repo = FakeBookingRepository()
 
     private fun vm(role: StaffRole = StaffRole.OWNER) = ShopLicenseViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(role)))),
+        ObserveSessionUserUseCase(FakeUserSession(user(role))),
         GetShopLicenseUseCase(repo, Clock.fixed(now, ZoneOffset.UTC)),
         com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase(repo)
     )

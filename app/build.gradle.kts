@@ -118,6 +118,7 @@ kotlin { jvmToolchain(21) }
 
 dependencies {
     implementation(project(":core:common"))
+    implementation(project(":core:session"))
     implementation(project(":core:mvi"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:firebase"))

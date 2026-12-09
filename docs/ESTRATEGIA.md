@@ -87,7 +87,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | [ ] | Q4 | Tests de pantallas con Compose (login, reserva, galería de estilos) |
 | [ ] | Q5 | Accesibilidad: contraste, tamaños táctiles y TalkBack (los íconos de cortes ya llevan nombre) |
 | [ ] | Q6 | Revisión automática de versiones n/n-1 (Renovate o script) |
-| [ ] | AR2 · AR3 · AR4 | Sacar el inicio de `:app`; dividir `feature:booking`; `core:session` |
+| [ ] | AR2 · AR3 · ~~AR4~~ | Sacar el inicio de `:app`; dividir `feature:booking`; ~~`core:session`~~ (hecho) |
 
 ## Ola 4 · Crecer sin sustos (cuando haya clientes que pagan)
 
@@ -173,3 +173,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | F7-2-b, N1-c | (ver git) | Deshacer el no-show devuelve las citas canceladas; unir visitas sin app por teléfono (reglas en prod) |
 | 2026-12-08 | N2-d | (ver git) | Avisar por WhatsApp a los clientes sin app de las citas canceladas por un día libre |
 | 2026-12-08 | CAT-1 | (ver git) | Rediseño de las tarjetas de barberos en el catálogo (texto aplastado en teléfonos) |
+| 2026-12-08 | AR4 | (ver git) | `core:session`: cinco features de presentación dejan de depender de `auth:domain` |

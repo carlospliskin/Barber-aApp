@@ -3,10 +3,10 @@ package com.barberia.app
 import com.barberia.app.theme.AppThemeViewModel
 import com.barberia.app.theme.ThemeCache
 import com.barberia.core.designsystem.theme.BarberPalette
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthUser
 import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.testing.FakeSessionRepository
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.ShopTheme

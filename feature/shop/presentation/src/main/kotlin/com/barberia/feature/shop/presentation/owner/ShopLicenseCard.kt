@@ -28,8 +28,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
 import com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase
 import com.barberia.feature.booking.presentation.R
@@ -69,7 +69,7 @@ sealed interface ShopLicenseEffect : UiEffect
 
 /** Bloque 10: el dueño ve su plan, cuánto le queda y, si hace falta, el aviso para activarlo. */
 class ShopLicenseViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val getLicense: GetShopLicenseUseCase,
     private val getContact: GetVendorContactUseCase
 ) : MviViewModel<ShopLicenseState, ShopLicenseIntent, ShopLicenseEffect>(ShopLicenseState()) {

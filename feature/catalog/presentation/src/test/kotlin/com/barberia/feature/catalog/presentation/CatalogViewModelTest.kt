@@ -1,10 +1,9 @@
 package com.barberia.feature.catalog.presentation
 
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.catalog.domain.editor.CatalogEditor
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
@@ -59,9 +58,9 @@ class CatalogViewModelTest {
     private val invites = com.barberia.feature.catalog.domain.testing.FakeInviteRepository()
 
     private fun vm(role: StaffRole? = StaffRole.OWNER): CatalogViewModel {
-        val session = FakeSessionRepository(SessionState.SignedIn(user(role)))
+        val session = FakeUserSession(user(role))
         return CatalogViewModel(
-            ObserveCurrentUserUseCase(session),
+            ObserveSessionUserUseCase(session),
             ObserveCatalogUseCase(catalogRepo),
             AddServiceUseCase(catalogRepo, editor),
             com.barberia.feature.catalog.domain.usecase.AddServicesUseCase(catalogRepo, editor),

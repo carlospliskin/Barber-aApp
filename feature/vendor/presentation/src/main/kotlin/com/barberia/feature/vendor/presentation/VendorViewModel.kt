@@ -5,7 +5,7 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseTerm
 import com.barberia.feature.vendor.domain.ActivateLicenseUseCase
@@ -75,7 +75,7 @@ sealed interface VendorEffect : UiEffect
 
 /** Bloque 11: panel del CEO. Una lectura por barbería al abrir (y al recargar tras cada cambio). */
 class VendorViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val isVendor: IsVendorUseCase,
     private val load: LoadVendorPanelUseCase,
     private val activate: ActivateLicenseUseCase,
@@ -178,7 +178,7 @@ data class VendorAccessState(val isVendor: Boolean = false) : UiState
 sealed interface VendorAccessIntent : UiIntent
 
 /** Solo decide si mostrar la entrada al panel (1 lectura de `vendors/{uid}`). */
-class VendorAccessViewModel(observeUser: ObserveCurrentUserUseCase, private val isVendor: IsVendorUseCase) :
+class VendorAccessViewModel(observeUser: ObserveSessionUserUseCase, private val isVendor: IsVendorUseCase) :
     MviViewModel<VendorAccessState, VendorAccessIntent, VendorEffect>(VendorAccessState()) {
     init {
         launchInScope {

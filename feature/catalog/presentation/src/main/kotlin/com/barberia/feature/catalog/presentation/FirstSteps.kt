@@ -22,8 +22,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.catalog.domain.model.SetupProgress
 import com.barberia.feature.catalog.domain.model.SetupStep
 import com.barberia.feature.catalog.domain.model.setupProgress
@@ -44,7 +44,7 @@ sealed interface FirstStepsEffect : UiEffect
 
 /** Primeros pasos del dueño en el inicio: lo que falta para recibir reservas, en vivo con el catálogo. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class FirstStepsViewModel(observeUser: ObserveCurrentUserUseCase, observeCatalog: ObserveCatalogUseCase) :
+class FirstStepsViewModel(observeUser: ObserveSessionUserUseCase, observeCatalog: ObserveCatalogUseCase) :
     MviViewModel<FirstStepsState, FirstStepsIntent, FirstStepsEffect>(FirstStepsState()) {
 
     init {

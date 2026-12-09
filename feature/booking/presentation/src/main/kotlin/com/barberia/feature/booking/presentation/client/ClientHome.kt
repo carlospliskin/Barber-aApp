@@ -5,7 +5,7 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookingFailure
@@ -149,7 +149,7 @@ sealed interface ClientHomeEffect : UiEffect
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClientHomeViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     observeJoined: ObserveJoinedBarbershopUseCase,
     private val join: JoinBarbershopUseCase,
     private val leave: LeaveBarbershopUseCase,

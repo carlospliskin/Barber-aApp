@@ -22,6 +22,7 @@ feature/agenda/presentation          Personal (AR3): agenda del día, panel «Ho
 feature/shop/presentation            Dueño (AR3): ajustes de la barbería, ventas, clientes
 feature/home/presentation            Home (AR2): pestañas del personal e inicio del cliente; junta tarjetas de los demás
 feature/vendor|license               Vendedores y licencias (bloque 10)
+core/session                         Quién es el usuario (SessionUser, StaffRole, UserSession). Auth lo implementa (AR4)
 core/ui-testing                      Solo pruebas: assertAccessible() (Q5)
 build-logic                          Convention plugins: barberia.android.library / .android.compose / .jvm.library
 ```
@@ -36,6 +37,7 @@ app ──► feature:*:presentation ──► feature:*:domain ◄── featur
 
 - `domain` es Kotlin puro: no puede importar Android, Compose, Firebase ni DataStore. Gradle lo garantiza porque es un módulo JVM.
 - `presentation` no conoce `data`; solo casos de uso del dominio.
+- Una feature no conoce el dominio de otra para saber quién es el usuario: usa `core:session` (AR4). Solo `auth` y `home` (cerrar sesión, modos) dependen de `feature:auth:domain`.
 - `app` es el único que ve todo y elige las implementaciones concretas (Koin).
 
 ## MVI

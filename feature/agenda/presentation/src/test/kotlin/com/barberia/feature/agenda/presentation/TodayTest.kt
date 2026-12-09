@@ -1,11 +1,10 @@
 package com.barberia.feature.agenda.presentation
 
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.agenda.presentation.today.TodayViewModel
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
@@ -69,8 +68,8 @@ class TodayTest {
     }
 
     private fun vm(role: StaffRole, barberId: String? = null) = TodayViewModel(
-        ObserveCurrentUserUseCase(
-            FakeSessionRepository(SessionState.SignedIn(user(role).copy(staffTenantId = "t1", staffBarberId = barberId)))
+        ObserveSessionUserUseCase(
+            FakeUserSession(user(role).copy(staffTenantId = "t1", staffBarberId = barberId))
         ),
         GetBarbershopUseCase(bookings),
         ObserveAgendaUseCase(bookings),

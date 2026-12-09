@@ -44,8 +44,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.model.SalesLine
@@ -95,7 +95,7 @@ private data class SalesQuery(val tenantId: String, val month: YearMonth)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SalesViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val getBarbershop: GetBarbershopUseCase,
     observeSales: ObserveMonthSalesUseCase,
     private val clock: Clock

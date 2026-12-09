@@ -42,8 +42,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
@@ -110,7 +110,7 @@ private data class Who(val tenantId: String, val barberId: String?)
 /** Inicio "Hoy": resumen y siguiente cita del día (de toda la barbería para el dueño; del barbero, lo suyo). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     private val getBarbershop: GetBarbershopUseCase,
     observeAgenda: ObserveAgendaUseCase,
     private val clock: Clock,

@@ -37,8 +37,8 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
@@ -72,7 +72,7 @@ sealed interface ShopThemeEffect : UiEffect
 /** T1: el dueño elige los colores de su barbería; su equipo y sus clientes la ven así. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShopThemeViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     observeTheme: ObserveShopThemeUseCase,
     private val change: ChangeShopThemeUseCase
 ) : MviViewModel<ShopThemeState, ShopThemeIntent, ShopThemeEffect>(ShopThemeState()) {

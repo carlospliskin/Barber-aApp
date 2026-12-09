@@ -2,8 +2,8 @@ package com.barberia.feature.catalog.presentation
 
 import com.barberia.core.common.AppResult
 import com.barberia.core.mvi.MviViewModel
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.catalog.domain.editor.CatalogResult
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
@@ -46,7 +46,7 @@ import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CatalogViewModel(
-    observeUser: ObserveCurrentUserUseCase,
+    observeUser: ObserveSessionUserUseCase,
     observeCatalog: ObserveCatalogUseCase,
     private val addService: AddServiceUseCase,
     private val addServices: AddServicesUseCase,

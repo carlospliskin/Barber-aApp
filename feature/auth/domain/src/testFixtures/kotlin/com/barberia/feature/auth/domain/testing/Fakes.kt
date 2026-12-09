@@ -1,11 +1,11 @@
 package com.barberia.feature.auth.domain.testing
 
 import com.barberia.core.common.AppResult
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthUser
 import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.model.StaffAccess
-import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.repository.AuthRepository
 import com.barberia.feature.auth.domain.repository.AuthResult
 import com.barberia.feature.auth.domain.repository.ClientRegistration

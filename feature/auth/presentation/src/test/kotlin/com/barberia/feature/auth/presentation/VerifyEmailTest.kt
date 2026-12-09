@@ -1,7 +1,7 @@
 package com.barberia.feature.auth.presentation
 
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.testing.FakeAuthRepository
 import com.barberia.feature.auth.domain.testing.FakeSessionRepository
 import com.barberia.feature.auth.domain.testing.user

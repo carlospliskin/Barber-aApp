@@ -1,10 +1,9 @@
 package com.barberia.feature.shop.presentation
 
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ClientRecord
@@ -52,7 +51,7 @@ class LoyaltyPresentationTest {
     }
 
     private fun clientsVm(clock: Clock = this.clock) = ClientsViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER).copy(staffTenantId = "t1")))),
+        ObserveSessionUserUseCase(FakeUserSession(user(StaffRole.OWNER).copy(staffTenantId = "t1"))),
         ObserveClientsUseCase(repo),
         com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
         RedeemRewardUseCase(repo, loyalty),
@@ -114,9 +113,9 @@ class LoyaltyPresentationTest {
 
     @Test fun `P6 el cliente ve su progreso y su penalizacion`() {
         val store = FakeJoinedStore().apply { saved["c2"] = "t1" }
-        val session = FakeSessionRepository(SessionState.SignedIn(user().copy(uid = "c2")))
+        val session = FakeUserSession(user().copy(uid = "c2"))
         val vm = LoyaltyViewModel(
-            ObserveCurrentUserUseCase(session),
+            ObserveSessionUserUseCase(session),
             ObserveJoinedBarbershopUseCase(repo, store),
             ObserveMyLoyaltyUseCase(repo),
             loyalty,
@@ -167,7 +166,7 @@ class LoyaltyPresentationTest {
     }
 
     private fun loyaltyVm(clock: Clock = this.clock) = LoyaltyViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user().copy(uid = "c2")))),
+        ObserveSessionUserUseCase(FakeUserSession(user().copy(uid = "c2"))),
         ObserveJoinedBarbershopUseCase(repo, FakeJoinedStore().apply { saved["c2"] = "t1" }),
         ObserveMyLoyaltyUseCase(repo),
         loyalty,
@@ -175,7 +174,7 @@ class LoyaltyPresentationTest {
     )
 
     private fun rewardsVm() = com.barberia.feature.shop.presentation.owner.ShopRewardsViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER).copy(staffTenantId = "t1")))),
+        ObserveSessionUserUseCase(FakeUserSession(user(StaffRole.OWNER).copy(staffTenantId = "t1"))),
         com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
         com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase(repo)
     )
@@ -223,7 +222,7 @@ class LoyaltyPresentationTest {
 
     // ── LOC-1: ubicación de la barbería ──────────────────────────────────────
     private fun locationVm() = com.barberia.feature.shop.presentation.owner.ShopLocationViewModel(
-        ObserveCurrentUserUseCase(FakeSessionRepository(SessionState.SignedIn(user(StaffRole.OWNER).copy(staffTenantId = "t1")))),
+        ObserveSessionUserUseCase(FakeUserSession(user(StaffRole.OWNER).copy(staffTenantId = "t1"))),
         com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase(repo),
         com.barberia.feature.booking.domain.usecase.ChangeShopLocationUseCase(repo)
     )

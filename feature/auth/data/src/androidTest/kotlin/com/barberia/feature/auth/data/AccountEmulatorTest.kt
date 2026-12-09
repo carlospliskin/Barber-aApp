@@ -6,12 +6,12 @@ import com.barberia.core.firebase.CachePurge
 import com.barberia.core.firebase.PurgeFlag
 import com.barberia.core.firebase.testing.FirebaseEmulator
 import com.barberia.core.firebase.testing.FirebaseEmulator.read
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.data.firebase.FirebaseAuthGateway
 import com.barberia.feature.auth.data.firebase.FirestoreProfileGateway
 import com.barberia.feature.auth.data.gateway.ModeStore
 import com.barberia.feature.auth.data.repository.FirebaseAccountRepository
 import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
 import kotlin.time.Duration.Companion.seconds

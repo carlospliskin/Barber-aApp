@@ -67,7 +67,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 |---|---|---|
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
 | LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |
-| AR4 | M | `core:session` para que las pantallas no dependan de `auth:domain`. |
 
 ## 5. Parciales o sin verificar
 

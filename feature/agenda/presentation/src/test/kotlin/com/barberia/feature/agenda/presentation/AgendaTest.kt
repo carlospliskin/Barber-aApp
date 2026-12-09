@@ -1,13 +1,12 @@
 package com.barberia.feature.agenda.presentation
 
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.RefreshSessionUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.agenda.presentation.agenda.AgendaIntent
 import com.barberia.feature.agenda.presentation.agenda.AgendaViewModel
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
-import com.barberia.feature.auth.domain.usecase.RetrySessionUseCase
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
@@ -77,8 +76,8 @@ class AgendaTest {
     }
 
     private fun vm(role: StaffRole, barberId: String? = null, clock: Clock = this.clock) = AgendaViewModel(
-        ObserveCurrentUserUseCase(
-            FakeSessionRepository(SessionState.SignedIn(user(role).copy(staffTenantId = "t1", staffBarberId = barberId)))
+        ObserveSessionUserUseCase(
+            FakeUserSession(user(role).copy(staffTenantId = "t1", staffBarberId = barberId))
         ),
         GetBarbershopUseCase(bookings),
         ObserveCatalogUseCase(catalog),
@@ -377,12 +376,12 @@ class AgendaTest {
     }
 
     @Test fun `A9 aceptar invitacion refresca la sesion para que aparezca el modo barbero`() {
-        val session = FakeSessionRepository(SessionState.SignedIn(user()))
+        val session = FakeUserSession(user())
         val vm =
             RedeemInviteViewModel(
-                ObserveCurrentUserUseCase(session),
+                ObserveSessionUserUseCase(session),
                 RedeemBarberInviteUseCase(invites, FakeCatalogRepository(Catalog(emptyList(), listOf(Barber("b1", "Luis")), 1)), clock),
-                RetrySessionUseCase(session)
+                RefreshSessionUseCase(session)
             )
         vm.onIntent(RedeemInviteIntent.CodeChanged("mvk234"))
         vm.onIntent(RedeemInviteIntent.Redeem)
@@ -391,12 +390,12 @@ class AgendaTest {
     }
 
     @Test fun `A8 invitacion invalida se muestra`() {
-        val session = FakeSessionRepository(SessionState.SignedIn(user()))
+        val session = FakeUserSession(user())
         val vm =
             RedeemInviteViewModel(
-                ObserveCurrentUserUseCase(session),
+                ObserveSessionUserUseCase(session),
                 RedeemBarberInviteUseCase(invites, FakeCatalogRepository(Catalog(emptyList(), listOf(Barber("b1", "Luis")), 1)), clock),
-                RetrySessionUseCase(session)
+                RefreshSessionUseCase(session)
             )
         vm.onIntent(RedeemInviteIntent.CodeChanged("ZZZ999"))
         vm.onIntent(RedeemInviteIntent.Redeem)

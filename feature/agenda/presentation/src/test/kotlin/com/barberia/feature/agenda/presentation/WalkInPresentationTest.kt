@@ -1,14 +1,13 @@
 package com.barberia.feature.agenda.presentation
 
+import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.core.session.StaffRole
+import com.barberia.core.session.testing.FakeUserSession
+import com.barberia.core.session.testing.user
 import com.barberia.feature.agenda.presentation.walkin.WalkInEffect
 import com.barberia.feature.agenda.presentation.walkin.WalkInIntent
 import com.barberia.feature.agenda.presentation.walkin.WalkInMissing
 import com.barberia.feature.agenda.presentation.walkin.WalkInViewModel
-import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
-import com.barberia.feature.auth.domain.testing.FakeSessionRepository
-import com.barberia.feature.auth.domain.testing.user
-import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingPolicy
@@ -66,8 +65,8 @@ class WalkInPresentationTest {
     private var n = 0
 
     private fun vm(role: StaffRole, barberId: String? = null, repo: FakeCatalogRepository = catalog) = WalkInViewModel(
-        ObserveCurrentUserUseCase(
-            FakeSessionRepository(SessionState.SignedIn(user(role).copy(staffTenantId = "t1", staffBarberId = barberId)))
+        ObserveSessionUserUseCase(
+            FakeUserSession(user(role).copy(staffTenantId = "t1", staffBarberId = barberId))
         ),
         GetBarbershopUseCase(bookings),
         ObserveCatalogUseCase(repo),

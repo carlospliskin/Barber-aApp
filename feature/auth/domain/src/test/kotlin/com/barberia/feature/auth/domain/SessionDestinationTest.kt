@@ -1,9 +1,9 @@
 package com.barberia.feature.auth.domain
 
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.SessionDestination
 import com.barberia.feature.auth.domain.model.SessionState
-import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.model.resolveDestination
 import com.barberia.feature.auth.domain.testing.*
 import org.junit.Assert.assertEquals

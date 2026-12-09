@@ -94,7 +94,6 @@ Encontrados revisando el código ya implementado.
 | ID | Prioridad | Esfuerzo | Deuda | Cómo resolverla |
 |---|---|---|---|---|
 | AR1 | ✅ | S | **Textos fijos en `HomeScreen`** ("Agenda", "Catálogo", "Clientes", "Cerrar sesión", "Revisa tu correo…"), fuera de `strings.xml`. | Moverlos a recursos. |
-| AR4 | P3 | M | **Acoplamiento entre features.** Tres módulos de presentación dependen de `auth:domain` solo para saber quién es el usuario. | `core:session` con una interfaz mínima (`CurrentUser`); auth la implementa. |
 | C17 | P3 | — | Editar el catálogo sin red falla (las transacciones necesitan servidor). | Aceptado para el lanzamiento. |
 
 ## 6. Lanzamiento
@@ -117,7 +116,7 @@ Encontrados revisando el código ya implementado.
 | 3. Huecos de negocio | F7-1 ✅, F7-2 ✅, N1 ✅, N2 ✅ | Lo que más va a notar una barbería real en su primera semana. |
 | 4. Red de seguridad | Q1, Q2, Q3 | Antes de que el código crezca más. |
 | 5. Fase 9 | A7 ✅, A7-b ✅, A16 ✅, PLAY-1, L1, L2 | Publicación. |
-| 6. Después del lanzamiento | El resto de P2 y P3 (AR1-AR4, F7-4, F7-5, N4-N6, Q4-Q6) | Mejoras sin bloqueo. |
+| 6. Después del lanzamiento | El resto de P2 y P3 (AR1-AR3, F7-4, F7-5, N4-N6, Q4-Q6) | Mejoras sin bloqueo. |
 
 ---
 

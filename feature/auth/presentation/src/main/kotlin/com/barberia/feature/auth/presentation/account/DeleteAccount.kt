@@ -59,10 +59,10 @@ import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
+import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.model.FieldError
 import com.barberia.feature.auth.domain.model.SignInMethod
-import com.barberia.feature.auth.domain.model.StaffRole
 import com.barberia.feature.auth.domain.usecase.DeleteAccountUseCase
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.auth.domain.usecase.ReauthProof
