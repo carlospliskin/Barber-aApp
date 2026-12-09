@@ -129,6 +129,13 @@ describe("Bloque 11: el CEO (vendors/)", () => {
     await assertFails(getDocs(collection(db("eva"), "tenants")));
   });
 
+  test("VEN-3: el CEO trae solo las barberías nuevas (creadas después de una fecha); nadie más", async () => {
+    await world();
+    const since = new Date(Date.now() - 60 * 60_000);
+    await assertSucceeds(getDocs(query(collection(db("ceo"), "tenants"), where("createdAt", ">", since))));
+    await assertFails(getDocs(query(collection(db("ana"), "tenants"), where("createdAt", ">", since))));
+  });
+
   test("el CEO activa anual o de por vida", async () => {
     await world();
     const t = doc(db("ceo"), "tenants/ana");

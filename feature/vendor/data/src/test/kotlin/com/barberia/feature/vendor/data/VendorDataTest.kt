@@ -27,7 +27,18 @@ class VendorDataTest {
         var written: Triple<String, Map<String, Any?>, Map<String, Any?>>? = null
         var since: Instant? = null
         override suspend fun vendorExists(uid: String) = error?.let { throw it } ?: vendor
-        override suspend fun tenants() = error?.let { throw it } ?: tenants
+        var fullReads = 0
+        var newerThan = mutableListOf<Instant>()
+        override suspend fun tenants(): List<Pair<String, Map<String, Any?>>> {
+            error?.let { throw it }
+            fullReads++
+            return tenants
+        }
+        override suspend fun tenantsCreatedAfter(since: Instant): List<Pair<String, Map<String, Any?>>> {
+            error?.let { throw it }
+            newerThan += since
+            return tenants.filter { (_, t) -> (t["createdAt"] as? Instant)?.isAfter(since) == true }
+        }
         override suspend fun history(since: Instant): List<Pair<String, Map<String, Any?>>> {
             this.since = since
             return error?.let { throw it } ?: history
@@ -46,7 +57,40 @@ class VendorDataTest {
     }
 
     private val gw = FakeGateway()
-    private val repo = FirestoreVendorRepository(gw)
+    private var clockMs = 0L
+    private val repo = FirestoreVendorRepository(gw) { clockMs }
+
+    private fun shop(id: String, created: Instant?, status: String = "TRIAL") = id to buildMap<String, Any?> {
+        put("name", id)
+        created?.let { put("createdAt", it) }
+        put("license", mapOf("status" to status, "plan" to "TRIAL", "maxBarbers" to 1L, "expiresAt" to at.plusSeconds(86_400)))
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private suspend fun ids() = ((repo.shops() as AppResult.Success<*>).value as List<VendorShop>).map { it.id }
+
+    @Test fun `VEN-3 actualizar no vuelve a leer todas las barberias, solo las nuevas`() = runTest {
+        gw.tenants = listOf(shop("vieja", null), shop("t1", at), shop("t2", at.plusSeconds(60)))
+        assertEquals(listOf("vieja", "t1", "t2"), ids())
+        gw.tenants = gw.tenants + shop("t3", at.plusSeconds(120))
+        assertEquals(setOf("vieja", "t1", "t2", "t3"), ids().toSet())
+        assertEquals(1, gw.fullReads)
+        assertEquals(listOf(at.plusSeconds(60)), gw.newerThan) // desde la más nueva que ya tenía
+    }
+
+    @Test fun `VEN-3 lo que cambia el CEO se ve sin releer y cada 6 horas se lee todo otra vez`() = runTest {
+        gw.tenants = listOf(shop("t1", at))
+        ids()
+        val paid = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, at.plusSeconds(30L * 86_400))
+        repo.apply("t1", paid, VendorRecord(PaymentKind.MONTH))
+        @Suppress("UNCHECKED_CAST")
+        val after = (repo.shops() as AppResult.Success<*>).value as List<VendorShop>
+        assertEquals(paid, after.single().license)
+        assertEquals(1, gw.fullReads)
+        clockMs += 6 * 60 * 60 * 1000L + 1
+        ids()
+        assertEquals(2, gw.fullReads) // renombres o barberías cerradas se ven a más tardar aquí
+    }
 
     @Test fun `barberias con su licencia (fechas ya como Instant) y lo que no se entiende queda sin licencia`() = runTest {
         gw.tenants = listOf(

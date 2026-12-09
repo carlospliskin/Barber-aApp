@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 96 | 4 | 16 | 906 | 292 |
+| 24 | 16 | 96 | 4 | 16 | 908 | 293 |
 
 ## 1. Módulos y dependencias
 
@@ -134,7 +134,7 @@ graph LR
 | [`:core:ui-testing`](../core/ui-testing) | Android | 1 | 0 | — |
 | [`:feature:license:domain`](../feature/license/domain) | Kotlin puro | 3 | 29 | — |
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 16 | `:core:common`, `:feature:license:domain` |
-| [`:feature:vendor:data`](../feature/vendor/data) | Android | 1 | 6 | `:core:firebase`, `:feature:vendor:domain` |
+| [`:feature:vendor:data`](../feature/vendor/data) | Android | 1 | 8 | `:core:firebase`, `:feature:vendor:domain` |
 | [`:feature:vendor:presentation`](../feature/vendor/presentation) | Android + Compose | 4 | 12 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:vendor:domain` |
 | [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 7 | 61 | `:core:common`, `:core:session` |
 | [`:feature:auth:data`](../feature/auth/data) | Android | 6 | 28 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |

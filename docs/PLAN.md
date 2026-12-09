@@ -447,7 +447,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] Q2-f. En el CI Android a veces mata la app recién abierta tras `clearState` («Destroy timeout of remove-task») y se queda en negro: `common/login.yaml` reintenta el arranque (`retry`, 2 veces).
 - [x] Q2-e. Después de las 10:00 la cita de mañana 10:00 queda a menos de 24 h, la tarjeta suma «Confirmo que voy» y `05_cliente_cancela` no veía «Visitas»: ahora desplaza.
 - [x] VEN-2. (Desplegado el 7 dic.) Producción: desplegar `firestore.indexes.json` (exención del índice de grupo `licenseHistory.at`) antes de usar el panel, o la consulta de ingresos falla (P1 al publicar).
-- [ ] VEN-3. El panel lee todas las barberías en cada "Actualizar" (1 lectura por barbería); con cientos convendrá paginar (P3).
+- [x] VEN-3. El panel del CEO ya no lee todas las barberías en cada «Actualizar» (9 dic). No se paginó: «Atender», los filtros y los contadores necesitan todas. En cambio el repositorio (single) las guarda en memoria: la primera vez lee todas; «Actualizar» trae solo las creadas después de la más nueva que ya tiene (`createdAt >`, mínimo 1 lectura); activar, renovar o suspender se aplica en la lista sin releer; cada 6 h se leen todas otra vez (renombres o barberías cerradas). Sin reglas nuevas (test de reglas de la consulta, 293/293); Maestro 11/11.
 
 ### Limitaciones por usar solo Spark (decisiones conscientes)
 - Sin Cloud Functions no hay **push del servidor** → recordatorios con notificaciones **locales** (WorkManager) y avisos en vivo con listeners mientras la app está abierta.

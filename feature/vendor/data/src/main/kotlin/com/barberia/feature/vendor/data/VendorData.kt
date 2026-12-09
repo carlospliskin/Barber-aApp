@@ -20,6 +20,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import org.koin.dsl.module
 
@@ -27,6 +28,9 @@ import org.koin.dsl.module
 interface VendorGateway {
     suspend fun vendorExists(uid: String): Boolean
     suspend fun tenants(): List<Pair<String, Map<String, Any?>>>
+
+    /** VEN-3: solo las barberías creadas después de [since] (1 lectura por cada una; mínimo 1). */
+    suspend fun tenantsCreatedAfter(since: Instant): List<Pair<String, Map<String, Any?>>>
     suspend fun history(since: Instant): List<Pair<String, Map<String, Any?>>>
 
     /** Batch: `tenants/{t}.license` + un renglón nuevo en `licenseHistory` (con `by` y `at` del servidor). */
@@ -44,6 +48,11 @@ internal class FirestoreVendorGateway(private val db: FirebaseFirestore, private
 
     override suspend fun tenants() = firebaseCall {
         db.collection("tenants").read().documents.map { it.id to it.data.orEmpty().instants() }
+    }
+
+    override suspend fun tenantsCreatedAfter(since: Instant) = firebaseCall {
+        db.collection("tenants").whereGreaterThan("createdAt", Timestamp(since.epochSecond, since.nano))
+            .read().documents.map { it.id to it.data.orEmpty().instants() }
     }
 
     override suspend fun history(since: Instant) = firebaseCall {
@@ -89,11 +98,37 @@ internal class FirestoreVendorGateway(private val db: FirebaseFirestore, private
     }
 }
 
-class FirestoreVendorRepository(private val gateway: VendorGateway) : VendorRepository {
+/**
+ * VEN-3: las barberías se guardan en memoria (el repositorio es `single`). Leerlas todas cuesta 1 lectura por
+ * barbería, así que «Actualizar» solo trae las creadas después de la más nueva que ya se tiene, y lo que cambia
+ * el CEO se aplica aquí mismo. Cada [FULL_RELOAD_MS] se leen todas otra vez (renombres o barberías cerradas).
+ * No se pagina: «Atender», los filtros y los contadores necesitan todas.
+ */
+class FirestoreVendorRepository(private val gateway: VendorGateway, private val now: () -> Long = System::currentTimeMillis) :
+    VendorRepository {
+    private val lock = kotlinx.coroutines.sync.Mutex()
+    private var cache: LinkedHashMap<String, VendorShop>? = null
+    private var loadedAt = 0L
+
     override suspend fun isVendor(uid: String) = attempt { gateway.vendorExists(uid) }
 
     override suspend fun shops() = attempt {
-        gateway.tenants().map { (id, t) -> VendorShop(id, t["name"] as? String ?: "", t["createdAt"] as? Instant, licenseOf(t["license"])) }
+        lock.withLock {
+            val c = cache
+            val newest = c?.values?.mapNotNull { it.createdAt }?.maxOrNull()
+            if (c == null || newest == null || now() - loadedAt > FULL_RELOAD_MS) {
+                cache = gateway.tenants().map(::shopOf).associateByTo(LinkedHashMap()) { it.id }
+                loadedAt = now()
+            } else {
+                gateway.tenantsCreatedAfter(newest).map(::shopOf).forEach { c[it.id] = it }
+            }
+            cache!!.values.toList()
+        }
+    }
+
+    private fun shopOf(doc: Pair<String, Map<String, Any?>>): VendorShop {
+        val (id, t) = doc
+        return VendorShop(id, t["name"] as? String ?: "", t["createdAt"] as? Instant, licenseOf(t["license"]))
     }
 
     override suspend fun payments(since: Instant) = attempt {
@@ -115,6 +150,11 @@ class FirestoreVendorRepository(private val gateway: VendorGateway) : VendorRepo
             l + mapOf("term" to record.kind.name, "note" to record.note) +
                 (record.amount?.let { mapOf("amount" to it.toLong()) } ?: emptyMap())
         gateway.apply(tenantId, l, entry)
+        // VEN-3: el panel ve el cambio sin releer la barbería
+        lock.withLock {
+            cache?.get(tenantId)?.let { cache!![tenantId] = it.copy(license = license) }
+        }
+        Unit
     }
 
     /** Lo que la app no entiende (estado o plan desconocidos) cuenta como sin licencia, igual que en reservas. */
@@ -131,6 +171,11 @@ class FirestoreVendorRepository(private val gateway: VendorGateway) : VendorRepo
 
     override suspend fun saveContact(contact: VendorContact) = attempt {
         gateway.saveVendorConfig(contact.toMap())
+    }
+
+    companion object {
+        /** VEN-3: cada cuánto se vuelven a leer todas. */
+        const val FULL_RELOAD_MS = 6 * 60 * 60 * 1000L
     }
 
     private suspend fun <T> attempt(block: suspend () -> T): VendorResult<T> = try {
