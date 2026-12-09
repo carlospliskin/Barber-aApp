@@ -48,7 +48,8 @@ sealed interface RedeemInviteEffect : UiEffect
 class RedeemInviteViewModel(
     observeUser: ObserveSessionUserUseCase,
     private val redeem: RedeemBarberInviteUseCase,
-    private val refreshSession: RefreshSessionUseCase
+    private val refreshSession: RefreshSessionUseCase,
+    private val enterAsBarber: com.barberia.core.session.EnterAsBarberUseCase
 ) : MviViewModel<RedeemInviteState, RedeemInviteIntent, RedeemInviteEffect>(RedeemInviteState()) {
 
     init {
@@ -67,7 +68,9 @@ class RedeemInviteViewModel(
                 when (val r = redeem(currentState.code, uid, currentState.isStaff)) {
                     is AppResult.Success -> {
                         setState { copy(busy = false, joinedAs = r.value.barberName, code = "") }
-                        refreshSession() // A9: el perfil ahora es BARBER → la sesión lleva al selector de modo
+                        // A9: el perfil ahora es BARBER. BR-2-b: un cliente entra directo como barbero; el personal
+                        // (p. ej. el dueño que se liga como barbero) conserva su modo.
+                        if (currentState.isStaff) refreshSession() else enterAsBarber()
                     }
 
                     is AppResult.Failure -> setState { copy(busy = false, failure = r.error) }

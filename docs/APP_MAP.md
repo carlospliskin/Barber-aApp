@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 95 | 4 | 16 | 905 | 292 |
+| 24 | 16 | 96 | 4 | 16 | 906 | 292 |
 
 ## 1. Módulos y dependencias
 
@@ -136,7 +136,7 @@ graph LR
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 16 | `:core:common`, `:feature:license:domain` |
 | [`:feature:vendor:data`](../feature/vendor/data) | Android | 1 | 6 | `:core:firebase`, `:feature:vendor:domain` |
 | [`:feature:vendor:presentation`](../feature/vendor/presentation) | Android + Compose | 4 | 12 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:vendor:domain` |
-| [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 7 | 60 | `:core:common`, `:core:session` |
+| [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 7 | 61 | `:core:common`, `:core:session` |
 | [`:feature:auth:data`](../feature/auth/data) | Android | 6 | 28 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
 | [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 18 | 48 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain` |
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 11 | 85 | `:core:common`, `:feature:license:domain` |
@@ -238,7 +238,7 @@ para escribir una prueba de interfaz.
 
 ## 5. Casos de uso → repositorios
 
-⚠️ **22 casos de uso sin pantalla** (lógica lista que nadie usa todavía): `ChangeShopLocationUseCase`, `ChangeShopRewardsUseCase`, `ChangeShopThemeUseCase`, `ChangeShopZoneUseCase`, `CheckNewBookingsUseCase`, `CheckStaffAccessUseCase`, `EnsureShareCodeUseCase`, `EraseUserDataUseCase`, `GetShopLicenseUseCase`, `LeaveStaffUseCase`, `MoveAppointmentUseCase`, `ObserveDayCounterSalesUseCase`, `ObserveMyLoyaltyUseCase`, `ObserveShopThemeUseCase`, `PublishPopularStyleUseCase`, `ReassignDayUseCase`, `RedeemBarberInviteUseCase`, `RefreshSessionUseCase`, `RemoveExtraUseCase`, `RestoreLastVisitUseCase`, `ShiftFollowingUseCase`, `UndoCounterSaleUseCase`
+⚠️ **23 casos de uso sin pantalla** (lógica lista que nadie usa todavía): `ChangeShopLocationUseCase`, `ChangeShopRewardsUseCase`, `ChangeShopThemeUseCase`, `ChangeShopZoneUseCase`, `CheckNewBookingsUseCase`, `CheckStaffAccessUseCase`, `EnsureShareCodeUseCase`, `EnterAsBarberUseCase`, `EraseUserDataUseCase`, `GetShopLicenseUseCase`, `LeaveStaffUseCase`, `MoveAppointmentUseCase`, `ObserveDayCounterSalesUseCase`, `ObserveMyLoyaltyUseCase`, `ObserveShopThemeUseCase`, `PublishPopularStyleUseCase`, `ReassignDayUseCase`, `RedeemBarberInviteUseCase`, `RefreshSessionUseCase`, `RemoveExtraUseCase`, `RestoreLastVisitUseCase`, `ShiftFollowingUseCase`, `UndoCounterSaleUseCase`
 
 | Caso de uso | Usa | Lo usan las pantallas | Archivo |
 |---|---|---|---|
@@ -269,6 +269,7 @@ para escribir una prueba de interfaz.
 | `CreateBarberInviteUseCase` | CatalogRepository, InviteRepository | `CatalogBarbersDest`, `CatalogDest` | [InviteUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/InviteUseCases.kt) |
 | `DeleteAccountUseCase` | AuthRepository, SessionRepository | `DeleteAccountDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
 | `EnsureShareCodeUseCase` | BookingRepository | ⚠️ ninguna | [BookingUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt) |
+| `EnterAsBarberUseCase` | — | ⚠️ ninguna | [Session.kt](../core/session/src/main/kotlin/com/barberia/core/session/Session.kt) |
 | `EraseUserDataUseCase` | AccountDataRepository, BookingRepository | ⚠️ ninguna | [AccountDataUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AccountDataUseCases.kt) |
 | `FindWalkInVisitsUseCase` | BookingRepository | `ClientsDest` | [LoyaltyUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt) |
 | `ForgivePenaltyUseCase` | BookingRepository | `ClientsDest` | [LoyaltyUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt) |

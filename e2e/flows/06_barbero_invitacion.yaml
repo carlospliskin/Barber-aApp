@@ -1,5 +1,5 @@
-# Q2-c · Invitación: el dueño le da la app a Luis, Beto entra con ese código, elige el modo Barbero
-# y ve el inicio del personal con la cita que se cobró hoy.
+# Q2-c · Invitación: el dueño le da la app a Luis, Beto entra con ese código y (BR-2-b) llega directo
+# al inicio del personal, sin «¿Cómo quieres entrar?», con la cita que se cobró hoy.
 appId: com.barberiashop.app.qa
 name: 06_barbero_invitacion
 ---
@@ -24,12 +24,9 @@ name: 06_barbero_invitacion
 - hideKeyboard
 - tapOn: "Aceptar invitación"
 - extendedWaitUntil:
-    visible: "¿Cómo quieres entrar?"
-    timeout: 20000
-- tapOn: "Barbero"
-- extendedWaitUntil:
     visible: "Cobrado hoy"
     timeout: 20000
+- assertNotVisible: "¿Cómo quieres entrar?"
 - assertVisible: "Ana E2E"
 - assertVisible: "Venta de mostrador"
 - assertNotVisible: "Catálogo"

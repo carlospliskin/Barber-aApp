@@ -38,6 +38,22 @@ class AuthUserSessionTest {
         )
     }
 
+    @Test fun `BR-2-b quien acepta su invitacion entra como barbero sin elegir modo`() = runTest {
+        val repo =
+            FakeSessionRepository(
+                SessionState.SignedIn(barber.copy(staffRole = null, staffTenantId = null)),
+                com.barberia.feature.auth.domain.model.AppMode.CLIENT
+            )
+        com.barberia.core.session.EnterAsBarberUseCase(AuthUserSession(repo))()
+        assertEquals(listOf("saveMode:BARBER", "refresh"), repo.calls)
+        // con el perfil ya refrescado, la sesión va directo al inicio del barbero
+        val signedIn = SessionState.SignedIn(barber)
+        assertEquals(
+            com.barberia.feature.auth.domain.model.SessionDestination.BarberHome,
+            com.barberia.feature.auth.domain.model.resolveDestination(signedIn, repo.modeFlow.value)
+        )
+    }
+
     @Test fun `sin sesion, cargando o sin perfil no hay usuario`() = runTest {
         for (s in listOf(
             SessionState.SignedOut,

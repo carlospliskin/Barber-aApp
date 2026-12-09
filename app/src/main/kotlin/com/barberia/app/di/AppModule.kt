@@ -4,6 +4,7 @@ import com.barberia.app.BuildConfig
 import com.barberia.app.theme.AppThemeViewModel
 import com.barberia.app.theme.PrefsThemeCache
 import com.barberia.app.theme.ThemeCache
+import com.barberia.core.session.EnterAsBarberUseCase
 import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.core.session.RefreshSessionUseCase
 import com.barberia.core.session.UserSession
@@ -75,6 +76,7 @@ val authDomainModule = module {
     single<UserSession> { AuthUserSession(get()) }
     factoryOf(::ObserveSessionUserUseCase)
     factoryOf(::RefreshSessionUseCase)
+    factoryOf(::EnterAsBarberUseCase) // BR-2-b
     factoryOf(::ResendVerificationEmailUseCase)
     factoryOf(::CheckEmailVerifiedUseCase)
     // A7: eliminar cuenta (el borrado de datos lo hace booking)

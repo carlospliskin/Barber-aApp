@@ -29,6 +29,9 @@ interface UserSession {
 
     /** Vuelve a leer el perfil (después de canjear una invitación o tras un error de red). */
     fun refresh()
+
+    /** BR-2-b: acaba de aceptar su invitación: deja elegido el modo Barbero y vuelve a leer el perfil. */
+    suspend fun enterAsBarber()
 }
 
 class ObserveSessionUserUseCase(private val session: UserSession) {
@@ -37,4 +40,9 @@ class ObserveSessionUserUseCase(private val session: UserSession) {
 
 class RefreshSessionUseCase(private val session: UserSession) {
     operator fun invoke() = session.refresh()
+}
+
+/** BR-2-b: el cliente que acepta su invitación entra directo como barbero (sin la pregunta Barbero / Cliente). */
+class EnterAsBarberUseCase(private val session: UserSession) {
+    suspend operator fun invoke() = session.enterAsBarber()
 }

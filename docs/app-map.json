@@ -139,7 +139,7 @@
         ":core:session"
       ],
       "kotlinFiles": 7,
-      "unitTests": 60
+      "unitTests": 61
     },
     {
       "path": ":feature:auth:data",
@@ -1401,6 +1401,11 @@
       "uses": [
         "BookingRepository"
       ]
+    },
+    {
+      "name": "EnterAsBarberUseCase",
+      "file": "core/session/src/main/kotlin/com/barberia/core/session/Session.kt",
+      "uses": []
     },
     {
       "name": "EraseUserDataUseCase",

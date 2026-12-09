@@ -21,4 +21,8 @@ class FakeUserSession(initial: SessionUser? = null) : UserSession {
     override fun refresh() {
         calls += "refresh"
     }
+
+    override suspend fun enterAsBarber() {
+        calls += "enterAsBarber"
+    }
 }

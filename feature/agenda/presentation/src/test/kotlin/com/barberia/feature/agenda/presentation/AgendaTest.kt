@@ -408,12 +408,14 @@ class AgendaTest {
             RedeemInviteViewModel(
                 ObserveSessionUserUseCase(session),
                 RedeemBarberInviteUseCase(invites, FakeCatalogRepository(Catalog(emptyList(), listOf(Barber("b1", "Luis")), 1)), clock),
-                RefreshSessionUseCase(session)
+                RefreshSessionUseCase(session),
+                com.barberia.core.session.EnterAsBarberUseCase(session)
             )
         vm.onIntent(RedeemInviteIntent.CodeChanged("mvk234"))
         vm.onIntent(RedeemInviteIntent.Redeem)
         assertEquals("Luis", vm.state.value.joinedAs)
-        assertEquals(listOf("refresh"), session.calls)
+        // BR-2-b: entra directo como barbero (no le pregunta Barbero / Cliente)
+        assertEquals(listOf("enterAsBarber"), session.calls)
     }
 
     @Test fun `A8 invitacion invalida se muestra`() {
@@ -422,7 +424,8 @@ class AgendaTest {
             RedeemInviteViewModel(
                 ObserveSessionUserUseCase(session),
                 RedeemBarberInviteUseCase(invites, FakeCatalogRepository(Catalog(emptyList(), listOf(Barber("b1", "Luis")), 1)), clock),
-                RefreshSessionUseCase(session)
+                RefreshSessionUseCase(session),
+                com.barberia.core.session.EnterAsBarberUseCase(session)
             )
         vm.onIntent(RedeemInviteIntent.CodeChanged("ZZZ999"))
         vm.onIntent(RedeemInviteIntent.Redeem)
