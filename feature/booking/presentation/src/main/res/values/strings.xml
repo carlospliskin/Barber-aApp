@@ -73,6 +73,23 @@
     <string name="agenda_reassign_busy">Pasando citas…</string>
     <string name="agenda_reassign_ok">Entendido</string>
     <string name="agenda_status_moved">Movida</string>
+    <!-- TARDE-1: la cita se atrasa o el cliente llega tarde -->
+    <string name="agenda_delay">Se atrasa</string>
+    <string name="agenda_delay_title">¿Cuánto se atrasa %1$s?</string>
+    <string name="agenda_delay_hint">Se recorren esta cita (si aún no empieza) y las siguientes que se encimen. Un hueco libre absorbe el atraso.</string>
+    <string name="agenda_delay_minutes">%1$d min</string>
+    <string name="agenda_delay_line">%1$s → %2$s · %3$s</string>
+    <string name="agenda_delay_nothing">No hay nada que recorrer: después hay tiempo libre.</string>
+    <string name="agenda_delay_busy">Recorriendo citas…</string>
+    <string name="agenda_delay_left">No se pudieron recorrer (se salen del horario o ya hay alguien): %1$s. Muévelas a mano.</string>
+    <plurals name="agenda_delay_confirm">
+        <item quantity="one">Recorrer %1$d cita</item>
+        <item quantity="other">Recorrer %1$d citas</item>
+    </plurals>
+    <plurals name="agenda_delay_moved">
+        <item quantity="one">Se recorrió %1$d cita.</item>
+        <item quantity="other">Se recorrieron %1$d citas.</item>
+    </plurals>
     <plurals name="agenda_reassign_moved">
         <item quantity="one">Se pasó %1$d cita a %2$s.</item>
         <item quantity="other">Se pasaron %1$d citas a %2$s.</item>

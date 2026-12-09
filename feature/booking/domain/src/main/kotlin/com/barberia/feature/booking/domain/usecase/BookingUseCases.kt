@@ -596,3 +596,70 @@ class ReassignDayUseCase(private val move: MoveAppointmentUseCase) {
         return ReassignOutcome(moved, notMoved)
     }
 }
+
+/**
+ * TARDE-1: qué citas se recorren y a qué minuto cuando [base] se atrasa [delay] min. Si [includeBase], la propia cita
+ * se corre (aún no empieza: el cliente avisó que llega tarde); si no, ya empezó y se queda, pero termina [delay] min
+ * después. Las siguientes del mismo barbero se empujan solo mientras se encimen (un hueco libre absorbe el atraso).
+ * Cada nuevo inicio sube al siguiente múltiplo de [step] (los horarios van de 15 en 15).
+ */
+fun shiftPlan(
+    base: Appointment,
+    day: List<Appointment>,
+    delay: Int,
+    includeBase: Boolean,
+    step: Int = BookingPolicy().slotIntervalMinutes
+): List<Pair<Appointment, Int>> {
+    fun up(m: Int) = (m + step - 1) / step * step
+    val plan = mutableListOf<Pair<Appointment, Int>>()
+    var end = if (includeBase) {
+        val start = up(base.startMinute + delay)
+        plan += base to start
+        start + (base.endMinute - base.startMinute)
+    } else {
+        base.endMinute + delay
+    }
+    day.filter {
+        it.barberId == base.barberId && it.status == AppointmentStatus.BOOKED && it.startMinute >= base.endMinute &&
+            it.id != base.id
+    }
+        .sortedBy { it.startMinute }
+        .forEach { a ->
+            if (a.startMinute >= end) return plan
+            val start = up(end)
+            plan += a to start
+            end = start + (a.endMinute - a.startMinute)
+        }
+    return plan
+}
+
+/** TARDE-1: cómo quedó recorrer las citas. */
+data class ShiftOutcome(val moved: List<Appointment>, val notMoved: List<Appointment>)
+
+/**
+ * TARDE-1: recorre las citas del plan con [MoveAppointmentUseCase], de la última a la primera (así cada una cae en un
+ * lugar ya libre). Si una no cabe (se sale del horario o ya hay alguien), ella y las de antes se quedan donde estaban.
+ */
+class ShiftFollowingUseCase(private val move: MoveAppointmentUseCase, private val clock: java.time.Clock) {
+    suspend operator fun invoke(base: Appointment, day: List<Appointment>, delay: Int, zone: java.time.ZoneId): ShiftOutcome {
+        val plan = shiftPlan(base, day, delay, includeBase = clock.instant().isBefore(base.startsAt))
+        val moved = mutableListOf<Appointment>()
+        val notMoved = mutableListOf<Appointment>()
+        var blocked = false
+        plan.asReversed().forEach { (a, start) ->
+            if (blocked) {
+                notMoved += a
+                return@forEach
+            }
+            when (val r = move(a, MoveRequest(a.date, a.barberId, a.serviceId, start, zone))) {
+                is AppResult.Success -> moved += r.value
+
+                is AppResult.Failure -> {
+                    blocked = true
+                    notMoved += a
+                }
+            }
+        }
+        return ShiftOutcome(moved, notMoved)
+    }
+}

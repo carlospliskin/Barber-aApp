@@ -11,6 +11,8 @@ import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.MoveRequest
 import com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
+import com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase
+import com.barberia.feature.booking.domain.usecase.shiftPlan
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.Money
@@ -127,5 +129,45 @@ class MoveAppointmentTest {
         val r = reassign(listOf(started, done, own), toBarberId = "b2", zone = zone)
         assertEquals(emptyList<Appointment>(), r.moved)
         assertEquals(emptyList<Appointment>(), r.notMoved)
+    }
+
+    // ── TARDE-1: la cita se atrasa o el cliente llega tarde ───────────────────
+    private val shift = ShiftFollowingUseCase(move, clock)
+
+    @Test fun `TARDE-1 plan una cita que aun no empieza se corre y empuja solo a las que se enciman`() {
+        val a = appt("a", "b1", 600) // 10:00–10:30
+        val b = appt("b", "b1", 630) // 10:30–11:00 (pegada)
+        val c = appt("c", "b1", 690) // 11:30–12:00 (hay 30 min libres antes)
+        val other = appt("x", "b2", 630)
+        val plan = shiftPlan(a, listOf(c, other, b, a), 15, includeBase = true)
+        assertEquals(listOf("a" to 615, "b" to 645), plan.map { it.first.id to it.second })
+    }
+
+    @Test fun `TARDE-1 plan una cita que ya empezo no se mueve, se recorren las siguientes`() {
+        val a = appt("a", "b1", 600)
+        val b = appt("b", "b1", 630)
+        val c = appt("c", "b1", 660)
+        // Termina a las 10:50: la siguiente pasa a las 11:00 (los horarios van de 15 en 15).
+        val plan = shiftPlan(a, listOf(a, b, c), 20, includeBase = false)
+        assertEquals(listOf("b" to 660, "c" to 690), plan.map { it.first.id to it.second })
+    }
+
+    @Test fun `TARDE-1 recorre de la ultima a la primera y dice cuales no cupieron`() = runBlocking {
+        // La de las 10:00 ya empezó (su startsAt pasó): se atrasa 20 min y empuja a las de 10:30 y 11:00.
+        val now = appt("a", "b1", 600).copy(startsAt = clock.instant().minusSeconds(600))
+        val b = appt("b", "b1", 630).also { bookings.book(it) }
+        val c = appt("c", "b1", 660).also { bookings.book(it) }
+        val r = shift(now, listOf(now, b, c), 20, zone)
+        assertEquals(listOf(660, 690), r.moved.sortedBy { it.startMinute }.map { it.startMinute })
+        assertEquals(emptyList<Appointment>(), r.notMoved)
+        assertEquals(AppointmentStatus.CANCELLED, bookings.created.first { it.id == "b" }.status)
+    }
+
+    @Test fun `TARDE-1 si la ultima se sale del horario se queda y las de antes tampoco se mueven`() = runBlocking {
+        val a = appt("a", "b1", 780).also { bookings.book(it) } // 13:00
+        val b = appt("b", "b1", 810).also { bookings.book(it) } // 13:30, cierra a las 14:00
+        val r = shift(a, listOf(a, b), 15, zone)
+        assertEquals(emptyList<Appointment>(), r.moved)
+        assertEquals(listOf("a", "b"), r.notMoved.map { it.id }.sorted())
     }
 }

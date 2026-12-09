@@ -94,8 +94,24 @@ data class AgendaState(
     val reassignOpen: Boolean = false,
     val reassigning: Boolean = false,
     /** MOV-2: cuántas se pasaron y cuáles no cupieron (se quedan con su barbero para moverlas a mano). */
-    val reassignResult: ReassignResult? = null
+    val reassignResult: ReassignResult? = null,
+    /** TARDE-1: cita cuyo diálogo «¿Cuánto se atrasa?» está abierto. */
+    val delaying: Appointment? = null,
+    val shifting: Boolean = false,
+    val shiftResult: ShiftResult? = null
 ) : UiState {
+    /**
+     * TARDE-1: una cita reservada de hoy que aún no termina (o terminó hace menos de una hora) puede atrasarse: si no
+     * ha empezado se corre ella; si ya empezó, se recorren las siguientes que se enciman.
+     */
+    fun canDelay(a: Appointment): Boolean = a.status == AppointmentStatus.BOOKED && a.date == today &&
+        now.isBefore(a.startsAt.plusSeconds((a.endMinute - a.startMinute + DELAY_GRACE_MIN) * 60L))
+
+    /** TARDE-1: qué se recorre y a qué hora si [delaying] se atrasa [minutes]. */
+    fun delayPreview(minutes: Int): List<Pair<Appointment, Int>> = delaying?.let {
+        com.barberia.feature.booking.domain.usecase.shiftPlan(it, appointments, minutes, includeBase = now.isBefore(it.startsAt))
+    }.orEmpty()
+
     /**
      * MOV-2: barbero enfermo. Solo el dueño, con un barbero elegido en el filtro y citas que aún se pueden mover;
      * se ofrecen los demás barberos activos que trabajan ese día.
@@ -167,6 +183,15 @@ data class AgendaState(
     fun canNoShow(a: Appointment) = a.status == AppointmentStatus.BOOKED && !now.isBefore(a.startsAt.plus(MarkNoShowUseCase.NO_SHOW_GRACE))
 }
 
+/** TARDE-1: minutos que se ofrecen (los horarios van de 15 en 15). */
+val DELAY_OPTIONS = listOf(15, 30, 45, 60)
+
+/** TARDE-1: hasta una hora después de su fin todavía se puede recorrer lo que sigue. */
+private const val DELAY_GRACE_MIN = 60
+
+/** TARDE-1: cuántas se recorrieron y cuáles no cupieron. */
+data class ShiftResult(val moved: Int, val notMoved: List<Appointment>)
+
 /** MOV-2: lo que quedó tras pasar las citas de un barbero a otro. */
 data class ReassignResult(val toName: String, val moved: Int, val notMoved: List<Appointment>)
 
@@ -175,6 +200,11 @@ sealed interface AgendaIntent : UiIntent {
     data object OpenReassign : AgendaIntent
     data class ReassignTo(val barberId: String) : AgendaIntent
     data object DismissReassign : AgendaIntent
+
+    /** TARDE-1: la cita se atrasa (o el cliente avisa que llega tarde). */
+    data class OpenDelay(val id: String) : AgendaIntent
+    data class DelayBy(val minutes: Int) : AgendaIntent
+    data object DismissDelay : AgendaIntent
 
     data object PreviousDay : AgendaIntent
     data object NextDay : AgendaIntent
@@ -220,7 +250,8 @@ class AgendaViewModel(
     private val approve: ApproveRequestUseCase,
     private val restorePenalty: RestorePenaltyCancellationsUseCase,
     private val clock: Clock,
-    private val reassign: com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
+    private val reassign: com.barberia.feature.booking.domain.usecase.ReassignDayUseCase,
+    private val shift: com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
     private var zone: ZoneId = ZoneId.of("America/Mexico_City")
@@ -358,7 +389,7 @@ class AgendaViewModel(
             }
 
             AgendaIntent.DismissFailure -> setState {
-                copy(failure = null, penaltyNotice = null, restoreNotice = null, retry = null, reassignResult = null)
+                copy(failure = null, penaltyNotice = null, restoreNotice = null, retry = null, reassignResult = null, shiftResult = null)
             }
 
             AgendaIntent.OpenReassign -> if (currentState.reassignTargets.isNotEmpty()) {
@@ -370,6 +401,14 @@ class AgendaViewModel(
             AgendaIntent.DismissReassign -> if (!currentState.reassigning) setState { copy(reassignOpen = false) }
 
             is AgendaIntent.ReassignTo -> reassignTo(intent.barberId)
+
+            is AgendaIntent.OpenDelay -> currentState.appointments.find { it.id == intent.id }
+                ?.takeIf { currentState.canDelay(it) }
+                ?.let { a -> setState { copy(delaying = a, shiftResult = null) } }
+
+            AgendaIntent.DismissDelay -> if (!currentState.shifting) setState { copy(delaying = null) }
+
+            is AgendaIntent.DelayBy -> delayBy(intent.minutes)
 
             AgendaIntent.Retry -> currentState.retry?.let { again ->
                 setState { copy(retry = null, failure = null) }
@@ -408,6 +447,16 @@ class AgendaViewModel(
                 act(a.id) { addExtras(it, ids) }
             }
         }
+    }
+
+    /** TARDE-1: recorre la cita (si no ha empezado) y las siguientes que se enciman. */
+    private suspend fun delayBy(minutes: Int) {
+        val s = currentState
+        val a = s.delaying ?: return
+        if (minutes !in DELAY_OPTIONS) return
+        setState { copy(shifting = true) }
+        val r = shift(a, s.appointments, minutes, s.zone)
+        setState { copy(shifting = false, delaying = null, shiftResult = ShiftResult(r.moved.size, r.notMoved)) }
     }
 
     /** MOV-2: una por una a la misma hora; las que no caben se quedan y se dicen. */

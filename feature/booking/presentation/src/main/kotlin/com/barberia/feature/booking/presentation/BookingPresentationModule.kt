@@ -48,6 +48,7 @@ import com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase
 import com.barberia.feature.booking.domain.usecase.SearchClientsUseCase
 import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
+import com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase
@@ -134,4 +135,5 @@ val bookingPresentationModule = module {
     factoryOf(::BookWalkInUseCase)
     factoryOf(::MoveAppointmentUseCase) // MOV-1
     factoryOf(::ReassignDayUseCase) // MOV-2
+    factoryOf(::ShiftFollowingUseCase) // TARDE-1
 }

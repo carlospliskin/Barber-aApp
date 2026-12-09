@@ -82,4 +82,30 @@ class ReassignScreenTest {
         compose.onNodeWithText("Movida").assertExists()
         compose.onNodeWithText("Cancelada").assertDoesNotExist()
     }
+
+    // ── TARDE-1 ──────────────────────────────────────────────────────────────
+    @Test fun `TARDE-1 la cita de hoy ofrece se atrasa`() {
+        val sent = mutableListOf<AgendaIntent>()
+        compose.setContent { BarberTheme { AgendaScreen(state().copy(barberFilter = null), { sent += it }, onBack = {}) } }
+        compose.onAllNodes(hasText("Se atrasa") and androidx.compose.ui.test.hasClickAction())[0].performClick()
+        assertEquals(AgendaIntent.OpenDelay("a1"), sent.last())
+    }
+
+    @Test fun `TARDE-1 el dialogo muestra que se recorre antes de confirmar`() {
+        val sent = mutableListOf<AgendaIntent>()
+        val s = state().copy(barberFilter = null, appointments = listOf(appt("a1", 630), appt("a2", 660)))
+        compose.setContent { BarberTheme { AgendaScreen(s.copy(delaying = s.appointments[0]), { sent += it }, onBack = {}) } }
+        // 15 min por omisión: la de 10:30 pasa a 10:45 y empuja a la de 11:00.
+        compose.onNodeWithText("10:30 → 10:45 · Cliente a1", substring = true).assertExists()
+        compose.onNodeWithText("11:00 → 11:15 · Cliente a2", substring = true).assertExists()
+        compose.onNode(hasText("30 min") and hasAnyAncestor(androidx.compose.ui.test.isDialog())).performClick()
+        compose.onNodeWithText("10:30 → 11:00 · Cliente a1", substring = true).assertExists()
+        compose.onNodeWithText("Recorrer 2 citas").performClick()
+        assertEquals(AgendaIntent.DelayBy(30), sent.last())
+    }
+
+    @Test fun `TARDE-1 el resultado dice cuantas se recorrieron`() {
+        compose.setContent { BarberTheme { AgendaScreen(state().copy(shiftResult = ShiftResult(2, emptyList())), {}, onBack = {}) } }
+        compose.onNodeWithText("Se recorrieron 2 citas.").assertExists()
+    }
 }

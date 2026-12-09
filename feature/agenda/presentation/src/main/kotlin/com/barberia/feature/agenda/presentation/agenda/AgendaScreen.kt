@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -187,7 +188,8 @@ private fun FullCard(a: Appointment, state: AgendaState, highlight: Boolean, onI
         now = state.now,
         onIntent = onIntent,
         canMove = state.canMove(a),
-        onMove = { onMove(a) }
+        onMove = { onMove(a) },
+        canDelay = state.canDelay(a)
     )
 }
 
@@ -263,6 +265,8 @@ private fun AgendaContent(
         }
         state.reassignResult?.let { ReassignNotice(it, onIntent) }
         ReassignDialog(state, onIntent)
+        state.shiftResult?.let { ShiftNotice(it, onIntent) }
+        DelayDialog(state, onIntent)
         val s = state.summary
         // AG-1: tres números del día de un vistazo.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -529,7 +533,8 @@ private fun AgendaCard(
     now: java.time.Instant,
     onIntent: (AgendaIntent) -> Unit,
     canMove: Boolean = false,
-    onMove: () -> Unit = {}
+    onMove: () -> Unit = {},
+    canDelay: Boolean = false
 ) {
     val cs = MaterialTheme.colorScheme
     val booked = a.isActive // NS-3: una cita pedida también lleva acciones (aprobar / rechazar)
@@ -676,6 +681,12 @@ private fun AgendaCard(
                         if (canMove) {
                             TextButton(onClick = onMove, enabled = !busy) { Text(stringResource(R.string.agenda_move)) }
                         }
+                        // TARDE-1: va tarde (esta o el cliente): se recorre lo que se encima.
+                        if (canDelay) {
+                            TextButton(onClick = { onIntent(AgendaIntent.OpenDelay(a.id)) }, enabled = !busy) {
+                                Text(stringResource(R.string.agenda_delay))
+                            }
+                        }
                         if (canCancel) {
                             TextButton(onClick = { onIntent(AgendaIntent.Cancel(a.id)) }, enabled = !busy) {
                                 Text(stringResource(if (a.isPending) R.string.agenda_reject else R.string.booking_cancel), color = cs.error)
@@ -692,6 +703,62 @@ private fun AgendaCard(
                 }
             }
         }
+    }
+}
+
+/** TARDE-1: ¿cuánto se atrasa? Muestra antes de confirmar qué citas se recorren y a qué hora. */
+@Composable
+private fun DelayDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val a = state.delaying ?: return
+    var minutes by androidx.compose.runtime.saveable.rememberSaveable(a.id) {
+        androidx.compose.runtime.mutableIntStateOf(DELAY_OPTIONS.first())
+    }
+    val plan = state.delayPreview(minutes)
+    BarberFormDialog(
+        title = stringResource(R.string.agenda_delay_title, a.clientName),
+        onDismiss = { onIntent(AgendaIntent.DismissDelay) },
+        confirmText = pluralStringResource(R.plurals.agenda_delay_confirm, plan.size, plan.size),
+        onConfirm = { onIntent(AgendaIntent.DelayBy(minutes)) },
+        dismissText = stringResource(R.string.agenda_add_extra_cancel),
+        confirmEnabled = plan.isNotEmpty() && !state.shifting,
+        subtitle = stringResource(R.string.agenda_delay_hint)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DELAY_OPTIONS.forEach { m ->
+                    BarberChip(stringResource(R.string.agenda_delay_minutes, m), m == minutes, { minutes = m })
+                }
+            }
+            if (plan.isEmpty()) {
+                Text(stringResource(R.string.agenda_delay_nothing), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            plan.forEach { (appt, start) ->
+                Text(
+                    stringResource(
+                        R.string.agenda_delay_line,
+                        TimeRange.label(appt.startMinute),
+                        TimeRange.label(start),
+                        appt.clientName
+                    )
+                )
+            }
+            if (state.shifting) Text(stringResource(R.string.agenda_delay_busy), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** TARDE-1: cuántas se recorrieron y cuáles se quedaron. */
+@Composable
+private fun ShiftNotice(r: ShiftResult, onIntent: (AgendaIntent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (r.moved > 0) {
+            Text(pluralStringResource(R.plurals.agenda_delay_moved, r.moved, r.moved), color = MaterialTheme.colorScheme.primary)
+        }
+        if (r.notMoved.isNotEmpty()) {
+            val list = r.notMoved.sortedBy { it.startMinute }.joinToString { "${TimeRange.label(it.startMinute)} ${it.clientName}" }
+            Text(stringResource(R.string.agenda_delay_left, list), color = MaterialTheme.colorScheme.tertiary)
+        }
+        TextButton(onClick = { onIntent(AgendaIntent.DismissFailure) }) { Text(stringResource(R.string.agenda_reassign_ok)) }
     }
 }
 

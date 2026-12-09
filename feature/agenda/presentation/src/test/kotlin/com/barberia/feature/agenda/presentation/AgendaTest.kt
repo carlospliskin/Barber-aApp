@@ -97,15 +97,16 @@ class AgendaTest {
             com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase(bookings, clock),
             com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase(bookings, clock),
             clock,
-            com.barberia.feature.booking.domain.usecase.ReassignDayUseCase(
-                com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(
-                    catalog,
-                    bookings,
-                    com.barberia.feature.booking.domain.model.BookingPolicy(),
-                    clock
-                ) { "m${++ids}" }
-            )
+            com.barberia.feature.booking.domain.usecase.ReassignDayUseCase(mover(catalog, clock)),
+            com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase(mover(catalog, clock), clock)
         )
+
+    private fun mover(catalog: FakeCatalogRepository, clock: Clock) = com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(
+        catalog,
+        bookings,
+        com.barberia.feature.booking.domain.model.BookingPolicy(),
+        clock
+    ) { "m${++ids}" }
 
     private var ids = 0
 
@@ -513,5 +514,27 @@ class AgendaTest {
     @Test fun `MOV-2 el barbero no pasa sus citas a otro`() {
         val vm = vm(StaffRole.BARBER, barberId = "b2", catalog = working)
         assertEquals(emptyList<Barber>(), vm.state.value.reassignTargets)
+    }
+
+    // ── TARDE-1: la cita se atrasa ───────────────────────────────────────────
+    @Test fun `TARDE-1 el cliente avisa que llega tarde y se recorren su cita y la que se encima`() {
+        runBlocking { bookings.book(appt("a3", "b2", 750, "2026-11-16T18:30:00Z")) } // 12:30, pegada a la de 12:00
+        val vm = vm(StaffRole.OWNER, catalog = working)
+        val a2 = vm.state.value.appointments.first { it.id == "a2" }
+        assertTrue(vm.state.value.canDelay(a2))
+        vm.onIntent(AgendaIntent.OpenDelay("a2"))
+        assertEquals("a2", vm.state.value.delaying?.id)
+        assertEquals(listOf("a2" to 735, "a3" to 765), vm.state.value.delayPreview(15).map { it.first.id to it.second })
+        vm.onIntent(AgendaIntent.DelayBy(15))
+        assertEquals(2, vm.state.value.shiftResult?.moved)
+        assertNull(vm.state.value.delaying)
+        assertEquals(735, bookings.created.first { it.movedFrom == "a2" }.startMinute)
+        assertEquals(765, bookings.created.first { it.movedFrom == "a3" }.startMinute)
+    }
+
+    @Test fun `TARDE-1 una cita de otro dia no se atrasa`() {
+        val vm = vm(StaffRole.OWNER, catalog = working)
+        val a2 = vm.state.value.appointments.first { it.id == "a2" }
+        assertFalse(vm.state.value.canDelay(a2.copy(date = monday.plusDays(1))))
     }
 }

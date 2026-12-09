@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 219
+      "unitTests": 223
     },
     {
       "path": ":feature:booking:data",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 65
+      "unitTests": 70
     },
     {
       "path": ":feature:shop:presentation",
@@ -970,13 +970,16 @@
         "Cancel",
         "Complete",
         "ConfirmAddExtras",
+        "DelayBy",
         "DismissAddExtras",
+        "DismissDelay",
         "DismissFailure",
         "DismissReassign",
         "FilterBarber",
         "NextDay",
         "NoShow",
         "OpenAddExtras",
+        "OpenDelay",
         "OpenReassign",
         "PreviousDay",
         "ReassignTo",
@@ -1788,6 +1791,11 @@
         "CatalogEditor",
         "CatalogRepository"
       ]
+    },
+    {
+      "name": "ShiftFollowingUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": []
     },
     {
       "name": "SignInUseCase",
