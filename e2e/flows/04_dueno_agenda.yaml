@@ -9,6 +9,9 @@ name: 04_dueno_agenda
 - inputText: "Pedro Mostrador"
 - hideKeyboard
 - tapOn: "Corte E2E · 30 min"
+- scrollUntilVisible: # en pantallas bajas los días quedan bajo la barra del total
+    element: "Mañana"
+    centerElement: true
 - tapOn: "Mañana"
 - scrollUntilVisible:
     element: "11:00"

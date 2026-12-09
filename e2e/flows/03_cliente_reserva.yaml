@@ -24,6 +24,9 @@ name: 03_cliente_reserva
 - assertVisible: "¿Qué estilo?"
 - tapOn: "Low Fade"
 - tapOn: "Luis E2E"
+- scrollUntilVisible: # en pantallas bajas los días quedan bajo la barra del total
+    element: "Mañana"
+    centerElement: true
 - tapOn: "Mañana"
 - scrollUntilVisible:
     element: "10:00"
