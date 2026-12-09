@@ -97,3 +97,53 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: firebase/node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-barberia "ANDROID_SERIAL=emulator-5554 ADB_SERVER_PORT=5037 scripts/android-tests.sh"
+
+  e2e:
+    name: Pruebas de punta a punta (Maestro)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MAESTRO_VERSION: 2.13.0
+      MAESTRO_CLI_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Habilitar KVM (acelera el emulador)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+        working-directory: firebase
+      - name: Instalar Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: App QA (antes de encender el emulador)
+        run: ./gradlew :app:assembleQa
+      - name: Emulator Suite + emulador Android + Maestro
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: firebase/node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-barberia "ANDROID_SERIAL=emulator-5554 ADB_SERVER_PORT=5037 SKIP_BUILD=1 scripts/e2e.sh"
+      - name: Capturas y reporte de Maestro
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-maestro
+          path: |
+            build/e2e/
+            build/e2e-report.xml
+          if-no-files-found: ignore

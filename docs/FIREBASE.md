@@ -43,6 +43,23 @@ scripts/test-emulator.sh stop
 
 En el CI los corre el job `instrumented` (emulador API 34 + `firebase emulators:exec`, unos 5 min).
 
+## Pruebas de punta a punta (Q2, Maestro)
+
+La app QA completa contra Emulator Suite, tocando la pantalla como una persona. Los flujos están en
+`e2e/flows` (YAML legible) y corren en orden: el dueño elige estilos → el cliente los ve y reserva →
+el dueño agenda a un cliente sin app y ve las dos citas. `e2e/seed.mjs` **borra** el emulador de Firebase y
+siembra dueño, cliente, barbería, catálogo y el código `ABC234`.
+
+```bash
+brew install mobile-dev-inc/tap/maestro   # una vez
+(cd firebase && npm run emulators)        # en otra terminal
+scripts/test-emulator.sh ver cliente
+scripts/e2e.sh                            # SKIP_BUILD=1 para no recompilar la app QA
+```
+
+Capturas y reporte: `build/e2e/` y `build/e2e-report.xml`. Maestro no ve el adb privado (5038): el script le
+conecta al adb normal solo ese emulador (`127.0.0.1:5701`) y lo desconecta al terminar. En el CI lo corre el job `e2e`.
+
 ## Build QA
 `./gradlew :app:assembleQa` genera el mismo APK que release (con R8) pero apuntando al emulador.
 Así se prueban los problemas de R8 antes de publicar.

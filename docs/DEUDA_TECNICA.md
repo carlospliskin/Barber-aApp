@@ -43,7 +43,7 @@ Encontrados revisando el código ya implementado.
 | ID | Prioridad | Esfuerzo | Falta | Notas |
 |---|---|---|---|---|
 | ~~LIC-1~~ ✅ | P2 | M | **Límite de barberos solo en la app.** Cerrado: las reglas cuentan los activos (`activeCount`). Básico 3, Pro 5, prueba 5; `AddBarberUseCase` y `SetBarberActiveUseCase` lo revisan. | Las reglas no cuentan elementos de una lista con `active == true`. Opción: guardar `activeBarbers` en el catálogo, validarlo contra `license.plan` y probarlo en `license.rules.test.js`. |
-| R-12 | P1 | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
+| R-12 | ✅ | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
 | REM-1 | ✅ | M | El cliente que no tiene cita no recibía ningún recordatorio para volver. | Aviso local a los 21 días de su última visita (SUG-1 guarda la visita en el teléfono). Falta REM-1-b: que el dueño elija los días. |
 | REM-1-b | P3 | S | Los días del recordatorio son fijos (21; Carlos lo confirmó el 7 dic). | Campo en el documento de la barbería + regla + ajuste en "Premios"; el texto del aviso debe decir los días. |
 | BOM-1 | P2 | S | Compose BOM en 2026.09.00 (n-1): 2026.11.01+ pide compileSdk 37.1. | Descargar la plataforma 37.1, subir compileSdk y el BOM; probar `assembleQa`. |
@@ -82,7 +82,7 @@ Encontrados revisando el código ya implementado.
 |---|---|---|---|---|
 | Q1 | ✅ | M | **0 tests instrumentados.** | Ver «Resueltos». |
 | Q1-b | ✅ | M | Los tests instrumentados **no corrían en el CI**. | Job `instrumented`: `android-emulator-runner` (API 34) + `firebase emulators:exec` que llama a `scripts/android-tests.sh`. |
-| Q2 | P1 | M | **Las pruebas de punta a punta no están en el repo.** Se hicieron con un script local de adb. | Versionarlas con Maestro (YAML legible) o Compose UI Test; correrlas en CI con un emulador. |
+| Q2 | ✅ | M | **Las pruebas de punta a punta no estaban en el repo.** | Maestro: `e2e/flows` (el dueño elige estilos → el cliente los ve y reserva → el dueño agenda y ve las dos citas), semilla `e2e/seed.mjs`, `scripts/e2e.sh` y job `e2e` en el CI. |
 | Q7 | ✅ | S | **Tests de reglas con fechas fijas** (20 nov y 1 dic de 2026): al pasar esas fechas 5 tests fallaban y el CI se habría puesto en rojo. | Ahora la cita es "dentro de 20 días". |
 | U15 | ✅ | S | **El inicio del dueño no se desplazaba:** con las tarjetas nuevas los botones quedaban fuera de la pantalla. | Se desplaza; arriba lo diario (código, Agenda, Catálogo, Clientes) y abajo "Ajustes de la barbería". |
 | Q3 | ✅ · parcial | S | **ktlint** corre en el CI (kotlinter 5.7.0, reglas en `.editorconfig`). **detekt** espera versión estable para Kotlin 2.4 (hoy solo 2.0.0-alpha). | Retomar detekt cuando salga 2.0 estable. |

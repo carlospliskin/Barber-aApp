@@ -1,0 +1,19 @@
+# Inicia sesión desde cero (borra los datos de la app). Parámetro: EMAIL.
+# La contraseña es la de e2e/seed.mjs: la cuenta solo existe en el emulador de Firebase.
+appId: com.barberiashop.app.qa
+env:
+  PASSWORD: "Prueba123!"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Iniciar sesión"
+    timeout: 30000
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Contraseña"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Iniciar sesión"
+    index: 0

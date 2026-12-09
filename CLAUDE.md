@@ -37,6 +37,7 @@ python3 scripts/versions.py             # revisar la regla n/n-1 de las librerí
 scripts/test-emulator.sh ver todos      # 3 emuladores CON ventana: cliente, dueño y barbero (adb privado 5038)
 scripts/test-emulator.sh start          # igual pero sin ventana (tests)
 scripts/android-tests.sh                # tests instrumentados (SDK real + reglas) en ese emulador; requiere Firebase
+scripts/e2e.sh                          # pruebas de punta a punta (Maestro, e2e/flows) en el emulador cliente; requiere Firebase
 scripts/test-emulator.sh stop
 ./gradlew :app:assembleQa -PfirebaseEmulatorHost=localhost   # QA para teléfono físico (con adb reverse 9199 y 8085)
 ```

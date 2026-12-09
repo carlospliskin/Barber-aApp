@@ -1,0 +1,21 @@
+# Q2 · Estilos (R-14/R-17): el dueño elige dos cortes para su servicio y quedan guardados.
+appId: com.barberiashop.app.qa
+name: 01_dueno_estilos
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Catálogo"
+- tapOn: "Corte E2E"
+- extendedWaitUntil:
+    visible: "Cortes que ofreces · 0 de 60"
+    timeout: 10000
+- tapOn: "Low Fade"
+- tapOn: "Crew Cut"
+- assertVisible: "Cortes que ofreces · 2 de 60"
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "30 min · \\$150"
+    timeout: 10000
+# Al volver a abrirlo siguen los dos
+- tapOn: "Corte E2E"
+- assertVisible: "Cortes que ofreces · 2 de 60"
+- tapOn: "Cancelar"

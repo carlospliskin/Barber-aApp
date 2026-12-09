@@ -40,7 +40,7 @@ Frase para retomar con la IA:
 3b. ~~**AG-1**~~ ✅ · Agenda del dueño con el diseño A. Queda **AG-2** (huecos libres, P3).
 3c. ~~**PROD-1-b**~~ ✅ · Extras visibles en la agenda y la próxima cita.
 4. **L1 · L2** (Carlos) → luego **VEN-2 · N6-a**.
-5. **R-12** (pide permiso para `installreferrer`) · **Q2** (pide permiso para Maestro).
+5. ~~**R-12** · **Q2**~~ ✅ · Código desde Play y pruebas de punta a punta con Maestro en el CI.
 6. **REF-1** (falta el visto bueno de Carlos).
 
 ---
@@ -57,8 +57,8 @@ Meta: un AAB firmado en la **pista de prueba interna** de Play, contra el Fireba
 | [x] | L2 | Carlos | Llave de subida (`keytool`) y `keystore.properties` | — |
 | [ ] | PLAY-1 | Carlos + Claude | Responsable y correo; Claude ajusta las páginas; Carlos activa GitHub Pages y llena «Seguridad de los datos» | — |
 | [ ] | Q-R-a | Claude | Publicar `web/unirse.html` con PLAY-1; probar el QR con un teléfono real | PLAY-1 |
-| [ ] | R-12 | Claude | Install Referrer: el cliente que instala desde el QR entra ya unido a la barbería | — |
-| [ ] | Q2 | Claude | Pruebas de punta a punta guardadas (Maestro) para reservar, agendar y estilos; corren en CI | — |
+| [x] | R-12 | Claude | Install Referrer: el cliente que instala desde el QR entra ya unido a la barbería | — |
+| [x] | Q2 | Claude | Pruebas de punta a punta guardadas (Maestro) para reservar, agendar y estilos; corren en CI | — |
 | [ ] | V3 | Carlos | App Check (Play Integrity) en modo monitor una semana, luego exigirlo | L1 |
 | [ ] | X3 | Carlos | Ícono de marca (hoy son tijeras provisionales) | — |
 
@@ -178,6 +178,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | PRD-2 | (ver git) | Venta de mostrador en Ventas; arreglo: borrar la cuenta con ventas (reglas en prod) |
 | 2026-12-08 | F7-5-b | (ver git) | Buscar un cliente entre todos (no solo los cargados) con `nameKey` (reglas en prod) |
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
+| 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
 | 2026-12-08 | PROD-2-b | (ver git) | Quitar un producto agregado por error a una cita (reglas en prod) |
 | 2026-12-08 | PRD-2-c | (ver git) | Deshacer una venta de mostrador hecha por error (reglas en prod) |
 | 2026-12-08 | PRD-2-b | (ver git) | El barbero vende en mostrador desde su inicio (sin ver el resumen del mes) |

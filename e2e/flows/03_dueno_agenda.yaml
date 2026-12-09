@@ -1,0 +1,34 @@
+# Q2 · Agendar: el dueño agenda a un cliente sin app mañana a las 11:00 y en la agenda de mañana
+# ve esa cita y la que reservó Ana en 02_cliente_reserva.
+appId: com.barberiashop.app.qa
+name: 03_dueno_agenda
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "\\+ Agendar cliente"
+- tapOn: "Nombre del cliente"
+- inputText: "Pedro Mostrador"
+- hideKeyboard
+- tapOn: "Corte E2E · 30 min"
+- tapOn: "Mañana"
+- scrollUntilVisible:
+    element: "11:00"
+- tapOn: "11:00"
+- tapOn: "Agendar .* a las 11:00"
+- extendedWaitUntil:
+    visible: "Agenda"
+    timeout: 20000
+- tapOn: "Agenda"
+- runScript: ../common/manana.js
+- runFlow:
+    when:
+      true: ${output.SEMANA_SIGUIENTE == "si"}
+    commands:
+      - tapOn: "Semana siguiente"
+- tapOn: ${output.DIA_MANANA}
+- extendedWaitUntil:
+    visible: "Pedro Mostrador"
+    timeout: 15000
+- assertVisible: "Sin app"
+- assertVisible: "Ana E2E"
+- assertVisible: "2"
+- assertVisible: "citas"

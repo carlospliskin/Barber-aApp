@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// Q2: siembra el Emulator Suite para las pruebas de punta a punta (Maestro).
+//
+// Borra TODO lo del proyecto demo-barberia en los emuladores y crea:
+//   - dueño   dueno@e2e.test   (correo verificado) con la barbería "E2E Barber" en prueba de 15 días
+//   - cliente cliente@e2e.test (correo verificado), todavía sin unirse a la barbería
+//   - catálogo: servicio "Corte E2E" (30 min, $150), barbero "Luis E2E" que trabaja todo el día, todos los días
+//   - código para unirse: ABC234
+// La contraseña de las dos cuentas está en e2e/config.yaml (solo existe en el emulador).
+//
+// Uso: node e2e/seed.mjs   (con `cd firebase && npm run emulators` encendido)
+// Usa la API REST de los emuladores con `Bearer owner`: se salta las reglas (solo en el emulador).
+
+const PROJECT = "demo-barberia";
+const AUTH = process.env.AUTH_EMULATOR ?? "http://127.0.0.1:9199";
+const FIRESTORE = process.env.FIRESTORE_EMULATOR ?? "http://127.0.0.1:8085";
+const PASSWORD = "Prueba123!";
+const SHARE_CODE = "ABC234";
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ADMIN = { Authorization: "Bearer owner", "Content-Type": "application/json" };
+
+async function call(url, init = {}) {
+  const res = await fetch(url, init);
+  if (!res.ok) throw new Error(`${init.method ?? "GET"} ${url} → ${res.status} ${await res.text()}`);
+  return res.status === 204 ? null : res.json();
+}
+
+async function reset() {
+  await call(`${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: "DELETE" });
+  await call(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: "DELETE" });
+}
+
+async function user(email, displayName) {
+  const { localId } = await call(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password: PASSWORD, displayName }),
+  });
+  await call(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:update`, {
+    method: "POST",
+    headers: ADMIN,
+    body: JSON.stringify({ localId, emailVerified: true }),
+  });
+  return localId;
+}
+
+/** JS → Value de la API REST de Firestore. */
+function value(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (v instanceof Date) return { timestampValue: v.toISOString() };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === "string") return { stringValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(value) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, value(x)])) } };
+}
+
+async function set(path, data) {
+  await call(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/${path}`, {
+    method: "PATCH",
+    headers: ADMIN,
+    body: JSON.stringify({ fields: value(data).mapValue.fields }),
+  });
+}
+
+const allDay = Object.fromEntries(
+  ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].map((d) => [d, [{ start: 0, end: 1440 }]]),
+);
+
+await reset();
+const now = new Date();
+const owner = await user("dueno@e2e.test", "Dueño E2E");
+const client = await user("cliente@e2e.test", "Ana E2E");
+
+await set(`users/${owner}`, { displayName: "Dueño E2E", email: "dueno@e2e.test", phone: null, staffTenantId: owner, staffRole: "OWNER", createdAt: now });
+await set(`users/${client}`, { displayName: "Ana E2E", email: "cliente@e2e.test", phone: null, staffTenantId: null, staffRole: null, createdAt: now });
+await set(`tenants/${owner}`, {
+  name: "E2E Barber",
+  ownerUid: owner,
+  timezone: "America/Mexico_City",
+  createdAt: now,
+  shareCode: SHARE_CODE,
+  license: { status: "TRIAL", plan: "TRIAL", maxBarbers: 5, expiresAt: new Date(now.getTime() + 15 * DAY_MS - 60_000) },
+});
+await set(`tenants/${owner}/catalog/main`, {
+  version: 1,
+  services: [{ id: "s1", name: "Corte E2E", durationMinutes: 30, priceCents: 15000, active: true, styles: [] }],
+  extras: [],
+  barbers: [{ id: "b1", name: "Luis E2E", active: true, schedule: allDay, timeOff: [] }],
+});
+await set(`shareCodes/${SHARE_CODE}`, { tenantId: owner, createdAt: now });
+
+console.log(`Semilla lista: dueño ${owner}, cliente ${client}, código ${SHARE_CODE}`);

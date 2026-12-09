@@ -1,6 +1,6 @@
 # Pendientes
 
-Resumen de lo que falta, al 6 de diciembre de 2026. El detalle de cada punto (cómo resolverlo y cómo probarlo) está en
+Resumen de lo que falta, al 9 de diciembre de 2026. El detalle de cada punto (cómo resolverlo y cómo probarlo) está en
 [DEUDA_TECNICA.md](DEUDA_TECNICA.md); el historial, en [PLAN.md](PLAN.md).
 
 **Prioridad:** P0 bloquea la publicación · P1 antes de publicar · P2 primeras semanas · P3 cuando haya tiempo.
@@ -24,12 +24,13 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - El barbero agrega productos al cobrar desde la agenda (PROD-2) ✅.
 - Íconos de barba en el catálogo de estilos (R-18) ✅.
 - Cliente sin cita: "¿Ya te toca?" con su último corte y "Reservar lo mismo" (SUG-1) y aviso a los 21 días (REM-1) ✅. 21 días confirmado por Carlos.
-- Sigue: R-12 (código automático al instalar), REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1) La tableta (R-2) va al final.
+- Código automático al instalar desde Play (R-12) ✅. Pruebas de punta a punta con Maestro en el CI (Q2) ✅.
+- Sigue: REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1) La tableta (R-2) va al final.
 - Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Extras por separado (VT-4) ✅; meses anteriores (VT-2) no aplica.
 - Índices y reglas de Firestore ya desplegados en prod (VEN-2) ✅. Falta la SHA-1 de la llave de subida (L1-d).
 - Horario de atención (HR-1), avisos de citas nuevas (NT-1), planes y pago (PL-1) ✅. Ubicación con "Cómo llegar" (LOC-1) ✅.
 - Cuentas falsas (EM-1..4) ✅: formato real, sin correos temporales, sugerencia de errores de dedo y reservar solo con correo verificado. **Publicar reglas en prod** (EM-4 y LOC-1) y declarar ubicación en Play (LOC-2).
-- CI en verde: tests unitarios, ktlint, reglas de Firestore (211) y tests instrumentados (10).
+- CI: tests unitarios, ktlint, reglas de Firestore (211), tests instrumentados (10) y 3 flujos de Maestro (estilos → reservar → agendar; `scripts/e2e.sh`).
 
 ## 1. Lo que te toca a ti (Carlos)
 
@@ -49,7 +50,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
-| Q2 | P1 | M | Guardar las pruebas de punta a punta en el repo (Maestro o Compose UI Test) y correrlas en el CI. Hoy se hacen a mano con adb. |
 | Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
 
 ## 3. Primeras semanas después de publicar (P2)

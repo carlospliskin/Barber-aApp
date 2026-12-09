@@ -1,0 +1,14 @@
+# Entra como el dueño sembrado y elige el modo Dueño (también puede entrar como cliente).
+appId: com.barberiashop.app.qa
+---
+- runFlow:
+    file: login.yaml
+    env:
+      EMAIL: dueno@e2e.test
+- extendedWaitUntil:
+    visible: "¿Cómo quieres entrar?"
+    timeout: 20000
+- tapOn: "Dueño"
+- extendedWaitUntil:
+    visible: "\\+ Agendar cliente"
+    timeout: 20000

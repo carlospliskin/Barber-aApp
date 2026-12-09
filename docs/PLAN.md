@@ -386,6 +386,9 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] V3-b. App Check **aplicado** en Cloud Firestore el 2026-12-09 por decisión de Carlos, antes de publicar en Play (0% verificadas en ese momento). Consecuencia: las apps instaladas a mano (adb) en prod no pueden leer ni escribir Firestore; solo las bajadas de Play pasan Play Integrity. Authentication sigue en Supervisión. Para volver atrás: App Check → APIs → Cloud Firestore → ⋮ → «Quitar la aplicación forzosa».
 - [x] CON-1. Consola de Firebase (8 dic): proyecto marcado como **Producción** (etiqueta «Prod» y avisos antes de cambios); remitente **«The Room»** en las plantillas de verificación, restablecer contraseña y cambio de correo (antes salía solo `noreply@…firebaseapp.com`). Lo que queda en la consola depende de Play: huellas de la llave de Play (L1-e) y App Check en Authentication.
 - [x] F7-11. Costo de marcar una cita medido desde las reglas: 3–4 lecturas y 3 escrituras (tabla en FIREBASE.md).
+- [x] Q2. Pruebas de punta a punta con Maestro 2.13.0 (9 dic): `e2e/flows` corre en orden 01 el dueño elige dos cortes para su servicio, 02 el cliente se une con el código, ve esos estilos y reserva mañana a las 10:00, 03 el dueño agenda a un cliente sin app mañana a las 11:00 y en la agenda ve las dos citas. `e2e/seed.mjs` borra y siembra el Emulator Suite por REST (cuentas verificadas, barbería en prueba, catálogo y código ABC234). `scripts/e2e.sh` compila la app QA, fija la zona horaria del emulador y, en la Mac, conecta al adb normal solo el emulador del adb privado mientras corre. Job `e2e` en el CI con capturas como artefacto.
+- [ ] Q2-b. Un barbero que trabaja todo el día muestra «Abierto · cierra 24:00»; debería decir «Abierto todo el día» (P3, lo vio la semilla de Q2).
+- [ ] Q2-c. Ampliar Maestro a cancelar, marcar atendida/cobrar y el barbero con su invitación (P2).
 - [x] Q6. `scripts/versions.py` revisa n/n-1; se aplicaron los parches AGP 9.5.3, lifecycle 2.11.1 y kotlinter 5.7.1.
 - [x] Q4. Pruebas de pantallas en la JVM (Robolectric 4.18.1 + `ui-test-junit4` del BOM, con tamaño de teléfono `w411dp-h891dp`): `LoginScreenTest` (ViewModel real + Auth falso: entrar, correo inválido, credenciales malas) y `BookingScreenTest` (elegir servicio, día que no trabaja deshabilitado, hora y confirmar). Corren en `./gradlew test` y en el CI; el plugin `barberia.android.compose` ya trae las dependencias.
 - [x] Q5. Accesibilidad (8 dic):
@@ -463,6 +466,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | OkHttp | 5.5.1 | 5.5.1 | n |
 | Turbine | 1.2.1 | 1.2.1 | n |
 | Robolectric | 4.18.1 | 4.18.1 | n |
+| Maestro (CLI, pruebas de punta a punta) | 2.13.0 | 2.13.0 | n |
 | JUnit | 4.13.2 | 4.13.2 | n |
 | kotlinter (ktlint 1.8) | 5.7.1 | 5.7.1 | n |
 | configure-pages · upload-pages-artifact · deploy-pages | v6 · v5 · v5 | iguales | n |

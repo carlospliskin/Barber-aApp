@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Q2: pruebas de punta a punta (Maestro) contra Firebase Emulator Suite.
+#
+# Requisitos: Maestro (`brew install mobile-dev-inc/tap/maestro`), `cd firebase && npm run emulators`
+# y el emulador del cliente encendido (`scripts/test-emulator.sh ver cliente`).
+# Uso: scripts/e2e.sh            (compila e instala la app QA, siembra y corre e2e/flows en orden)
+#      SKIP_BUILD=1 scripts/e2e.sh   (usa el APK QA que ya existe)
+#      ANDROID_SERIAL=emulator-5554 ADB_SERVER_PORT=5037 scripts/e2e.sh   (CI u otro emulador)
+#
+# En la Mac de Carlos el emulador vive en un adb privado (5038) que Maestro no ve: se le conecta al adb
+# normal solo ese emulador (127.0.0.1:<puerto adb>) mientras corre la prueba y se desconecta al terminar.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+SERIAL="${ANDROID_SERIAL:-emulator-5700}"
+PORT="${ADB_SERVER_PORT:-5038}"
+ADB_BIN="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb"
+ADB() { "$ADB_BIN" -P "$PORT" -s "$SERIAL" "$@"; }
+APK=app/build/outputs/apk/qa/app-qa.apk
+export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+
+command -v maestro >/dev/null || { echo "Falta Maestro: brew install mobile-dev-inc/tap/maestro"; exit 1; }
+curl -sf http://127.0.0.1:8085 >/dev/null || { echo "Falta Firestore en 8085: cd firebase && npm run emulators"; exit 1; }
+curl -sf http://127.0.0.1:9199 >/dev/null || { echo "Falta Auth en 9199: cd firebase && npm run emulators"; exit 1; }
+ADB get-state >/dev/null || { echo "No hay dispositivo $SERIAL"; exit 1; }
+
+[ -n "${SKIP_BUILD:-}" ] || ./gradlew -q :app:assembleQa
+ADB install -r "$APK" >/dev/null
+ADB shell cmd alarm set-timezone America/Mexico_City # la barbería sembrada y e2e/common/manana.js usan esa zona
+node e2e/seed.mjs
+
+device="$SERIAL"
+if [ "$PORT" != 5037 ]; then
+  device="127.0.0.1:$(( ${SERIAL#emulator-} + 1 ))"
+  "$ADB_BIN" connect "$device" >/dev/null
+  trap '"$ADB_BIN" disconnect "$device" >/dev/null 2>&1 || true' EXIT
+fi
+
+maestro --device "$device" test e2e --format junit --output build/e2e-report.xml --test-output-dir build/e2e
