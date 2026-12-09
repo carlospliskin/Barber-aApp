@@ -111,6 +111,25 @@ Orden: domain → mvi → designsystem → presentation → data → app iOS.
 - El catálogo de cortes ya está listo para eso: `design/haircuts/haircut_catalog.json` es la fuente, y el paquete trae los assets de iOS.
 - Firebase en iOS: `firebase-kotlin-sdk` (GitLive) o `expect/actual`.
 
+## Ola 7 · Día a día y deuda técnica (acordada el 9 dic, en curso)
+
+Todo lo técnico que Claude puede hacer sin esperar a Carlos ni a Blaze. Un punto = un commit, en este orden:
+
+| # | Punto | Qué resuelve | Tamaño | Por qué en este lugar |
+|---|---|---|---|---|
+| [ ] 1 | **ESC-1** | Medir lecturas y escrituras reales por pantalla y por acción (emulador) y rehacer la tabla de cupo de HOJA_DE_RUTA | M | Dice cuántas barberías caben en Spark antes de vender, y mide cada punto que sigue |
+| [ ] 2 | **MOV-1-b** | El cliente con app ve «La barbería movió tu cita» (antes → después) al abrir la app | S | Cierra MOV-1 mientras está fresco |
+| [ ] 3 | **MOV-2** | Barbero enfermo: pasar todas sus citas de un día a otro barbero en un paso; las que no caben se avisan por WhatsApp o se cancelan | M | Reusa el «mover» de MOV-1 |
+| [ ] 4 | **TARDE-1** | Cita que se atrasa o cliente que llega tarde: «Recorrer X min» corre esta cita y las siguientes del barbero que se encimen | M | También reusa MOV-1 |
+| [ ] 5 | **PROP-1** | Propina al cobrar; sale por barbero en Ventas y en el cierre | M | Toca reglas de citas: medir antes el límite de 1000 expresiones (MOV-1-c) |
+| [ ] 6 | **SUG-1-b** | Sugerir el estilo más pedido de la barbería a quien nunca ha ido (contador en un documento, sin leer citas) | S | — |
+| [ ] 7 | **R-17-b** | El estilo se guarda por id además del nombre: si el paquete renombra un corte, no pierde su ícono | S | — |
+| [ ] 8 | **BR-2-b** | El barbero que acepta su invitación no ve la pregunta Barbero / Cliente | S | — |
+| [ ] 9 | **VEN-3** | Panel del CEO paginado (no leer todas las barberías en cada «Actualizar») | S | Solo importa con cientos de barberías: al final |
+
+Fuera de esta ola: lo que espera a Carlos (PLAY-1, PLN-5, Q-R-a, L1-e, LOC-2, BR-5, REF-1, R2, REM-1-b) y lo que
+necesita Blaze (NT-2 push, PLN-3 Mercado Pago, PL-2 comprobantes, V3 App Check).
+
 ## Cuando haya tiempo (P3)
 
 Los P3 de [PENDIENTES.md](PENDIENTES.md) §4 se hacen como "relleno" entre olas, uno por commit:
