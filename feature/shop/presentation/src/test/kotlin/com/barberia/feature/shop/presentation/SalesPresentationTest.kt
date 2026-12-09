@@ -71,8 +71,28 @@ class SalesPresentationTest {
         com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase(bookings),
         clock,
-        com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase(bookings)
+        com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase(bookings),
+        com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase(bookings)
     )
+
+    @Test fun `PROP-1-b el duenio ve el cierre de hoy con lo cobrado y las propinas`() = kotlinx.coroutines.runBlocking {
+        val today = LocalDate.of(2026, 11, 30) // hoy en la barbería (CDMX)
+        bookings.book(
+            com.barberia.feature.booking.domain.model.Appointment(
+                "a1", "t1", "c", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), today, 600, 630,
+                com.barberia.feature.booking.domain.model.AppointmentStatus.COMPLETED, Instant.parse("2026-11-30T16:00:00Z"),
+                tip = Money(5_000)
+            )
+        )
+        val close = vm().state.value.dayClose
+        assertEquals(1, close.completed)
+        assertEquals(Money(15_000), close.charged)
+        assertEquals(Money(5_000), close.tips)
+    }
+
+    @Test fun `PROP-1-b el barbero no ve el cierre`() {
+        assertTrue(vm(StaffRole.BARBER).state.value.dayClose.isEmpty)
+    }
 
     @Test fun `SUG-1-b el duenio publica el estilo mas pedido del mes actual, una vez y solo si cambio`() {
         val popular = com.barberia.feature.booking.domain.model.PopularStyle("s1", "Mid fade")

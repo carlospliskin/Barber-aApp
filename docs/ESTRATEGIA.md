@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-09 | REM-1-b · PROP-1-b | (ver git) | El dueño elige a las cuántas semanas llega «¿Ya te toca?»; «Cierre de hoy» en Ventas con propinas por barbero |
 | 2026-12-09 | F7-10 · Q2-d | (ver git) | Maestro 12/12: canjear premio (`12_dueno_premio`); la semilla de 00:00 a 00:15 ya no falla. Tabla de tareas al día (8 que ya estaban hechas) |
 | 2026-12-07 | R-13..R-16 | 6f4fc9a | Versión en el login, barra flotante, Ajustes en lista, estilos por servicio |
 | 2026-12-07 | R-17 | 733429a | Estilos con dibujo: 161 cortes, galería por categoría |

@@ -361,6 +361,10 @@
     <string name="booking_summary_with">con %1$s</string>
     <string name="booking_pick_time">Elige día y hora</string>
     <string name="rewards_title">Premios por visitas</string>
+    <!-- REM-1-b -->
+    <string name="rewards_revisit_label">Recordarles volver a las</string>
+    <string name="rewards_revisit_weeks">%1$d semanas</string>
+    <string name="rewards_revisit_hint">A quien no tiene cita le llega «¿Ya te toca?» ese tiempo después de su última visita.</string>
     <string name="client_settings_barber">¿Eres barbero?</string>
     <string name="client_settings_barber_sub">Usa el código que te dio el dueño</string>
     <string name="rewards_summary">%1$d visitas · %2$s</string>
@@ -479,6 +483,17 @@
     <!-- PROP-1 -->
     <string name="sales_kpi_tips">Propinas (de los barberos, aparte de lo cobrado)</string>
     <string name="sales_tips_by_barber">Propinas por barbero</string>
+    <!-- PROP-1-b: cierre del día -->
+    <string name="sales_close_title">Cierre de hoy</string>
+    <string name="sales_close_hint">Para cuadrar la caja. Las propinas son de cada barbero, aparte de lo cobrado.</string>
+    <string name="sales_close_charged">Cobrado hoy</string>
+    <string name="sales_close_tips">Propinas hoy</string>
+    <string name="sales_close_breakdown">%1$d cortes atendidos (%2$s) · mostrador %3$s</string>
+    <string name="sales_close_barber">%1$d · %2$s · propina %3$s</string>
+    <plurals name="sales_close_pending">
+        <item quantity="one">Falta marcar %1$d cita de hoy (atendida o no llegó).</item>
+        <item quantity="other">Faltan marcar %1$d citas de hoy (atendida o no llegó).</item>
+    </plurals>
     <!-- CONF-2: confirmación después del confeti -->
     <string name="booking_done_title">¡Tu cita quedó!</string>
     <string name="booking_done_body">Ya está apartada. La ves en tu inicio, en «Tu próxima cita».</string>

@@ -203,6 +203,17 @@ class LoyaltyPresentationTest {
         assertTrue(vm.state.value.goalChanged)
     }
 
+    @Test fun `REM-1-b el duenio elige a los cuantos dias se les recuerda volver`() {
+        val vm = rewardsVm()
+        assertEquals(21, vm.state.value.draft.revisitDays)
+        vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopRewardsIntent.RevisitDaysChanged(35))
+        assertTrue(vm.state.value.dirty)
+        vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopRewardsIntent.RevisitDaysChanged(99)) // no es opción
+        assertEquals(35, vm.state.value.draft.revisitDays)
+        vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopRewardsIntent.Save)
+        assertEquals(35, repo.barbershops["t1"]!!.rewards.revisitDays)
+    }
+
     @Test fun `RW-1 las visitas no bajan de 3 ni suben de 30`() {
         val vm = rewardsVm()
         vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopRewardsIntent.VisitsChanged(-50))

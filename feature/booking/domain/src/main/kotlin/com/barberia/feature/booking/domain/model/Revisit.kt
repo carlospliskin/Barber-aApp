@@ -49,5 +49,5 @@ object Revisit {
     fun popular(popular: PopularStyle?, last: LastVisit?, visitKnown: Boolean, appointments: List<Appointment>): PopularStyle? =
         popular?.takeIf { visitKnown && last == null && !hasUpcoming(appointments) }
 
-    fun reminderAt(last: LastVisit, zone: ZoneId) = last.date.plusDays(DAYS).atTime(HOUR, 0).atZone(zone).toInstant()
+    fun reminderAt(last: LastVisit, zone: ZoneId, days: Long = DAYS) = last.date.plusDays(days).atTime(HOUR, 0).atZone(zone).toInstant()
 }

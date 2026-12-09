@@ -64,10 +64,16 @@ class ObserveLastVisitUseCase(private val store: LastVisitStore) {
     operator fun invoke(uid: String, tenantId: String): Flow<LastVisit?> = store.observe(uid, tenantId)
 }
 
-/** REM-1: programa (o quita) el aviso "¿ya te toca?" a los [Revisit.DAYS] días de la última visita. */
+/** REM-1: programa (o quita) el aviso "¿ya te toca?" a los [days] días de la última visita (REM-1-b: los elige el dueño). */
 class SyncRevisitReminderUseCase(private val scheduler: RevisitReminderScheduler, private val clock: Clock) {
-    operator fun invoke(tenantId: String, zone: ZoneId, last: LastVisit?, appointments: List<Appointment>) {
-        val at = last?.let { Revisit.reminderAt(it, zone) }
+    operator fun invoke(
+        tenantId: String,
+        zone: ZoneId,
+        last: LastVisit?,
+        appointments: List<Appointment>,
+        days: Int = Revisit.DAYS.toInt()
+    ) {
+        val at = last?.let { Revisit.reminderAt(it, zone, days.toLong()) }
         if (at == null || Revisit.hasUpcoming(appointments) || !at.isAfter(clock.instant())) {
             scheduler.cancel(tenantId)
         } else {

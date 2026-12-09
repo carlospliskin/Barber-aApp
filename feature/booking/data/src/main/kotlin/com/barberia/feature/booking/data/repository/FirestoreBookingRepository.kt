@@ -367,7 +367,9 @@ internal class FirestoreBookingRepository(
         val r = ShopRewards(
             enabled = m["enabled"] as? Boolean ?: true,
             visits = (m["visits"] as? Number)?.toInt() ?: ShopRewards.DEFAULT.visits,
-            reward = m["reward"] as? String ?: ""
+            reward = m["reward"] as? String ?: "",
+            revisitDays = (m["revisitDays"] as? Number)?.toInt() ?: ShopRewards.DEFAULT.revisitDays,
+            referrals = m["referrals"] as? Boolean ?: ShopRewards.DEFAULT.referrals
         )
         return if (r.isValid) r else ShopRewards.DEFAULT
     }
@@ -401,7 +403,13 @@ internal class FirestoreBookingRepository(
         forget(tenantId)
         gateway.updateRewards(
             tenantId,
-            mapOf("enabled" to rewards.enabled, "visits" to rewards.visits.toLong(), "reward" to rewards.reward)
+            mapOf(
+                "enabled" to rewards.enabled,
+                "visits" to rewards.visits.toLong(),
+                "reward" to rewards.reward,
+                "revisitDays" to rewards.revisitDays.toLong(),
+                "referrals" to rewards.referrals
+            )
         )
     }
 

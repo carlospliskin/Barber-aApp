@@ -86,6 +86,18 @@ class RevisitTest {
         sync("t1", zone, null, emptyList())
     }
 
+    @Test fun `REM-1-b el recordatorio sale a los dias que eligio el duenio`() {
+        val s = FakeRevisitScheduler()
+        SyncRevisitReminderUseCase(s, clock)("t1", zone, visit("a", today.minusDays(1)), emptyList(), days = 28)
+        assertEquals(today.plusDays(27).atTime(10, 0).atZone(zone).toInstant(), s.scheduled?.first)
+        val shop = com.barberia.feature.booking.domain.model.ShopRewards.DEFAULT
+        assertEquals(21, shop.revisitDays)
+        assertEquals(true, shop.referrals)
+        assertEquals(false, shop.copy(revisitDays = 6).isValid)
+        assertEquals(false, shop.copy(revisitDays = 61).isValid)
+        assertEquals(true, shop.copy(revisitDays = 42).isValid)
+    }
+
     @Test fun `con cita reservada, sin visita o con la fecha ya pasada se cancela el recordatorio`() {
         val s = FakeRevisitScheduler()
         val sync = SyncRevisitReminderUseCase(s, clock)

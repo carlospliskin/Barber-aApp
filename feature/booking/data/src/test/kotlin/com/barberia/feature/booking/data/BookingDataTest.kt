@@ -809,7 +809,21 @@ class BookingDataTest {
 
     @Test fun `RW-1 el programa se guarda como mapa`() = runTest {
         assertEquals(AppResult.Success(Unit), repo.updateRewards("t", ShopRewards(true, 5, "Corte gratis")))
-        assertEquals(mapOf("enabled" to true, "visits" to 5L, "reward" to "Corte gratis"), gw.rewardsWritten)
+        assertEquals(
+            mapOf("enabled" to true, "visits" to 5L, "reward" to "Corte gratis", "revisitDays" to 21L, "referrals" to true),
+            gw.rewardsWritten
+        )
+    }
+
+    @Test fun `REM-1-b y REF-1 los dias del aviso y las invitaciones se leen y sin campo son 21 y encendidas`() = runTest {
+        gw.tenant = mapOf(
+            "name" to "Gold",
+            "timezone" to "America/Mexico_City",
+            "rewards" to mapOf("enabled" to true, "visits" to 10L, "reward" to "", "revisitDays" to 35L, "referrals" to false)
+        )
+        val r = (fresh().barbershop("t") as AppResult.Success).value!!.rewards
+        assertEquals(35, r.revisitDays)
+        assertEquals(false, r.referrals)
     }
 
     @Test fun `LIC-3 el contacto del CEO se lee de config vendor y si es invalido no se muestra`() = runTest {

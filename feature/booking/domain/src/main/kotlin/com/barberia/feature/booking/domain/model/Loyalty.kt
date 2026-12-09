@@ -15,8 +15,17 @@ data class LoyaltyPolicy(val visitsPerReward: Int = 10, val noShowsForPenalty: I
  * RW-1: programa de lealtad de una barbería, lo define el dueño: cuántas visitas y qué premio.
  * `reward` vacío = "corte gratis". Las reglas de Firestore repiten los límites (3–30 visitas, 40 letras).
  */
-data class ShopRewards(val enabled: Boolean = true, val visits: Int = 10, val reward: String = "") {
-    val isValid: Boolean get() = visits in MIN_VISITS..MAX_VISITS && reward.trim().length <= MAX_REWARD
+data class ShopRewards(
+    val enabled: Boolean = true,
+    val visits: Int = 10,
+    val reward: String = "",
+    /** REM-1-b: días después de la última visita para el aviso «¿Ya te toca?». */
+    val revisitDays: Int = 21,
+    /** REF-1: los clientes pueden invitar a un amigo a esta barbería (el dueño lo apaga). */
+    val referrals: Boolean = true
+) {
+    val isValid: Boolean
+        get() = visits in MIN_VISITS..MAX_VISITS && reward.trim().length <= MAX_REWARD && revisitDays in MIN_REVISIT..MAX_REVISIT
 
     fun normalized(): ShopRewards = copy(reward = reward.trim())
 
@@ -24,6 +33,11 @@ data class ShopRewards(val enabled: Boolean = true, val visits: Int = 10, val re
         const val MIN_VISITS = 3
         const val MAX_VISITS = 30
         const val MAX_REWARD = 40
+        const val MIN_REVISIT = 7
+        const val MAX_REVISIT = 60
+
+        /** REM-1-b: lo que el dueño puede elegir (de 2 a 6 semanas). */
+        val REVISIT_OPTIONS = listOf(14, 21, 28, 35, 42)
         val DEFAULT = ShopRewards()
     }
 }

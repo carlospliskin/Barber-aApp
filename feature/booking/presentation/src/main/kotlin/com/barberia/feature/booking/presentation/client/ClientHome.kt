@@ -232,7 +232,7 @@ class ClientHomeViewModel(
         rememberLastVisit(uid, shop.id, LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate(), list)
         val last = observeLastVisit(uid, shop.id).first()
         setState { copy(lastVisit = last, visitKnown = true) }
-        syncRevisit(shop.id, shop.zone, last, list)
+        syncRevisit(shop.id, shop.zone, last, list, shop.rewards.revisitDays) // REM-1-b
     }
 
     override suspend fun handleIntent(intent: ClientHomeIntent) {

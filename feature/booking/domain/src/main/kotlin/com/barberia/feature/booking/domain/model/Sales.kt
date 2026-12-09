@@ -180,3 +180,51 @@ data class MonthSales(
 }
 
 private const val MINUTES_PER_HOUR = 60
+
+/**
+ * PROP-1-b: cierre del día (para cuadrar la caja). Se calcula con las citas del día y las ventas de mostrador
+ * que ya se leen; no guarda nada. Las propinas van aparte: son de cada barbero, no de la barbería.
+ */
+data class DayClose(
+    val completed: Int,
+    val noShows: Int,
+    /** Citas del día reservadas que siguen sin marcar (atendida o no llegó). */
+    val pending: Int,
+    val services: Money,
+    val counter: Money,
+    val tips: Money,
+    val barbers: List<Barber>
+) {
+    data class Barber(val id: String, val name: String, val completed: Int, val charged: Money, val tips: Money)
+
+    val charged: Money get() = Money(services.cents + counter.cents)
+    val isEmpty: Boolean get() = completed == 0 && noShows == 0 && pending == 0 && counter.cents == 0L
+
+    companion object {
+        fun of(appointments: List<Appointment>, sales: List<CounterSale>): DayClose {
+            val done = appointments.filter { it.status == AppointmentStatus.COMPLETED }
+            return DayClose(
+                completed = done.size,
+                noShows = appointments.count { it.status == AppointmentStatus.NO_SHOW },
+                pending = appointments.count { it.status == AppointmentStatus.BOOKED },
+                services = Money(done.sumOf { it.price.cents }),
+                counter = Money(sales.filterNot { it.undone }.sumOf { it.total.cents }),
+                tips = Money(done.sumOf { it.tip?.cents ?: 0 }),
+                barbers = done.groupBy { it.barberId }.map { (id, list) ->
+                    Barber(
+                        id,
+                        list.first().barberName,
+                        list.size,
+                        Money(list.sumOf { it.price.cents }),
+                        Money(
+                            list.sumOf {
+                                it.tip?.cents
+                                    ?: 0
+                            }
+                        )
+                    )
+                }.sortedByDescending { it.charged.cents }
+            )
+        }
+    }
+}

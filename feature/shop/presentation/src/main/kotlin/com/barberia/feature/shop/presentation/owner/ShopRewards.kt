@@ -57,6 +57,9 @@ sealed interface ShopRewardsIntent : UiIntent {
     data class EnabledChanged(val enabled: Boolean) : ShopRewardsIntent
     data class VisitsChanged(val delta: Int) : ShopRewardsIntent
     data class RewardChanged(val text: String) : ShopRewardsIntent
+
+    /** REM-1-b: días para el aviso «¿Ya te toca?» (una de [ShopRewards.REVISIT_OPTIONS]). */
+    data class RevisitDaysChanged(val days: Int) : ShopRewardsIntent
     data object Save : ShopRewardsIntent
 }
 
@@ -97,6 +100,12 @@ class ShopRewardsViewModel(
             }
 
             is ShopRewardsIntent.RewardChanged -> edit { copy(reward = intent.text) }
+
+            is ShopRewardsIntent.RevisitDaysChanged -> if (intent.days in
+                ShopRewards.REVISIT_OPTIONS
+            ) {
+                edit { copy(revisitDays = intent.days) }
+            }
 
             ShopRewardsIntent.Save -> save()
         }
@@ -163,6 +172,18 @@ fun ShopRewardsCard(modifier: Modifier = Modifier, viewModel: ShopRewardsViewMod
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            // REM-1-b: aparte de los premios (también sirve con el programa apagado)
+            Text(stringResource(R.string.rewards_revisit_label), style = MaterialTheme.typography.labelLarge)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShopRewards.REVISIT_OPTIONS.forEach { days ->
+                    com.barberia.core.designsystem.component.BarberChip(
+                        stringResource(R.string.rewards_revisit_weeks, days / 7),
+                        d.revisitDays == days,
+                        { viewModel.onIntent(ShopRewardsIntent.RevisitDaysChanged(days)) }
+                    )
+                }
+            }
+            Text(stringResource(R.string.rewards_revisit_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (state.goalChanged) {
                 Text(
                     stringResource(R.string.rewards_goal_changed, state.current!!.visits, d.visits),

@@ -108,11 +108,17 @@ data class SalesState(
     val sellOnly: Boolean = false,
     /** PRD-2-d: ventas de mostrador de hoy (solo el dueño), la más reciente primero. */
     val today: List<CounterSale> = emptyList(),
+    /** PROP-1-b: cierre de hoy (solo el dueño): citas del día + [today]. */
+    val dayAppointments: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList(),
     /** Zona de la barbería (para la hora de cada venta). */
     val zone: ZoneId = ZoneId.of("America/Mexico_City")
 ) : UiState {
     /** No hay ventas en meses que no han llegado. */
     val canGoNext: Boolean get() = month != null && currentMonth != null && month < currentMonth
+
+    /** PROP-1-b: cobrado hoy, mostrador y propinas por barbero. */
+    val dayClose: com.barberia.feature.booking.domain.model.DayClose
+        get() = com.barberia.feature.booking.domain.model.DayClose.of(dayAppointments, today)
 }
 
 /** PRD-2: diálogo «Venta de mostrador». */
@@ -152,7 +158,8 @@ class SalesViewModel(
     private val undoCounterSale: com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase,
     observeDayCounterSales: com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase,
     private val clock: Clock,
-    private val publishPopular: com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase
+    private val publishPopular: com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase,
+    observeAgenda: com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
     private val query = MutableStateFlow<SalesQuery?>(null)
@@ -217,6 +224,12 @@ class SalesViewModel(
             today.flatMapLatest { q ->
                 if (q == null) emptyFlow() else observeDayCounterSales(q.first, q.second).catch { }
             }.collect { list -> setState { copy(today = list) } }
+        }
+        // PROP-1-b: las citas de hoy para el cierre (la misma consulta que la agenda del día; casi siempre en caché).
+        launchInScope {
+            today.flatMapLatest { q ->
+                if (q == null) emptyFlow() else observeAgenda(q.first, q.second, null).catch { }
+            }.collect { list -> setState { copy(dayAppointments = list) } }
         }
         // PRD-2: los productos del catálogo (1 documento, ya en caché).
         launchInScope {
@@ -359,6 +372,7 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
                 Spacer(Modifier.height(16.dp))
                 return@Column
             }
+            if (!state.dayClose.isEmpty) DayCloseCard(state.dayClose)
             if (state.today.isNotEmpty()) TodayCounterSales(state, viewModel::onIntent)
             val s = state.sales
             Kpis(s)
@@ -654,6 +668,39 @@ private fun PeakHours(s: MonthSales) {
 }
 
 private fun WeekHour.dayLabel(style: TextStyle) = day.getDisplayName(style, SPANISH).replaceFirstChar { it.titlecase(SPANISH) }
+
+/** PROP-1-b: el cierre de hoy para cuadrar la caja; las propinas aparte, por barbero. */
+@Composable
+private fun DayCloseCard(c: com.barberia.feature.booking.domain.model.DayClose) {
+    Section(stringResource(R.string.sales_close_title), stringResource(R.string.sales_close_hint)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Kpi(stringResource(R.string.sales_close_charged), c.charged.label, Modifier.weight(1f), accent = true)
+            Kpi(stringResource(R.string.sales_close_tips), c.tips.label, Modifier.weight(1f))
+        }
+        Text(
+            stringResource(R.string.sales_close_breakdown, c.completed, c.services.label, c.counter.label),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        c.barbers.forEach { b ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(b.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.sales_close_barber, b.completed, b.charged.label, b.tips.label),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+        if (c.pending > 0) {
+            Text(
+                pluralStringResource(R.plurals.sales_close_pending, c.pending, c.pending),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary
+            )
+        }
+    }
+}
 
 /** PROP-1: cuánto se lleva de propina cada barbero este mes. */
 @Composable
