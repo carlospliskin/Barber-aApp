@@ -569,3 +569,30 @@ class GetShopLicenseUseCase(private val bookings: BookingRepository, private val
         is AppResult.Success -> AppResult.Success(ShopLicenseInfo(l.value, LicensePolicy.state(l.value, clock.instant())))
     }
 }
+
+/** MOV-2: cómo quedó pasar un día de citas a otro barbero. */
+data class ReassignOutcome(val moved: List<Appointment>, val notMoved: List<Appointment>)
+
+/**
+ * MOV-2: barbero enfermo. Sus citas reservadas que aún no empiezan pasan a [toBarberId] a la misma hora, una por una
+ * con [MoveAppointmentUseCase] (cada una en su transacción, con el cliente intacto). Las que no caben (el otro ya
+ * tiene a alguien, no trabaja a esa hora o falla la red) se quedan donde estaban y se devuelven para moverlas a mano.
+ */
+class ReassignDayUseCase(private val move: MoveAppointmentUseCase) {
+    suspend operator fun invoke(appointments: List<Appointment>, toBarberId: String, zone: java.time.ZoneId): ReassignOutcome {
+        val moved = mutableListOf<Appointment>()
+        val notMoved = mutableListOf<Appointment>()
+        appointments
+            .filter { it.status == AppointmentStatus.BOOKED && it.barberId != toBarberId }
+            .sortedBy { it.startMinute }
+            .forEach { a ->
+                when (val r = move(a, MoveRequest(a.date, toBarberId, a.serviceId, a.startMinute, zone))) {
+                    is AppResult.Success -> moved += r.value
+
+                    // Ya empezada: no se toca ni se cuenta (se atiende con quien esté).
+                    is AppResult.Failure -> if (r.error != BookingFailure.CancelTooLate) notMoved += a
+                }
+            }
+        return ReassignOutcome(moved, notMoved)
+    }
+}

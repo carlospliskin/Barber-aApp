@@ -66,6 +66,21 @@
     <string name="walkin_move_confirm">Mover a %1$s a las %2$s</string>
     <string name="walkin_move_same">Elige otra hora, día, barbero o servicio</string>
     <string name="agenda_move">Mover</string>
+    <!-- MOV-2: barbero enfermo -->
+    <string name="agenda_reassign">Pasar sus citas a otro barbero</string>
+    <string name="agenda_reassign_title">¿Quién atiende las citas de %1$s?</string>
+    <string name="agenda_reassign_hint">Se pasan a la misma hora. Las que no quepan se quedan aquí para moverlas a mano.</string>
+    <string name="agenda_reassign_busy">Pasando citas…</string>
+    <string name="agenda_reassign_ok">Entendido</string>
+    <string name="agenda_status_moved">Movida</string>
+    <plurals name="agenda_reassign_moved">
+        <item quantity="one">Se pasó %1$d cita a %2$s.</item>
+        <item quantity="other">Se pasaron %1$d citas a %2$s.</item>
+    </plurals>
+    <plurals name="agenda_reassign_left">
+        <item quantity="one">No cupo con %1$s: %2$s. Muévela o cancélala.</item>
+        <item quantity="other">No cupieron con %1$s: %2$s. Muévelas o cancélalas.</item>
+    </plurals>
     <string name="walkin_hint">Para quien llama o llega al local sin la app. No suma visitas ni penalizaciones.</string>
     <string name="walkin_name">Nombre del cliente</string>
     <string name="walkin_phone">Teléfono (opcional)</string>

@@ -10,6 +10,7 @@ import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.MoveRequest
+import com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.Money
@@ -101,5 +102,30 @@ class MoveAppointmentTest {
         assertEquals(AppResult.Failure(BookingFailure.CancelTooLate), move(started, req(660)))
         val done = appt("b", "b1", 600).copy(status = AppointmentStatus.COMPLETED)
         assertEquals(AppResult.Failure(BookingFailure.AlreadyClosed), move(done, req(660)))
+    }
+
+    // ── MOV-2: barbero enfermo, sus citas del día pasan a otro ───────────────
+    private val reassign = ReassignDayUseCase(move)
+
+    @Test fun `MOV-2 pasa las citas a otro barbero a la misma hora y dice cuales no cupieron`() = runBlocking {
+        val a = appt("a", "b1", 600).also { bookings.book(it) }
+        val b = appt("b", "b1", 660).also { bookings.book(it) }
+        val c = appt("c", "b1", 720).also { bookings.book(it) }
+        // Pepe ya tiene a alguien a las 11:00: la de Luis a esa hora no cabe.
+        bookings.book(appt("x", "b2", 660).copy(clientUid = null, clientName = "Pedro"))
+        val r = reassign(listOf(c, a, b), toBarberId = "b2", zone = zone)
+        assertEquals(listOf("a", "c"), r.moved.map { it.movedFrom })
+        assertEquals(listOf("b"), r.notMoved.map { it.id })
+        assertEquals(listOf("Pepe", "Pepe"), r.moved.map { it.barberName })
+        assertEquals(AppointmentStatus.BOOKED, bookings.created.first { it.id == "b" }.status)
+    }
+
+    @Test fun `MOV-2 solo pasa las reservadas que aun no empiezan y que no son ya del otro barbero`() = runBlocking {
+        val started = appt("a", "b1", 600).copy(startsAt = clock.instant().minusSeconds(60))
+        val done = appt("d", "b1", 660).copy(status = AppointmentStatus.COMPLETED)
+        val own = appt("o", "b2", 720)
+        val r = reassign(listOf(started, done, own), toBarberId = "b2", zone = zone)
+        assertEquals(emptyList<Appointment>(), r.moved)
+        assertEquals(emptyList<Appointment>(), r.notMoved)
     }
 }

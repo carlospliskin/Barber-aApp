@@ -96,8 +96,18 @@ class AgendaTest {
             com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase(bookings),
             com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase(bookings, clock),
             com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase(bookings, clock),
-            clock
+            clock,
+            com.barberia.feature.booking.domain.usecase.ReassignDayUseCase(
+                com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(
+                    catalog,
+                    bookings,
+                    com.barberia.feature.booking.domain.model.BookingPolicy(),
+                    clock
+                ) { "m${++ids}" }
+            )
         )
+
+    private var ids = 0
 
     @Test fun `NS-3 el personal aprueba o rechaza una cita pedida antes de la hora`() = runBlocking {
         bookings.book(
@@ -463,5 +473,45 @@ class AgendaTest {
         assertEquals(false, s.canMove(past))
         assertEquals(true, s.canMove(next))
         assertEquals(false, s.canMove(next.copy(status = AppointmentStatus.PENDING)))
+    }
+
+    // ── MOV-2: barbero enfermo ───────────────────────────────────────────────
+    private val week = com.barberia.feature.catalog.domain.model.WeeklySchedule(
+        mapOf(
+            java.time.DayOfWeek.MONDAY to listOf(
+                com.barberia.feature.catalog.domain.model.TimeRange.of("10:00", "14:00")
+            )
+        )
+    )
+    private val working = FakeCatalogRepository(
+        Catalog(
+            listOf(com.barberia.feature.catalog.domain.model.Service("s1", "Corte", 30, Money(15_000))),
+            listOf(Barber("b1", "Luis", schedule = week), Barber("b2", "Pepe", schedule = week), Barber("b3", "Toño")),
+            1
+        )
+    )
+
+    @Test fun `MOV-2 el duenio pasa las citas de un barbero a otro que trabaja ese dia`() {
+        val vm = vm(StaffRole.OWNER, catalog = working)
+        assertEquals(emptyList<Barber>(), vm.state.value.reassignTargets) // sin filtro no se ofrece
+        vm.onIntent(AgendaIntent.FilterBarber("b2"))
+        // Toño no trabaja los lunes.
+        assertEquals(listOf("b1"), vm.state.value.reassignTargets.map { it.id })
+        vm.onIntent(AgendaIntent.OpenReassign)
+        assertTrue(vm.state.value.reassignOpen)
+        vm.onIntent(AgendaIntent.ReassignTo("b1"))
+        val r = vm.state.value.reassignResult!!
+        assertEquals("Luis" to 1, r.toName to r.moved)
+        assertEquals(emptyList<Appointment>(), r.notMoved)
+        assertFalse(vm.state.value.reassignOpen)
+        assertEquals(AppointmentStatus.CANCELLED, bookings.created.first { it.id == "a2" }.status)
+        assertEquals("b1", bookings.created.first { it.movedFrom == "a2" }.barberId)
+        vm.onIntent(AgendaIntent.DismissFailure)
+        assertNull(vm.state.value.reassignResult)
+    }
+
+    @Test fun `MOV-2 el barbero no pasa sus citas a otro`() {
+        val vm = vm(StaffRole.BARBER, barberId = "b2", catalog = working)
+        assertEquals(emptyList<Barber>(), vm.state.value.reassignTargets)
     }
 }

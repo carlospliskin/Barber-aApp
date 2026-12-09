@@ -56,6 +56,12 @@ class BookingDataTest {
         assertEquals(false, AppointmentMapper.toMap(cita).containsKey("extras"))
     }
 
+    @Test fun `MOV-2 la cita vieja de una que se movio sabe a cual se movio`() {
+        val m = AppointmentMapper.toMap(cita) + ("status" to "CANCELLED") + ("movedTo" to "a9")
+        assertEquals("a9", AppointmentMapper.fromMap("a1", "t", m)?.movedTo)
+        assertEquals(null, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(cita))?.movedTo)
+    }
+
     @Test fun `ida y vuelta`() = assertEquals(cita, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(cita)))
 
     @Test fun `el documento lleva los bloques y el dia que exigen las reglas`() {

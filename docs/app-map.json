@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 217
+      "unitTests": 219
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 70
+      "unitTests": 71
     },
     {
       "path": ":feature:booking:presentation",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 59
+      "unitTests": 65
     },
     {
       "path": ":feature:shop:presentation",
@@ -972,11 +972,14 @@
         "ConfirmAddExtras",
         "DismissAddExtras",
         "DismissFailure",
+        "DismissReassign",
         "FilterBarber",
         "NextDay",
         "NoShow",
         "OpenAddExtras",
+        "OpenReassign",
         "PreviousDay",
+        "ReassignTo",
         "RemoveExtra",
         "Retry",
         "Select",
@@ -1609,6 +1612,11 @@
       "uses": [
         "BookingRepository"
       ]
+    },
+    {
+      "name": "ReassignDayUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": []
     },
     {
       "name": "RedeemBarberInviteUseCase",

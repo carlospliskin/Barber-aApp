@@ -62,6 +62,7 @@ internal object AppointmentMapper {
             confirmedAt = m["confirmedAt"] as? Instant, // NS-2
             penaltyOf = m["penaltyOf"] as? String, // F7-2-b
             movedFrom = m["movedFrom"] as? String, // MOV-1
+            movedTo = m["movedTo"] as? String, // MOV-2: solo se lee (lo escribe la transacción de mover)
             onTheWay = (m["onTheWay"] as? Map<*, *>)?.let { ot ->
                 // NS-4
                 val at = ot["at"] as? Instant ?: return@let null

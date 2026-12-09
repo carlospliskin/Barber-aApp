@@ -89,8 +89,25 @@ data class AgendaState(
     /** Zona de la barbería (para saber qué ya pasó hoy). */
     val zone: ZoneId = ZoneId.of("America/Mexico_City"),
     /** R-2: la cita elegida para el panel de detalle (tableta); null = la primera del día. */
-    val selectedId: String? = null
+    val selectedId: String? = null,
+    /** MOV-2: diálogo «¿A quién le pasas sus citas?» abierto. */
+    val reassignOpen: Boolean = false,
+    val reassigning: Boolean = false,
+    /** MOV-2: cuántas se pasaron y cuáles no cupieron (se quedan con su barbero para moverlas a mano). */
+    val reassignResult: ReassignResult? = null
 ) : UiState {
+    /**
+     * MOV-2: barbero enfermo. Solo el dueño, con un barbero elegido en el filtro y citas que aún se pueden mover;
+     * se ofrecen los demás barberos activos que trabajan ese día.
+     */
+    val reassignTargets: List<Barber>
+        get() {
+            val from = barberFilter ?: return emptyList()
+            val d = date ?: return emptyList()
+            if (!canFilter || appointments.none { it.barberId == from && canMove(it) }) return emptyList()
+            return barbers.filter { it.active && it.id != from && it.worksOn(d) }
+        }
+
     /** R-2: la del detalle: la elegida o, si no está en el día, la de ahora, la siguiente o la última hecha. */
     val selected: Appointment?
         get() = appointments.find { it.id == selectedId }
@@ -150,7 +167,15 @@ data class AgendaState(
     fun canNoShow(a: Appointment) = a.status == AppointmentStatus.BOOKED && !now.isBefore(a.startsAt.plus(MarkNoShowUseCase.NO_SHOW_GRACE))
 }
 
+/** MOV-2: lo que quedó tras pasar las citas de un barbero a otro. */
+data class ReassignResult(val toName: String, val moved: Int, val notMoved: List<Appointment>)
+
 sealed interface AgendaIntent : UiIntent {
+    /** MOV-2: pasar las citas del barbero del filtro a otro. */
+    data object OpenReassign : AgendaIntent
+    data class ReassignTo(val barberId: String) : AgendaIntent
+    data object DismissReassign : AgendaIntent
+
     data object PreviousDay : AgendaIntent
     data object NextDay : AgendaIntent
     data object Today : AgendaIntent
@@ -194,7 +219,8 @@ class AgendaViewModel(
     private val clientsTrust: ClientsTrustUseCase,
     private val approve: ApproveRequestUseCase,
     private val restorePenalty: RestorePenaltyCancellationsUseCase,
-    private val clock: Clock
+    private val clock: Clock,
+    private val reassign: com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
     private var zone: ZoneId = ZoneId.of("America/Mexico_City")
@@ -331,7 +357,19 @@ class AgendaViewModel(
                 }
             }
 
-            AgendaIntent.DismissFailure -> setState { copy(failure = null, penaltyNotice = null, restoreNotice = null, retry = null) }
+            AgendaIntent.DismissFailure -> setState {
+                copy(failure = null, penaltyNotice = null, restoreNotice = null, retry = null, reassignResult = null)
+            }
+
+            AgendaIntent.OpenReassign -> if (currentState.reassignTargets.isNotEmpty()) {
+                setState {
+                    copy(reassignOpen = true, reassignResult = null)
+                }
+            }
+
+            AgendaIntent.DismissReassign -> if (!currentState.reassigning) setState { copy(reassignOpen = false) }
+
+            is AgendaIntent.ReassignTo -> reassignTo(intent.barberId)
 
             AgendaIntent.Retry -> currentState.retry?.let { again ->
                 setState { copy(retry = null, failure = null) }
@@ -370,6 +408,16 @@ class AgendaViewModel(
                 act(a.id) { addExtras(it, ids) }
             }
         }
+    }
+
+    /** MOV-2: una por una a la misma hora; las que no caben se quedan y se dicen. */
+    private suspend fun reassignTo(barberId: String) {
+        val s = currentState
+        val target = s.reassignTargets.find { it.id == barberId } ?: return
+        val from = s.barberFilter ?: return
+        setState { copy(reassigning = true) }
+        val r = reassign(s.appointments.filter { it.barberId == from && s.canMove(it) }, barberId, s.zone)
+        setState { copy(reassigning = false, reassignOpen = false, reassignResult = ReassignResult(target.name, r.moved.size, r.notMoved)) }
     }
 
     /** NS-1: una lectura por cliente nuevo en la vista; lo ya leído se guarda mientras la agenda esté abierta. */

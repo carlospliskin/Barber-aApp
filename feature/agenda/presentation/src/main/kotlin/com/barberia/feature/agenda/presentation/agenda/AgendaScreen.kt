@@ -223,7 +223,7 @@ private fun AgendaListRow(a: Appointment, selected: Boolean, highlight: Boolean,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Text(statusText(a.status), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+            Text(statusText(a), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
         }
     }
 }
@@ -255,6 +255,14 @@ private fun AgendaContent(
                 }
             }
         }
+        // MOV-2: barbero enfermo: sus citas del día pasan a otro en un paso.
+        if (state.reassignTargets.isNotEmpty()) {
+            androidx.compose.material3.OutlinedButton(onClick = { onIntent(AgendaIntent.OpenReassign) }) {
+                Text(stringResource(R.string.agenda_reassign))
+            }
+        }
+        state.reassignResult?.let { ReassignNotice(it, onIntent) }
+        ReassignDialog(state, onIntent)
         val s = state.summary
         // AG-1: tres números del día de un vistazo.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -687,6 +695,55 @@ private fun AgendaCard(
     }
 }
 
+/** MOV-2: ¿a quién le pasas las citas? Solo los que trabajan ese día. */
+@Composable
+private fun ReassignDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    if (!state.reassignOpen) return
+    val from = state.barbers.find { it.id == state.barberFilter }?.name.orEmpty()
+    BarberFormDialog(
+        title = stringResource(R.string.agenda_reassign_title, from),
+        onDismiss = { onIntent(AgendaIntent.DismissReassign) },
+        confirmText = null,
+        onConfirm = {},
+        dismissText = stringResource(R.string.agenda_add_extra_cancel),
+        subtitle = stringResource(R.string.agenda_reassign_hint)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (state.reassigning) {
+                Text(stringResource(R.string.agenda_reassign_busy), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            state.reassignTargets.forEach { b ->
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { onIntent(AgendaIntent.ReassignTo(b.id)) },
+                    enabled = !state.reassigning,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(b.name) }
+            }
+        }
+    }
+}
+
+/** MOV-2: cuántas se pasaron y cuáles se quedaron (siguen en la lista con «Mover» para hacerlo a mano). */
+@Composable
+private fun ReassignNotice(r: ReassignResult, onIntent: (AgendaIntent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (r.moved > 0) {
+            Text(
+                pluralStringResource(R.plurals.agenda_reassign_moved, r.moved, r.moved, r.toName),
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        if (r.notMoved.isNotEmpty()) {
+            val list = r.notMoved.joinToString { "${TimeRange.label(it.startMinute)} ${it.clientName}" }
+            Text(
+                pluralStringResource(R.plurals.agenda_reassign_left, r.notMoved.size, r.toName, list),
+                color = MaterialTheme.colorScheme.tertiary
+            )
+        }
+        TextButton(onClick = { onIntent(AgendaIntent.DismissFailure) }) { Text(stringResource(R.string.agenda_reassign_ok)) }
+    }
+}
+
 /** AG-4: citas ya hechas en una sola tarjeta: hora, quién y qué, precio y estado en una fila de ~52 dp. */
 @Composable
 private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
@@ -737,7 +794,7 @@ private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (Age
                         color = if (a.status == AppointmentStatus.COMPLETED) cs.onSurface else cs.onSurfaceVariant,
                         textDecoration = if (a.status == AppointmentStatus.COMPLETED) null else TextDecoration.LineThrough
                     )
-                    Text(statusText(a.status), style = MaterialTheme.typography.labelSmall, color = color)
+                    Text(statusText(a), style = MaterialTheme.typography.labelSmall, color = color)
                 }
             }
         }
@@ -745,12 +802,19 @@ private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (Age
 }
 
 @Composable
-private fun statusText(status: AppointmentStatus) = when (status) {
-    AppointmentStatus.BOOKED -> stringResource(R.string.agenda_status_booked)
-    AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
-    AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
-    AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
-    AppointmentStatus.PENDING -> stringResource(R.string.agenda_status_pending)
+private fun statusText(a: Appointment) = when {
+    // MOV-2: la vieja de una cita movida no se canceló de verdad.
+    a.status == AppointmentStatus.CANCELLED && a.movedTo != null -> stringResource(R.string.agenda_status_moved)
+
+    a.status == AppointmentStatus.BOOKED -> stringResource(R.string.agenda_status_booked)
+
+    a.status == AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
+
+    a.status == AppointmentStatus.NO_SHOW -> stringResource(R.string.agenda_status_no_show)
+
+    a.status == AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
+
+    else -> stringResource(R.string.agenda_status_pending)
 }
 
 @Composable

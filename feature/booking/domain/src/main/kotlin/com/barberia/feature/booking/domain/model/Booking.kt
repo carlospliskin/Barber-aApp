@@ -59,7 +59,9 @@ data class Appointment(
     /** F7-2-b: la canceló la penalización de este no-show (id de esa cita); deshacerlo la devuelve. */
     val penaltyOf: String? = null,
     /** MOV-1: el personal la movió desde esta cita (que quedó cancelada en el mismo paso). */
-    val movedFrom: String? = null
+    val movedFrom: String? = null,
+    /** MOV-2: en la vieja (cancelada), la cita nueva a la que se movió: se muestra «Movida», no «Cancelada». */
+    val movedTo: String? = null
 ) {
     /** NS-4: «Voy en camino» una vez, de 90 min antes a 15 min después del inicio, si sigue reservada. */
     fun canAnnounce(now: Instant): Boolean = status == AppointmentStatus.BOOKED && onTheWay == null &&
