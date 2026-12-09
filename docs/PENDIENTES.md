@@ -45,6 +45,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | AN-2 | **P0** | ~~Ligar Firebase a Analytics~~ ✅ (propiedad 567979550). Falta: en Play declarar Analytics y Diagnóstico de fallos en «Seguridad de los datos». | [RELEASE.md](RELEASE.md) |
 | L1-h | **P0** | Al subir el primer bundle a Play: copiar la SHA-1 y SHA-256 de la **llave de firma de la app** (Play Console → Integridad de la app) a Firebase → app Android. Sin eso, «Entrar con Google» falla en lo instalado desde Play. | [RELEASE.md](RELEASE.md) |
 | NS-4-b · LOC-2 | P1 | En Play «Seguridad de los datos»: declarar **ubicación aproximada** (opcional, «Voy en camino») y **ubicación precisa** (opcional, la de la barbería que da el dueño). | [RELEASE.md](RELEASE.md) |
+| EDAD-1 | P1 | En Play → Público objetivo: marcar solo 13-15, 16-17 y 18+ (edad mínima 13, decidida el 9 dic). Que el abogado revise la sección 11 del aviso de Ordo. | [RELEASE.md](RELEASE.md) |
 | BR-5 | P2 | Subir a Play el ícono y el gráfico destacado en negro y oro (el de la app ya cambió, BR-4). | [RELEASE.md](RELEASE.md) |
 
 ## 2. Antes de publicar (los hago yo)

@@ -50,6 +50,11 @@ Play pide dos enlaces públicos: el aviso de privacidad y una página para pedir
 | Fotos, contactos, pagos, mensajes | No. |
 | Publicidad | No. |
 
+### Público objetivo y contenido (decidido el 9 dic)
+- **Edad mínima: 13 años.** En Play Console → Público objetivo marca solo **13-15, 16-17 y 18+**. No marques menores de 13: la app entraría en la Política de Familias.
+- ¿Atrae a niños? **No.**
+- El aviso de Ordo (sección 11) ya lo dice: de 13 a 17 con permiso del padre, madre o tutor. Conviene que el abogado lo revise.
+
 ## Lista final antes de subir
 - [ ] L1 hecho y `./gradlew :app:assembleRelease` apunta al proyecto real.
 - [ ] Reglas e índices publicados (`firebase deploy --only firestore`).
