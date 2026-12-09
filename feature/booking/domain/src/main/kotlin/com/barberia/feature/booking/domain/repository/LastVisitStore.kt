@@ -7,4 +7,8 @@ import kotlinx.coroutines.flow.Flow
 interface LastVisitStore {
     fun observe(uid: String, tenantId: String): Flow<LastVisit?>
     suspend fun save(uid: String, tenantId: String, visit: LastVisit?)
+
+    /** SUG-1-c: si ya se buscó el último corte en su ficha (en este teléfono), para leerla una sola vez. */
+    suspend fun restoreTried(uid: String, tenantId: String): Boolean
+    suspend fun markRestoreTried(uid: String, tenantId: String)
 }

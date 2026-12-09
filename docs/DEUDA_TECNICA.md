@@ -48,7 +48,7 @@ Encontrados revisando el código ya implementado.
 | REM-1-b | P3 | S | Los días del recordatorio son fijos (21; Carlos lo confirmó el 7 dic). | Campo en el documento de la barbería + regla + ajuste en "Premios"; el texto del aviso debe decir los días. |
 | BOM-1 | ✅ | S | Compose BOM en 2026.09.00 (n-1): 2026.11.01+ pide compileSdk 37.1. | Descargar la plataforma 37.1, subir compileSdk y el BOM; probar `assembleQa`. |
 | AG-1 | ✅ | M | La agenda del dueño se podía ver mejor. | Diseño A: resumen en tres números y bloques Ahora / Después / Hecho. Pendiente AG-2 (huecos libres, P3). |
-| SUG-1 | ✅ | S | Al cliente sin cita no se le sugería nada. | "¿Ya te toca?" con su último corte y "Reservar lo mismo". Pendientes P3: SUG-1-b (el más pedido para quien nunca fue) y SUG-1-c (teléfono nuevo). |
+| SUG-1 | ✅ | S | Al cliente sin cita no se le sugería nada. | "¿Ya te toca?" con su último corte y "Reservar lo mismo". Pendiente P3: SUG-1-b (el más pedido para quien nunca fue). SUG-1-c ✅. |
 | PROD-1-b | ✅ | S | La agenda y "Tu próxima cita" no decían qué extras lleva la cita. | Etiquetas en la agenda y "Con …" en la próxima cita. |
 | PROD-2 | ✅ | M | El barbero no podía agregar productos al cobrar. | "+ Producto" en la agenda; regla `addsExtras` (solo agregar, hasta 10, su barbero o el dueño). PROD-2-b (quitar por error) también hecho. |
 | PROD-1-c | P3 | S | Con la sesión vencida, guardar en el catálogo espera sin aviso. | Tiempo límite o escuchar `INVALID_REFRESH_TOKEN` y mandar al login. |

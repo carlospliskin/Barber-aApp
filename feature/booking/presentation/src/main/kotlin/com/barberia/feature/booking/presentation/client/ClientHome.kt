@@ -164,7 +164,9 @@ class ClientHomeViewModel(
     private val syncRevisit: SyncRevisitReminderUseCase,
     observeCatalog: ObserveCatalogUseCase,
     private val confirmAttendance: ConfirmAttendanceUseCase,
-    private val announceOnTheWay: AnnounceOnTheWayUseCase
+    private val announceOnTheWay: AnnounceOnTheWayUseCase,
+    /** SUG-1-c */
+    private val restoreLastVisit: com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
     ClientHomeState(now = clock.instant(), cancelWindow = java.time.Duration.ofHours(policy.cancelHoursBefore))
 ) {
@@ -213,6 +215,7 @@ class ClientHomeViewModel(
     private suspend fun revisit(list: List<Appointment>) {
         val uid = currentState.uid ?: return
         val shop = currentState.shop ?: return
+        restoreLastVisit(uid, shop.id) // SUG-1-c: teléfono nuevo (una vez)
         rememberLastVisit(uid, shop.id, LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate(), list)
         val last = observeLastVisit(uid, shop.id).first()
         setState { copy(lastVisit = last) }

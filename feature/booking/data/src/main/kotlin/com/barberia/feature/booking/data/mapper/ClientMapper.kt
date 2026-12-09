@@ -24,7 +24,8 @@ internal object ClientMapper {
             completed = (m["completed"] as? Number)?.toInt() ?: 0,
             noShows = (m["noShows"] as? Number)?.toInt() ?: 0,
             rewardsUsed = (m["rewardsUsed"] as? Number)?.toInt() ?: 0,
-            penaltyUntil = m["penaltyUntil"] as? Instant
+            penaltyUntil = m["penaltyUntil"] as? Instant,
+            lastAppointmentId = m["lastAppointmentId"] as? String
         )
     }
 }

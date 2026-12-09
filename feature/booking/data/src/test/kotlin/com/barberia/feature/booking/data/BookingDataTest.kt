@@ -651,7 +651,7 @@ class BookingDataTest {
                 "penaltyUntil" to until,
                 "lastAppointmentId" to "a9"
             )
-        assertEquals(AppResult.Success(ClientRecord("cli", "Ana", 3, 3, 0, until)), repo.client("t", "cli"))
+        assertEquals(AppResult.Success(ClientRecord("cli", "Ana", 3, 3, 0, until, lastAppointmentId = "a9")), repo.client("t", "cli"))
     }
 
     @Test fun `P5 cambiar la ficha conserva lastAppointmentId (lo exige la regla)`() = runTest {

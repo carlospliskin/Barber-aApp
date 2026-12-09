@@ -95,7 +95,8 @@ class BookingPresentationTest {
         com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase(revisits, clock),
         ObserveCatalogUseCase(catalog),
         com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase(bookings, clock),
-        com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase(bookings, clock)
+        com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(lastVisits, bookings)
     )
 
     private fun booking() = BookingViewModel(
@@ -287,6 +288,20 @@ class BookingPresentationTest {
         assertEquals("Mid fade", s.suggestion?.last?.style)
         // 21 días después de la visita (mañana) a las 10:00 de la barbería
         assertEquals(monday.plusDays(1).atTime(10, 0).atZone(zone).toInstant(), revisits.scheduled?.first)
+    }
+
+    @Test fun `SUG-1-c en un telefono nuevo el ultimo corte sale de su ficha`() = runTest {
+        store.save("uid-1", "t1")
+        val done = com.barberia.feature.booking.domain.model.Appointment(
+            "a0", "t1", "uid-1", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), monday.minusDays(20), 600, 630,
+            AppointmentStatus.COMPLETED, monday.minusDays(20).atTime(10, 0).atZone(zone).toInstant(), style = "Mid fade"
+        )
+        bookings.book(done)
+        bookings.clients["uid-1"] =
+            com.barberia.feature.booking.domain.model.ClientRecord("uid-1", "Ana", 1, 0, 0, null, lastAppointmentId = "a0")
+        val s = clientHome().state.value
+        assertEquals(20L, s.suggestion?.daysSince)
+        assertEquals("Mid fade", s.suggestion?.last?.style)
     }
 
     @Test fun `SUG-1 con cita reservada no se sugiere nada, se guarda como ultima visita y se quita el recordatorio`() = runTest {

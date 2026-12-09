@@ -15,6 +15,11 @@ class FakeLastVisitStore : LastVisitStore {
         data.value = if (visit == null) data.value - "$uid/$tenantId" else data.value + ("$uid/$tenantId" to visit)
     }
     fun get(uid: String, tenantId: String) = data.value["$uid/$tenantId"]
+    val tried = mutableSetOf<String>()
+    override suspend fun restoreTried(uid: String, tenantId: String) = "$uid/$tenantId" in tried
+    override suspend fun markRestoreTried(uid: String, tenantId: String) {
+        tried += "$uid/$tenantId"
+    }
 }
 
 class FakeRevisitScheduler : RevisitReminderScheduler {

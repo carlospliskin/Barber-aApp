@@ -97,4 +97,46 @@ class RevisitTest {
         assertNull(s.scheduled)
         assertEquals(3, s.cancelled)
     }
+
+    // SUG-1-c: teléfono nuevo o datos borrados: el último corte sale de su ficha (2 lecturas, una vez).
+    private fun repoWith(lastId: String?, vararg appts: Appointment) =
+        com.barberia.feature.booking.domain.testing.FakeBookingRepository().apply {
+            lastId?.let {
+                clients["u1"] =
+                    com.barberia.feature.booking.domain.model.ClientRecord("u1", "Ana", 3, 0, 0, null, lastAppointmentId = it)
+            }
+            appts.forEach { runBlocking { book(it.copy(clientUid = "u1")) } }
+        }
+
+    @Test fun `SUG-1-c sin ultimo corte guardado se recupera de su ficha si fue atendida`() = runBlocking {
+        val store = FakeLastVisitStore()
+        val repo = repoWith("a", appt("a", today.minusDays(10), AppointmentStatus.COMPLETED))
+        com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(store, repo)("u1", "t1")
+        assertEquals("a", store.get("u1", "t1")?.appointmentId)
+        assertEquals("Mid fade", store.get("u1", "t1")?.style)
+    }
+
+    @Test fun `SUG-1-c solo se intenta una vez y nunca pisa lo guardado`() = runBlocking {
+        val store = FakeLastVisitStore()
+        val repo = repoWith(null)
+        val restore = com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(store, repo)
+        restore("u1", "t1") // nunca ha ido: no hay ficha
+        repo.clients["u1"] = com.barberia.feature.booking.domain.model.ClientRecord("u1", "Ana", 1, 0, 0, null, lastAppointmentId = "a")
+        repo.book(appt("a", today.minusDays(3), AppointmentStatus.COMPLETED).copy(clientUid = "u1"))
+        restore("u1", "t1") // ya se intentó: no vuelve a leer
+        assertEquals(null, store.get("u1", "t1"))
+
+        val other = FakeLastVisitStore().apply { save("u1", "t1", visit("z", today.minusDays(1))) }
+        com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(other, repo)("u1", "t1")
+        assertEquals("z", other.get("u1", "t1")?.appointmentId)
+    }
+
+    @Test fun `SUG-1-c si lo ultimo en su ficha fue una falta o algo por venir, no se sugiere`() = runBlocking {
+        val noShow = FakeLastVisitStore()
+        com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(
+            noShow,
+            repoWith("a", appt("a", today.minusDays(4), AppointmentStatus.NO_SHOW))
+        )("u1", "t1")
+        assertEquals(null, noShow.get("u1", "t1"))
+    }
 }

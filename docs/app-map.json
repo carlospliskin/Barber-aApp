@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 208
+      "unitTests": 211
     },
     {
       "path": ":feature:booking:data",
@@ -237,7 +237,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 55
+      "unitTests": 56
     },
     {
       "path": ":feature:agenda:presentation",
@@ -1675,6 +1675,13 @@
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
         "AuthRepository"
+      ]
+    },
+    {
+      "name": "RestoreLastVisitUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RevisitUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {

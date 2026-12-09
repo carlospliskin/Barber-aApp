@@ -1,8 +1,11 @@
 package com.barberia.feature.booking.domain.usecase
 
+import com.barberia.core.common.AppResult
 import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.LastVisit
 import com.barberia.feature.booking.domain.model.Revisit
+import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.booking.domain.repository.LastVisitStore
 import com.barberia.feature.booking.domain.repository.RevisitReminderScheduler
 import java.time.Clock
@@ -29,6 +32,31 @@ class RememberLastVisitUseCase(private val store: LastVisitStore) {
             candidate != null && candidate != stored && (stored == null || !candidate.date.isBefore(stored.date)) ->
                 store.save(uid, tenantId, candidate)
         }
+    }
+}
+
+/**
+ * SUG-1-c: en un teléfono nuevo (o tras borrar datos) no hay último corte guardado. Se busca una sola vez en su
+ * ficha: la última cita que la tocó, si fue atendida (2 lecturas). Nunca pisa lo que ya hay; si la lectura falla,
+ * se reintenta la próxima vez.
+ */
+class RestoreLastVisitUseCase(private val store: LastVisitStore, private val repo: BookingRepository) {
+    suspend operator fun invoke(uid: String, tenantId: String) {
+        if (store.observe(uid, tenantId).first() != null || store.restoreTried(uid, tenantId)) return
+        val client = when (val r = repo.client(tenantId, uid)) {
+            is AppResult.Success -> r.value
+            else -> return
+        }
+        val appt = client?.lastAppointmentId?.let { id ->
+            when (val r = repo.appointment(tenantId, id)) {
+                is AppResult.Success -> r.value
+                else -> return
+            }
+        }
+        if (appt != null && appt.clientUid == uid && appt.status == AppointmentStatus.COMPLETED) {
+            store.save(uid, tenantId, LastVisit.of(appt))
+        }
+        store.markRestoreTried(uid, tenantId)
     }
 }
 

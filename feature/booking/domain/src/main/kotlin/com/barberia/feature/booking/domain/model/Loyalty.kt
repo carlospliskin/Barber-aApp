@@ -35,7 +35,9 @@ data class ClientRecord(
     val completed: Int,
     val noShows: Int,
     val rewardsUsed: Int,
-    val penaltyUntil: Instant?
+    val penaltyUntil: Instant?,
+    /** SUG-1-c: la última cita que tocó la ficha (solo se lee; al escribir la pone la operación). */
+    val lastAppointmentId: String? = null
 ) {
     fun availableRewards(p: LoyaltyPolicy): Int = (completed / p.visitsPerReward - rewardsUsed).coerceAtLeast(0)
 
