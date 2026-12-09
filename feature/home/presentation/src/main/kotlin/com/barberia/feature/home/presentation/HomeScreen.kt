@@ -110,7 +110,8 @@ fun HomeRoute(
             onReschedule = onReschedule,
             onSignOut = { viewModel.onIntent(HomeIntent.SignOut) },
             onDeleteAccount = onDeleteAccount,
-            displayName = state.displayName
+            displayName = state.displayName,
+            extraSettings = { VendorEntryCard(onOpen = onOpenVendor) } // VEN-1: proveedor que solo es cliente
         )
         return
     }

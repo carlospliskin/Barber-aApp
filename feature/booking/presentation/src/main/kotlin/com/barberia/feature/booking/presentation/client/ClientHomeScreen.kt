@@ -109,6 +109,7 @@ fun ClientHomeRoute(
     onDeleteAccount: () -> Unit = {},
     displayName: String = "",
     onReschedule: (Appointment) -> Unit = {},
+    extraSettings: @Composable () -> Unit = {},
     viewModel: ClientHomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -149,7 +150,8 @@ fun ClientHomeRoute(
             onScan = scan,
             scanUnavailable = scanUnavailable,
             displayName = displayName,
-            onBookAgain = onBookAgain
+            onBookAgain = onBookAgain,
+            extraSettings = extraSettings
         )
     }
 }
@@ -174,7 +176,9 @@ fun ClientHomeScreen(
     onScan: () -> Unit = {},
     scanUnavailable: Boolean = false,
     displayName: String = "",
-    onBookAgain: (LastVisit) -> Unit = {}
+    onBookAgain: (LastVisit) -> Unit = {},
+    // VEN-1: lo que otro módulo agrega a Ajustes (la entrada al panel del proveedor); booking no lo conoce.
+    extraSettings: @Composable () -> Unit = {}
 ) {
     val shop = state.shop
     if (shop == null) {
@@ -184,6 +188,7 @@ fun ClientHomeScreen(
         ) {
             JoinContent(state, onIntent, onScan, scanUnavailable)
             Spacer(Modifier.height(24.dp))
+            extraSettings()
             AccountActions(onSignOut, onDeleteAccount)
         }
         return
@@ -221,7 +226,7 @@ fun ClientHomeScreen(
 
                 ClientTab.APPOINTMENTS -> AppointmentsTab(state, onIntent)
 
-                ClientTab.SETTINGS -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount)
+                ClientTab.SETTINGS -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount, extraSettings)
             }
         }
     }
@@ -558,7 +563,13 @@ private fun ConfirmCancelDialog(a: Appointment, onIntent: (ClientHomeIntent) -> 
 
 /** R-9: Ajustes del cliente como lista: su barbería (cambiar) y "¿Eres barbero?" en una hoja; abajo, la cuenta. */
 @Composable
-private fun ClientSettings(shopName: String, onIntent: (ClientHomeIntent) -> Unit, onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
+private fun ClientSettings(
+    shopName: String,
+    onIntent: (ClientHomeIntent) -> Unit,
+    onSignOut: () -> Unit,
+    onDeleteAccount: () -> Unit,
+    extraSettings: @Composable () -> Unit
+) {
     var invite by rememberSaveable { mutableStateOf(false) }
     BarberSettingsGroup(stringResource(R.string.client_shop)) {
         BarberSettingsRow(
@@ -572,6 +583,7 @@ private fun ClientSettings(shopName: String, onIntent: (ClientHomeIntent) -> Uni
             invite = true
         }, stringResource(R.string.client_settings_barber_sub))
     }
+    extraSettings()
     Spacer(Modifier.height(8.dp))
     AccountActions(onSignOut, onDeleteAccount)
     if (invite) BarberSheet(onDismiss = { invite = false }) { RedeemInviteCard() }

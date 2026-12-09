@@ -6,6 +6,7 @@
 //   - cliente cliente@e2e.test (correo verificado), todavía sin unirse a la barbería, con una cita de HOY que
 //     empezó hace 10 minutos (para cobrarla en 02_dueno_cobra)
 //   - barbero barbero@e2e.test (correo verificado), todavía sin invitación
+//   - Ana también es la proveedora (vendors/{uid}): VEN-1, el panel desde los Ajustes del cliente
 //   - catálogo: servicio "Corte E2E" (30 min, $150), barbero "Luis E2E" que trabaja todo el día, todos los días
 //   - código para unirse: ABC234
 // La contraseña de las cuentas está en e2e/config.yaml (solo existe en el emulador).
@@ -77,6 +78,7 @@ const barber = await user("barbero@e2e.test", "Beto E2E");
 
 await set(`users/${owner}`, { displayName: "Dueño E2E", email: "dueno@e2e.test", phone: null, staffTenantId: owner, staffRole: "OWNER", createdAt: now });
 await set(`users/${client}`, { displayName: "Ana E2E", email: "cliente@e2e.test", phone: null, staffTenantId: null, staffRole: null, createdAt: now });
+await set(`vendors/${client}`, { createdAt: now }); // VEN-1
 await set(`users/${barber}`, { displayName: "Beto E2E", email: "barbero@e2e.test", phone: null, staffTenantId: null, staffRole: null, createdAt: now });
 await set(`tenants/${owner}`, {
   name: "E2E Barber",

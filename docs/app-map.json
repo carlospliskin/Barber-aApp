@@ -811,6 +811,10 @@
           "viewModel": "ClientHomeViewModel"
         },
         {
+          "component": "VendorEntryCard",
+          "viewModel": "VendorAccessViewModel"
+        },
+        {
           "component": "VerifyEmailCard",
           "viewModel": "VerifyEmailViewModel"
         }
@@ -839,6 +843,7 @@
         "CancelReminderUseCase",
         "CheckEmailVerifiedUseCase",
         "ConfirmAttendanceUseCase",
+        "IsVendorUseCase",
         "JoinBarbershopUseCase",
         "LeaveBarbershopUseCase",
         "ObserveCatalogUseCase",

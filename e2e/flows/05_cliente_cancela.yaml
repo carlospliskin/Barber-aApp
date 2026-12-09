@@ -16,8 +16,13 @@ name: 05_cliente_cancela
 - extendedWaitUntil:
     visible: "TU PRÓXIMA CITA"
     timeout: 20000
-- assertVisible: "Visitas: 1 de 10 para corte gratis"
 - assertVisible: "Corte E2E · Low Fade"
+# A menos de 24 h la tarjeta suma «Confirmo que voy» y empuja las visitas hacia abajo
+- scrollUntilVisible:
+    element: "Visitas: 1 de 10 para corte gratis"
+- scrollUntilVisible:
+    element: "Cancelar cita"
+    direction: UP
 - tapOn: "Cancelar cita"
 - assertVisible: "¿Cancelar tu cita?"
 - tapOn:

@@ -432,7 +432,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 
 ### Huecos del bloque 11 (panel del CEO)
 - [x] VEN-0. Probado en el emulador del dueño (Gina como proveedor): activar Básico 1 año con $1,200 y nota, suspender (con confirmación en rojo) y reanudar; los números del mes se actualizan.
-- [ ] VEN-1. La entrada al panel solo está en Ajustes del personal (dueño/barbero); un proveedor que solo sea cliente no la ve (P3).
+- [x] VEN-1. La entrada al panel también está en Ajustes del cliente (9 dic), antes y después de unirse a una barbería: `ClientHomeScreen` recibe `extraSettings` y `:feature:home` le pasa `VendorEntryCard` (booking no conoce vendor). Flujo 08 de Maestro (Ana es proveedora en la semilla).
+- [x] Q2-e. Después de las 10:00 la cita de mañana 10:00 queda a menos de 24 h, la tarjeta suma «Confirmo que voy» y `05_cliente_cancela` no veía «Visitas»: ahora desplaza.
 - [x] VEN-2. (Desplegado el 7 dic.) Producción: desplegar `firestore.indexes.json` (exención del índice de grupo `licenseHistory.at`) antes de usar el panel, o la consulta de ingresos falla (P1 al publicar).
 - [ ] VEN-3. El panel lee todas las barberías en cada "Actualizar" (1 lectura por barbería); con cientos convendrá paginar (P3).
 
