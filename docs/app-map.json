@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 201
+      "unitTests": 208
     },
     {
       "path": ":feature:booking:data",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 49
+      "unitTests": 52
     },
     {
       "path": ":feature:shop:presentation",
@@ -401,11 +401,6 @@
       },
       {
         "from": "HomeDest",
-        "to": "WalkInDest",
-        "trigger": "botón en pantalla"
-      },
-      {
-        "from": "HomeDest",
         "to": "DeleteAccountDest",
         "trigger": "botón en pantalla"
       },
@@ -428,11 +423,6 @@
         "from": "VendorDest",
         "to": "(atrás)",
         "trigger": "volver"
-      },
-      {
-        "from": "AgendaDest",
-        "to": "WalkInDest",
-        "trigger": "botón en pantalla"
       },
       {
         "from": "AgendaDest",
@@ -626,16 +616,7 @@
     },
     {
       "route": "WalkInDest",
-      "steps": [
-        {
-          "to": "HomeDest",
-          "how": "la sesión resuelve **OwnerHome**"
-        },
-        {
-          "to": "WalkInDest",
-          "how": "tocar el botón que navega"
-        }
-      ]
+      "steps": null
     },
     {
       "route": "BookingDest",
@@ -1029,6 +1010,7 @@
         "Confirm",
         "NameChanged",
         "PhoneChanged",
+        "Prefill",
         "SelectBarber",
         "SelectDate",
         "SelectService",

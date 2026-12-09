@@ -73,17 +73,29 @@ import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.whatsAppLink
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.model.TimeRange
+import java.time.LocalDate
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun AgendaRoute(onBack: () -> Unit, onAddWalkIn: () -> Unit, viewModel: AgendaViewModel = koinViewModel()) {
+fun AgendaRoute(
+    onBack: () -> Unit,
+    onAddWalkIn: () -> Unit,
+    onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> },
+    viewModel: AgendaViewModel = koinViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn)
+    AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn, onAddInGap)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: () -> Unit, onAddWalkIn: () -> Unit = {}) {
+fun AgendaScreen(
+    state: AgendaState,
+    onIntent: (AgendaIntent) -> Unit,
+    onBack: () -> Unit,
+    onAddWalkIn: () -> Unit = {},
+    onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> }
+) {
     val canAdd = !state.noAccess && state.tenantId != null // A16-d
     Scaffold(
         topBar = {
@@ -105,13 +117,18 @@ fun AgendaScreen(state: AgendaState, onIntent: (AgendaIntent) -> Unit, onBack: (
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        AgendaContent(state, onIntent, Modifier.padding(padding))
+        AgendaContent(state, onIntent, Modifier.padding(padding), if (canAdd) onAddInGap else null)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, modifier: Modifier) {
+private fun AgendaContent(
+    state: AgendaState,
+    onIntent: (AgendaIntent) -> Unit,
+    modifier: Modifier,
+    onAddInGap: ((LocalDate, String, Int) -> Unit)? = null
+) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -182,14 +199,21 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
             R.string.agenda_section_next to sections.upcoming,
             R.string.agenda_section_done to sections.done
         ).forEach { (title, list) ->
-            if (list.isNotEmpty()) {
+            // AG-5: en «Después» van también los huecos libres, entre las citas y en su hora.
+            val gaps = if (list === sections.upcoming && onAddInGap != null) state.gaps else emptyList()
+            if (list.isNotEmpty() || gaps.isNotEmpty()) {
                 Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // AG-4: lo ya hecho va en una lista corrida (una línea por cita), no en tarjetas grandes.
                 if (list === sections.done) {
                     DoneList(list, state, onIntent)
                     return@forEach
                 }
-                list.forEach {
+                val gapBarber = state.gapBarber
+                val date = state.date
+                gaps.filter { g -> list.none { it.startMinute < g.startMinute } }.forEach { g ->
+                    if (gapBarber != null && date != null) GapRow(g) { onAddInGap?.invoke(date, gapBarber.id, g.startMinute) }
+                }
+                list.forEachIndexed { i, it ->
                     AgendaCard(
                         it,
                         highlight = list === sections.current,
@@ -206,8 +230,44 @@ private fun AgendaContent(state: AgendaState, onIntent: (AgendaIntent) -> Unit, 
                         now = state.now,
                         onIntent = onIntent
                     )
+                    val next = list.getOrNull(i + 1)?.startMinute ?: Int.MAX_VALUE
+                    gaps.filter { g -> g.startMinute >= it.startMinute && g.startMinute < next }.forEach { g ->
+                        if (gapBarber != null && date != null) GapRow(g) { onAddInGap?.invoke(date, gapBarber.id, g.startMinute) }
+                    }
                 }
             }
+        }
+    }
+}
+
+/** AG-5: un hueco libre del barbero, con «+ Agendar» que abre agendar con el día, el barbero y la hora puestos. */
+@Composable
+private fun GapRow(gap: TimeRange, onAdd: () -> Unit) {
+    val minutes = gap.endMinute - gap.startMinute
+    OutlinedCard(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.background)
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.agenda_gap, TimeRange.label(gap.startMinute), TimeRange.label(gap.endMinute)),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text(
+                    if (minutes >= 60 && minutes % 60 == 0) {
+                        stringResource(R.string.agenda_gap_hours_exact, minutes / 60)
+                    } else if (minutes >= 60) {
+                        stringResource(R.string.agenda_gap_hours, minutes / 60, minutes % 60)
+                    } else {
+                        stringResource(R.string.agenda_gap_minutes, minutes)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(onClick = onAdd) { Text(stringResource(R.string.agenda_gap_add)) }
         }
     }
 }

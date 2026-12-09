@@ -180,6 +180,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
 | 2026-12-09 | PLN-1 · PLN-2 | (ver git) | Plan Equipo (10) y mensual, precios propuestos en el panel del CEO con Fundador; sin precios ni CLABE en la app (Google Play), «Hablar con soporte»; `web/planes.html` |
 | 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
+| 2026-12-09 | AG-5 | (ver git) | Huecos libres en la agenda con «+ Agendar» a esa hora |
 | 2026-12-09 | PRD-2-d | (ver git) | «Mostrador hoy»: el dueño deshace cualquier venta de mostrador del día |
 | 2026-12-09 | JOIN-1 | (ver git) | «Encuentra tu barbería» más simple: QR principal, invitación en una hoja |
 | 2026-12-09 | PASS-1 | (ver git) | Ojito para ver la contraseña |

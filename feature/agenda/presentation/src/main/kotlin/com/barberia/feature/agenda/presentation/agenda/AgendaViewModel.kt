@@ -83,8 +83,27 @@ data class AgendaState(
     /** AG-2: para marcar "hoy" en la tira de días. */
     val today: LocalDate? = null,
     /** NS-1: confianza por uid de cliente (las fichas ya leídas). */
-    val trust: Map<String, ClientTrust> = emptyMap()
+    val trust: Map<String, ClientTrust> = emptyMap(),
+    /** AG-5: el servicio más corto (lo mínimo que cabe en un hueco); null = sin servicios. */
+    val shortestService: Int? = null,
+    /** Zona de la barbería (para saber qué ya pasó hoy). */
+    val zone: ZoneId = ZoneId.of("America/Mexico_City")
 ) : UiState {
+    /** AG-5: el barbero cuyos huecos se ofrecen: el del filtro o el único que hay. */
+    val gapBarber: Barber? get() = barberFilter?.let { id -> barbers.find { it.id == id } } ?: barbers.filter { it.active }.singleOrNull()
+
+    /** AG-5: huecos libres del día para agendar ahí (hoy, desde ahora; los días pasados no tienen). */
+    val gaps: List<com.barberia.feature.catalog.domain.model.TimeRange>
+        get() {
+            val d = date ?: return emptyList()
+            val t = today ?: return emptyList()
+            val barber = gapBarber ?: return emptyList()
+            val min = shortestService ?: return emptyList()
+            if (d < t) return emptyList()
+            val from = if (d == t) LocalDateTime.ofInstant(now, zone).let { it.hour * 60 + it.minute } else null
+            return com.barberia.feature.booking.domain.usecase.freeGaps(barber, d, appointments, from, min)
+        }
+
     /** NS-1: null = cliente sin cuenta (lo agendó el personal) o ficha aún sin leer. */
     fun trustOf(a: Appointment): ClientTrust? = a.clientUid?.let(trust::get)
 
@@ -178,6 +197,7 @@ class AgendaViewModel(
                     val shop = (getBarbershop(tenantId) as? AppResult.Success)?.value
                     shop?.let { zone = it.zone }
                     val isOwner = role == StaffRole.OWNER
+                    setState { copy(zone = this@AgendaViewModel.zone) }
                     val filter = if (isOwner) null else barberId
                     setState {
                         copy(
@@ -194,7 +214,15 @@ class AgendaViewModel(
         }
         launchInScope {
             query.flatMapLatest { q -> if (q == null) emptyFlow() else observeCatalog(q.tenantId).catch { } }
-                .collect { c -> setState { copy(barbers = c.barbers, extras = c.bookableExtras) } }
+                .collect { c ->
+                    setState {
+                        copy(
+                            barbers = c.barbers,
+                            extras = c.bookableExtras,
+                            shortestService = c.bookableServices.minOfOrNull { it.durationMinutes }
+                        )
+                    }
+                }
         }
         launchInScope {
             // F7-2-c/U7: con la agenda abierta, la hora avanza sola (aparece "Atendida", se va "Deshacer").

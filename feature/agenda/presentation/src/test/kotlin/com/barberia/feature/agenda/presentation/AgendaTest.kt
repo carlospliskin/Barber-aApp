@@ -75,28 +75,29 @@ class AgendaTest {
         }
     }
 
-    private fun vm(role: StaffRole, barberId: String? = null, clock: Clock = this.clock) = AgendaViewModel(
-        ObserveSessionUserUseCase(
-            FakeUserSession(user(role).copy(staffTenantId = "t1", staffBarberId = barberId))
-        ),
-        GetBarbershopUseCase(bookings),
-        ObserveCatalogUseCase(catalog),
-        ObserveAgendaUseCase(bookings),
-        MarkCompletedUseCase(bookings, clock),
-        MarkNoShowUseCase(bookings, clock),
-        CancelByStaffUseCase(bookings, clock),
-        com.barberia.feature.booking.domain.usecase.UndoMarkUseCase(
-            bookings,
-            com.barberia.feature.booking.domain.model.LoyaltyPolicy(),
+    private fun vm(role: StaffRole, barberId: String? = null, clock: Clock = this.clock, catalog: FakeCatalogRepository = this.catalog) =
+        AgendaViewModel(
+            ObserveSessionUserUseCase(
+                FakeUserSession(user(role).copy(staffTenantId = "t1", staffBarberId = barberId))
+            ),
+            GetBarbershopUseCase(bookings),
+            ObserveCatalogUseCase(catalog),
+            ObserveAgendaUseCase(bookings),
+            MarkCompletedUseCase(bookings, clock),
+            MarkNoShowUseCase(bookings, clock),
+            CancelByStaffUseCase(bookings, clock),
+            com.barberia.feature.booking.domain.usecase.UndoMarkUseCase(
+                bookings,
+                com.barberia.feature.booking.domain.model.LoyaltyPolicy(),
+                clock
+            ),
+            com.barberia.feature.booking.domain.usecase.AddExtrasUseCase(catalog, bookings),
+            com.barberia.feature.booking.domain.usecase.RemoveExtraUseCase(bookings),
+            com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase(bookings),
+            com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase(bookings, clock),
+            com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase(bookings, clock),
             clock
-        ),
-        com.barberia.feature.booking.domain.usecase.AddExtrasUseCase(catalog, bookings),
-        com.barberia.feature.booking.domain.usecase.RemoveExtraUseCase(bookings),
-        com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase(bookings),
-        com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase(bookings, clock),
-        com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase(bookings, clock),
-        clock
-    )
+        )
 
     @Test fun `NS-3 el personal aprueba o rechaza una cita pedida antes de la hora`() = runBlocking {
         bookings.book(
@@ -415,5 +416,30 @@ class AgendaTest {
         vm.onIntent(RedeemInviteIntent.Redeem)
         assertEquals(CatalogFailure.InviteInvalid, vm.state.value.failure)
         assertNull(vm.state.value.joinedAs)
+    }
+
+    @Test fun `AG-5 con un barbero a la vista se ofrecen sus huecos libres desde ahora`() {
+        val tr = com.barberia.feature.catalog.domain.model.TimeRange::of
+        val hours = com.barberia.feature.catalog.domain.model.WeeklySchedule(
+            mapOf(java.time.DayOfWeek.MONDAY to listOf(tr("10:00", "14:00")), java.time.DayOfWeek.TUESDAY to listOf(tr("10:00", "12:00")))
+        )
+        val conHorario = FakeCatalogRepository(
+            Catalog(
+                listOf(com.barberia.feature.catalog.domain.model.Service("s1", "Corte", 30, Money(15_000))),
+                listOf(Barber("b1", "Luis", schedule = hours), Barber("b2", "Pepe", schedule = hours)),
+                1
+            )
+        )
+        val vm = vm(StaffRole.OWNER, catalog = conHorario)
+        // Con dos barberos a la vista no se sabe de quién es el hueco.
+        assertEquals(emptyList<Any>(), vm.state.value.gaps)
+        vm.onIntent(AgendaIntent.FilterBarber("b1"))
+        // Son las 11:00: lo de antes ya pasó (su cita de las 10:00 también).
+        assertEquals(listOf(tr("11:00", "14:00")), vm.state.value.gaps)
+        vm.onIntent(AgendaIntent.SelectDate(monday.plusDays(1)))
+        assertEquals(listOf(tr("10:00", "12:00")), vm.state.value.gaps)
+        // Un día que ya pasó no ofrece huecos.
+        vm.onIntent(AgendaIntent.SelectDate(monday.minusDays(7)))
+        assertEquals(emptyList<Any>(), vm.state.value.gaps)
     }
 }

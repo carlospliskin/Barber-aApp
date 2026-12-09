@@ -1,0 +1,33 @@
+# AG-5 · Huecos libres: en la agenda de mañana, el dueño toca «+ Agendar» en el hueco que deja la cita de
+# Pedro (11:00–11:30) y llega a agendar con el día, el barbero y las 11:30 ya elegidos.
+appId: com.barberiashop.app.qa
+name: 10_dueno_hueco
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Agenda"
+- runScript: ../common/manana.js
+- runFlow:
+    when:
+      true: ${output.SEMANA_SIGUIENTE == "si"}
+    commands:
+      - tapOn: "Semana siguiente"
+- tapOn: ${output.DIA_MANANA}
+- extendedWaitUntil:
+    visible: "Pedro Mostrador"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Libre · 11:30 – 24:00"
+    centerElement: true
+- tapOn:
+    text: "\\+ Agendar"
+    below: "Pedro Mostrador"
+- tapOn: "Nombre del cliente"
+- inputText: "Rosa Hueco"
+- hideKeyboard
+# Sin elegir nada más: el botón ya trae la hora del hueco.
+- scrollUntilVisible:
+    element: "Agendar .* a las 11:30"
+- tapOn: "Agendar .* a las 11:30"
+- extendedWaitUntil:
+    visible: "Rosa Hueco"
+    timeout: 20000

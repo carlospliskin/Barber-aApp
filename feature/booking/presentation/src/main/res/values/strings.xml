@@ -115,6 +115,12 @@
     <string name="agenda_stat_to_collect">por cobrar</string>
     <string name="agenda_section_now">Ahora</string>
     <string name="agenda_section_next">Después</string>
+    <!-- AG-5: huecos libres entre citas -->
+    <string name="agenda_gap">Libre · %1$s – %2$s</string>
+    <string name="agenda_gap_minutes">%1$d min</string>
+    <string name="agenda_gap_hours">%1$d h %2$02d min</string>
+    <string name="agenda_gap_hours_exact">%1$d h</string>
+    <string name="agenda_gap_add">+ Agendar</string>
     <string name="agenda_section_done">Hecho</string>
     <string name="agenda_extra">+ %1$s</string>
     <string name="agenda_add_extra">+ Producto</string>

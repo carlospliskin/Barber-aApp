@@ -121,6 +121,9 @@ sealed interface WalkInIntent : UiIntent {
     data class SelectBarber(val id: String) : WalkInIntent
     data class SelectDate(val date: LocalDate) : WalkInIntent
     data class SelectSlot(val minute: Int) : WalkInIntent
+
+    /** AG-5: llega desde un hueco de la agenda: día, barbero y hora ya elegidos (la hora, en cuanto haya servicio). */
+    data class Prefill(val date: LocalDate, val barberId: String?, val minute: Int) : WalkInIntent
     data object Confirm : WalkInIntent
 }
 
@@ -137,6 +140,12 @@ class WalkInViewModel(
     private val book: BookWalkInUseCase,
     private val clock: Clock
 ) : MviViewModel<WalkInState, WalkInIntent, WalkInEffect>(WalkInState()) {
+
+    /** AG-5: el hueco de la agenda; se aplica cuando llega el catálogo. */
+    private var prefill: WalkInIntent.Prefill? = null
+
+    /** AG-5: la hora del hueco, que se elige sola en cuanto esté entre las horas libres. */
+    private var wantedSlot: Int? = null
 
     init {
         launchInScope {
@@ -174,7 +183,7 @@ class WalkInViewModel(
                                     selectedBarberId = selectedBarberId ?: barbers.singleOrNull()?.id?.takeIf { canChooseBarber }
                                 )
                             }
-                            select { firstWorkingDate() }
+                            if (prefill != null) applyPrefill() else select { firstWorkingDate() }
                         }
                 }
         }
@@ -190,16 +199,38 @@ class WalkInViewModel(
 
             // WI-5: si el barbero no trabaja el día elegido, se pasa a su siguiente día de trabajo.
             is WalkInIntent.SelectBarber -> if (currentState.canChooseBarber) {
+                wantedSlot = null
                 select {
                     copy(selectedBarberId = intent.id).firstWorkingDate()
                 }
             }
 
-            is WalkInIntent.SelectDate -> if (currentState.isSelectable(intent.date)) select { copy(selectedDate = intent.date) }
+            is WalkInIntent.SelectDate -> if (currentState.isSelectable(intent.date)) {
+                wantedSlot = null
+                select { copy(selectedDate = intent.date) }
+            }
 
             is WalkInIntent.SelectSlot -> setState { copy(selectedSlot = intent.minute.takeIf { it in slots }) }
 
+            is WalkInIntent.Prefill -> {
+                prefill = intent
+                if (currentState.catalogLoaded) applyPrefill()
+            }
+
             WalkInIntent.Confirm -> confirm()
+        }
+    }
+
+    /** AG-5: el barbero del hueco solo si el dueño puede elegirlo (el barbero agenda en lo suyo). */
+    private suspend fun applyPrefill() {
+        val p = prefill ?: return
+        prefill = null
+        wantedSlot = p.minute
+        select {
+            copy(
+                selectedDate = p.date.takeIf { it in dates } ?: selectedDate,
+                selectedBarberId = p.barberId?.takeIf { id -> canChooseBarber && barbers.any { it.id == id } } ?: selectedBarberId
+            )
         }
     }
 
@@ -225,7 +256,7 @@ class WalkInViewModel(
         val r = getSlots(tenantId, zone, barberId, serviceId, date, forStaff = true)
         setState {
             when (r) {
-                is AppResult.Success -> copy(slotsLoading = false, slots = r.value)
+                is AppResult.Success -> copy(slotsLoading = false, slots = r.value, selectedSlot = wantedSlot?.takeIf { it in r.value })
                 is AppResult.Failure -> copy(slotsLoading = false, failure = r.error)
             }
         }
@@ -268,8 +299,19 @@ class WalkInViewModel(
 // ── UI ───────────────────────────────────────────────────────────────────────
 
 @Composable
-fun WalkInRoute(onDone: () -> Unit, onBack: () -> Unit, onOpenCatalog: () -> Unit, viewModel: WalkInViewModel = koinViewModel()) {
+fun WalkInRoute(
+    onDone: () -> Unit,
+    onBack: () -> Unit,
+    onOpenCatalog: () -> Unit,
+    prefill: WalkInIntent.Prefill? = null,
+    viewModel: WalkInViewModel = koinViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // AG-5: desde un hueco de la agenda (una sola vez, aunque gire la pantalla).
+    androidx.compose.runtime.saveable.rememberSaveable {
+        prefill?.let(viewModel::onIntent)
+        true
+    }
     CollectEffects(viewModel.effects) { if (it == WalkInEffect.Booked) onDone() }
     WalkInScreen(state, viewModel::onIntent, onBack, onOpenCatalog)
 }

@@ -301,3 +301,34 @@ class UndoMarkUseCase(private val bookings: BookingRepository, private val polic
         }
     }
 }
+
+/**
+ * AG-5: huecos libres de [barber] en [date] para agendar ahí: su horario menos sus citas (una cancelada libera su
+ * hora) y menos su tiempo libre. [fromMinute] (hoy) recorta lo que ya pasó, redondeado a 5 min; solo se ofrecen los
+ * huecos donde cabe el servicio más corto ([minMinutes]). No lee nada: usa la agenda y el catálogo ya cargados.
+ */
+fun freeGaps(
+    barber: com.barberia.feature.catalog.domain.model.Barber,
+    date: LocalDate,
+    appointments: List<Appointment>,
+    fromMinute: Int?,
+    minMinutes: Int
+): List<com.barberia.feature.catalog.domain.model.TimeRange> {
+    if (!barber.worksOn(date)) return emptyList()
+    val busy = appointments
+        .filter { it.barberId == barber.id && it.status != AppointmentStatus.CANCELLED }
+        .map { it.startMinute to it.endMinute } +
+        barber.timeOff.filter { it.date == date }.mapNotNull { o -> o.range?.let { it.startMinute to it.endMinute } }
+    val start = fromMinute?.let { (it + GAP_STEP - 1) / GAP_STEP * GAP_STEP } ?: 0
+    return barber.schedule.days[date.dayOfWeek].orEmpty()
+        .sortedBy { it.startMinute }
+        .flatMap { shift ->
+            busy.sortedBy { it.first }.fold(listOf(maxOf(shift.startMinute, start) to shift.endMinute)) { free, (b0, b1) ->
+                free.flatMap { (f0, f1) -> listOf(f0 to minOf(f1, b0), maxOf(f0, b1) to f1).filter { it.first < it.second } }
+            }
+        }
+        .filter { (a, b) -> b - a >= minMinutes }
+        .map { (a, b) -> com.barberia.feature.catalog.domain.model.TimeRange(a, b) }
+}
+
+private const val GAP_STEP = 5

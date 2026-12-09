@@ -70,7 +70,8 @@ import org.koin.compose.koinInject
 
 @Serializable data object AgendaDest
 
-@Serializable data object WalkInDest
+/** AG-5: desde un hueco de la agenda llega con el día (ISO), el barbero y la hora; vacío = agendar normal. */
+@Serializable data class WalkInDest(val date: String? = null, val barberId: String? = null, val minute: Int = -1)
 
 @Serializable data object ClientsDest
 
@@ -136,7 +137,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onOpenClients = { navController.navigate(ClientsDest) },
                 onOpenSales = { navController.navigate(SalesDest) },
                 onOpenVendor = { navController.navigate(VendorDest) },
-                onAddWalkIn = { navController.navigate(WalkInDest) },
+                onAddWalkIn = { navController.navigate(WalkInDest()) },
                 onDeleteAccount = { navController.navigate(DeleteAccountDest) }
             )
         }
@@ -145,10 +146,22 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         composable<SalesDest> { SalesRoute(onBack = { navController.popBackStack() }) }
         composable<VendorDest> { VendorRoute(onBack = { navController.popBackStack() }) } // bloque 11
         composable<AgendaDest> {
-            AgendaRoute(onBack = { navController.popBackStack() }, onAddWalkIn = { navController.navigate(WalkInDest) })
+            AgendaRoute(
+                onBack = { navController.popBackStack() },
+                onAddWalkIn = { navController.navigate(WalkInDest()) },
+                onAddInGap = { date, barberId, minute -> navController.navigate(WalkInDest(date.toString(), barberId, minute)) }
+            )
         }
-        composable<WalkInDest> {
+        composable<WalkInDest> { entry ->
+            val dest = entry.toRoute<WalkInDest>()
             WalkInRoute(
+                prefill = dest.date?.takeIf { dest.minute >= 0 }?.let {
+                    com.barberia.feature.agenda.presentation.walkin.WalkInIntent.Prefill(
+                        java.time.LocalDate.parse(it),
+                        dest.barberId,
+                        dest.minute
+                    )
+                },
                 onDone = { navController.popBackStack() },
                 onBack = { navController.popBackStack() },
                 onOpenCatalog = { navController.navigate(CatalogDest) { popUpTo<WalkInDest> { inclusive = true } } }

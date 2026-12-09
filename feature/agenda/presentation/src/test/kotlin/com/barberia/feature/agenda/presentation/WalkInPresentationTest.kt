@@ -208,4 +208,31 @@ class WalkInPresentationTest {
         vm.onIntent(WalkInIntent.SelectDate(monday.plusDays(1))) // martes no trabaja: no se elige
         assertEquals(monday, vm.state.value.selectedDate)
     }
+
+    @Test fun `AG-5 desde un hueco de la agenda llega con dia, barbero y hora ya elegidos`() {
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(WalkInIntent.Prefill(monday, "b2", 11 * 60))
+        assertEquals("b2", vm.state.value.selectedBarberId)
+        assertEquals(monday, vm.state.value.selectedDate)
+        // Solo hay un servicio: ya hay horas y la del hueco va elegida.
+        assertEquals(11 * 60, vm.state.value.selectedSlot)
+        // Si cambia de día, la hora del hueco ya no aplica.
+        vm.onIntent(WalkInIntent.SelectDate(monday.plusDays(7)))
+        assertEquals(null, vm.state.value.selectedSlot)
+    }
+
+    @Test fun `AG-5 con varios servicios la hora del hueco se elige al escoger el servicio`() {
+        val dos = FakeCatalogRepository(
+            Catalog(
+                listOf(Service("s1", "Corte", 30, Money(15_000)), Service("s2", "Barba", 20, Money(9_000))),
+                listOf(Barber("b1", "Luis", schedule = week)),
+                1
+            )
+        )
+        val vm = vm(StaffRole.OWNER, repo = dos)
+        vm.onIntent(WalkInIntent.Prefill(monday, "b1", 11 * 60))
+        assertEquals(null, vm.state.value.selectedSlot)
+        vm.onIntent(WalkInIntent.SelectService("s2"))
+        assertEquals(11 * 60, vm.state.value.selectedSlot)
+    }
 }
