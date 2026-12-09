@@ -96,7 +96,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | [ ] | ESC-0 | Pasar a Blaze con alerta de presupuesto (el código no cambia) |
 | [x] | ESC-1 | Medir lecturas por pantalla: `scripts/lecturas.sh` (9 dic) |
 | [x] | LIC-1 | Límite de barberos también en las reglas (`activeBarbers` en el catálogo) |
-| [ ] | VEN-3 | Paginar el panel del CEO |
+| [x] | VEN-3 | Panel del CEO sin releer todas las barberías |
 | [x] | F7-5 | Lista de clientes con búsqueda y paginación (y «Buscar en todos», F7-5-b) |
 | [ ] | CUT-2 | Foto de referencia con la cámara, guardada solo en el teléfono (subirla pide Storage, que necesita Blaze) |
 
@@ -126,7 +126,7 @@ Todo lo técnico que Claude puede hacer sin esperar a Carlos ni a Blaze. Un punt
 | [x] 6 | **SUG-1-b** | Sugerir el estilo más pedido de la barbería a quien nunca ha ido (contador en un documento, sin leer citas) | S | — |
 | [x] 7 | **R-17-b** | El estilo se guarda por id además del nombre: si el paquete renombra un corte, no pierde su ícono | S | — |
 | [x] 8 | **BR-2-b** | El barbero que acepta su invitación no ve la pregunta Barbero / Cliente | S | — |
-| [ ] 9 | **VEN-3** | Panel del CEO paginado (no leer todas las barberías en cada «Actualizar») | S | Solo importa con cientos de barberías: al final |
+| [x] 9 | **VEN-3** | Panel del CEO paginado (no leer todas las barberías en cada «Actualizar») | S | Solo importa con cientos de barberías: al final |
 
 Fuera de esta ola: lo que espera a Carlos (PLAY-1, PLN-5, Q-R-a, L1-e, LOC-2, BR-5, REF-1, R2, REM-1-b) y lo que
 necesita Blaze (NT-2 push, PLN-3 Mercado Pago, PL-2 comprobantes, V3 App Check).
@@ -200,6 +200,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
 | 2026-12-09 | PLN-1 · PLN-2 | (ver git) | Plan Equipo (10) y mensual, precios propuestos en el panel del CEO con Fundador; sin precios ni CLABE en la app (Google Play), «Hablar con soporte»; `web/planes.html` |
 | 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
+| 2026-12-09 | VEN-3 | (ver git) | Panel del CEO: «Actualizar» solo trae las barberías nuevas. **Ola 7 completa** |
 | 2026-12-09 | BR-2-b | (ver git) | El barbero que acepta su invitación entra directo; Maestro 11/11 |
 | 2026-12-09 | R-17-b | (ver git) | Nombres anteriores de un corte (`aliases`); el generador frena un renombre sin alias |
 | 2026-12-09 | SUG-1-b | (ver git) | «Lo más pedido aquí» para el cliente nuevo; reglas nuevas, publicadas en prod el 9 dic |
