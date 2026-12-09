@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 /** Valores comunes de todos los módulos: un solo lugar para cambiarlos. */
 object Build {
     const val COMPILE_SDK = 37
+
+    /** BOM-1: el Compose BOM 2026.11.01+ (Material3 1.5) pide compilar contra 37.1. */
+    const val COMPILE_SDK_MINOR = 1
     const val MIN_SDK = 26
     const val JVM = 21
     val JAVA = JavaVersion.VERSION_21
@@ -33,7 +36,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.library")
         extensions.configure<LibraryExtension> {
             namespace = defaultNamespace
-            compileSdk = Build.COMPILE_SDK
+            compileSdk { version = release(Build.COMPILE_SDK) { minorApiLevel = Build.COMPILE_SDK_MINOR } }
             defaultConfig.minSdk = Build.MIN_SDK
             // Q1: tests instrumentados (androidTest) contra Firebase Emulator Suite.
             defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

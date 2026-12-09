@@ -27,7 +27,7 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "com.barberia.app"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } } // BOM-1: 37.1, igual que build-logic
 
     defaultConfig {
         applicationId = "com.barberiashop.app" // el mismo que en Firebase (barberiashop-5c9da); namespace sigue com.barberia.app

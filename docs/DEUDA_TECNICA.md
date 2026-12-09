@@ -46,7 +46,7 @@ Encontrados revisando el código ya implementado.
 | R-12 | ✅ | M | El código de la barbería se pierde si el cliente instala la app desde el enlace. | Install Referrer API: leer `c=` del referrer en el primer arranque y guardarlo como código pendiente. |
 | REM-1 | ✅ | M | El cliente que no tiene cita no recibía ningún recordatorio para volver. | Aviso local a los 21 días de su última visita (SUG-1 guarda la visita en el teléfono). Falta REM-1-b: que el dueño elija los días. |
 | REM-1-b | P3 | S | Los días del recordatorio son fijos (21; Carlos lo confirmó el 7 dic). | Campo en el documento de la barbería + regla + ajuste en "Premios"; el texto del aviso debe decir los días. |
-| BOM-1 | P2 | S | Compose BOM en 2026.09.00 (n-1): 2026.11.01+ pide compileSdk 37.1. | Descargar la plataforma 37.1, subir compileSdk y el BOM; probar `assembleQa`. |
+| BOM-1 | ✅ | S | Compose BOM en 2026.09.00 (n-1): 2026.11.01+ pide compileSdk 37.1. | Descargar la plataforma 37.1, subir compileSdk y el BOM; probar `assembleQa`. |
 | AG-1 | ✅ | M | La agenda del dueño se podía ver mejor. | Diseño A: resumen en tres números y bloques Ahora / Después / Hecho. Pendiente AG-2 (huecos libres, P3). |
 | SUG-1 | ✅ | S | Al cliente sin cita no se le sugería nada. | "¿Ya te toca?" con su último corte y "Reservar lo mismo". Pendientes P3: SUG-1-b (el más pedido para quien nunca fue) y SUG-1-c (teléfono nuevo). |
 | PROD-1-b | ✅ | S | La agenda y "Tu próxima cita" no decían qué extras lleva la cita. | Etiquetas en la agenda y "Con …" en la próxima cita. |

@@ -83,7 +83,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 
 | ✓ | ID | Qué |
 |---|---|---|
-| [ ] | BOM-1 | Compose BOM 2026.12.00: descargar la plataforma 37.1 (pide tu permiso) y subir compileSdk |
+| [x] | BOM-1 | Compose BOM 2026.12.00: descargar la plataforma 37.1 (pide tu permiso) y subir compileSdk |
 | [ ] | Q4 | Tests de pantallas con Compose (login, reserva, galería de estilos) |
 | [ ] | Q5 | Accesibilidad: contraste, tamaños táctiles y TalkBack (los íconos de cortes ya llevan nombre) |
 | [ ] | Q6 | Revisión automática de versiones n/n-1 (Renovate o script) |
@@ -180,6 +180,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
 | 2026-12-09 | PLN-1 · PLN-2 | (ver git) | Plan Equipo (10) y mensual, precios propuestos en el panel del CEO con Fundador; sin precios ni CLABE en la app (Google Play), «Hablar con soporte»; `web/planes.html` |
 | 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
+| 2026-12-09 | BOM-1 | (ver git) | Compose BOM 2026.12.00 (Material3 1.5) con compileSdk 37.1 |
 | 2026-12-09 | CR-1 | (ver git) | Mapa de R8 a Crashlytics automático con google-services solo en release (id único por build) |
 | 2026-12-09 | PLN-4 | (ver git) | 3 días de gracia para planes pagados vencidos (dominio, reglas, panel del CEO y aviso del dueño); reglas en prod |
 | 2026-12-09 | Q1-c | (ver git) | Instrumentados en verde: `emulatorTest` con tiempo real y correo verificado en los tests de reservas; PLAN.md recuperado (697a0fa borró 164 líneas) |

@@ -374,7 +374,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] REM-1-b. Que el dueño elija los días (hoy 21 fijo; el texto dice "3 semanas"). Carlos confirmó 21 (7 dic): queda como P3, solo si un dueño lo pide.
 - [x] R-18. Íconos de barba (32 estilos, `design/beards/beard_catalog.json`) en el mismo catálogo de estilos: 3 categorías nuevas (Barba completa, corta y contornos, Bigote). Si el servicio se llama "Barba", "Bigote", "Perfilado"… la galería abre primero en las barbas (`Haircuts.categoriesFor`). 193 estilos en 16 categorías. Probado en el emulador del dueño (servicio Barba con 4 estilos).
 - [ ] R-18-b. Las categorías de barba se eligen por el nombre del servicio; un servicio "Corte + barba" muestra primero las barbas (P3).
-- [ ] BOM-1. Compose BOM 2026.11.01+ (Material3 1.5) pide compileSdk 37.1; seguimos en 2026.09.00 (Material3 1.4 = n-1) hasta descargar la plataforma 37.1 (P2).
+- [x] BOM-1. Compose BOM 2026.12.00 (Material3 1.5.0) con compileSdk 37.1 (9 dic): plataforma `android-37.1` instalada; `compileSdk { version = release(37) { minorApiLevel = 1 } }` en build-logic y en `:app`. Tests, ktlint, QA y los 7 flujos de Maestro en verde.
 
 - [x] L1-a. Proyecto real creado en Firebase (Spark): `barberiashop-5c9da`. La app Android quedó registrada como `com.barberiashop.app`, así que el `applicationId` cambió a ese (el `namespace` y los paquetes de Kotlin siguen `com.barberia.app`). `firebase.properties` se arma del `google-services.json` (los dos fuera de git).
 - [x] L1-b. Consola (7 dic): Google y correo/contraseña activados, `webClientId` en `firebase.properties`, SHA-1 de debug en la app, Firestore Standard creado en `northamerica-south1` (México, modo producción; la ubicación ya no cambia).
@@ -458,7 +458,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | Gradle | 9.9.1 | 9.9.1 | n |
 | AGP | 9.5.3 | 9.5.3 | n |
 | Kotlin | 2.4.21 | 2.5.0 | n-1 |
-| Compose BOM | 2026.09.00 (Material3 1.4) | 2026.12.00 (Material3 1.5, pide compileSdk 37.1) | n-1 (BOM-1) |
+| Compose BOM | 2026.12.00 (Material3 1.5) | 2026.12.00 | n |
 | Firebase BOM | 35.2.0 | 35.2.0 | n |
 | Google Services (plugin) | 4.6.0 | 4.6.0 | n |
 | firebase-tools (CLI) | 15.36.0 | 15.36.0 | n |
@@ -484,4 +484,4 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | androidx.credentials (+ play-services-auth) | 1.6.0 | 1.6.0 | n |
 | Google Identity (googleid) | 1.2.1 | 1.2.1 | n |
 
-Cómo revisarlas: `python3 scripts/versions.py` (Q6) lee `maven-metadata.xml` de Google Maven, Maven Central y el portal de plugins, ignora alpha/beta/rc y compara por línea mayor.menor; sale con 1 si algo está por debajo de n-1 (hoy solo el Compose BOM, BOM-1). Gradle, firebase-tools y las acciones de GitHub se revisan a mano.
+Cómo revisarlas: `python3 scripts/versions.py` (Q6) lee `maven-metadata.xml` de Google Maven, Maven Central y el portal de plugins, ignora alpha/beta/rc y compara por línea mayor.menor; sale con 1 si algo está por debajo de n-1 (hoy ninguna). Gradle, firebase-tools y las acciones de GitHub se revisan a mano.
