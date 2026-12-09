@@ -1,5 +1,9 @@
 package com.barberia.app.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -95,7 +99,19 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
 
-    NavHost(navController = navController, startDestination = SplashDest) {
+    // NAV-1: deslizar corto en vez del fundido de 700 ms por defecto (las dos pantallas oscuras se encimaban al volver).
+    NavHost(
+        navController = navController,
+        startDestination = SplashDest,
+        enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(NAV_MS)) },
+        exitTransition = {
+            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(NAV_MS)) { it / 4 } + fadeOut(tween(NAV_MS))
+        },
+        popEnterTransition = {
+            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(NAV_MS)) { it / 4 } + fadeIn(tween(NAV_MS))
+        },
+        popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(NAV_MS)) }
+    ) {
         composable<SplashDest> { SplashScreen() }
         composable<OfflineDest> {
             SplashScreen(
@@ -166,3 +182,5 @@ private fun NavHostController.navigateToSession(destination: SessionDestination)
         launchSingleTop = true
     }
 }
+
+private const val NAV_MS = 260

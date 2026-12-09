@@ -200,7 +200,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 51
+      "unitTests": 53
     },
     {
       "path": ":feature:booking:domain",
@@ -1064,6 +1064,8 @@
       "embedded": [],
       "intents": [
         "AddServiceStyle",
+        "AllDaysEndChanged",
+        "AllDaysStartChanged",
         "BarberNameChanged",
         "CopyDayToAll",
         "DayEndChanged",
@@ -1131,6 +1133,8 @@
       "embedded": [],
       "intents": [
         "AddServiceStyle",
+        "AllDaysEndChanged",
+        "AllDaysStartChanged",
         "BarberNameChanged",
         "CopyDayToAll",
         "DayEndChanged",

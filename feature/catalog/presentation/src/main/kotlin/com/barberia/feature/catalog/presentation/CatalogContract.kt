@@ -172,6 +172,11 @@ sealed interface CatalogIntent : UiIntent {
     /** Copia el horario de [day] a los demás días que trabaja. */
     data class CopyDayToAll(val day: DayOfWeek) : CatalogIntent
 
+    /** HOR-1: un solo horario para todos los días que trabaja. */
+    data class AllDaysStartChanged(val value: String) : CatalogIntent
+
+    data class AllDaysEndChanged(val value: String) : CatalogIntent
+
     data class OpenTimeOff(val barberId: String?) : CatalogIntent
     data class TimeOffDateChanged(val value: String) : CatalogIntent
     data class TimeOffWholeDayToggled(val wholeDay: Boolean) : CatalogIntent

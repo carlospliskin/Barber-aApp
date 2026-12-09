@@ -314,6 +314,38 @@ class CatalogViewModelTest {
         assertNull(vm.state.value.dialog)
     }
 
+    @Test fun `HOR-1 un solo horario cambia todos los dias que trabaja y no los de descanso`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewBarber)
+        vm.onIntent(CatalogIntent.BarberNameChanged("Luis"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.MONDAY, true))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.FRIDAY, true))
+        vm.onIntent(CatalogIntent.AllDaysStartChanged("09:00"))
+        vm.onIntent(CatalogIntent.AllDaysEndChanged("18:30"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        val nineToSix = listOf(TimeRange.of("09:00", "18:30"))
+        assertEquals(
+            mapOf(DayOfWeek.MONDAY to nineToSix, DayOfWeek.FRIDAY to nineToSix),
+            catalogRepo.stored.value.barbers.single().schedule.days
+        )
+    }
+
+    @Test fun `HOR-1 un dia nuevo toma el horario que ya usan los demas`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewBarber)
+        vm.onIntent(CatalogIntent.BarberNameChanged("Luis"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.MONDAY, true))
+        vm.onIntent(CatalogIntent.AllDaysStartChanged("11:00"))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.SATURDAY, true))
+        val s = vm.state.value.dialog as Schedule
+        assertEquals("11:00", s.days.getValue(DayOfWeek.SATURDAY).start)
+        assertEquals(s.days.getValue(DayOfWeek.MONDAY), s.days.getValue(DayOfWeek.SATURDAY))
+    }
+
     @Test fun `G1 un turno partido no se pierde al editar el horario`() {
         val split = listOf(TimeRange.of("10:00", "14:00"), TimeRange.of("16:00", "20:00"))
         catalogRepo.stored.value = Catalog(

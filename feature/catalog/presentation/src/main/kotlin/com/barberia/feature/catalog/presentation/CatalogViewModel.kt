@@ -198,7 +198,17 @@ class CatalogViewModel(
                 openIfEditable(Schedule(b.id, b.name, days))
             }
 
-            is CatalogIntent.DayToggled -> editDay(intent.day) { copy(enabled = intent.enabled) }
+            // HOR-1: un día que se prende toma el horario que ya usan los demás.
+            is CatalogIntent.DayToggled -> {
+                val template = (state.value.dialog as? Schedule)?.days?.toSortedMap()?.values
+                    ?.firstOrNull { it.enabled }
+                    ?.takeIf { intent.enabled }
+                editDay(intent.day) { template?.copy(enabled = true) ?: copy(enabled = intent.enabled) }
+            }
+
+            is CatalogIntent.AllDaysStartChanged -> editEnabledDays { copy(start = intent.value) }
+
+            is CatalogIntent.AllDaysEndChanged -> editEnabledDays { copy(end = intent.value) }
 
             is CatalogIntent.DayStartChanged -> editDay(intent.day) { copy(start = intent.value) }
 
@@ -400,6 +410,12 @@ class CatalogViewModel(
 
     private fun editTimeOff(change: TimeOffForm.() -> TimeOffForm) =
         setState { (dialog as? TimeOffForm)?.let { copy(dialog = it.change().copy(errors = emptySet())) } ?: this }
+
+    private fun editEnabledDays(change: DayDraft.() -> DayDraft) = setState {
+        (dialog as? Schedule)?.let {
+            copy(dialog = it.copy(days = it.days.mapValues { (_, d) -> if (d.enabled) d.change() else d }, errors = emptySet()))
+        } ?: this
+    }
 
     private fun editDay(day: DayOfWeek, change: DayDraft.() -> DayDraft) = setState {
         (dialog as? Schedule)?.let {

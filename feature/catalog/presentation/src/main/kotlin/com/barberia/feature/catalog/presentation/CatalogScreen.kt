@@ -112,6 +112,7 @@ import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.presentation.CatalogDialog.BarberForm
 import com.barberia.feature.catalog.presentation.CatalogDialog.Schedule
 import com.barberia.feature.catalog.presentation.CatalogDialog.ServiceForm
+import java.time.DayOfWeek
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -838,28 +839,63 @@ private fun BarberDialog(form: BarberForm, isSaving: Boolean, onIntent: (Catalog
     }
 }
 
-/** Horario: horas con reloj (sin teclado) y "copiar a los demás días" para no repetir lo mismo 6 veces. */
+/**
+ * HOR-1: primero los días (fichas Lun…Dom) y luego **un solo** «De / A» para todos. Antes cada día prendido sumaba
+ * dos campos y un botón, y con 6 días el diálogo se volvía una lista larguísima. «Horario distinto por día» muestra
+ * una línea por día (día, De, A).
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
     FormDialog(stringResource(R.string.catalog_schedule_of, form.barberName), isSaving, onIntent, Icons.Filled.DateRange) {
+        val cs = MaterialTheme.colorScheme
         form.errors.textFor(CatalogError.SCHEDULE_RANGE_INVALID, CatalogError.SCHEDULE_OVERLAP)?.let {
             BarberNotice(it)
             Spacer(Modifier.height(8.dp))
         }
-        val enabledDays = form.days.count { it.value.enabled }
-        form.days.toSortedMap().forEach { (day, draft) ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(day.label(), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                Switch(draft.enabled, { onIntent(CatalogIntent.DayToggled(day, it)) })
+        Text(stringResource(R.string.catalog_schedule_days), style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(4.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayOfWeek.entries.forEach { day ->
+                val on = form.days.getValue(day).enabled
+                BarberChip(day.shortLabel(), on, { onIntent(CatalogIntent.DayToggled(day, !on)) })
             }
-            if (draft.enabled) {
-                draft.extra.forEach { r ->
-                    Text(
-                        stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Row(Modifier.fillMaxWidth()) {
+        }
+        val enabled = form.days.toSortedMap().filterValues { it.enabled }
+        if (enabled.isEmpty()) {
+            Text(stringResource(R.string.catalog_schedule_none), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            return@FormDialog
+        }
+        val uniform = enabled.values.distinct().size == 1
+        var perDay by rememberSaveable { mutableStateOf(!uniform) }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.catalog_schedule_hours), style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(4.dp))
+        if (!perDay) {
+            val first = enabled.values.first()
+            first.extra.forEach { r ->
+                Text(stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel), color = cs.onSurfaceVariant)
+            }
+            Row(Modifier.fillMaxWidth()) {
+                BarberTimeField(
+                    stringResource(R.string.catalog_from),
+                    first.start,
+                    { onIntent(CatalogIntent.AllDaysStartChanged(it)) },
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                BarberTimeField(
+                    stringResource(R.string.catalog_to),
+                    first.end,
+                    { onIntent(CatalogIntent.AllDaysEndChanged(it)) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            TextButton(onClick = { perDay = true }) { Text(stringResource(R.string.catalog_schedule_per_day)) }
+        } else {
+            enabled.forEach { (day, draft) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(day.shortLabel(), Modifier.width(44.dp), style = MaterialTheme.typography.titleSmall)
                     BarberTimeField(
                         stringResource(R.string.catalog_from),
                         draft.start,
@@ -874,16 +910,30 @@ private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (Catalog
                         modifier = Modifier.weight(1f)
                     )
                 }
-                if (enabledDays > 1) {
-                    TextButton(onClick = { onIntent(CatalogIntent.CopyDayToAll(day)) }) {
-                        Text(stringResource(R.string.catalog_copy_day))
-                    }
+                draft.extra.forEach { r ->
+                    Text(
+                        stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel),
+                        Modifier.padding(start = 44.dp),
+                        color = cs.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            TextButton(onClick = {
+                enabled.values.first().let { f ->
+                    onIntent(CatalogIntent.AllDaysStartChanged(f.start))
+                    onIntent(CatalogIntent.AllDaysEndChanged(f.end))
+                }
+                perDay = false
+            }) { Text(stringResource(R.string.catalog_schedule_same)) }
         }
     }
 }
+
+/** «Lun», «Mar»… para las fichas del horario. */
+private fun DayOfWeek.shortLabel(): String =
+    getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.forLanguageTag("es-MX")).replace(".", "")
+        .replaceFirstChar { it.uppercase() }
 
 @Composable
 private fun TimeOff.label(): String {

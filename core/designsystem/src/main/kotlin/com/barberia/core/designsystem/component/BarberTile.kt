@@ -12,8 +12,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -28,6 +33,8 @@ import androidx.compose.ui.unit.dp
 /**
  * Tarjeta del inicio **sin íconos**: un dato grande ([value]) cuenta más que un dibujo. Con [accent] lleva una
  * línea del color de la barbería abajo (lo de todos los días); sin él, es una acción secundaria.
+ * HOME-1: fondo relleno y una flecha dorada arriba a la derecha para que se note que abre otra pantalla
+ * (negro sobre negro con solo el borde parecía un cuadro de texto).
  */
 @Composable
 fun BarberTile(
@@ -44,14 +51,23 @@ fun BarberTile(
         enabled = enabled,
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.35f else 0.12f))
     ) {
         Box(Modifier.fillMaxHeight()) {
-            Column(Modifier.fillMaxWidth().fillMaxHeight().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
+            if (enabled) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 8.dp).size(22.dp)
+                )
+            }
+            Column(Modifier.fillMaxWidth().fillMaxHeight().padding(start = 14.dp, end = 30.dp, top = 12.dp, bottom = 14.dp)) {
                 value?.let {
                     Text(it, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                 }
-                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 subtitle?.let {
                     Text(
                         it,
