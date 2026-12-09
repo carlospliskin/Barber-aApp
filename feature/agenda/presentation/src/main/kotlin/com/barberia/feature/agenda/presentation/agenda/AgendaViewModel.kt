@@ -135,6 +135,9 @@ data class AgendaState(
     /** W4: cancelar solo antes de la hora. NS-3: en una cita pedida es «Rechazar». */
     fun canCancel(a: Appointment) = a.isActive && now.isBefore(a.startsAt)
 
+    /** MOV-1: mover (hora, barbero, día o servicio) una cita reservada que aún no empieza. */
+    fun canMove(a: Appointment) = a.status == AppointmentStatus.BOOKED && now.isBefore(a.startsAt)
+
     /** NS-3: aprobar una cita pedida antes de la hora. */
     fun canApprove(a: Appointment) = a.isPending && now.isBefore(a.startsAt)
 

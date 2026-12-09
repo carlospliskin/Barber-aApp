@@ -455,4 +455,13 @@ class AgendaTest {
         vm.onIntent(AgendaIntent.SelectDate(monday))
         assertEquals("a1", vm.state.value.selected?.id)
     }
+
+    @Test fun `MOV-1 se puede mover una cita reservada que aun no empieza`() {
+        val s = vm(StaffRole.OWNER).state.value
+        val past = s.appointments.first { it.id == "a1" } // 10:00, ya empezó
+        val next = s.appointments.first { it.id == "a2" } // 12:00
+        assertEquals(false, s.canMove(past))
+        assertEquals(true, s.canMove(next))
+        assertEquals(false, s.canMove(next.copy(status = AppointmentStatus.PENDING)))
+    }
 }

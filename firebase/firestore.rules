@@ -347,11 +347,11 @@ service cloud.firestore {
       function validNew(data) {
         return data.keys().hasOnly(['clientUid', 'clientName', 'barberId', 'barberName', 'serviceId',
             'serviceName', 'priceCents', 'date', 'startMinute', 'endMinute', 'startsAt', 'status',
-            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras'])
+            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras', 'movedFrom'])
           && isText(data.clientName, 1, 80)
           && (!('style' in data) || isText(data.style, 1, 24)) // R-14: estilo elegido (Mid fade…)
           && (!('extras' in data) || (data.extras is list && data.extras.size() <= 10)) // PROD-1
-          && ((data.status == 'BOOKED' && (isWalkIn(data) || (isClientBooking(data) && !mustAsk())))
+          && ((data.status == 'BOOKED' && (isStaffMove(data) || isWalkIn(data) || (isClientBooking(data) && !mustAsk())))
             || (data.status == 'PENDING' && isClientBooking(data))) // NS-3
           && data.slotKeys is list && data.slotKeys.size() > 0 && data.slotKeys.size() <= 96
           && data.startMinute is int && data.endMinute is int && data.endMinute > data.startMinute
@@ -381,8 +381,29 @@ service cloud.firestore {
       // Se acepta el turno que empezó hace poco (cliente que llega al local): 15 min + 5 de reloj (A11).
       function isWalkIn(data) {
         return data.clientUid == null
+          && !('movedFrom' in data) // MOV-1: una mudanza solo por isStaffMove (copia al cliente tal cual)
           && isStaffFor(data)
           && isOptionalText(data.get('clientPhone', null), 20)
+          && data.startsAt > request.time - duration.value(20, 'm');
+      }
+
+      // MOV-1: el personal mueve una cita reservada (hora, barbero, día o servicio): la nueva copia al cliente tal
+      // cual y la anterior se cancela en este mismo batch apuntando a la nueva (movesOut).
+      function isStaffMove(data) {
+        return data.get('movedFrom', null) is string && isStaffMoveFrom(
+          data,
+          get(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(data.movedFrom)).data,
+          getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(data.movedFrom)).data
+        );
+      }
+
+      function isStaffMoveFrom(data, before, after) {
+        return isStaffFor(data) && isStaffFor(before)
+          && before.status == 'BOOKED'
+          && after.status == 'CANCELLED' && after.get('movedTo', null) == apptId
+          && data.clientUid == before.clientUid
+          && data.clientName == before.clientName
+          && data.get('clientPhone', null) == before.get('clientPhone', null)
           && data.startsAt > request.time - duration.value(20, 'm');
       }
 
@@ -552,9 +573,24 @@ service cloud.firestore {
           && client.lastAppointmentId == apptId && client.updatedAt == request.time;
       }
 
+      // MOV-1: la otra mitad de mover: se cancela antes de su hora apuntando a la nueva, que se crea en este batch.
+      // Solo una comparación si no es una mudanza (el presupuesto de 1000 expresiones es de toda la escritura).
+      function movesOut() {
+        return request.resource.data.get('movedTo', null) is string && movesOutTo(apptData(request.resource.data.movedTo));
+      }
+
+      function movesOutTo(next) {
+        return resource.data.status == 'BOOKED'
+          && request.resource.data.status == 'CANCELLED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'movedTo', 'updatedAt'])
+          && isStaffFor(resource.data)
+          && request.time < resource.data.startsAt
+          && next.get('movedFrom', null) == apptId && next.status == 'BOOKED';
+      }
+
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (anonymizes() || undoesMark() || addsExtras() || removesExtra() || confirmsAttendance() || announcesOnTheWay()
+        && (movesOut() || anonymizes() || undoesMark() || addsExtras() || removesExtra() || confirmsAttendance() || announcesOnTheWay()
           || cancelsForPenalty() || restoresAfterPenalty() || linksWalkIn() || (resource.data.status in ['BOOKED', 'PENDING']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
@@ -739,6 +775,9 @@ service cloud.firestore {
         && request.resource.data.booked.keys().toSet() == apptAfter().slotKeys.toSet()
         && holdsSlots(apptAfter());
       allow update: if signedIn() && validShape() && (
+        // MOV-1 primero: en una reserva o cancelación normal se descarta con una sola comparación.
+        movesWithinDay()
+        ||
         // Reservar: solo agrega bloques nuevos, exactamente los de la cita.
         (request.resource.data.booked.diff(resource.data.booked).changedKeys().size() == 0
           && request.resource.data.booked.diff(resource.data.booked).removedKeys().size() == 0
@@ -751,6 +790,24 @@ service cloud.firestore {
           && request.resource.data.booked.diff(resource.data.booked).removedKeys() == apptAfter().slotKeys.toSet()
           && bookingFor(apptAfter(), 'CANCELLED'))
       );
+
+      // MOV-1: mover dentro del mismo día y barbero: suelta justo los bloques de la anterior y toma justo los de
+      // la nueva (los que se enciman cambian de dueño). La nueva y la anterior se validan en sus propias reglas.
+
+      function movesWithinDay() {
+        return apptAfter().get('movedFrom', null) is string && movesWithinDayFrom(
+          apptAfter(),
+          getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(apptAfter().movedFrom)).data,
+          request.resource.data.booked.diff(resource.data.booked)
+        );
+      }
+
+      function movesWithinDayFrom(next, prev, diff) {
+        return holdsSlots(next)
+          && prev.dayId == dayId && prev.status == 'CANCELLED' && prev.get('movedTo', null) == request.resource.data.lastOp
+          && diff.removedKeys().union(diff.changedKeys()) == prev.slotKeys.toSet()
+          && diff.addedKeys().union(diff.changedKeys()) == next.slotKeys.toSet();
+      }
       allow delete: if isSelf(tenantId); // A7
     }
 

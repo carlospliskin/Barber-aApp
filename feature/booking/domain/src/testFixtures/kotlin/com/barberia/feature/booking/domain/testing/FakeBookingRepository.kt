@@ -106,6 +106,17 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    override suspend fun move(old: Appointment, moved: Appointment): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        val oldDay = days[dayId(old.barberId, old.date)]
+        val newDay = days.getOrPut(dayId(moved.barberId, moved.date)) { mutableMapOf() }
+        if (moved.slots.any { newDay[it] != null && newDay[it] != old.id }) return AppResult.Failure(BookingFailure.SlotTaken)
+        oldDay?.keys?.removeAll(old.slots)
+        moved.slots.forEach { newDay[it] = moved.id }
+        all.value = all.value.map { if (it.id == old.id) it.copy(status = AppointmentStatus.CANCELLED) else it } + moved
+        return AppResult.Success(Unit)
+    }
+
     override suspend fun cancel(appointment: Appointment): BookingResult<Unit> {
         failure?.let { return AppResult.Failure(it) }
         days[dayId(appointment.barberId, appointment.date)]?.keys?.removeAll(appointment.slots)

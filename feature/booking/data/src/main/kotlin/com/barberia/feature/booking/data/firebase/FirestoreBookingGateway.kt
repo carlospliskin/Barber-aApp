@@ -76,6 +76,44 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun move(tenantId: String, write: com.barberia.feature.booking.data.gateway.MoveWrite) {
+        unwrapSlotTaken {
+            firebaseCall {
+                val days = tenantRef(tenantId).collection("days")
+                val appts = tenantRef(tenantId).collection("appointments")
+                val newDay = days.document(write.newDayId)
+                db.runTransaction { tx ->
+                    @Suppress("UNCHECKED_CAST")
+                    val booked = (tx.get(newDay).get("booked") as? Map<String, Any?>).orEmpty()
+                    val sameDay = write.oldDayId == write.newDayId
+                    // Los bloques de la propia cita no cuentan como ocupados (se puede correr 15 min).
+                    if (write.newKeys.any { k -> booked[k] != null && !(sameDay && booked[k] == write.oldId) }) {
+                        throw SlotTakenException()
+                    }
+                    val now = FieldValue.serverTimestamp()
+                    tx.set(appts.document(write.newId), write.newAppointment.toFirestore() + ("createdAt" to now))
+                    tx.update(appts.document(write.oldId), mapOf("status" to "CANCELLED", "movedTo" to write.newId, "updatedAt" to now))
+                    val kept = if (sameDay) booked - write.oldKeys else booked
+                    tx.set(
+                        newDay,
+                        mapOf(
+                            "booked" to kept + write.newKeys.associateWith { write.newId },
+                            "lastOp" to write.newId,
+                            "updatedAt" to now
+                        )
+                    )
+                    if (!sameDay) {
+                        tx.update(
+                            days.document(write.oldDayId),
+                            write.oldKeys.associate { "booked.$it" to FieldValue.delete() } +
+                                mapOf("lastOp" to write.oldId, "updatedAt" to now)
+                        )
+                    }
+                }.await()
+            }
+        }
+    }
+
     override suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>, penaltyOf: String?) {
         firebaseCall {
             val batch = db.batch()

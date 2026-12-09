@@ -18,6 +18,7 @@ internal object AppointmentMapper {
     fun toMap(a: Appointment): Map<String, Any?> = listOfNotNull<Pair<String, Any>>(
         a.clientPhone?.let { "clientPhone" to it }, // N1: solo citas sin cuenta
         a.style?.let { "style" to it }, // R-14: solo si eligió estilo
+        a.movedFrom?.let { "movedFrom" to it }, // MOV-1: solo la que se movió (agendar sin app no la acepta)
         // PROD-1: solo si agregó extras
         a.extras.takeIf {
             it.isNotEmpty()
@@ -60,6 +61,7 @@ internal object AppointmentMapper {
             style = m["style"] as? String,
             confirmedAt = m["confirmedAt"] as? Instant, // NS-2
             penaltyOf = m["penaltyOf"] as? String, // F7-2-b
+            movedFrom = m["movedFrom"] as? String, // MOV-1
             onTheWay = (m["onTheWay"] as? Map<*, *>)?.let { ot ->
                 // NS-4
                 val at = ot["at"] as? Instant ?: return@let null

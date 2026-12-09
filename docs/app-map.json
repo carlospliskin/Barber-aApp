@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 212
+      "unitTests": 217
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 67
+      "unitTests": 68
     },
     {
       "path": ":feature:booking:presentation",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 56
+      "unitTests": 59
     },
     {
       "path": ":feature:shop:presentation",
@@ -1015,7 +1015,8 @@
         "SelectBarber",
         "SelectDate",
         "SelectService",
-        "SelectSlot"
+        "SelectSlot",
+        "StartMove"
       ],
       "useCases": [
         "BookWalkInUseCase",
@@ -1505,6 +1506,14 @@
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
       "uses": [
         "BookingRepository"
+      ]
+    },
+    {
+      "name": "MoveAppointmentUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository",
+        "CatalogRepository"
       ]
     },
     {
@@ -2023,5 +2032,5 @@
       ]
     }
   ],
-  "rulesTests": 272
+  "rulesTests": 281
 }

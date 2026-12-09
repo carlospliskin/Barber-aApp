@@ -60,6 +60,12 @@
 
     <string name="booking_error_invalid_client">Escribe el nombre del cliente y un teléfono válido (solo números)</string>
     <string name="walkin_title">Agendar cliente</string>
+    <!-- MOV-1: mover una cita desde la agenda -->
+    <string name="walkin_move_title">Mover cita</string>
+    <string name="walkin_move_now">Ahora: %1$s a las %2$s. Elige la nueva hora, barbero o servicio.</string>
+    <string name="walkin_move_confirm">Mover a %1$s a las %2$s</string>
+    <string name="walkin_move_same">Elige otra hora, día, barbero o servicio</string>
+    <string name="agenda_move">Mover</string>
     <string name="walkin_hint">Para quien llama o llega al local sin la app. No suma visitas ni penalizaciones.</string>
     <string name="walkin_name">Nombre del cliente</string>
     <string name="walkin_phone">Teléfono (opcional)</string>

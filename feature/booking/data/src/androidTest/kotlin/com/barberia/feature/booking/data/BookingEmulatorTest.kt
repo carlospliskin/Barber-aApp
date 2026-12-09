@@ -135,6 +135,58 @@ class BookingEmulatorTest {
         assertEquals(4L, read("tenants/$owner/clients/cli")!!["completed"])
     }
 
+    @Test fun mov1_el_duenio_mueve_la_cita_de_un_cliente_el_mismo_dia_y_a_otro_dia() = emulatorTest {
+        val owner = FirebaseEmulator.signUp("dueno@test.com")
+        seed(
+            "tenants/$owner",
+            mapOf(
+                "name" to "Gold",
+                "ownerUid" to owner,
+                "timezone" to "America/Mexico_City",
+                "createdAt" to Instant.now(),
+                "license" to mapOf(
+                    "status" to "TRIAL",
+                    "plan" to "TRIAL",
+                    "maxBarbers" to 5,
+                    "expiresAt" to Instant.now().plusSeconds(15L * 86_400 - 60)
+                )
+            )
+        )
+        val a = appt("a1", owner, "cli", tomorrow(), 600)
+        seed(
+            "tenants/$owner/appointments/a1",
+            com.barberia.feature.booking.data.mapper.AppointmentMapper.toMap(a) + ("createdAt" to Instant.now())
+        )
+        seed(
+            "tenants/$owner/days/b1_${tomorrow()}",
+            mapOf(
+                "booked" to a.slots.associate { it.toString() to "a1" },
+                "lastOp" to "a1",
+                "updatedAt" to Instant.now()
+            )
+        )
+
+        // Mismo día, 15 min después: los bloques se enciman con los de la propia cita.
+        val later = a.copy(id = "a2", startMinute = 615, endMinute = 645, startsAt = a.startsAt.plusSeconds(900), movedFrom = "a1")
+        assertEquals(AppResult.Success(Unit), repo.move(a, later))
+        assertEquals(AppResult.Success((615 until 645 step 5).toSet()), repo.dayBookings(owner, "b1", tomorrow()))
+        assertEquals("CANCELLED", read("tenants/$owner/appointments/a1")!!["status"])
+        assertEquals("a2", read("tenants/$owner/appointments/a1")!!["movedTo"])
+        assertEquals("cli", read("tenants/$owner/appointments/a2")!!["clientUid"])
+
+        // Otro día: el primero queda libre y el segundo toma los bloques.
+        val nextDay = tomorrow().plusDays(1)
+        val moved = later.copy(
+            id = "a3",
+            date = nextDay,
+            startsAt = nextDay.atStartOfDay(zone).plusMinutes(615).toInstant(),
+            movedFrom = "a2"
+        )
+        assertEquals(AppResult.Success(Unit), repo.move(later, moved))
+        assertEquals(AppResult.Success(emptySet<Int>()), repo.dayBookings(owner, "b1", tomorrow()))
+        assertEquals(AppResult.Success((615 until 645 step 5).toSet()), repo.dayBookings(owner, "b1", nextDay))
+    }
+
     @Test fun sin_acceso_la_agenda_falla_con_NoAccess_no_con_sin_conexion() = emulatorTest {
         FirebaseEmulator.signUp("cliente@test.com")
         val e = runCatching { repo.observeDay("t1", tomorrow(), "b1").first() }.exceptionOrNull()

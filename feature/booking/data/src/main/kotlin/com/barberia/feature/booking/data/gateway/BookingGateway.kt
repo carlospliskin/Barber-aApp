@@ -27,6 +27,12 @@ internal interface BookingGateway {
         newClient: Map<String, Any?>?
     )
 
+    /**
+     * MOV-1: transacción: crea la nueva (con `movedFrom`), cancela la anterior (con `movedTo`), suelta sus bloques
+     * y toma los nuevos. Mismo día = una sola escritura del día. [SlotTakenException] si alguien ganó la hora.
+     */
+    suspend fun move(tenantId: String, write: MoveWrite)
+
     /** Batch: cita CANCELLED + quitar sus bloques del día. F7-2-b: [penaltyOf] = no-show que la canceló. */
     suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>, penaltyOf: String? = null)
 
@@ -152,3 +158,14 @@ internal interface BookingGateway {
     /** Crea `shareCodes/{code}` y lo guarda en la barbería. `false` si el código ya existe. */
     suspend fun claimShareCode(tenantId: String, code: String): Boolean
 }
+
+/** MOV-1: lo que escribe mover una cita. */
+data class MoveWrite(
+    val oldId: String,
+    val oldDayId: String,
+    val oldKeys: Set<String>,
+    val newId: String,
+    val newDayId: String,
+    val newKeys: Set<String>,
+    val newAppointment: Map<String, Any?>
+)

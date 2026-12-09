@@ -81,6 +81,21 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override suspend fun move(old: Appointment, moved: Appointment): BookingResult<Unit> = attempt(onDenied = BookingFailure.SlotTaken) {
+        gateway.move(
+            old.tenantId,
+            com.barberia.feature.booking.data.gateway.MoveWrite(
+                oldId = old.id,
+                oldDayId = dayId(old.barberId, old.date),
+                oldKeys = old.slots.map { it.toString() }.toSet(),
+                newId = moved.id,
+                newDayId = dayId(moved.barberId, moved.date),
+                newKeys = moved.slots.map { it.toString() }.toSet(),
+                newAppointment = AppointmentMapper.toMap(moved)
+            )
+        )
+    }
+
     override suspend fun cancel(appointment: Appointment) = attempt(onDenied = BookingFailure.CancelTooLate) {
         gateway.cancel(
             appointment.tenantId,

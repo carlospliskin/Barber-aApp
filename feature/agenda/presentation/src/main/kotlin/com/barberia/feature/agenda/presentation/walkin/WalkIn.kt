@@ -2,6 +2,7 @@ package com.barberia.feature.agenda.presentation.walkin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
@@ -92,11 +93,20 @@ data class WalkInState(
     val isBooking: Boolean = false,
     val failure: BookingFailure? = null,
     /** WI-3: ya llegó el catálogo (antes no se decide si falta configurarlo). */
-    val catalogLoaded: Boolean = false
+    val catalogLoaded: Boolean = false,
+    /** MOV-1: se está moviendo esta cita (mismo cliente; no se escribe nombre). */
+    val moving: MoveSource? = null
 ) : UiState {
+    /** MOV-1: lo elegido es igual a como ya estaba la cita. */
+    val unchanged: Boolean
+        get() = moving?.let {
+            it.serviceId == selectedServiceId && it.barberId == selectedBarberId && it.date == selectedDate &&
+                it.startMinute == selectedSlot
+        } == true
+
     fun isSelectable(date: LocalDate) = selectedBarberId == null || barbers.find { it.id == selectedBarberId }?.worksOn(date) == true
 
-    val canConfirm: Boolean get() = selectedSlot != null && name.isNotBlank() && !isBooking
+    val canConfirm: Boolean get() = selectedSlot != null && (moving != null || name.isNotBlank()) && !isBooking && !unchanged
 
     /** WI-1: con un solo barbero no se pregunta (se elige solo). */
     val showBarberPicker: Boolean get() = canChooseBarber && barbers.size > 1
@@ -114,6 +124,21 @@ data class WalkInState(
 
 enum class WalkInMissing { SERVICE, BARBER }
 
+/** MOV-1: la cita que se mueve, tal como está (llega desde la agenda). */
+data class MoveSource(
+    val appointmentId: String,
+    val clientName: String,
+    val serviceId: String,
+    val barberId: String,
+    val date: LocalDate,
+    val startMinute: Int,
+    val endMinute: Int
+) {
+    /** Sus bloques cuentan como libres en su mismo barbero y día. */
+    fun releases(barberId: String, date: LocalDate): Set<Int> =
+        if (barberId == this.barberId && date == this.date) (startMinute until endMinute step 5).toSet() else emptySet()
+}
+
 sealed interface WalkInIntent : UiIntent {
     data class NameChanged(val value: String) : WalkInIntent
     data class PhoneChanged(val value: String) : WalkInIntent
@@ -124,6 +149,9 @@ sealed interface WalkInIntent : UiIntent {
 
     /** AG-5: llega desde un hueco de la agenda: día, barbero y hora ya elegidos (la hora, en cuanto haya servicio). */
     data class Prefill(val date: LocalDate, val barberId: String?, val minute: Int) : WalkInIntent
+
+    /** MOV-1: mover una cita: llega con su servicio, barbero, día y hora elegidos. */
+    data class StartMove(val source: MoveSource) : WalkInIntent
     data object Confirm : WalkInIntent
 }
 
@@ -138,7 +166,8 @@ class WalkInViewModel(
     private val observeCatalog: ObserveCatalogUseCase,
     private val getSlots: GetAvailableSlotsUseCase,
     private val book: BookWalkInUseCase,
-    private val clock: Clock
+    private val clock: Clock,
+    private val move: com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase
 ) : MviViewModel<WalkInState, WalkInIntent, WalkInEffect>(WalkInState()) {
 
     /** AG-5: el hueco de la agenda; se aplica cuando llega el catálogo. */
@@ -217,6 +246,13 @@ class WalkInViewModel(
                 if (currentState.catalogLoaded) applyPrefill()
             }
 
+            is WalkInIntent.StartMove -> {
+                val m = intent.source
+                setState { copy(moving = m, name = m.clientName, selectedServiceId = m.serviceId) }
+                prefill = WalkInIntent.Prefill(m.date, m.barberId, m.startMinute)
+                if (currentState.catalogLoaded) applyPrefill()
+            }
+
             WalkInIntent.Confirm -> confirm()
         }
     }
@@ -253,7 +289,7 @@ class WalkInViewModel(
         val barberId = s.selectedBarberId ?: return
         val date = s.selectedDate ?: return
         setState { copy(slotsLoading = true) }
-        val r = getSlots(tenantId, zone, barberId, serviceId, date, forStaff = true)
+        val r = getSlots(tenantId, zone, barberId, serviceId, date, forStaff = true, release = s.moving?.releases(barberId, date).orEmpty())
         setState {
             when (r) {
                 is AppResult.Success -> copy(slotsLoading = false, slots = r.value, selectedSlot = wantedSlot?.takeIf { it in r.value })
@@ -265,6 +301,17 @@ class WalkInViewModel(
     private suspend fun confirm() {
         val s = currentState
         if (!s.canConfirm) return
+        s.moving?.let { m ->
+            val req = com.barberia.feature.booking.domain.usecase.MoveRequest(
+                s.selectedDate ?: return,
+                s.selectedBarberId ?: return,
+                s.selectedServiceId ?: return,
+                s.selectedSlot ?: return,
+                s.zone ?: return
+            )
+            setState { copy(isBooking = true, failure = null) }
+            return finish(move.byId(s.tenantId ?: return, m.appointmentId, req))
+        }
         val req = WalkInRequest(
             s.tenantId ?: return,
             s.zone ?: return,
@@ -276,9 +323,14 @@ class WalkInViewModel(
             s.selectedSlot ?: return
         )
         setState { copy(isBooking = true, failure = null) }
-        when (val r = book(req)) {
+        val r = book(req)
+        if (r is AppResult.Success) Tracking.log(TrackEvent.walkInCreated(byOwner = s.canChooseBarber))
+        finish(r)
+    }
+
+    private suspend fun finish(r: AppResult<BookingFailure, *>) {
+        when (r) {
             is AppResult.Success -> {
-                Tracking.log(TrackEvent.walkInCreated(byOwner = s.canChooseBarber))
                 setState { copy(isBooking = false) }
                 sendEffect(WalkInEffect.Booked)
             }
@@ -304,12 +356,14 @@ fun WalkInRoute(
     onBack: () -> Unit,
     onOpenCatalog: () -> Unit,
     prefill: WalkInIntent.Prefill? = null,
+    move: MoveSource? = null,
     viewModel: WalkInViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // AG-5: desde un hueco de la agenda (una sola vez, aunque gire la pantalla).
+    // AG-5 / MOV-1: desde un hueco o desde «Mover» de la agenda (una sola vez, aunque gire la pantalla).
     androidx.compose.runtime.saveable.rememberSaveable {
         prefill?.let(viewModel::onIntent)
+        move?.let { viewModel.onIntent(WalkInIntent.StartMove(it)) }
         true
     }
     CollectEffects(viewModel.effects) { if (it == WalkInEffect.Booked) onDone() }
@@ -324,7 +378,7 @@ fun WalkInRoute(
 @Composable
 fun WalkInScreen(state: WalkInState, onIntent: (WalkInIntent) -> Unit, onBack: () -> Unit, onOpenCatalog: () -> Unit = {}) {
     Scaffold(
-        topBar = { BarberTopBar(stringResource(R.string.walkin_title), onBack) },
+        topBar = { BarberTopBar(stringResource(if (state.moving != null) R.string.walkin_move_title else R.string.walkin_title), onBack) },
         bottomBar = { if (!state.needsSetup) ConfirmBar(state, onIntent) },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -337,23 +391,22 @@ fun WalkInScreen(state: WalkInState, onIntent: (WalkInIntent) -> Unit, onBack: (
                 SetupNeeded(isOwner = state.canChooseBarber, onOpenCatalog = onOpenCatalog)
                 return@Column
             }
-            Text(stringResource(R.string.walkin_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val moving = state.moving
+            if (moving != null) {
+                // MOV-1: es la misma persona; solo cambia hora, barbero, día o servicio.
+                Text(
+                    stringResource(R.string.walkin_move_now, moving.date.shortLabel(), TimeRange.label(moving.startMinute)),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text(stringResource(R.string.walkin_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             var step = 1
             StepHeader(step++, stringResource(R.string.walkin_section_client), done = state.name.isNotBlank())
-            BarberTextField(state.name, { onIntent(WalkInIntent.NameChanged(it)) }, stringResource(R.string.walkin_name))
-            BarberTextField(
-                state.phone,
-                { onIntent(WalkInIntent.PhoneChanged(it)) },
-                stringResource(R.string.walkin_phone),
-                keyboardType = KeyboardType.Phone
-            )
-            if (state.phone.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.walkin_phone_counter, state.phone.length),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.End)
-                )
+            if (moving != null) {
+                Text(moving.clientName, style = MaterialTheme.typography.titleMedium)
+            } else {
+                ClientFields(state, onIntent)
             }
             StepHeader(step++, stringResource(R.string.booking_ask_service), done = state.selectedServiceId != null)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -423,11 +476,16 @@ private fun ConfirmBar(state: WalkInState, onIntent: (WalkInIntent) -> Unit) {
             val date = state.selectedDate
             when {
                 slot == null -> Hint(stringResource(R.string.walkin_need_slot))
-                state.name.isBlank() -> Hint(stringResource(R.string.walkin_need_name))
+                state.unchanged -> Hint(stringResource(R.string.walkin_move_same))
+                state.moving == null && state.name.isBlank() -> Hint(stringResource(R.string.walkin_need_name))
             }
             BarberButton(
                 if (slot != null && date != null) {
-                    stringResource(R.string.walkin_confirm, date.shortLabel(), TimeRange.label(slot))
+                    stringResource(
+                        if (state.moving != null) R.string.walkin_move_confirm else R.string.walkin_confirm,
+                        date.shortLabel(),
+                        TimeRange.label(slot)
+                    )
                 } else {
                     stringResource(R.string.walkin_confirm_idle)
                 },
@@ -436,6 +494,26 @@ private fun ConfirmBar(state: WalkInState, onIntent: (WalkInIntent) -> Unit) {
                 enabled = state.canConfirm
             )
         }
+    }
+}
+
+/** N1: nombre y teléfono del cliente sin app. */
+@Composable
+private fun ColumnScope.ClientFields(state: WalkInState, onIntent: (WalkInIntent) -> Unit) {
+    BarberTextField(state.name, { onIntent(WalkInIntent.NameChanged(it)) }, stringResource(R.string.walkin_name))
+    BarberTextField(
+        state.phone,
+        { onIntent(WalkInIntent.PhoneChanged(it)) },
+        stringResource(R.string.walkin_phone),
+        keyboardType = KeyboardType.Phone
+    )
+    if (state.phone.isNotEmpty()) {
+        Text(
+            stringResource(R.string.walkin_phone_counter, state.phone.length),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.End)
+        )
     }
 }
 

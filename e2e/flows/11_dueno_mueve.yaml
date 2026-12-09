@@ -1,0 +1,39 @@
+# MOV-1 · Mover: en la agenda de mañana, el dueño mueve la cita de Pedro de las 11:00 a las 12:00
+# (después de la de Rosa, de 10_dueno_hueco). Es la misma persona: no se vuelve a escribir el nombre, y
+# la cita vieja queda cancelada en «Hecho».
+appId: com.barberiashop.app.qa
+name: 11_dueno_mueve
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Agenda"
+- runScript: ../common/manana.js
+- runFlow:
+    when:
+      true: ${output.SEMANA_SIGUIENTE == "si"}
+    commands:
+      - tapOn: "Semana siguiente"
+- tapOn: ${output.DIA_MANANA}
+- extendedWaitUntil:
+    visible: "Pedro Mostrador"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Mover"
+    centerElement: true
+- tapOn:
+    text: "Mover"
+    index: 0
+- extendedWaitUntil:
+    visible: "Mover cita"
+    timeout: 10000
+- assertVisible: "Pedro Mostrador"
+- scrollUntilVisible:
+    element: "12:00"
+- tapOn: "12:00"
+- scrollUntilVisible:
+    element: "Mover a .* a las 12:00"
+- tapOn: "Mover a .* a las 12:00"
+# Pedro quedó de 12:00 a 12:30: el hueco libre empieza a las 12:30 y su cita de las 11:00 pasa a «Hecho».
+- extendedWaitUntil:
+    visible: "Libre · 12:30 – .*"
+    timeout: 20000
+- assertVisible: "Pedro Mostrador"

@@ -57,7 +57,9 @@ data class Appointment(
     /** NS-4: el cliente avisó que va en camino (minutos y distancia; nunca su ubicación). */
     val onTheWay: OnTheWay? = null,
     /** F7-2-b: la canceló la penalización de este no-show (id de esa cita); deshacerlo la devuelve. */
-    val penaltyOf: String? = null
+    val penaltyOf: String? = null,
+    /** MOV-1: el personal la movió desde esta cita (que quedó cancelada en el mismo paso). */
+    val movedFrom: String? = null
 ) {
     /** NS-4: «Voy en camino» una vez, de 90 min antes a 15 min después del inicio, si sigue reservada. */
     fun canAnnounce(now: Instant): Boolean = status == AppointmentStatus.BOOKED && onTheWay == null &&

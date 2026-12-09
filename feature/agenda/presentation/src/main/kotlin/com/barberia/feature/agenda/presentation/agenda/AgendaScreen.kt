@@ -84,10 +84,11 @@ fun AgendaRoute(
     onBack: () -> Unit,
     onAddWalkIn: () -> Unit,
     onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> },
+    onMove: (Appointment) -> Unit = {},
     viewModel: AgendaViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn, onAddInGap)
+    AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn, onAddInGap, onMove)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -97,7 +98,8 @@ fun AgendaScreen(
     onIntent: (AgendaIntent) -> Unit,
     onBack: () -> Unit,
     onAddWalkIn: () -> Unit = {},
-    onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> }
+    onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> },
+    onMove: (Appointment) -> Unit = {}
 ) {
     val canAdd = !state.noAccess && state.tenantId != null // A16-d
     Scaffold(
@@ -123,20 +125,25 @@ fun AgendaScreen(
         val gapAction = if (canAdd) onAddInGap else null
         // R-2: con ancho «Expanded» de WindowSizeClass (≥ 840 dp) van dos paneles. Se mide el espacio de la pantalla
         // y no la ventana, así también responde a pantalla dividida.
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(padding)) {
-            if (maxWidth >= TWO_PANE_MIN_WIDTH) {
-                Row(Modifier.fillMaxSize()) {
-                    AgendaContent(state, onIntent, Modifier.weight(LIST_WEIGHT).testTag("agenda-list"), gapAction, listOnly = true)
-                    AgendaDetail(state, onIntent, Modifier.weight(1f - LIST_WEIGHT))
+        androidx.compose.runtime.CompositionLocalProvider(LocalOnMove provides onMove) {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(padding)) {
+                if (maxWidth >= TWO_PANE_MIN_WIDTH) {
+                    Row(Modifier.fillMaxSize()) {
+                        AgendaContent(state, onIntent, Modifier.weight(LIST_WEIGHT).testTag("agenda-list"), gapAction, listOnly = true)
+                        AgendaDetail(state, onIntent, Modifier.weight(1f - LIST_WEIGHT))
+                    }
+                } else {
+                    AgendaContent(state, onIntent, Modifier, gapAction)
                 }
-            } else {
-                AgendaContent(state, onIntent, Modifier, gapAction)
             }
         }
     }
 }
 
 private val TWO_PANE_MIN_WIDTH = 840.dp
+
+/** MOV-1: «Mover» abre agendar con la cita (llega hasta cada tarjeta sin pasar por todas las funciones). */
+private val LocalOnMove = androidx.compose.runtime.staticCompositionLocalOf<(Appointment) -> Unit> { {} }
 private const val LIST_WEIGHT = 0.45f
 
 /** R-2: panel derecho de la tableta: la cita elegida con todas sus acciones. */
@@ -163,6 +170,7 @@ private fun AgendaDetail(state: AgendaState, onIntent: (AgendaIntent) -> Unit, m
 
 @Composable
 private fun FullCard(a: Appointment, state: AgendaState, highlight: Boolean, onIntent: (AgendaIntent) -> Unit) {
+    val onMove = LocalOnMove.current
     AgendaCard(
         a,
         highlight = highlight,
@@ -177,7 +185,9 @@ private fun FullCard(a: Appointment, state: AgendaState, highlight: Boolean, onI
         shopName = state.shopName,
         trust = state.trustOf(a),
         now = state.now,
-        onIntent = onIntent
+        onIntent = onIntent,
+        canMove = state.canMove(a),
+        onMove = { onMove(a) }
     )
 }
 
@@ -509,7 +519,9 @@ private fun AgendaCard(
     shopName: String?,
     trust: ClientTrust?,
     now: java.time.Instant,
-    onIntent: (AgendaIntent) -> Unit
+    onIntent: (AgendaIntent) -> Unit,
+    canMove: Boolean = false,
+    onMove: () -> Unit = {}
 ) {
     val cs = MaterialTheme.colorScheme
     val booked = a.isActive // NS-3: una cita pedida también lleva acciones (aprobar / rechazar)
@@ -652,6 +664,10 @@ private fun AgendaCard(
                             }
                         }
                         if (whatsApp != null) WhatsAppButton(a, whatsApp, shopName)
+                        // MOV-1: cambiar hora, barbero, día o servicio (el cliente sigue siendo el mismo).
+                        if (canMove) {
+                            TextButton(onClick = onMove, enabled = !busy) { Text(stringResource(R.string.agenda_move)) }
+                        }
                         if (canCancel) {
                             TextButton(onClick = { onIntent(AgendaIntent.Cancel(a.id)) }, enabled = !busy) {
                                 Text(stringResource(if (a.isPending) R.string.agenda_reject else R.string.booking_cancel), color = cs.error)

@@ -3,6 +3,7 @@ package com.barberia.feature.booking.data
 import com.barberia.core.common.AppResult
 import com.barberia.core.firebase.GatewayError
 import com.barberia.feature.booking.data.gateway.BookingGateway
+import com.barberia.feature.booking.data.gateway.MoveWrite
 import com.barberia.feature.booking.data.gateway.SlotTakenException
 import com.barberia.feature.booking.data.mapper.AppointmentMapper
 import com.barberia.feature.booking.data.mapper.Increment
@@ -116,6 +117,10 @@ class BookingDataTest {
             clientWritten = updateClient(client)
         }
         var lastPenaltyOf: String? = null
+        var lastMove: MoveWrite? = null
+        override suspend fun move(tenantId: String, write: MoveWrite) {
+            lastMove = write
+        }
         override suspend fun cancel(tenantId: String, apptId: String, dayId: String, keys: Set<String>, penaltyOf: String?) {
             lastCancel = keys
             lastPenaltyOf = penaltyOf
@@ -812,5 +817,25 @@ class BookingDataTest {
     @Test fun `codigo para compartir`() = runTest {
         assertEquals(AppResult.Success("t"), repo.resolveShareCode("ABC234"))
         assertEquals(AppResult.Success(null), repo.resolveShareCode("ZZZ999"))
+    }
+
+    @Test fun `MOV-1 mover manda la nueva con movedFrom y los bloques de cada dia`() = runTest {
+        val moved = cita.copy(
+            id = "a2",
+            startMinute = 605,
+            endMinute = 620,
+            movedFrom = "a1",
+            startsAt = Instant.parse("2026-11-20T16:05:00Z")
+        )
+        repo.move(cita, moved)
+        val w = gw.lastMove!!
+        assertEquals("a1" to "a2", w.oldId to w.newId)
+        assertEquals("b1_2026-11-20" to "b1_2026-11-20", w.oldDayId to w.newDayId)
+        assertEquals(setOf("600", "605", "610"), w.oldKeys)
+        assertEquals(setOf("605", "610", "615"), w.newKeys)
+        assertEquals("a1", w.newAppointment["movedFrom"])
+        assertEquals("cli", w.newAppointment["clientUid"])
+        // Una cita normal no lleva la clave (las reglas de agendar sin app la rechazan).
+        assertEquals(false, AppointmentMapper.toMap(cita).containsKey("movedFrom"))
     }
 }

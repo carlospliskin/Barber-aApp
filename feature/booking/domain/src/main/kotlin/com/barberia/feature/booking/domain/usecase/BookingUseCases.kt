@@ -62,7 +62,9 @@ class GetAvailableSlotsUseCase(
         /** N1: el personal ve también el turno actual. */
         forStaff: Boolean = false,
         /** PROD-1: los extras que ocupan al barbero alargan la cita. */
-        extraIds: List<String> = emptyList()
+        extraIds: List<String> = emptyList(),
+        /** MOV-1: bloques que cuentan como libres (los de la cita que se está moviendo). */
+        release: Set<Int> = emptySet()
     ): BookingResult<List<Int>> {
         val c = when (val r = catalog.current(tenantId)) {
             is AppResult.Success -> r.value
@@ -74,7 +76,7 @@ class GetAvailableSlotsUseCase(
         val service = base.copy(durationMinutes = base.durationMinutes + extraMinutes)
         return when (val booked = bookings.dayBookings(tenantId, barberId, date)) {
             is AppResult.Success -> AppResult.Success(
-                (if (forStaff) staffCalculator else calculator).slots(barber, service, date, booked.value, clock.nowIn(zone))
+                (if (forStaff) staffCalculator else calculator).slots(barber, service, date, booked.value - release, clock.nowIn(zone))
             )
 
             is AppResult.Failure -> booked
@@ -269,6 +271,86 @@ class BookWalkInUseCase(
     private companion object {
         const val MAX_NAME = 80
         const val MAX_PHONE = 20
+    }
+}
+
+/** MOV-1: lo nuevo de una cita que el personal mueve. */
+data class MoveRequest(val date: LocalDate, val barberId: String, val serviceId: String, val startMinute: Int, val zone: ZoneId)
+
+/**
+ * MOV-1: el personal mueve una cita reservada que aún no empieza (hora, barbero, día o servicio). Es la misma
+ * persona: se crea la nueva ([Appointment.movedFrom]) y se cancela la anterior en un solo paso. Los bloques de la
+ * propia cita cuentan como libres (se puede correr 15 min). Cambiar el servicio cambia duración y precio; los
+ * extras se conservan (y los minutos que ya sumaban). El estilo se queda solo si el servicio es el mismo.
+ */
+class MoveAppointmentUseCase(
+    private val catalog: CatalogRepository,
+    private val bookings: BookingRepository,
+    policy: BookingPolicy,
+    private val clock: Clock,
+    private val ids: IdGenerator
+) {
+    private val calculator = AvailabilityCalculator(policy.forStaff())
+
+    /** Desde la agenda: se lee la cita al guardar (1 lectura) para mover su versión vigente. */
+    suspend fun byId(tenantId: String, appointmentId: String, req: MoveRequest): BookingResult<Appointment> =
+        when (val r = bookings.appointment(tenantId, appointmentId)) {
+            is AppResult.Success -> r.value?.let { invoke(it, req) } ?: AppResult.Failure(BookingFailure.AlreadyClosed)
+            is AppResult.Failure -> r
+        }
+
+    suspend operator fun invoke(old: Appointment, req: MoveRequest): BookingResult<Appointment> {
+        if (old.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        if (!clock.instant().isBefore(old.startsAt)) return AppResult.Failure(BookingFailure.CancelTooLate)
+        licensedOrFailure(bookings, old.tenantId, clock)?.let { return it }
+        val c = when (val r = catalog.current(old.tenantId)) {
+            is AppResult.Success -> r.value
+            is AppResult.Failure -> return r
+        }
+        val service = c.bookableServices.find { it.id == req.serviceId }
+            ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        val barber = c.bookableBarbers.find { it.id == req.barberId }
+            ?: return AppResult.Failure(BookingFailure.BarberUnavailable)
+        // Minutos que ya sumaban sus extras (PROD-1): la cita dura su servicio más eso.
+        val extraMinutes = c.services.find { it.id == old.serviceId }
+            ?.let { (old.endMinute - old.startMinute - it.durationMinutes).coerceAtLeast(0) } ?: 0
+        val length = service.durationMinutes + extraMinutes
+        val timed = service.copy(durationMinutes = length)
+        if (req.startMinute !in calculator.slots(barber, timed, req.date, emptySet(), clock.nowIn(req.zone))) {
+            return AppResult.Failure(BookingFailure.SlotUnavailable)
+        }
+        val sameDay = barber.id == old.barberId && req.date == old.date
+        when (val day = bookings.dayBookings(old.tenantId, barber.id, req.date)) {
+            is AppResult.Failure -> return day
+
+            is AppResult.Success -> {
+                val taken = if (sameDay) day.value - old.slots else day.value
+                if (slotKeys(req.startMinute, length).any { it in taken }) return AppResult.Failure(BookingFailure.SlotTaken)
+            }
+        }
+        val sameService = service.id == old.serviceId
+        val moved = old.copy(
+            id = ids.next(),
+            barberId = barber.id,
+            barberName = barber.name,
+            serviceId = service.id,
+            serviceName = service.name,
+            price = Money(service.price.cents + old.extras.sumOf { it.price.cents }),
+            date = req.date,
+            startMinute = req.startMinute,
+            endMinute = req.startMinute + length,
+            startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant(),
+            style = old.style.takeIf { sameService },
+            markedAt = null,
+            confirmedAt = null,
+            onTheWay = null,
+            penaltyOf = null,
+            movedFrom = old.id
+        )
+        return when (val saved = bookings.move(old, moved)) {
+            is AppResult.Success -> AppResult.Success(moved)
+            is AppResult.Failure -> saved
+        }
     }
 }
 

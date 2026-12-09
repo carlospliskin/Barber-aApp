@@ -29,6 +29,7 @@ import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LinkWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase
 import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
+import com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase
@@ -130,4 +131,5 @@ val bookingPresentationModule = module {
 
     // N1: agendar sin cuenta
     factoryOf(::BookWalkInUseCase)
+    factoryOf(::MoveAppointmentUseCase) // MOV-1
 }

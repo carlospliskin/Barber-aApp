@@ -71,7 +71,16 @@ import org.koin.compose.koinInject
 @Serializable data object AgendaDest
 
 /** AG-5: desde un hueco de la agenda llega con el día (ISO), el barbero y la hora; vacío = agendar normal. */
-@Serializable data class WalkInDest(val date: String? = null, val barberId: String? = null, val minute: Int = -1)
+@Serializable data class WalkInDest(
+    val date: String? = null,
+    val barberId: String? = null,
+    val minute: Int = -1,
+    /** MOV-1: mover esta cita (con su cliente, servicio y hora de fin). */
+    val moveId: String? = null,
+    val clientName: String? = null,
+    val serviceId: String? = null,
+    val endMinute: Int = -1
+)
 
 @Serializable data object ClientsDest
 
@@ -149,17 +158,33 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             AgendaRoute(
                 onBack = { navController.popBackStack() },
                 onAddWalkIn = { navController.navigate(WalkInDest()) },
-                onAddInGap = { date, barberId, minute -> navController.navigate(WalkInDest(date.toString(), barberId, minute)) }
+                onAddInGap = { date, barberId, minute -> navController.navigate(WalkInDest(date.toString(), barberId, minute)) },
+                onMove = { a ->
+                    navController.navigate(
+                        WalkInDest(a.date.toString(), a.barberId, a.startMinute, a.id, a.clientName, a.serviceId, a.endMinute)
+                    )
+                }
             )
         }
         composable<WalkInDest> { entry ->
             val dest = entry.toRoute<WalkInDest>()
             WalkInRoute(
-                prefill = dest.date?.takeIf { dest.minute >= 0 }?.let {
+                prefill = dest.date?.takeIf { dest.minute >= 0 && dest.moveId == null }?.let {
                     com.barberia.feature.agenda.presentation.walkin.WalkInIntent.Prefill(
                         java.time.LocalDate.parse(it),
                         dest.barberId,
                         dest.minute
+                    )
+                },
+                move = dest.moveId?.let { id ->
+                    com.barberia.feature.agenda.presentation.walkin.MoveSource(
+                        id,
+                        dest.clientName.orEmpty(),
+                        dest.serviceId.orEmpty(),
+                        dest.barberId.orEmpty(),
+                        java.time.LocalDate.parse(dest.date),
+                        dest.minute,
+                        dest.endMinute
                     )
                 },
                 onDone = { navController.popBackStack() },

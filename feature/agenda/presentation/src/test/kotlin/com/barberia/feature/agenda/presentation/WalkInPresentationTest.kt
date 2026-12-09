@@ -4,6 +4,7 @@ import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.core.session.StaffRole
 import com.barberia.core.session.testing.FakeUserSession
 import com.barberia.core.session.testing.user
+import com.barberia.feature.agenda.presentation.walkin.MoveSource
 import com.barberia.feature.agenda.presentation.walkin.WalkInEffect
 import com.barberia.feature.agenda.presentation.walkin.WalkInIntent
 import com.barberia.feature.agenda.presentation.walkin.WalkInMissing
@@ -72,7 +73,8 @@ class WalkInPresentationTest {
         ObserveCatalogUseCase(repo),
         GetAvailableSlotsUseCase(repo, bookings, policy, clock),
         BookWalkInUseCase(repo, bookings, policy, clock) { "w-${++n}" },
-        clock
+        clock,
+        com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(repo, bookings, policy, clock) { "m-${++n}" }
     )
 
     @Test fun `N1 el barbero agenda solo en su agenda y empieza en hoy`() {
@@ -234,5 +236,45 @@ class WalkInPresentationTest {
         assertEquals(null, vm.state.value.selectedSlot)
         vm.onIntent(WalkInIntent.SelectService("s2"))
         assertEquals(11 * 60, vm.state.value.selectedSlot)
+    }
+
+    // ── MOV-1: mover una cita desde la agenda ────────────────────────────────
+    private fun ana(start: Int) = com.barberia.feature.booking.domain.model.Appointment(
+        "a1", "t1", "cli", "Ana Cliente", "b1", "Luis", "s1", "Corte", Money(15_000), monday, start, start + 30,
+        com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED,
+        monday.atStartOfDay(zone).plusMinutes(start.toLong()).toInstant()
+    )
+
+    private fun source(a: com.barberia.feature.booking.domain.model.Appointment) =
+        MoveSource(a.id, a.clientName, a.serviceId, a.barberId, a.date, a.startMinute, a.endMinute)
+
+    @Test fun `MOV-1 mover llega con todo elegido y su propia hora cuenta como libre`() = runTest {
+        val a = ana(630).also { bookings.book(it) }
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(WalkInIntent.StartMove(source(a)))
+        val s = vm.state.value
+        assertEquals("Ana Cliente", s.moving?.clientName)
+        assertEquals("s1" to "b1", s.selectedServiceId to s.selectedBarberId)
+        assertEquals(monday, s.selectedDate)
+        assertEquals(630, s.selectedSlot)
+        // 10:45 se encima con su propia cita (10:30–11:00) y aun así se puede.
+        assertTrue(645 in s.slots)
+        // Sin cambios no hay nada que guardar.
+        assertEquals(false, s.canConfirm)
+        vm.onIntent(WalkInIntent.SelectSlot(645))
+        assertEquals(true, vm.state.value.canConfirm)
+    }
+
+    @Test fun `MOV-1 confirmar mueve la cita y vuelve a la agenda`() = runTest {
+        val a = ana(630).also { bookings.book(it) }
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(WalkInIntent.StartMove(source(a)))
+        vm.onIntent(WalkInIntent.SelectSlot(645))
+        vm.onIntent(WalkInIntent.Confirm)
+        assertEquals(WalkInEffect.Booked, vm.effects.first())
+        val moved = bookings.created.first { it.movedFrom == "a1" }
+        assertEquals(645, moved.startMinute)
+        assertEquals("cli", moved.clientUid)
+        assertEquals(com.barberia.feature.booking.domain.model.AppointmentStatus.CANCELLED, bookings.created.first { it.id == "a1" }.status)
     }
 }

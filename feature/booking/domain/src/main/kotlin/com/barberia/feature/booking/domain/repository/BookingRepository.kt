@@ -30,6 +30,9 @@ interface BookingRepository {
     /** Marca la cita como cancelada y libera sus bloques, de forma atómica. */
     suspend fun cancel(appointment: Appointment): BookingResult<Unit>
 
+    /** MOV-1: crea [moved] y cancela [old] en un solo paso; el día suelta los bloques viejos y toma los nuevos. */
+    suspend fun move(old: Appointment, moved: Appointment): BookingResult<Unit>
+
     /** N1-c: visitas atendidas sin cuenta (clientUid null) con alguno de estos teléfonos. */
     suspend fun walkInVisits(tenantId: String, phones: Set<String>): BookingResult<List<Appointment>>
 
