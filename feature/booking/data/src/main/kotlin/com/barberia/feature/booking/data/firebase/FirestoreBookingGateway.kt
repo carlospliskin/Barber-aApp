@@ -180,6 +180,27 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun removeExtra(
+        tenantId: String,
+        apptId: String,
+        extras: List<Map<String, Any>>,
+        removed: Map<String, Any>,
+        priceCents: Long
+    ) {
+        firebaseCall {
+            tenantRef(tenantId).collection("appointments").document(apptId)
+                .update(
+                    mapOf(
+                        "extras" to extras,
+                        "priceCents" to priceCents,
+                        "removedExtra" to removed,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+                .await()
+        }
+    }
+
     override fun observeUpcoming(tenantId: String, clientUid: String, fromDate: String): Flow<List<Pair<String, Map<String, Any?>>>> =
         callbackFlow {
             // R4: solo de hoy en adelante, ordenadas. Índice compuesto en firebase/firestore.indexes.json.

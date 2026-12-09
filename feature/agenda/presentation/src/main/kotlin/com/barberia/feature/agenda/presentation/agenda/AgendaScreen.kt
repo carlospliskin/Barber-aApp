@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
@@ -32,6 +33,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
@@ -236,6 +238,26 @@ private fun AddExtrasDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit
             totalLabel = stringResource(R.string.agenda_add_extra_total),
             total = total.label
         )
+        // PROD-2-b: lo que ya traía se puede quitar si se agregó por error (uno a la vez).
+        if (a.extras.isNotEmpty()) {
+            Text(
+                stringResource(R.string.agenda_remove_extra_title).uppercase(),
+                Modifier.padding(top = 16.dp, bottom = 8.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                a.extras.forEachIndexed { i, e ->
+                    val cd = stringResource(R.string.agenda_remove_extra_cd, e.name)
+                    InputChip(
+                        selected = false,
+                        onClick = { onIntent(AgendaIntent.RemoveExtra(i)) },
+                        label = { Text(stringResource(R.string.agenda_extra_option, e.name, e.price.label)) },
+                        trailingIcon = { Icon(Icons.Filled.Close, cd, Modifier.size(16.dp)) }
+                    )
+                }
+            }
+        }
         Text(
             stringResource(R.string.agenda_add_extra_pick).uppercase(),
             Modifier.padding(top = 16.dp, bottom = 8.dp),

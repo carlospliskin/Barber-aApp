@@ -91,6 +91,7 @@ class AgendaTest {
             clock
         ),
         com.barberia.feature.booking.domain.usecase.AddExtrasUseCase(catalog, bookings),
+        com.barberia.feature.booking.domain.usecase.RemoveExtraUseCase(bookings),
         com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase(bookings),
         com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase(bookings, clock),
@@ -146,6 +147,19 @@ class AgendaTest {
         val a2 = vm.state.value.appointments.first { it.id == "a2" }
         assertEquals(listOf("Cera"), a2.extras.map { it.name })
         assertEquals(Money(33_000), a2.price)
+    }
+
+    @Test fun `PROD-2-b quitar un extra agregado por error baja el total`() {
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(AgendaIntent.OpenAddExtras("a2"))
+        vm.onIntent(AgendaIntent.ToggleDraftExtra("x1"))
+        vm.onIntent(AgendaIntent.ConfirmAddExtras)
+        vm.onIntent(AgendaIntent.OpenAddExtras("a2"))
+        vm.onIntent(AgendaIntent.RemoveExtra(0))
+        assertNull(vm.state.value.addingExtrasTo)
+        val a2 = vm.state.value.appointments.first { it.id == "a2" }
+        assertEquals(emptyList<String>(), a2.extras.map { it.name })
+        assertEquals(Money(15_000), a2.price)
     }
 
     @Test fun `PROD-2 solo se ofrece en citas reservadas y si hay extras`() {

@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 195
+      "unitTests": 197
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 63
+      "unitTests": 64
     },
     {
       "path": ":feature:booking:presentation",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 48
+      "unitTests": 49
     },
     {
       "path": ":feature:shop:presentation",
@@ -992,6 +992,7 @@
         "NoShow",
         "OpenAddExtras",
         "PreviousDay",
+        "RemoveExtra",
         "Retry",
         "SelectDate",
         "Today",
@@ -1647,6 +1648,13 @@
       "uses": []
     },
     {
+      "name": "RemoveExtraUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "RemoveTimeOffUseCase",
       "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
       "uses": [
@@ -2006,5 +2014,5 @@
       ]
     }
   ],
-  "rulesTests": 253
+  "rulesTests": 257
 }

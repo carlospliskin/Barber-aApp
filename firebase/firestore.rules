@@ -473,6 +473,22 @@ service cloud.firestore {
           && request.resource.data.priceCents > resource.data.priceCents;
       }
 
+      // PROD-2-b: su barbero o el dueño quitan UN extra agregado por error, mientras la cita siga reservada.
+      // La escritura dice cuál quita (removedExtra); los demás quedan igual y en orden, y el precio baja justo eso.
+      function removesExtra() {
+        let gone = request.resource.data.get('removedExtra', null);
+        let before = resource.data.get('extras', []);
+        let after = request.resource.data.extras;
+        return resource.data.status == 'BOOKED'
+          && isStaffFor(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['extras', 'priceCents', 'removedExtra', 'updatedAt'])
+          && gone is map && gone.keys().hasOnly(['name', 'priceCents']) && gone.priceCents is int
+          && after is list && after.size() == before.size() - 1
+          && before.hasAny([gone])
+          && after.removeAll([gone]) == before.removeAll([gone])
+          && request.resource.data.priceCents == resource.data.priceCents - gone.priceCents;
+      }
+
       // NS-2: el cliente confirma que va, una vez, en las 24 h previas y antes de la hora (hora del servidor).
       function confirmsAttendance() {
         return isMine()
@@ -547,7 +563,7 @@ service cloud.firestore {
 
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (anonymizes() || undoesMark() || addsExtras() || confirmsAttendance() || announcesOnTheWay()
+        && (anonymizes() || undoesMark() || addsExtras() || removesExtra() || confirmsAttendance() || announcesOnTheWay()
           || cancelsForPenalty() || restoresAfterPenalty() || linksWalkIn() || (resource.data.status in ['BOOKED', 'PENDING']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (

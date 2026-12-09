@@ -145,6 +145,21 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         gateway.confirmAttendance(appointment.tenantId, appointment.id)
     }
 
+    override suspend fun removeExtra(
+        appointment: Appointment,
+        extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,
+        removed: com.barberia.feature.booking.domain.model.BookedExtra,
+        price: com.barberia.feature.catalog.domain.model.Money
+    ) = attempt {
+        gateway.removeExtra(
+            appointment.tenantId,
+            appointment.id,
+            extras.map { AppointmentMapper.extraToMap(it) },
+            AppointmentMapper.extraToMap(removed),
+            price.cents
+        )
+    }
+
     override suspend fun addExtras(
         appointment: Appointment,
         extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,

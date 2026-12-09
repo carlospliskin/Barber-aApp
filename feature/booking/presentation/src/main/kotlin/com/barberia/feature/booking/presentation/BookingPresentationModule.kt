@@ -39,6 +39,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
+import com.barberia.feature.booking.domain.usecase.RemoveExtraUseCase
 import com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase
 import com.barberia.feature.booking.domain.usecase.SearchClientsUseCase
@@ -114,6 +115,7 @@ val bookingPresentationModule = module {
     factoryOf(::SyncRemindersUseCase)
     factoryOf(::CheckNewBookingsUseCase) // NT-1
     factoryOf(::AddExtrasUseCase)
+    factoryOf(::RemoveExtraUseCase) // PROD-2-b
     factoryOf(::RememberLastVisitUseCase)
     factoryOf(::ObserveLastVisitUseCase)
     factoryOf(::SyncRevisitReminderUseCase)

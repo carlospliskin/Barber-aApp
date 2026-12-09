@@ -142,6 +142,16 @@ class BookingDataTest {
         override suspend fun addExtras(tenantId: String, apptId: String, extras: List<Map<String, Any>>, priceCents: Long) {
             addedExtras = Triple(apptId, extras, priceCents)
         }
+        var removedExtra: List<Any>? = null
+        override suspend fun removeExtra(
+            tenantId: String,
+            apptId: String,
+            extras: List<Map<String, Any>>,
+            removed: Map<String, Any>,
+            priceCents: Long
+        ) {
+            removedExtra = listOf(apptId, extras, removed, priceCents)
+        }
         var lastFrom: String? = null
         var tenant: Map<String, Any?>? = null
         val codes = mutableMapOf("ABC234" to "t")
@@ -248,6 +258,21 @@ class BookingDataTest {
         )
         repo.addExtras(cita, extras, com.barberia.feature.catalog.domain.model.Money(33_000))
         assertEquals(Triple(cita.id, listOf(mapOf<String, Any>("name" to "Cera", "priceCents" to 18_000L)), 33_000L), gw.addedExtras)
+    }
+
+    @Test fun `PROD-2-b quitar un extra manda la lista, cual se quito y el total`() = runTest {
+        val cera = com.barberia.feature.booking.domain.model.BookedExtra("Cera", com.barberia.feature.catalog.domain.model.Money(18_000))
+        val gel = com.barberia.feature.booking.domain.model.BookedExtra("Gel", com.barberia.feature.catalog.domain.model.Money(9_000))
+        repo.removeExtra(cita, listOf(cera), gel, com.barberia.feature.catalog.domain.model.Money(33_000))
+        assertEquals(
+            listOf(
+                cita.id,
+                listOf(mapOf<String, Any>("name" to "Cera", "priceCents" to 18_000L)),
+                mapOf<String, Any>("name" to "Gel", "priceCents" to 9_000L),
+                33_000L
+            ),
+            gw.removedExtra
+        )
     }
 
     @Test fun `bloques ocupados del dia como minutos`() = runTest {

@@ -138,6 +138,9 @@ sealed interface AgendaIntent : UiIntent {
     data class ToggleDraftExtra(val extraId: String) : AgendaIntent
     data object ConfirmAddExtras : AgendaIntent
     data object DismissAddExtras : AgendaIntent
+
+    /** PROD-2-b: quitar el extra [index] de la cita abierta en el diálogo (agregado por error). */
+    data class RemoveExtra(val index: Int) : AgendaIntent
 }
 
 sealed interface AgendaEffect : UiEffect
@@ -155,6 +158,7 @@ class AgendaViewModel(
     private val cancel: CancelByStaffUseCase,
     private val undo: UndoMarkUseCase,
     private val addExtras: AddExtrasUseCase,
+    private val removeExtra: com.barberia.feature.booking.domain.usecase.RemoveExtraUseCase,
     private val clientsTrust: ClientsTrustUseCase,
     private val approve: ApproveRequestUseCase,
     private val restorePenalty: RestorePenaltyCancellationsUseCase,
@@ -309,6 +313,12 @@ class AgendaViewModel(
             }
 
             AgendaIntent.DismissAddExtras -> setState { copy(addingExtrasTo = null, draftExtraIds = emptyList()) }
+
+            is AgendaIntent.RemoveExtra -> {
+                val a = currentState.addingExtrasTo ?: return
+                setState { copy(addingExtrasTo = null, draftExtraIds = emptyList()) }
+                act(a.id) { removeExtra(it, intent.index) }
+            }
 
             AgendaIntent.ConfirmAddExtras -> {
                 val a = currentState.addingExtrasTo ?: return

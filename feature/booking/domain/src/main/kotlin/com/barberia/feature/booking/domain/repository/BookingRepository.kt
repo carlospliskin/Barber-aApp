@@ -55,6 +55,14 @@ interface BookingRepository {
         price: com.barberia.feature.catalog.domain.model.Money
     ): BookingResult<Unit>
 
+    /** PROD-2-b: quita [removed] (uno) y deja [extras] y [price]; las reglas exigen que baje justo su precio. */
+    suspend fun removeExtra(
+        appointment: Appointment,
+        extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,
+        removed: com.barberia.feature.booking.domain.model.BookedExtra,
+        price: com.barberia.feature.catalog.domain.model.Money
+    ): BookingResult<Unit>
+
     /** NS-4: el cliente avisa que va en camino ([OnTheWay.at] lo pone el servidor). */
     suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double): BookingResult<Unit>
 

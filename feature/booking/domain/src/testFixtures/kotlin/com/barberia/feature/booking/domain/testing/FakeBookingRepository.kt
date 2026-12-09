@@ -91,6 +91,21 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    /** PROD-2-b: extras quitados, en orden. */
+    val removedExtras = mutableListOf<com.barberia.feature.booking.domain.model.BookedExtra>()
+
+    override suspend fun removeExtra(
+        appointment: Appointment,
+        extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,
+        removed: com.barberia.feature.booking.domain.model.BookedExtra,
+        price: com.barberia.feature.catalog.domain.model.Money
+    ): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        removedExtras += removed
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(extras = extras, price = price) else it }
+        return AppResult.Success(Unit)
+    }
+
     override suspend fun cancel(appointment: Appointment): BookingResult<Unit> {
         failure?.let { return AppResult.Failure(it) }
         days[dayId(appointment.barberId, appointment.date)]?.keys?.removeAll(appointment.slots)

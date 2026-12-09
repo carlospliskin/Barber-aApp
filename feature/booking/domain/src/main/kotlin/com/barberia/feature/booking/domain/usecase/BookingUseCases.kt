@@ -100,6 +100,16 @@ class AddExtrasUseCase(private val catalog: CatalogRepository, private val booki
     }
 }
 
+/** PROD-2-b: el personal quita un extra agregado por error (el de la posición [index]) y el precio baja lo suyo. */
+class RemoveExtraUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(appointment: Appointment, index: Int): BookingResult<Unit> {
+        if (appointment.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        val removed = appointment.extras.getOrNull(index) ?: return AppResult.Failure(BookingFailure.ExtraUnavailable)
+        val rest = appointment.extras.filterIndexed { i, _ -> i != index }
+        return bookings.removeExtra(appointment, rest, removed, Money(appointment.price.cents - removed.price.cents))
+    }
+}
+
 class BookAppointmentUseCase(
     private val catalog: CatalogRepository,
     private val bookings: BookingRepository,

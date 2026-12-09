@@ -232,6 +232,50 @@ describe("PROD-2: el personal agrega productos al cobrar", () => {
   });
 });
 
+describe("PROD-2-b: el personal quita un extra agregado por error", () => {
+  const cera = { name: "Cera", priceCents: 18000 };
+  const gel = { name: "Gel", priceCents: 9000 };
+  const rm = (uid, gone, extras, priceCents, id = "a1") =>
+    updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), { extras, priceCents, removedExtra: gone, updatedAt: serverTimestamp() });
+  // Corte de 15000 + cera + gel + cera = 60000.
+  const withExtras = async (status = "BOOKED") => {
+    await world();
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), "tenants/ana/appointments/a1"), { extras: [cera, gel, cera], priceCents: 60000, status }));
+  };
+
+  test("su barbero o el dueño quitan uno (de en medio o repetido) y el precio baja justo eso", async () => {
+    await withExtras();
+    await assertSucceeds(rm("luis", gel, [cera, cera], 51000));
+    await assertSucceeds(rm("ana", cera, [cera], 33000));
+    await assertSucceeds(rm("ana", cera, [], 15000));
+  });
+
+  test("el precio no baja de más ni de menos", async () => {
+    await withExtras();
+    await assertFails(rm("luis", gel, [cera, cera], 100));
+    await assertFails(rm("luis", gel, [cera, cera], 60000));
+    await assertFails(rm("luis", { name: "Gel", priceCents: 50000 }, [cera, cera], 10000)); // no era ese precio
+  });
+
+  test("uno a la vez y sin cambiar los demás", async () => {
+    await withExtras();
+    await assertFails(rm("luis", cera, [gel], 42000)); // quitó dos
+    await assertFails(rm("luis", cera, [gel, gel], 42000)); // cambió otro
+    await assertFails(rm("luis", { name: "Tinte", priceCents: 0 }, [cera, gel], 60000)); // no estaba
+    await assertFails(updateDoc(doc(db("luis"), "tenants/ana/appointments/a1"),
+      { extras: [cera, cera], priceCents: 51000, updatedAt: serverTimestamp() })); // sin decir cuál
+  });
+
+  test("otro barbero, el cliente o una cita cerrada no", async () => {
+    await withExtras();
+    await assertFails(rm("pepe", gel, [cera, cera], 51000));
+    await assertFails(rm("cli", gel, [cera, cera], 51000));
+    await withExtras("COMPLETED");
+    await assertFails(rm("luis", gel, [cera, cera], 51000));
+  });
+});
+
 describe("NS-2: el cliente confirma que va a su cita", () => {
   const confirm = (uid, id = "a1", data = {}) =>
     updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), { confirmedAt: serverTimestamp(), updatedAt: serverTimestamp(), ...data });

@@ -120,6 +120,8 @@
     <string name="agenda_add_extra_confirm">Agregar · total %1$s</string>
     <string name="agenda_add_extra_with">%1$s · con %2$s</string>
     <string name="agenda_add_extra_pick">Agregar</string>
+    <string name="agenda_remove_extra_title">¿Se agregó por error? Toca la ✕ para quitarlo</string>
+    <string name="agenda_remove_extra_cd">Quitar %1$s de la cita</string>
     <string name="agenda_add_extra_total">Total</string>
     <string name="agenda_add_extra_cancel">Cancelar</string>
     <string name="agenda_extra_option">%1$s · %2$s</string>

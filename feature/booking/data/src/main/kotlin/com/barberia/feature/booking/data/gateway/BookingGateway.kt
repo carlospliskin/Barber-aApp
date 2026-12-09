@@ -54,6 +54,9 @@ internal interface BookingGateway {
     /** PROD-2: reemplaza la lista de extras y el total (las reglas solo dejan agregar). */
     suspend fun addExtras(tenantId: String, apptId: String, extras: List<Map<String, Any>>, priceCents: Long)
 
+    /** PROD-2-b: lista sin el extra, cuál se quitó (`removedExtra`, lo piden las reglas) y el total. */
+    suspend fun removeExtra(tenantId: String, apptId: String, extras: List<Map<String, Any>>, removed: Map<String, Any>, priceCents: Long)
+
     /** R4: citas del cliente con `date >= fromDate` (yyyy-MM-dd), ordenadas por fecha, máx. 20. */
     fun observeUpcoming(tenantId: String, clientUid: String, fromDate: String): Flow<List<Pair<String, Map<String, Any?>>>>
 

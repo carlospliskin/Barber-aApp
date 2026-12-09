@@ -7,6 +7,7 @@ import com.barberia.feature.booking.domain.model.BookedExtra
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
+import com.barberia.feature.booking.domain.usecase.RemoveExtraUseCase
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.Extra
 import com.barberia.feature.catalog.domain.model.Money
@@ -54,5 +55,28 @@ class AddExtrasTest {
 
     @Test fun `una cita cerrada no cambia`() = runTest {
         assertEquals(AppResult.Failure(BookingFailure.AlreadyClosed), add(appt(AppointmentStatus.COMPLETED), listOf("x1")))
+    }
+
+    // ── PROD-2-b: quitar un extra agregado por error ─────────────────────────
+    private val remove = RemoveExtraUseCase(repo)
+    private val ceraB = BookedExtra("Cera", Money(18_000))
+    private val gelB = BookedExtra("Gel", Money(9_000))
+
+    @Test fun `PROD-2-b quita ese extra y baja su precio`() = runTest {
+        val a = appt(extras = listOf(ceraB, gelB, ceraB)).copy(price = Money(60_000))
+        repo.book(a)
+        assertEquals(AppResult.Success(Unit), remove(a, 1))
+        val saved = repo.created.single()
+        assertEquals(listOf(ceraB, ceraB), saved.extras)
+        assertEquals(Money(51_000), saved.price)
+        assertEquals(listOf(gelB), repo.removedExtras)
+    }
+
+    @Test fun `PROD-2-b una posicion que no existe o una cita cerrada no cambian`() = runTest {
+        val a = appt(extras = listOf(ceraB)).copy(price = Money(33_000))
+        assertEquals(AppResult.Failure(BookingFailure.ExtraUnavailable), remove(a, 1))
+        assertEquals(AppResult.Failure(BookingFailure.ExtraUnavailable), remove(a, -1))
+        assertEquals(AppResult.Failure(BookingFailure.AlreadyClosed), remove(a.copy(status = AppointmentStatus.COMPLETED), 0))
+        assertEquals(emptyList<BookedExtra>(), repo.removedExtras)
     }
 }
