@@ -13,6 +13,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -21,7 +23,17 @@ fun BarberButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
         onClick = onClick,
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(14.dp),
-        modifier = modifier.fillMaxWidth().height(54.dp)
+        // R-3: cargando conserva su color (antes la ruedita oscura sobre gris casi no se veía).
+        colors = if (isLoading) {
+            ButtonDefaults.buttonColors(
+                disabledContainerColor = MaterialTheme.colorScheme.primary,
+                disabledContentColor = MaterialTheme.colorScheme.onPrimary
+            )
+        } else {
+            ButtonDefaults.buttonColors()
+        },
+        // R-3: cargando solo se ve la ruedita; TalkBack sigue diciendo qué botón es.
+        modifier = modifier.fillMaxWidth().height(54.dp).semantics { if (isLoading) contentDescription = text }
     ) {
         if (isLoading) {
             CircularProgressIndicator(

@@ -51,11 +51,11 @@ Meta: un AAB firmado en la **pista de prueba interna** de Play, contra el Fireba
 
 | ✓ | ID | Quién | Qué | Depende de |
 |---|---|---|---|---|
-| [ ] | L1 | Carlos | Crear el proyecto real (Spark), `firebase.properties`; luego `firebase deploy --only firestore --project <id>` | — |
+| [x] | L1 | Carlos | Crear el proyecto real (Spark), `firebase.properties`; luego `firebase deploy --only firestore --project <id>` | — |
 | [x] | VEN-2 | Claude | (Índices desplegados el 7 dic; falta probar el panel contra prod.) Con L1: desplegar índices y comprobar que el panel del CEO suma ingresos | L1 |
 | [x] | N6-a | Carlos | ~~`webClientId` y huellas SHA-1 (debug y subida) en Firebase~~ ✅; Google real probado en el teléfono ✅ | L1, L2 |
 | [x] | L2 | Carlos | Llave de subida (`keytool`) y `keystore.properties` | — |
-| [ ] | PLAY-1 | Carlos + Claude | Responsable y correo; Claude ajusta las páginas; Carlos activa GitHub Pages y llena «Seguridad de los datos» | — |
+| [ ] | PLAY-1 | Carlos + Claude | ~~Responsable y correo; Claude ajusta las páginas~~ ✅ 9 dic; Carlos activa GitHub Pages y llena «Seguridad de los datos» | — |
 | [ ] | Q-R-a | Claude | Publicar `web/unirse.html` con PLAY-1; probar el QR con un teléfono real | PLAY-1 |
 | [x] | R-12 | Claude | Install Referrer: el cliente que instala desde el QR entra ya unido a la barbería | — |
 | [x] | Q2 | Claude | Pruebas de punta a punta guardadas (Maestro) para reservar, agendar y estilos; corren en CI | — |
@@ -180,6 +180,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
 | 2026-12-09 | PLN-1 · PLN-2 | (ver git) | Plan Equipo (10) y mensual, precios propuestos en el panel del CEO con Fundador; sin precios ni CLABE en la app (Google Play), «Hablar con soporte»; `web/planes.html` |
 | 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
+| 2026-12-09 | R-3 | (ver git) | Pantalla de componentes en debug; arregla BarberButton cargando |
 | 2026-12-09 | SUG-1-c | (ver git) | «¿Ya te toca?» también en un teléfono nuevo |
 | 2026-12-09 | F7-5-c | (ver git) | «Buscar en todos» también encuentra las fichas viejas |
 | 2026-12-09 | AG-5 | (ver git) | Huecos libres en la agenda con «+ Agendar» a esa hora |

@@ -249,7 +249,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] E6. Errores inesperados visibles en logcat en debug/QA.
 - [x] Q1-b. Los instrumentados corren en el CI (job `instrumented`).
 - [x] A7-d. Límite diario de Spark: mensaje claro y se reintenta al día siguiente.
-- [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). Páginas en `web/`; falta publicarlas.
+- [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). Páginas en `web/` llenas (Ordo Sistemas, 9 dic, con ubicación y Analytics en el aviso); falta publicarlas.
 - [x] L2-a. `release` se firma con `keystore.properties` (ver RELEASE.md).
 - [x] L2. Llave de subida real creada (7 dic) con `scripts/crear-llave.sh` en `~/keys/barberia-upload.jks` (la contraseña se pide en una ventana de la Mac; no pasa por la terminal ni por git). `assembleRelease` y `bundleRelease` salen firmados (verificado con `apksigner`).
 
@@ -319,7 +319,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] PLN-3. Cobro con tarjeta (Mercado Pago, link o suscripción mensual) y activación automática por webhook: necesita Cloud Functions (Blaze). Siguiente fase (P2).
 - [x] PLN-4. 3 días de gracia (9 dic): un plan pagado vencido pasa a `LicenseState.Grace` y sigue recibiendo reservas; el dueño ve «Tu plan venció · tus clientes pueden reservar N días más» y el CEO lo ve en «Vencidas» y en «Atender» («recibe reservas N días más · por cobrar»). La prueba y las suspendidas no tienen gracia. Renovar dentro de la gracia sigue desde el vencimiento (los días de gracia no son gratis). Reglas: `vigente` acepta ACTIVE con `expiresAt + 3 d > request.time` (tests). Probado en el emulador: dueño con el plan vencido ayer ve el aviso y un cliente reserva.
 - [x] PLN-4-b. Reglas de PLN-4 publicadas en prod (`barberiashop-5c9da`) el 9 dic.
-- [ ] PLN-5. Publicar `web/planes.html` con PLAY-1 (reemplazar `{{WHATSAPP}}`). Si cambian los precios, cambiar también `PlanPrices.kt` (P1, S).
+- [ ] PLN-5. Publicar `web/planes.html` con PLAY-1 (WhatsApp ya puesto el 9 dic). Si cambian los precios, cambiar también `PlanPrices.kt` (P1, S).
 - [x] LOC-1. Ubicación: el dueño escribe la dirección o toca "Usar mi ubicación" (GPS del teléfono + Geocoder de Android, sin llave de mapas; no pisa lo que escribió). El cliente ve la dirección y "Cómo llegar" (Google Maps con coordenadas o con la dirección). Campo `location` en `tenants/{t}` (reglas: 5–160 letras, lat/lng en rango y las dos o ninguna; tests). Permiso de ubicación solo al tocar el botón.
 - [ ] LOC-2. Play Console → Seguridad de los datos: declarar "Ubicación precisa" (la de la barbería, la da el dueño, se muestra a sus clientes) (P1, S).
 - [x] F7-5. Clientes: buscar por nombre (sin acentos) y «Ver más» de 50 en 50 (hasta 500).
@@ -339,7 +339,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] R-1. Inicio del cliente sin íconos: pestañas Inicio · Mis citas · Ajustes; "Tu próxima cita" grande (hora, servicio, barbero, "en N min / h / días" que se refresca cada minuto) y cancelar en rojo solo si todavía se puede. Probado en el emulador con una cita real.
 - [x] R-5. Cancelar una cita (cliente) pide confirmación: "¿Cancelar tu cita?" con la cita, "Conservar" y "Cancelar cita" en rojo. Solo se abre si todavía se puede cancelar.
 - [ ] R-2. Tableta: dos paneles (agenda a la izquierda, detalle a la derecha) con `WindowSizeClass` (P2).
-- [ ] R-3. Pantalla escondida en debug con todos los componentes en los 6 temas (P3).
+- [x] R-3. Pantalla de componentes (9 dic): solo en debug (source set `debug` de `core/designsystem` y `app`; verificado que no entra en el APK de QA), sin ícono: `adb shell am start -n com.barberiashop.app.debug/com.barberia.app.ComponentGalleryActivity`. Botones, campos, avisos, selección y recibo en los 6 temas, con chips para cambiar. `ComponentGalleryTest` pasa la revisión de accesibilidad en cada tema. Encontró dos fallas de `BarberButton` cargando, ya arregladas: TalkBack no decía nada (solo había ruedita) y la ruedita oscura sobre gris casi no se veía (ahora conserva su color).
 - [x] R-6. Navegación con íconos (Carlos: el "Volver" de texto y las pestañas de solo texto no se veían bien): flecha `BarberBackButton` / `BarberTopBar` y barra inferior `BarberNavBar` con ícono + texto (Hoy · Clientes · Ajustes y Inicio · Mis citas · Ajustes). Íconos de `material-icons-core`.
 - [x] R-7. Reservar: el cliente no veía el costo al elegir la hora. Resumen fijo abajo con servicio, barbero, día, hora y **Total**, y el botón de confirmar siempre a la vista.
 - [x] RW-1. Premios por visitas definidos por cada dueño (`tenants/{t}.rewards`: encendido, 3–30 visitas, premio ≤ 40 letras). Ajustes → "Premios por visitas". El cliente ve "Visitas: X de N para {premio}"; canjear y deshacer usan la meta de la barbería (reglas incluidas). Probado en los emuladores.
