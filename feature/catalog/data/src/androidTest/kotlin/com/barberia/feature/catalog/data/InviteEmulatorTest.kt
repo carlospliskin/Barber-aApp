@@ -5,13 +5,13 @@ import com.barberia.core.common.AppResult
 import com.barberia.core.firebase.testing.FirebaseEmulator
 import com.barberia.core.firebase.testing.FirebaseEmulator.read
 import com.barberia.core.firebase.testing.FirebaseEmulator.seed
+import com.barberia.core.firebase.testing.emulatorTest
 import com.barberia.feature.catalog.data.firebase.FirestoreInviteGateway
 import com.barberia.feature.catalog.data.repository.FirestoreInviteRepository
 import com.barberia.feature.catalog.domain.model.StaffInvite
 import java.time.Duration
 import java.time.Instant
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -38,7 +38,7 @@ class InviteEmulatorTest {
         "createdAt" to Instant.now()
     )
 
-    @Test fun invitar_aceptar_revocar_y_volver_con_invitacion_nueva() = runTest(timeout = 90.seconds) {
+    @Test fun invitar_aceptar_revocar_y_volver_con_invitacion_nueva() = emulatorTest(90.seconds) {
         val owner = FirebaseEmulator.signUp("dueno@test.com")
         FirebaseEmulator.verifyEmail() // A14: invitar exige correo verificado
         assertEquals(AppResult.Success(true), repo.create(invite("INV234", owner)))
@@ -64,7 +64,7 @@ class InviteEmulatorTest {
         assertEquals("BARBER", read("users/$luis")!!["staffRole"])
     }
 
-    @Test fun una_invitacion_vieja_no_devuelve_el_acceso() = runTest(timeout = 90.seconds) {
+    @Test fun una_invitacion_vieja_no_devuelve_el_acceso() = emulatorTest(90.seconds) {
         val owner = FirebaseEmulator.signUp("dueno@test.com")
         FirebaseEmulator.verifyEmail()
         repo.create(invite("OLD234", owner)) // creada ANTES de la revocación

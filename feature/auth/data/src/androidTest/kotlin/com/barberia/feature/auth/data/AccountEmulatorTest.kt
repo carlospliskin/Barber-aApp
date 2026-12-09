@@ -6,6 +6,7 @@ import com.barberia.core.firebase.CachePurge
 import com.barberia.core.firebase.PurgeFlag
 import com.barberia.core.firebase.testing.FirebaseEmulator
 import com.barberia.core.firebase.testing.FirebaseEmulator.read
+import com.barberia.core.firebase.testing.emulatorTest
 import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.data.firebase.FirebaseAuthGateway
 import com.barberia.feature.auth.data.firebase.FirestoreProfileGateway
@@ -14,13 +15,11 @@ import com.barberia.feature.auth.data.repository.FirebaseAccountRepository
 import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.repository.ClientRegistration
 import com.barberia.feature.auth.domain.repository.OwnerRegistration
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -57,7 +56,7 @@ class AccountEmulatorTest {
 
     @Before fun reset() = FirebaseEmulator.reset()
 
-    @Test fun registrar_duenio_crea_perfil_y_barberia_en_un_batch() = runTest(timeout = 60.seconds) {
+    @Test fun registrar_duenio_crea_perfil_y_barberia_en_un_batch() = emulatorTest {
         val repo = repo()
         val r = repo.registerOwner(OwnerRegistration("dueno@test.com", "secret123", "Carlos", "Barber Gold", "5512345678"))
         assertEquals(AppResult.Success(Unit), r)
@@ -68,7 +67,7 @@ class AccountEmulatorTest {
         assertEquals(StaffRole.OWNER, user.staffRole)
     }
 
-    @Test fun a7_eliminar_cuenta_borra_perfil_y_cuenta_y_pide_limpiar_cache() = runTest(timeout = 60.seconds) {
+    @Test fun a7_eliminar_cuenta_borra_perfil_y_cuenta_y_pide_limpiar_cache() = emulatorTest {
         val repo = repo()
         repo.registerClient(ClientRegistration("ana@test.com", "secret123", "Ana", "5511112222"))
         val uid = FirebaseEmulator.auth.currentUser!!.uid

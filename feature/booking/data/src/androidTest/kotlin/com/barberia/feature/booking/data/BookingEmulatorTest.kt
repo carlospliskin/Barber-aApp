@@ -5,6 +5,7 @@ import com.barberia.core.common.AppResult
 import com.barberia.core.firebase.testing.FirebaseEmulator
 import com.barberia.core.firebase.testing.FirebaseEmulator.read
 import com.barberia.core.firebase.testing.FirebaseEmulator.seed
+import com.barberia.core.firebase.testing.emulatorTest
 import com.barberia.feature.booking.data.firebase.FirestoreAccountDataGateway
 import com.barberia.feature.booking.data.firebase.FirestoreBookingGateway
 import com.barberia.feature.booking.data.repository.FirestoreAccountDataRepository
@@ -21,9 +22,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -72,20 +71,23 @@ class BookingEmulatorTest {
 
     private fun tomorrow() = LocalDate.now(zone).plusDays(1)
 
-    @Test fun reservar_ocupa_el_horario_y_otro_cliente_no_puede_tomarlo() = runTest(timeout = 60.seconds) {
+    @Test fun reservar_ocupa_el_horario_y_otro_cliente_no_puede_tomarlo() = emulatorTest {
         val ana = FirebaseEmulator.signUp("ana@test.com")
+        FirebaseEmulator.verifyEmail() // EM-4: el cliente reserva solo con el correo verificado
         assertEquals(AppResult.Success(Unit), repo.book(appt("a1", "t1", ana, tomorrow(), 600)))
         assertEquals(AppResult.Success((600 until 630 step 5).toSet()), repo.dayBookings("t1", "b1", tomorrow()))
         assertEquals(0L, read("tenants/t1/clients/$ana")!!["completed"]) // F7-6: ficha en ceros en la misma transacción
 
         val beto = FirebaseEmulator.signUp("beto@test.com")
+        FirebaseEmulator.verifyEmail() // EM-4: el cliente reserva solo con el correo verificado
         val r = repo.book(appt("a2", "t1", beto, tomorrow(), 615))
         assertEquals(AppResult.Failure(BookingFailure.SlotTaken), r)
         assertNull(read("tenants/t1/appointments/a2"))
     }
 
-    @Test fun cancelar_libera_el_horario() = runTest(timeout = 60.seconds) {
+    @Test fun cancelar_libera_el_horario() = emulatorTest {
         val ana = FirebaseEmulator.signUp("ana@test.com")
+        FirebaseEmulator.verifyEmail() // EM-4: el cliente reserva solo con el correo verificado
         val a = appt("a1", "t1", ana, tomorrow(), 600)
         repo.book(a)
         assertEquals(AppResult.Success(Unit), repo.cancel(a))
@@ -93,7 +95,7 @@ class BookingEmulatorTest {
         assertEquals("CANCELLED", read("tenants/t1/appointments/a1")!!["status"])
     }
 
-    @Test fun marcar_atendida_y_deshacer_corrigen_la_ficha_en_la_misma_transaccion() = runTest(timeout = 60.seconds) {
+    @Test fun marcar_atendida_y_deshacer_corrigen_la_ficha_en_la_misma_transaccion() = emulatorTest {
         val owner = FirebaseEmulator.signUp("dueno@test.com") // tenants/{uid del dueño}
         val now = Instant.now()
         val local = now.minusSeconds(600).atZone(zone)
@@ -133,14 +135,15 @@ class BookingEmulatorTest {
         assertEquals(4L, read("tenants/$owner/clients/cli")!!["completed"])
     }
 
-    @Test fun sin_acceso_la_agenda_falla_con_NoAccess_no_con_sin_conexion() = runTest(timeout = 60.seconds) {
+    @Test fun sin_acceso_la_agenda_falla_con_NoAccess_no_con_sin_conexion() = emulatorTest {
         FirebaseEmulator.signUp("cliente@test.com")
         val e = runCatching { repo.observeDay("t1", tomorrow(), "b1").first() }.exceptionOrNull()
         assertEquals(BookingFailure.NoAccess, (e as BookingException).failure)
     }
 
-    @Test fun a7_encuentra_mis_citas_en_dos_barberias_anonimiza_y_borra_fichas() = runTest(timeout = 60.seconds) {
+    @Test fun a7_encuentra_mis_citas_en_dos_barberias_anonimiza_y_borra_fichas() = emulatorTest {
         val ana = FirebaseEmulator.signUp("ana@test.com")
+        FirebaseEmulator.verifyEmail() // EM-4: el cliente reserva solo con el correo verificado
         repo.book(appt("a1", "t1", ana, tomorrow(), 600))
         repo.book(appt("a2", "t2", ana, tomorrow(), 600))
         repo.cancel(appt("a1", "t1", ana, tomorrow(), 600))
@@ -157,7 +160,7 @@ class BookingEmulatorTest {
         assertNull(read("tenants/t2/clients/$ana"))
     }
 
-    @Test fun a7_el_duenio_borra_su_barberia_entera_y_nada_ajeno() = runTest(timeout = 60.seconds) {
+    @Test fun a7_el_duenio_borra_su_barberia_entera_y_nada_ajeno() = emulatorTest {
         val owner = FirebaseEmulator.signUp("dueno@test.com")
         val now = Instant.now()
         seed(
