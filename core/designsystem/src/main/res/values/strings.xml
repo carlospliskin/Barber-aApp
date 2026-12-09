@@ -5,4 +5,6 @@
     <string name="ds_pick_time">Elige la hora</string>
     <string name="ds_pick_date">Elige la fecha</string>
     <string name="ds_back">Volver</string>
+    <string name="password_show">Mostrar contraseña</string>
+    <string name="password_hide">Ocultar contraseña</string>
 </resources>
