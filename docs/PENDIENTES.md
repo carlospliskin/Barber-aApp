@@ -41,7 +41,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | L1 | **P0** | Crear el proyecto real de Firebase (plan Spark), llenar `firebase.properties` y publicar reglas e índices. | [FIREBASE.md](FIREBASE.md) |
 | PLAY-1 | **P0** | Decirme responsable y correo de contacto para las páginas de privacidad y borrado; activar GitHub Pages y publicarlas; llenar el formulario «Seguridad de los datos» en Play Console. | [RELEASE.md](RELEASE.md) |
 | V3 | **P0** | Después de L1: activar App Check (Play Integrity) en modo monitor una semana y luego exigirlo. | [RELEASE.md](RELEASE.md) |
-| DEP-2 | **P0** | ~~Publicar reglas e índices en prod~~ (hecho el 2026-12-08). Reglas de PLN-1/PLN-2 publicadas el 2026-12-09. Falta: capturar tu nombre y WhatsApp en el panel del proveedor. Banco y CLABE ya no van en la app. | [FIREBASE.md](FIREBASE.md) |
+| DEP-2 | **P0** | ~~Publicar reglas e índices en prod~~ (hecho el 2026-12-08). Reglas de PLN-1/PLN-2 y PLN-4 publicadas el 2026-12-09. Falta: capturar tu nombre y WhatsApp en el panel del proveedor. Banco y CLABE ya no van en la app. | [FIREBASE.md](FIREBASE.md) |
 | AN-2 | **P0** | En Firebase: ligar el proyecto a Google Analytics. En Play: declarar Analytics y Diagnóstico de fallos en Seguridad de los datos. | [RELEASE.md](RELEASE.md) |
 | NS-4-b | P1 | En Play «Seguridad de los datos»: declarar **ubicación aproximada** (opcional, «Voy en camino»; solo se envían minutos y distancia). | [RELEASE.md](RELEASE.md) |
 | BR-5 | P2 | Subir a Play el ícono y el gráfico destacado en negro y oro (el de la app ya cambió, BR-4). | [RELEASE.md](RELEASE.md) |
@@ -51,7 +51,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
 | Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
-| PLN-4-b | P1 | S | Publicar en prod las reglas de PLN-4 (3 días de gracia al vencer un plan pagado). La app ya lo muestra. |
 | PLN-5 | P1 | S | Publicar `web/planes.html` con PLAY-1 (poner tu WhatsApp en `{{WHATSAPP}}`). |
 
 ## 3. Primeras semanas después de publicar (P2)
