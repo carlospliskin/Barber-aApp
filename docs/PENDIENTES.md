@@ -26,7 +26,7 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Cliente sin cita: "¿Ya te toca?" con su último corte y "Reservar lo mismo" (SUG-1) y aviso a los 21 días (REM-1) ✅. 21 días confirmado por Carlos.
 - Código automático al instalar desde Play (R-12) ✅. Pruebas de punta a punta con Maestro en el CI (Q2) ✅.
 - Compose BOM 2026.12.00 con compileSdk 37.1 (BOM-1) ✅.
-- Sigue: REF-1 (recomendaciones, por decidir). La tableta (R-2) va al final.
+- REF-1 (recomendaciones) aprobado el 9 dic para una segunda versión. La tableta (R-2) va al final.
 - Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Extras por separado (VT-4) ✅; meses anteriores (VT-2) no aplica.
 - Índices y reglas de Firestore ya desplegados en prod (VEN-2) ✅. SHA-1 de subida en Firebase (L1-d) ✅.
 - Horario de atención (HR-1), avisos de citas nuevas (NT-1) ✅. Planes: Básico 3 / Pro 5 / Equipo 10, por mes, año o de por vida; **sin precios ni datos de pago en la app** (Google Play), solo «Hablar con soporte»; precios en `web/planes.html` (PLN-1, PLN-2) ✅. Ubicación con "Cómo llegar" (LOC-1) ✅.

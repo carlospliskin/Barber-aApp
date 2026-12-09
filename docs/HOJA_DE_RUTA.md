@@ -178,6 +178,26 @@ Sin Storage (Spark), las fotos no pueden subirse a la nube. Por partes:
   - Las pantallas pasarían a Compose Multiplatform.
 - Orden: domain → mvi → designsystem → presentation → data → app iOS. La farmacia ya tiene esa forma (`shared` + `caja-ui`).
 
+## REF-1 · Recomendaciones (segunda versión, decidido el 9 dic) 📝
+Solo escrito: se construye después de publicar. Todo en Spark (sin Cloud Functions).
+
+**Dueño recomienda a otro dueño**
+- Cada dueño tiene un código de recomendación en Ajustes y lo comparte por WhatsApp.
+- El dueño nuevo lo escribe al registrar su barbería; queda guardado en su licencia («recomendado por»).
+- Premio: **un mes gratis**, a cada uno, solo cuando el recomendado **paga su primer plan** (algo real; registrarse no cuenta).
+- Tope: **6 meses gratis al año** por dueño, sumando todas sus recomendaciones.
+- Lo aplica el CEO en su panel al activar la licencia pagada: ve «Recomendado por: Barbería X» y un botón «Dar mes gratis a los dos» (respeta el tope).
+
+**Cliente recomienda a otro cliente**
+- Cada cliente tiene un enlace o código para invitar a un amigo a **su misma barbería**.
+- Premio: un sello extra a cada uno (por confirmar con Carlos), solo cuando el amigo **va a su primera cita** y queda como atendida.
+- **Cada dueño lo puede apagar** en Ajustes → Premios; apagado, no se ve el botón de invitar en su barbería.
+
+**Reglas contra trampas**
+- Una sola recomendación por persona nueva; nadie se recomienda a sí mismo.
+- Sin rifas ni juegos de azar.
+- Reglas de Firestore y tests (TDD) para el campo «recomendado por» y el tope.
+
 ## Respuestas rápidas
 
 - **¿MVI, Clean y SOLID?** Sí, y lo revisan los tests:

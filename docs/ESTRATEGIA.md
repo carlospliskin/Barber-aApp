@@ -41,7 +41,7 @@ Frase para retomar con la IA:
 3c. ~~**PROD-1-b**~~ ✅ · Extras visibles en la agenda y la próxima cita.
 4. **L1 · L2** (Carlos) → luego **VEN-2 · N6-a**.
 5. ~~**R-12** · **Q2**~~ ✅ · Código desde Play y pruebas de punta a punta con Maestro en el CI.
-6. **REF-1** (falta el visto bueno de Carlos).
+6. **REF-1** (aprobado el 9 dic; segunda versión, después de publicar).
 
 ---
 
@@ -76,7 +76,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | [ ] | N4 | Reagendar en un paso (hoy es cancelar y volver a reservar) | — |
 | [x] | R-17-c | Dibujo del estilo en "Tu próxima cita" y en la agenda del barbero | — |
 | [ ] | F7-9 | Reintentar claro al marcar atendida/no-show sin red | — |
-| [ ] | REF-1 | Recomendaciones: dueño→dueño (mes gratis a ambos al primer pago); cliente→cliente (sello extra a ambos) | ¿Aprobado así? |
+| [ ] | REF-1 | Recomendaciones (segunda versión, solo escrito): dueño→dueño un mes gratis al primer pago, tope 6 al año; cliente→cliente, apagable por el dueño. Detalle en HOJA_DE_RUTA | Aprobado 9 dic |
 | [ ] | RW-2 | Premios recalculados al cambiar la meta, con aviso | — |
 
 ## Ola 3 · Calidad y mantenimiento (P2)
@@ -121,7 +121,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | Tema | Propuesta | Estado |
 |---|---|---|
 | REM-1 | 21 días por defecto, configurable por el dueño | Por decidir |
-| REF-1 | Mes gratis dueño↔dueño; sello extra cliente↔cliente; sin juegos de azar | Por decidir |
+| REF-1 | Mes gratis dueño↔dueño (tope 6/año, solo con pago real); cliente↔cliente apagable por el dueño; sin juegos de azar | ✅ 9 dic, segunda versión |
 | BOM-1 | Descargar la plataforma Android 37.1 | "Ahora no" (7 dic) |
 | Blaze | Al primer cliente que paga, con alerta de presupuesto | Por decidir |
 | Precios | Básico $1,990/año o $4,990 de por vida; Pro $3,490 o $8,490; Fundador 50 % | Propuesta en HOJA_DE_RUTA |
