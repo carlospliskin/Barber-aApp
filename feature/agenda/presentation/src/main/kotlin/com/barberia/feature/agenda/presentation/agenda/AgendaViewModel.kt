@@ -87,8 +87,15 @@ data class AgendaState(
     /** AG-5: el servicio más corto (lo mínimo que cabe en un hueco); null = sin servicios. */
     val shortestService: Int? = null,
     /** Zona de la barbería (para saber qué ya pasó hoy). */
-    val zone: ZoneId = ZoneId.of("America/Mexico_City")
+    val zone: ZoneId = ZoneId.of("America/Mexico_City"),
+    /** R-2: la cita elegida para el panel de detalle (tableta); null = la primera del día. */
+    val selectedId: String? = null
 ) : UiState {
+    /** R-2: la del detalle: la elegida o, si no está en el día, la de ahora, la siguiente o la última hecha. */
+    val selected: Appointment?
+        get() = appointments.find { it.id == selectedId }
+            ?: sections.let { it.current.firstOrNull() ?: it.upcoming.firstOrNull() ?: it.done.firstOrNull() }
+
     /** AG-5: el barbero cuyos huecos se ofrecen: el del filtro o el único que hay. */
     val gapBarber: Barber? get() = barberFilter?.let { id -> barbers.find { it.id == id } } ?: barbers.filter { it.active }.singleOrNull()
 
@@ -145,6 +152,9 @@ sealed interface AgendaIntent : UiIntent {
     data object NextDay : AgendaIntent
     data object Today : AgendaIntent
     data class SelectDate(val date: LocalDate) : AgendaIntent
+
+    /** R-2: elige la cita del panel de detalle (tableta). */
+    data class Select(val id: String) : AgendaIntent
     data class FilterBarber(val barberId: String?) : AgendaIntent
     data class Complete(val id: String) : AgendaIntent
     data class NoShow(val id: String) : AgendaIntent
@@ -275,6 +285,8 @@ class AgendaViewModel(
 
             is AgendaIntent.SelectDate -> moveTo { intent.date }
 
+            is AgendaIntent.Select -> setState { copy(selectedId = intent.id) }
+
             is AgendaIntent.FilterBarber -> if (currentState.canFilter) {
                 setState { copy(barberFilter = intent.barberId) }
                 query.value = query.value?.copy(barberId = intent.barberId)
@@ -370,7 +382,7 @@ class AgendaViewModel(
     private fun moveTo(change: (LocalDate) -> LocalDate) {
         val current = currentState.date ?: return
         val next = change(current)
-        setState { copy(date = next) }
+        setState { copy(date = next, selectedId = null) }
         query.value = query.value?.copy(date = next)
     }
 

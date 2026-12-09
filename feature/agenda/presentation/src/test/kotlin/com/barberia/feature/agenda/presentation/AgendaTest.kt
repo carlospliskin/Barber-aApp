@@ -442,4 +442,17 @@ class AgendaTest {
         vm.onIntent(AgendaIntent.SelectDate(monday.minusDays(7)))
         assertEquals(emptyList<Any>(), vm.state.value.gaps)
     }
+
+    @Test fun `R-2 en tableta se elige una cita para el detalle, por defecto la de ahora`() {
+        val vm = vm(StaffRole.OWNER)
+        // a1 (10:00) ya empezó: es la de «Ahora».
+        assertEquals("a1", vm.state.value.selected?.id)
+        vm.onIntent(AgendaIntent.Select("a2"))
+        assertEquals("a2", vm.state.value.selected?.id)
+        // Otro día: la elegida ya no está y se toma la primera de ese día (aquí ninguna).
+        vm.onIntent(AgendaIntent.SelectDate(monday.plusDays(1)))
+        assertEquals(null, vm.state.value.selected)
+        vm.onIntent(AgendaIntent.SelectDate(monday))
+        assertEquals("a1", vm.state.value.selected?.id)
+    }
 }

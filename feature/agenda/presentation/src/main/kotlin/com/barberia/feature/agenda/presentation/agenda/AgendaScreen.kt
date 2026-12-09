@@ -46,8 +46,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -117,7 +120,101 @@ fun AgendaScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        AgendaContent(state, onIntent, Modifier.padding(padding), if (canAdd) onAddInGap else null)
+        val gapAction = if (canAdd) onAddInGap else null
+        // R-2: con ancho «Expanded» de WindowSizeClass (≥ 840 dp) van dos paneles. Se mide el espacio de la pantalla
+        // y no la ventana, así también responde a pantalla dividida.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(padding)) {
+            if (maxWidth >= TWO_PANE_MIN_WIDTH) {
+                Row(Modifier.fillMaxSize()) {
+                    AgendaContent(state, onIntent, Modifier.weight(LIST_WEIGHT).testTag("agenda-list"), gapAction, listOnly = true)
+                    AgendaDetail(state, onIntent, Modifier.weight(1f - LIST_WEIGHT))
+                }
+            } else {
+                AgendaContent(state, onIntent, Modifier, gapAction)
+            }
+        }
+    }
+}
+
+private val TWO_PANE_MIN_WIDTH = 840.dp
+private const val LIST_WEIGHT = 0.45f
+
+/** R-2: panel derecho de la tableta: la cita elegida con todas sus acciones. */
+@Composable
+private fun AgendaDetail(state: AgendaState, onIntent: (AgendaIntent) -> Unit, modifier: Modifier) {
+    Column(
+        modifier.fillMaxSize().testTag("agenda-detail").verticalScroll(rememberScrollState())
+            .padding(start = 8.dp, end = 16.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        val a = state.selected
+        if (a == null) {
+            Text(
+                stringResource(R.string.agenda_detail_empty),
+                Modifier.padding(top = 24.dp),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            FullCard(a, state, highlight = a in state.sections.current, onIntent = onIntent)
+        }
+    }
+}
+
+@Composable
+private fun FullCard(a: Appointment, state: AgendaState, highlight: Boolean, onIntent: (AgendaIntent) -> Unit) {
+    AgendaCard(
+        a,
+        highlight = highlight,
+        busy = state.busyId == a.id,
+        canComplete = state.canComplete(a),
+        canNoShow = state.canNoShow(a),
+        canCancel = state.canCancel(a),
+        canUndo = state.canUndo(a),
+        canAddExtras = state.canAddExtras(a),
+        canApprove = state.canApprove(a),
+        whatsApp = state.whatsAppNumber(a),
+        shopName = state.shopName,
+        trust = state.trustOf(a),
+        now = state.now,
+        onIntent = onIntent
+    )
+}
+
+/** R-2: una línea por cita en la lista de la tableta; tocarla la muestra en el detalle. */
+@Composable
+private fun AgendaListRow(a: Appointment, selected: Boolean, highlight: Boolean, onSelect: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        onClick = onSelect,
+        modifier = Modifier.fillMaxWidth().semantics { this.selected = selected },
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface),
+        border = when {
+            selected -> BorderStroke(2.dp, cs.primary)
+            highlight -> BorderStroke(1.dp, cs.primary.copy(alpha = 0.5f))
+            else -> null
+        }
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                TimeRange.label(a.startMinute),
+                Modifier.width(56.dp),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            Column(Modifier.weight(1f)) {
+                val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
+                Text(who, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "${a.serviceLabel} · ${a.barberName}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(statusText(a.status), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+        }
     }
 }
 
@@ -127,7 +224,9 @@ private fun AgendaContent(
     state: AgendaState,
     onIntent: (AgendaIntent) -> Unit,
     modifier: Modifier,
-    onAddInGap: ((LocalDate, String, Int) -> Unit)? = null
+    onAddInGap: ((LocalDate, String, Int) -> Unit)? = null,
+    /** R-2: en tableta, una línea por cita (el detalle va a la derecha). */
+    listOnly: Boolean = false
 ) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
@@ -214,22 +313,11 @@ private fun AgendaContent(
                     if (gapBarber != null && date != null) GapRow(g) { onAddInGap?.invoke(date, gapBarber.id, g.startMinute) }
                 }
                 list.forEachIndexed { i, it ->
-                    AgendaCard(
-                        it,
-                        highlight = list === sections.current,
-                        busy = state.busyId == it.id,
-                        canComplete = state.canComplete(it),
-                        canNoShow = state.canNoShow(it),
-                        canCancel = state.canCancel(it),
-                        canUndo = state.canUndo(it),
-                        canAddExtras = state.canAddExtras(it),
-                        canApprove = state.canApprove(it),
-                        whatsApp = state.whatsAppNumber(it),
-                        shopName = state.shopName,
-                        trust = state.trustOf(it),
-                        now = state.now,
-                        onIntent = onIntent
-                    )
+                    if (listOnly) {
+                        AgendaListRow(it, state.selected?.id == it.id, list === sections.current) { onIntent(AgendaIntent.Select(it.id)) }
+                    } else {
+                        FullCard(it, state, highlight = list === sections.current, onIntent = onIntent)
+                    }
                     val next = list.getOrNull(i + 1)?.startMinute ?: Int.MAX_VALUE
                     gaps.filter { g -> g.startMinute >= it.startMinute && g.startMinute < next }.forEach { g ->
                         if (gapBarber != null && date != null) GapRow(g) { onAddInGap?.invoke(date, gapBarber.id, g.startMinute) }

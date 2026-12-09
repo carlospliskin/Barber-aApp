@@ -115,6 +115,8 @@
     <string name="agenda_stat_to_collect">por cobrar</string>
     <string name="agenda_section_now">Ahora</string>
     <string name="agenda_section_next">Después</string>
+    <!-- R-2: tableta -->
+    <string name="agenda_detail_empty">Elige una cita para ver su detalle.</string>
     <!-- AG-5: huecos libres entre citas -->
     <string name="agenda_gap">Libre · %1$s – %2$s</string>
     <string name="agenda_gap_minutes">%1$d min</string>

@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 52
+      "unitTests": 56
     },
     {
       "path": ":feature:shop:presentation",
@@ -979,6 +979,7 @@
         "PreviousDay",
         "RemoveExtra",
         "Retry",
+        "Select",
         "SelectDate",
         "Today",
         "ToggleDraftExtra",
