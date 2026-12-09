@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 91 | 5 | 16 | 863 | 281 |
+| 24 | 16 | 91 | 4 | 16 | 866 | 281 |
 
 ## 1. Módulos y dependencias
 
@@ -140,10 +140,10 @@ graph LR
 | [`:feature:auth:data`](../feature/auth/data) | Android | 6 | 28 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
 | [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 18 | 48 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain` |
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 11 | 83 | `:core:common`, `:feature:license:domain` |
-| [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 18 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
+| [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 19 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 54 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
 | [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 217 | `:core:common`, `:feature:catalog:domain` |
-| [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 68 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
+| [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 70 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
 | [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 56 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 59 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
 | [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 10 | 55 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
@@ -338,7 +338,6 @@ para escribir una prueba de interfaz.
 |---|---|---|
 | `FirestoreAccountDataRepository` | AccountDataRepository | [FirestoreAccountDataRepository.kt](../feature/booking/data/src/main/kotlin/com/barberia/feature/booking/data/repository/FirestoreAccountDataRepository.kt) |
 | `FirestoreBookingRepository` | BookingRepository | [FirestoreBookingRepository.kt](../feature/booking/data/src/main/kotlin/com/barberia/feature/booking/data/repository/FirestoreBookingRepository.kt) |
-| `FirestoreCatalogRepository` | CatalogRepository | [FirestoreCatalogRepository.kt](../feature/catalog/data/src/main/kotlin/com/barberia/feature/catalog/data/repository/FirestoreCatalogRepository.kt) |
 | `FirestoreInviteRepository` | InviteRepository | [FirestoreInviteRepository.kt](../feature/catalog/data/src/main/kotlin/com/barberia/feature/catalog/data/repository/FirestoreInviteRepository.kt) |
 | `FirestoreVendorRepository` | VendorRepository | [VendorData.kt](../feature/vendor/data/src/main/kotlin/com/barberia/feature/vendor/data/VendorData.kt) |
 

@@ -11,13 +11,31 @@ import com.barberia.feature.catalog.domain.model.CatalogFailure
 import com.barberia.feature.catalog.domain.repository.CatalogRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 
-internal class FirestoreCatalogRepository(private val gateway: CatalogGateway) : CatalogRepository {
+internal class FirestoreCatalogRepository(
+    private val gateway: CatalogGateway,
+    private val scope: kotlinx.coroutines.CoroutineScope =
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+) : CatalogRepository {
 
-    override fun observe(tenantId: String): Flow<Catalog> = gateway.observe(tenantId)
-        .map { CatalogMapper.fromMap(it) ?: Catalog.empty() }
+    /**
+     * ESC-2: un solo listener por barbería para todas las pantallas (antes cada una abría el suyo y releía el documento).
+     * Sigue vivo 5 s después de la última pantalla (girar o volver no lo reabre). El error viaja como valor: si se
+     * lanzara dentro de `shareIn` tumbaría el scope en vez de llegar a la pantalla.
+     */
+    private val shared = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.flow.SharedFlow<Result<Catalog>>>()
+
+    override fun observe(tenantId: String): Flow<Catalog> = shared.getOrPut(tenantId) {
+        gateway.observe(tenantId)
+            .map { Result.success(CatalogMapper.fromMap(it) ?: Catalog.empty()) }
+            .catch { emit(Result.failure(it)) }
+            .shareIn(scope, SharingStarted.WhileSubscribed(KEEP_ALIVE_MS, replayExpirationMillis = 0), replay = 1)
+    }
+        .map { it.getOrThrow() }
         .catch { e -> throw if (e is GatewayError) CatalogException(e.toFailure()) else e } // G2
 
     override suspend fun edit(tenantId: String, change: (Catalog) -> CatalogResult<Catalog>): CatalogResult<Catalog> {
@@ -40,6 +58,8 @@ internal class FirestoreCatalogRepository(private val gateway: CatalogGateway) :
         }
     }
 }
+
+private const val KEEP_ALIVE_MS = 5_000L
 
 internal fun GatewayError.toFailure(): CatalogFailure = when (this) {
     is GatewayError.Network -> CatalogFailure.NoConnection

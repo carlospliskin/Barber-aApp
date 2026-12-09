@@ -104,36 +104,39 @@ Cómo cobrar al principio, sin pasarela:
 
 ## ¿La capa gratuita alcanza para 100 barberías?
 
-**No.** Medido el 9 dic (ESC-1), Spark alcanza para unas **25–30 barberías activas**. Tras ESC-2 (compartir catálogo y
-barbería entre pantallas) deberían ser **35–40**. Para 100 hay que pasar a Blaze.
+**No.** Medido el 9 dic, Spark alcanza para unas **35 barberías activas** (eran ~28 antes de ESC-2, que comparte el
+catálogo y la barbería entre pantallas). Para 100 hay que pasar a Blaze.
 El límite que manda son las **50 000 lecturas al día**, y son de todo el proyecto, no de cada barbería.
 
 **Medición** (`scripts/lecturas.sh`: corre cada recorrido de Maestro con el medidor `core/firebase/ReadMeter.kt` y cuenta
 lo que cobra Firestore; detalle por colección en `build/lecturas.md`). Cada recorrido incluye entrar a la app:
 
-| Recorrido | Lecturas | Lo que más pesa |
+| Recorrido | Antes (ESC-1) | Tras ESC-2 |
 |---|---|---|
-| Entrar y una pantalla del dueño (estilos, plan) | 13–14 | barbería 5–8, catálogo 2–7 |
-| Agenda de mañana (2–3 citas en la semilla) | 28 | catálogo 9, barbería 8, días 5 |
-| Cobrar una cita | 24 | citas 8, barbería 7, fichas 5 |
-| Cliente: ver horarios y reservar | 22 | barbería 5, catálogo 4, fichas 4, días 3 |
-| Cliente: cancelar | 12 | — |
-| Mostrador (vender y deshacer) | 21 | ventas 6, barbería 6, estadísticas 4 |
-| Agendar en un hueco / mover una cita | 25–28 | — |
+| Entrar y una pantalla del dueño (estilos, plan) | 13–14 | 6–7 |
+| Agenda de mañana (2–3 citas en la semilla) | 28 | 15 |
+| Cobrar una cita | 24 | 17 |
+| Cliente: ver horarios y reservar | 22 | 16 |
+| Cliente: cancelar | 12 | 10 |
+| Mostrador (vender y deshacer) | 21 | 15 |
+| Agendar en un hueco / mover una cita | 25–28 | 15–18 |
+| **Los 11 recorridos** | **224** | **147 (−34 %)** |
 
-**Hallazgo:** el catálogo (1 documento) y la barbería se leen de nuevo en **cada pantalla** (cada una abre su propio
-listener): son 10–15 de cada 25 lecturas. Se arregla en ESC-2.
+**Hallazgo de ESC-1, ya resuelto (ESC-2):** el catálogo (1 documento) y la barbería se releían en **cada pantalla**
+(cada una abría su propio listener). Ahora hay un listener compartido y la barbería se guarda 2 min en memoria: el
+catálogo bajó de 7–9 lecturas por recorrido a 1 y la barbería de 5–8 a 2–3.
 
 **Un día de una barbería** (20 citas, 3 personas, 30 clientes que abren la app), con lo medido:
 
-| Qué | Lecturas hoy | Tras ESC-2 |
+| Qué | Antes (ESC-1) | Tras ESC-2 |
 |---|---|---|
-| Equipo abriendo la agenda (3 × 10 veces, ~14 base + 20 citas del día) | ~1 050 | ~750 |
-| Clientes viendo horarios y reservando (30 × ~22) | ~660 | ~450 |
+| Equipo abriendo la agenda (3 × 10 veces: entrar + 20 citas del día) | ~1 050 | ~810 |
+| Clientes viendo horarios y reservando (30 × lo medido) | ~660 | ~480 |
 | Cobrar, cancelar, no-show, mover | ~100 | ~80 |
-| **Total por barbería** | **~1 800** | **~1 300** |
+| **Total por barbería** | **~1 800** | **~1 370** |
 
-Con eso: 50 000 ÷ 1 800 = **~28 barberías** hoy y 50 000 ÷ 1 300 = **~38** tras ESC-2. Las escrituras (20 000 al día)
+Con eso: 50 000 ÷ 1 370 = **~36 barberías** (eran ~28). Lo que más pesa ahora son las citas del día en la agenda, que
+crecen con cada cita (1 lectura por cita cada vez que se abre en frío). Las escrituras (20 000 al día)
 no son el límite. Auth con correo y Google no tiene límite práctico en Spark.
 Volver a medir con `scripts/lecturas.sh` después de cada bloque grande.
 

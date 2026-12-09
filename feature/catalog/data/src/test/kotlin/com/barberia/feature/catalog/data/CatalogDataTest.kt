@@ -17,6 +17,7 @@ import com.barberia.feature.catalog.domain.model.WeeklySchedule
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -155,5 +156,23 @@ class CatalogDataTest {
         assertEquals(AppResult.Failure(CatalogFailure.NoConnection), repo.edit("t") { AppResult.Success(it) })
         gw.error = GatewayError.PermissionDenied()
         assertEquals(AppResult.Failure(CatalogFailure.NotOwner), repo.edit("t") { AppResult.Success(it) })
+    }
+
+    @Test fun `ESC-2 varias pantallas comparten un solo listener del catalogo`() = runTest {
+        var listeners = 0
+        val gw = object : CatalogGateway {
+            override fun observe(tenantId: String) = kotlinx.coroutines.flow.flow<Map<String, Any?>?> {
+                listeners++
+                emit(CatalogMapper.toMap(catalog))
+                kotlinx.coroutines.awaitCancellation()
+            }
+            override suspend fun transact(tenantId: String, update: (Map<String, Any?>?) -> Map<String, Any?>?) = Unit
+        }
+        val repo = FirestoreCatalogRepository(gw, backgroundScope)
+        backgroundScope.launch { repo.observe("t").collect {} }
+        backgroundScope.launch { repo.observe("t").collect {} }
+        testScheduler.runCurrent()
+        assertEquals(catalog.version, repo.observe("t").first().version)
+        assertEquals(1, listeners)
     }
 }

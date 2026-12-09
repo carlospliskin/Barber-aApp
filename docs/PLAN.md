@@ -343,7 +343,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] MOV-1-b. Avisar al cliente con app que la barbería movió su cita (hoy solo ve la nueva en «Mis citas» y su recordatorio se reprograma) (P3).
 - [ ] MOV-1-c. Las reglas de citas están cerca del límite de 1000 expresiones por escritura; antes de sumar otra rama, medir con los tests de reglas (P3).
 - [x] ESC-1. Medir lecturas (9 dic): `ReadMeter` en `core:firebase` (todas las lecturas pasan por `read()`; los listeners cuentan solo lo que llega del servidor), encendido solo en debug/QA con `adb shell setprop log.tag.BarberiaReads DEBUG`; `scripts/lecturas.sh` corre los recorridos de Maestro y deja `build/lecturas.md`. Resultado: ~1 800 lecturas por barbería al día → ~28 barberías en Spark (HOJA_DE_RUTA).
-- [ ] ESC-2. El catálogo y la barbería se vuelven a leer en cada pantalla (un listener por pantalla): compartirlos en el repositorio. ~30 % menos lecturas (P1).
+- [x] ESC-2. Catálogo y barbería compartidos entre pantallas (9 dic): un listener del catálogo por barbería (`shareIn`, 5 s de gracia; el error viaja como valor para no tumbar el scope) y la barbería 2 min en memoria, que se invalida con cada cambio desde la app; la licencia siempre va al servidor. Medido con `scripts/lecturas.sh`: 224 → 147 lecturas en los 11 recorridos (−34 %), ~36 barberías en Spark. Un cambio hecho en otro teléfono (nombre, zona, premios, licencia activada por el proveedor) tarda hasta 2 min en verse.
 - [ ] MOV-2. Barbero enfermo: pasar todas sus citas de un día a otro barbero en un paso (Ola 7).
 - [ ] TARDE-1. Cita atrasada o cliente que llega tarde: recorrer esta cita y las siguientes que se encimen (Ola 7).
 - [ ] PROP-1. Propinas al cobrar, por barbero en Ventas (Ola 7).

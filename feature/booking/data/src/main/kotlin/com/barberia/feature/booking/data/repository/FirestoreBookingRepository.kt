@@ -39,7 +39,14 @@ import kotlinx.coroutines.flow.update
 
 private val DEFAULT_ZONE: ZoneId = ZoneId.of("America/Mexico_City")
 
-internal class FirestoreBookingRepository(private val gateway: BookingGateway) : BookingRepository {
+/** ESC-2: cuánto se comparte la barbería entre pantallas sin releerla. */
+private const val SHOP_TTL_MS = 120_000L
+
+internal class FirestoreBookingRepository(
+    private val gateway: BookingGateway,
+    /** ESC-2: reloj de la caché de la barbería (los tests lo mueven). */
+    private val now: () -> Long = System::currentTimeMillis
+) : BookingRepository {
 
     /** T1: tema por barbería ya leído (o recién cambiado) en esta sesión: cambiarlo se ve al momento y sin otra lectura. */
     private val themes = MutableStateFlow<Map<String, ShopTheme>>(emptyMap())
@@ -289,7 +296,24 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
 
     override suspend fun resolveShareCode(code: String) = attempt { gateway.shareCode(code) }
 
-    override suspend fun barbershop(tenantId: String) = attempt {
+    /**
+     * ESC-2: la barbería se comparte entre pantallas 2 min (antes cada pantalla la releía: 5–8 lecturas por visita).
+     * Lo que la app cambia la invalida al momento; la licencia (`license`) siempre va al servidor.
+     */
+    private val shops = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Barbershop?>>()
+
+    override suspend fun barbershop(tenantId: String): BookingResult<Barbershop?> {
+        shops[tenantId]?.takeIf { now() - it.first < SHOP_TTL_MS }?.let { return AppResult.Success(it.second) }
+        val r = readBarbershop(tenantId)
+        if (r is AppResult.Success) shops[tenantId] = now() to r.value
+        return r
+    }
+
+    private fun forget(tenantId: String) {
+        shops.remove(tenantId)
+    }
+
+    private suspend fun readBarbershop(tenantId: String) = attempt {
         gateway.tenant(tenantId)?.let { t ->
             Barbershop(
                 id = tenantId,
@@ -345,6 +369,7 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     }
 
     override suspend fun updateLocation(tenantId: String, location: ShopLocation) = attempt {
+        forget(tenantId)
         gateway.updateLocation(
             tenantId,
             buildMap {
@@ -358,6 +383,7 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     }
 
     override suspend fun updateRewards(tenantId: String, rewards: ShopRewards) = attempt {
+        forget(tenantId)
         gateway.updateRewards(
             tenantId,
             mapOf("enabled" to rewards.enabled, "visits" to rewards.visits.toLong(), "reward" to rewards.reward)
@@ -365,6 +391,7 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     }
 
     override suspend fun updateTheme(tenantId: String, theme: ShopTheme) = attempt {
+        forget(tenantId)
         gateway.updateTheme(tenantId, theme.name)
         themes.update { it + (tenantId to theme) }
     }
@@ -379,9 +406,15 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         gateway.hasBookedFrom(tenantId, from.toString())
     }
 
-    override suspend fun updateZone(tenantId: String, zone: ZoneId) = attempt { gateway.updateTimezone(tenantId, zone.id) }
+    override suspend fun updateZone(tenantId: String, zone: ZoneId) = attempt {
+        forget(tenantId)
+        gateway.updateTimezone(tenantId, zone.id)
+    }
 
-    override suspend fun claimShareCode(tenantId: String, code: String) = attempt { gateway.claimShareCode(tenantId, code) }
+    override suspend fun claimShareCode(tenantId: String, code: String) = attempt {
+        forget(tenantId)
+        gateway.claimShareCode(tenantId, code)
+    }
 
     /**
      * Si las reglas rechazan una reserva, en la práctica es porque otro cliente ganó el horario (B3);

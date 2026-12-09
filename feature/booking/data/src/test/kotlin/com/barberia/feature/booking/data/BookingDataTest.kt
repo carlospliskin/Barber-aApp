@@ -285,6 +285,9 @@ class BookingDataTest {
     private val gw = FakeGateway()
     private val repo = FirestoreBookingRepository(gw)
 
+    /** ESC-2: el documento cambió en el servidor y ya venció la caché de la barbería (2 min). */
+    private fun fresh() = FirestoreBookingRepository(gw)
+
     @Test fun `PROD-2 agregar extras manda la lista completa y el total`() = runTest {
         val extras = listOf(
             com.barberia.feature.booking.domain.model.BookedExtra("Cera", com.barberia.feature.catalog.domain.model.Money(18_000))
@@ -681,10 +684,10 @@ class BookingDataTest {
             AppResult.Success(
                 com.barberia.feature.booking.domain.model.Barbershop("t", "Gold", java.time.ZoneId.of("America/Mexico_City"), "ABC234")
             ),
-            repo.barbershop("t")
+            fresh().barbershop("t")
         )
         gw.tenant = null
-        assertEquals(AppResult.Success(null), repo.barbershop("t"))
+        assertEquals(AppResult.Success(null), fresh().barbershop("t"))
     }
 
     @Test fun `N5 citas por venir desde una fecha y guardar la zona por su id`() = runTest {
@@ -696,11 +699,11 @@ class BookingDataTest {
 
     @Test fun `T1 el tema se lee del documento y uno desconocido cae en el de por defecto`() = runTest {
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "theme" to "WHISKY")
-        assertEquals(ShopTheme.WHISKY, (repo.barbershop("t") as AppResult.Success).value!!.theme)
+        assertEquals(ShopTheme.WHISKY, (fresh().barbershop("t") as AppResult.Success).value!!.theme)
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "theme" to "NEON")
-        assertEquals(ShopTheme.OBSIDIAN, (repo.barbershop("t") as AppResult.Success).value!!.theme)
+        assertEquals(ShopTheme.OBSIDIAN, (fresh().barbershop("t") as AppResult.Success).value!!.theme)
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
-        assertEquals(ShopTheme.OBSIDIAN, (repo.barbershop("t") as AppResult.Success).value!!.theme)
+        assertEquals(ShopTheme.OBSIDIAN, (fresh().barbershop("t") as AppResult.Success).value!!.theme)
     }
 
     @Test fun `T1 el tema se guarda por su nombre y se ve al momento sin otra lectura`() = runTest {
@@ -715,29 +718,29 @@ class BookingDataTest {
 
     @Test fun `RW-1 el programa de lealtad se lee del documento y sin campo es el de siempre`() = runTest {
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
-        assertEquals(ShopRewards.DEFAULT, (repo.barbershop("t") as AppResult.Success).value!!.rewards)
+        assertEquals(ShopRewards.DEFAULT, (fresh().barbershop("t") as AppResult.Success).value!!.rewards)
         gw.tenant = mapOf(
             "name" to "Gold",
             "timezone" to "America/Mexico_City",
             "rewards" to mapOf("enabled" to false, "visits" to 6L, "reward" to "Barba gratis")
         )
-        assertEquals(ShopRewards(false, 6, "Barba gratis"), (repo.barbershop("t") as AppResult.Success).value!!.rewards)
+        assertEquals(ShopRewards(false, 6, "Barba gratis"), (fresh().barbershop("t") as AppResult.Success).value!!.rewards)
         // dato roto: vuelve al de siempre en vez de dividir entre cero
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "rewards" to mapOf("visits" to 0L))
-        assertEquals(ShopRewards.DEFAULT, (repo.barbershop("t") as AppResult.Success).value!!.rewards)
+        assertEquals(ShopRewards.DEFAULT, (fresh().barbershop("t") as AppResult.Success).value!!.rewards)
     }
 
     @Test fun `LOC-1 la ubicacion se lee del documento y si esta rota no se muestra`() = runTest {
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
-        assertEquals(null, (repo.barbershop("t") as AppResult.Success).value!!.location)
+        assertEquals(null, (fresh().barbershop("t") as AppResult.Success).value!!.location)
         gw.tenant = mapOf(
             "name" to "Gold",
             "timezone" to "America/Mexico_City",
             "location" to mapOf("address" to "Av. Juárez 12", "lat" to 19.43, "lng" to -99.13)
         )
-        assertEquals(ShopLocation("Av. Juárez 12", 19.43, -99.13), (repo.barbershop("t") as AppResult.Success).value!!.location)
+        assertEquals(ShopLocation("Av. Juárez 12", 19.43, -99.13), (fresh().barbershop("t") as AppResult.Success).value!!.location)
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "location" to mapOf("address" to "x"))
-        assertEquals(null, (repo.barbershop("t") as AppResult.Success).value!!.location)
+        assertEquals(null, (fresh().barbershop("t") as AppResult.Success).value!!.location)
     }
 
     @Test fun `LOC-1 la ubicacion se guarda como mapa y sin coordenadas no las escribe`() = runTest {
@@ -837,5 +840,28 @@ class BookingDataTest {
         assertEquals("cli", w.newAppointment["clientUid"])
         // Una cita normal no lleva la clave (las reglas de agendar sin app la rechazan).
         assertEquals(false, AppointmentMapper.toMap(cita).containsKey("movedFrom"))
+    }
+
+    // ── ESC-2: la barbería se lee una vez y se comparte entre pantallas ─────────
+    @Test fun `ESC-2 la barberia se comparte entre pantallas por 2 minutos`() = runTest {
+        var now = 0L
+        val repo = FirestoreBookingRepository(gw, now = { now })
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
+        repo.barbershop("t")
+        repo.barbershop("t")
+        assertEquals(1, gw.tenantReads)
+        now += 121_000
+        repo.barbershop("t")
+        assertEquals(2, gw.tenantReads)
+    }
+
+    @Test fun `ESC-2 cambiar la barberia desde la app la vuelve a leer y la licencia siempre va al servidor`() = runTest {
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
+        repo.barbershop("t")
+        repo.updateZone("t", java.time.ZoneId.of("America/Tijuana"))
+        repo.barbershop("t")
+        assertEquals(2, gw.tenantReads)
+        repo.license("t")
+        assertEquals(3, gw.tenantReads)
     }
 }

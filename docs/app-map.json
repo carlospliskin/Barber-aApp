@@ -187,7 +187,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 8,
-      "unitTests": 18
+      "unitTests": 19
     },
     {
       "path": ":feature:catalog:presentation",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 68
+      "unitTests": 70
     },
     {
       "path": ":feature:booking:presentation",
@@ -1857,13 +1857,6 @@
         "BookingRepository"
       ],
       "file": "feature/booking/data/src/main/kotlin/com/barberia/feature/booking/data/repository/FirestoreBookingRepository.kt"
-    },
-    {
-      "implementation": "FirestoreCatalogRepository",
-      "implements": [
-        "CatalogRepository"
-      ],
-      "file": "feature/catalog/data/src/main/kotlin/com/barberia/feature/catalog/data/repository/FirestoreCatalogRepository.kt"
     },
     {
       "implementation": "FirestoreInviteRepository",
