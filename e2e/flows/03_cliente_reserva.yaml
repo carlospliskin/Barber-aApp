@@ -18,6 +18,8 @@ name: 03_cliente_reserva
     visible: "Aún no tienes cita."
     timeout: 20000
 - assertVisible: "Visitas: 1 de 10 para corte gratis"
+# Q2-b: el barbero de la semilla atiende 00:00–24:00
+- assertVisible: "Abierto todo el día"
 - tapOn: "Reservar cita"
 - tapOn: "Corte E2E"
 # Los estilos que eligió el dueño en 01_dueno_estilos

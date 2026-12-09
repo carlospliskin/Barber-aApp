@@ -64,4 +64,14 @@ class ShopHoursTest {
     @Test fun `HR-1 sin horarios no hay estado`() {
         assertEquals(OpenStatus.NoHours, catalog().openStatus(monday, 600))
     }
+
+    @Test fun `Q2-b quien trabaja de 00 00 a 24 00 deja la barberia abierta todo el dia`() {
+        val todoElDia = Barber("t", "Toño", schedule = WeeklySchedule(mapOf(MONDAY to listOf(TimeRange(0, 1440)))))
+        assertEquals(OpenStatus.Open(closesAt = 1440, allDay = true), catalog(todoElDia).openStatus(monday, 10 * 60))
+    }
+
+    @Test fun `Q2-b abrir a las 9 y cerrar a medianoche no es todo el dia`() {
+        val noche = Barber("n", "Nico", schedule = WeeklySchedule(mapOf(MONDAY to listOf(r("09:00", "12:00"), TimeRange(13 * 60, 1440)))))
+        assertEquals(OpenStatus.Open(closesAt = 1440, allDay = false), catalog(noche).openStatus(monday, 20 * 60))
+    }
 }

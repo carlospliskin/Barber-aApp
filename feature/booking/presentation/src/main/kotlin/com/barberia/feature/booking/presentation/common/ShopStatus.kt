@@ -25,11 +25,22 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 private val ES = Locale.forLanguageTag("es-MX")
+private const val MIDNIGHT = 24 * 60
 
 /** HR-1: "Abierto · cierra 20:00", "Cerrado · abre mañana 10:00"… null si nadie tiene horario. */
 @Composable
 fun OpenStatus.headerStatus(today: LocalDate): HeaderStatus? = when (this) {
-    is OpenStatus.Open -> HeaderStatus(stringResource(R.string.shop_open, TimeRange.label(closesAt)), open = true)
+    is OpenStatus.Open -> HeaderStatus(
+        when {
+            allDay -> stringResource(R.string.shop_open_all_day)
+
+            // Q2-b: no «cierra 24:00»
+            closesAt == MIDNIGHT -> stringResource(R.string.shop_open_until_midnight)
+
+            else -> stringResource(R.string.shop_open, TimeRange.label(closesAt))
+        },
+        open = true
+    )
 
     is OpenStatus.Closed -> HeaderStatus(
         when (opensOn) {
@@ -65,6 +76,7 @@ fun ShopHoursSheet(hours: WeeklySchedule, today: LocalDate, onDismiss: () -> Uni
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        val allDayLabel = stringResource(R.string.shop_hours_all_day)
         Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DayOfWeek.entries.forEach { d ->
                 val isToday = d == today.dayOfWeek
@@ -81,7 +93,13 @@ fun ShopHoursSheet(hours: WeeklySchedule, today: LocalDate, onDismiss: () -> Uni
                         if (ranges.isEmpty()) {
                             stringResource(R.string.shop_hours_closed)
                         } else {
-                            ranges.joinToString("  ·  ") { "${TimeRange.label(it.startMinute)} – ${TimeRange.label(it.endMinute)}" }
+                            ranges.joinToString("  ·  ") {
+                                if (it.startMinute == 0 && it.endMinute == MIDNIGHT) {
+                                    allDayLabel
+                                } else {
+                                    "${TimeRange.label(it.startMinute)} – ${TimeRange.label(it.endMinute)}"
+                                }
+                            }
                         },
                         color = if (ranges.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else color,
                         fontWeight = if (isToday) FontWeight.Bold else null

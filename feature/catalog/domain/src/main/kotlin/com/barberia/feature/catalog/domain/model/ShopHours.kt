@@ -5,7 +5,8 @@ import java.time.LocalDate
 
 /** HR-1: ¿la barbería está abierta? Sale del catálogo (un documento que ya se lee): no cuesta lecturas extra. */
 sealed interface OpenStatus {
-    data class Open(val closesAt: Int) : OpenStatus
+    /** [allDay] Q2-b: alguien atiende de 00:00 a 24:00 ese día (no se dice «cierra 24:00»). */
+    data class Open(val closesAt: Int, val allDay: Boolean = false) : OpenStatus
 
     data class Closed(val opensOn: LocalDate, val opensAt: Int) : OpenStatus
 
@@ -29,7 +30,9 @@ fun Catalog.hoursOn(date: LocalDate): List<TimeRange> =
 
 fun Catalog.openStatus(date: LocalDate, minute: Int): OpenStatus {
     if (bookableBarbers.isEmpty()) return OpenStatus.NoHours
-    hoursOn(date).firstOrNull { minute in it.startMinute until it.endMinute }?.let { return OpenStatus.Open(it.endMinute) }
+    hoursOn(date).firstOrNull { minute in it.startMinute until it.endMinute }?.let {
+        return OpenStatus.Open(it.endMinute, allDay = it.startMinute == 0 && it.endMinute == MINUTES_PER_DAY)
+    }
     hoursOn(date).firstOrNull { it.startMinute > minute }?.let { return OpenStatus.Closed(date, it.startMinute) }
     for (i in 1L..LOOKAHEAD_DAYS) {
         val d = date.plusDays(i)
@@ -39,6 +42,7 @@ fun Catalog.openStatus(date: LocalDate, minute: Int): OpenStatus {
 }
 
 private const val LOOKAHEAD_DAYS = 14L
+private const val MINUTES_PER_DAY = 24 * 60
 
 private fun merge(ranges: List<TimeRange>): List<TimeRange> = ranges.sortedBy { it.startMinute }.fold(mutableListOf()) { acc, r ->
     val last = acc.lastOrNull()

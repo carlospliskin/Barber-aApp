@@ -392,12 +392,15 @@
     </plurals>
     <!-- HR-1 / HOME-4 -->
     <string name="shop_open">Abierto · cierra %1$s</string>
+    <string name="shop_open_all_day">Abierto todo el día</string>
+    <string name="shop_open_until_midnight">Abierto · cierra a medianoche</string>
     <string name="shop_closed_today">Cerrado · abre a las %1$s</string>
     <string name="shop_closed_tomorrow">Cerrado · abre mañana %1$s</string>
     <string name="shop_closed_day">Cerrado · abre el %1$s %2$s</string>
     <string name="shop_hours_title">Horario de atención</string>
     <string name="shop_hours_hint">Es el horario de los barberos: cuando al menos uno atiende, la barbería está abierta.</string>
     <string name="shop_hours_closed">Cerrado</string>
+    <string name="shop_hours_all_day">Todo el día</string>
     <string name="shop_hours_edit">Cambiar horarios</string>
     <string name="greet_morning">Buenos días, %1$s</string>
     <string name="greet_afternoon">Buenas tardes, %1$s</string>
