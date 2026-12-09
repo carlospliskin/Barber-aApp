@@ -40,6 +40,9 @@ import kotlinx.coroutines.flow.map
 data class BookingPrefill(val serviceId: String, val style: String?, val barberId: String?, val rescheduleId: String? = null)
 
 data class BookingState(
+    /** CONF-2: la cita que quedó (se confirma después del confeti). */
+    val booked: com.barberia.feature.booking.domain.model.Appointment? = null,
+    val bookedWasReschedule: Boolean = false,
     /** SUG-1: se aplica cuando llega el catálogo. */
     val pendingPrefill: BookingPrefill? = null,
     /** N4: la cita que se está cambiando de hora (null = reserva nueva). */
@@ -265,7 +268,7 @@ class BookingViewModel(
         when (r) {
             is AppResult.Success -> {
                 Tracking.log(TrackEvent.bookingCreated((s.total?.cents ?: 0) / 100.0, s.selectedStyle != null, s.selectedExtras.size))
-                setState { copy(isBooking = false, selectedSlot = null) }
+                setState { copy(isBooking = false, selectedSlot = null, booked = r.value, bookedWasReschedule = s.rescheduling != null) }
                 sendEffect(BookingEffect.Booked)
             }
 

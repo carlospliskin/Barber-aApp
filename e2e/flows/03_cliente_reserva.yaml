@@ -34,6 +34,12 @@ name: 03_cliente_reserva
     element: "10:00"
 - tapOn: "10:00"
 - tapOn: "Confirmar .* a las 10:00"
+# CONF-2: después del confeti, qué cita quedó; «Listo» regresa al inicio
+- extendedWaitUntil:
+    visible: "¡Tu cita quedó!"
+    timeout: 20000
+- assertVisible: "10:00 · .*"
+- tapOn: "Listo"
 - extendedWaitUntil:
     visible: "TU PRÓXIMA CITA"
     timeout: 20000

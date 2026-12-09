@@ -72,12 +72,52 @@ fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill
     LaunchedEffect(prefill) {
         prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId, it.rescheduleId)) }
     }
-    // CONF-1: al confirmar, una ráfaga de pelillos sobre la pantalla; al terminar se sale.
+    // CONF-1: al confirmar, una ráfaga de pelillos sobre la pantalla. CONF-2: al terminar, qué cita quedó;
+    // se sale con «Listo» (antes se salía solo y el cliente no veía la confirmación).
     var celebrating by rememberSaveable { mutableStateOf(false) }
+    var confirming by rememberSaveable { mutableStateOf(false) }
     CollectEffects(viewModel.effects) { if (it == BookingEffect.Booked) celebrating = true }
     Box(Modifier.fillMaxSize()) {
         BookingScreen(state, viewModel::onIntent, onBack)
-        if (celebrating) HairConfetti(onFinished = onDone)
+        if (celebrating) {
+            HairConfetti(onFinished = {
+                celebrating = false
+                confirming = true
+            })
+        }
+    }
+    if (confirming) {
+        val booked = state.booked
+        if (booked != null) BookedDialog(booked, state.bookedWasReschedule, onDone) else LaunchedEffect(Unit) { onDone() }
+    }
+}
+
+private val WEEKDAY_SHORT = java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.forLanguageTag("es-MX"))
+
+/** CONF-2: la cita que quedó (o la solicitud enviada): día, hora, corte, barbero y total. */
+@Composable
+internal fun BookedDialog(a: com.barberia.feature.booking.domain.model.Appointment, rescheduled: Boolean, onDone: () -> Unit) {
+    val (title, body) = when {
+        a.isPending -> R.string.booking_done_pending_title to R.string.booking_done_pending_body
+        rescheduled -> R.string.booking_done_moved_title to R.string.booking_done_moved_body
+        else -> R.string.booking_done_title to R.string.booking_done_body
+    }
+    com.barberia.core.designsystem.component.BarberFormDialog(
+        title = stringResource(title),
+        onDismiss = onDone,
+        confirmText = stringResource(R.string.booking_done_ok),
+        onConfirm = onDone,
+        icon = Icons.Filled.Check
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            com.barberia.core.designsystem.component.BarberDialogContext(
+                badgeTop = a.date.format(WEEKDAY_SHORT).trimEnd('.'),
+                badgeMain = a.date.dayOfMonth.toString(),
+                title = "${TimeRange.label(a.startMinute)} · ${a.serviceLabel}",
+                subtitle = stringResource(R.string.booking_done_with, a.barberName, a.price.label)
+            )
+            Text(stringResource(body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

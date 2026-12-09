@@ -200,6 +200,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
 | 2026-12-09 | PLN-1 · PLN-2 | (ver git) | Plan Equipo (10) y mensual, precios propuestos en el panel del CEO con Fundador; sin precios ni CLABE en la app (Google Play), «Hablar con soporte»; `web/planes.html` |
 | 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
+| 2026-12-09 | CONF-2 | (ver git) | Confirmación de la cita después del confeti (lo pidió Carlos) |
 | 2026-12-09 | VEN-3 | (ver git) | Panel del CEO: «Actualizar» solo trae las barberías nuevas. **Ola 7 completa** |
 | 2026-12-09 | BR-2-b | (ver git) | El barbero que acepta su invitación entra directo; Maestro 11/11 |
 | 2026-12-09 | R-17-b | (ver git) | Nombres anteriores de un corte (`aliases`); el generador frena un renombre sin alias |

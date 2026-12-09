@@ -565,6 +565,9 @@ class BookingPresentationTest {
             assertEquals(BookingEffect.Booked, awaitItem())
         }
         assertEquals("Ana Pérez", bookings.created.single().clientName)
+        // CONF-2: la confirmación muestra la cita que quedó (no solo el confeti)
+        assertEquals(bookings.created.single(), vm.state.value.booked)
+        assertEquals(false, vm.state.value.bookedWasReschedule)
     }
 
     @Test fun `B15 si otro tomo la hora, avisa y recarga las horas`() {
