@@ -535,16 +535,29 @@ internal fun BarberCard(b: Barber, canEdit: Boolean, onIntent: (CatalogIntent) -
                         color = if (b.active && days == 0) Tone.WARNING.color() else cs.onSurfaceVariant
                     )
                 }
-                val activeLabel = stringResource(R.string.catalog_barber_active_cd, b.name)
-                Switch(
-                    b.active,
-                    { onIntent(CatalogIntent.SetBarberActive(b.id, it)) },
-                    enabled = canEdit,
-                    modifier = Modifier.semantics { contentDescription = activeLabel }
-                )
+                // TXT-1: el interruptor dice qué es («Activo»: aparece al reservar).
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val activeLabel = stringResource(R.string.catalog_barber_active_cd, b.name)
+                    Switch(
+                        b.active,
+                        { onIntent(CatalogIntent.SetBarberActive(b.id, it)) },
+                        enabled = canEdit,
+                        modifier = Modifier.semantics { contentDescription = activeLabel }
+                    )
+                    Text(
+                        stringResource(if (b.active) R.string.catalog_barber_active else R.string.catalog_barber_off),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant
+                    )
+                }
             }
             // N2: días libres próximos, como fichas que se quitan con la ✕.
             if (b.timeOff.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.catalog_time_off_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = cs.onSurfaceVariant
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     b.timeOff.forEach { off ->
                         val label = off.shortLabel()
@@ -552,7 +565,7 @@ internal fun BarberCard(b: Barber, canEdit: Boolean, onIntent: (CatalogIntent) -
                         InputChip(
                             selected = false,
                             onClick = { if (canEdit) onIntent(CatalogIntent.RemoveTimeOff(b.id, off)) },
-                            label = { Text(label) },
+                            label = { Text(stringResource(R.string.catalog_time_off_chip, label)) },
                             leadingIcon = { Icon(Icons.Filled.DateRange, null, Modifier.size(16.dp)) },
                             trailingIcon = if (canEdit) {
                                 { Icon(Icons.Filled.Close, removeLabel, Modifier.size(16.dp)) }
@@ -577,6 +590,14 @@ internal fun BarberCard(b: Barber, canEdit: Boolean, onIntent: (CatalogIntent) -
                             Text(stringResource(R.string.catalog_invite))
                         }
                     }
+                }
+                if (b.active) {
+                    // TXT-1: para qué sirve «Darle la app» (si no la usa, no hace falta).
+                    Text(
+                        stringResource(R.string.catalog_invite_why, b.name),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant
+                    )
                 }
                 // A16: también para un barbero desactivado (renunció o lo despidieron). Discreto: no es lo del día a día.
                 TextButton(onClick = {

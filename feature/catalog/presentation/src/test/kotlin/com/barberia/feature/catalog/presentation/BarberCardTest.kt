@@ -54,9 +54,23 @@ class BarberCardTest {
             "el horario quedó aplastado: ${height(text(R.string.catalog_no_schedule))}",
             height(text(R.string.catalog_no_schedule)) < 40.dp
         )
-        assertTrue("el día libre quedó aplastado", height("jue 10 dic") < 40.dp)
-        assertTrue("el rango quedó aplastado", height("vie 11 dic · 14:00–20:00") < 40.dp)
+        assertTrue("el día libre quedó aplastado", height("Libre jue 10 dic") < 40.dp)
+        assertTrue("el rango quedó aplastado", height("Libre vie 11 dic · 14:00–20:00") < 40.dp)
         assertTrue("quitar acceso quedó aplastado", height(text(R.string.catalog_revoke)) < 40.dp)
+    }
+
+    @Test fun `TXT-1 cada parte dice para que sirve`() {
+        show()
+        val app = RuntimeEnvironment.getApplication()
+        // Sin horario: dice qué falta y qué tocar.
+        compose.onNodeWithText(text(R.string.catalog_no_schedule), useUnmergedTree = true).assertIsDisplayed()
+        assertTrue(text(R.string.catalog_no_schedule).contains(text(R.string.catalog_schedule)))
+        // Los días libres llevan título y cada ficha dice «Libre».
+        compose.onNodeWithText(text(R.string.catalog_time_off_title), useUnmergedTree = true).assertIsDisplayed()
+        // «Darle la app» explica para qué.
+        compose.onNodeWithText(app.getString(R.string.catalog_invite_why, "Pepe"), useUnmergedTree = true).assertIsDisplayed()
+        // El interruptor dice qué es.
+        compose.onNodeWithText(text(R.string.catalog_barber_active), useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test fun `cada accion manda su intent`() {

@@ -286,6 +286,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 
 - [x] CAT-1. Catálogo › Barberos en tarjetas: inicial, nombre, estado del horario (o «Desactivado») y el interruptor arriba; días libres como fichas con ✕; Horario, + Día libre e Invitar en dorado a todo el ancho; «Quitar acceso» discreto abajo. Antes, tres controles a la derecha dejaban el texto en una columna que se partía palabra por palabra (visto en un Samsung A33). Test de Robolectric a 360 dp.
 
+- [x] TXT-1. Tarjeta del barbero que se explica sola: «⚠ Falta su horario: toca «Horario»…», título «Días libres (toca la ✕…)» y fichas «Libre jue 10 dic», «Darle la app» (antes «Invitar») con una línea de para qué sirve, y «Activo / Apagado» bajo el interruptor.
 - [x] HOR-1. Horario del barbero: fichas Lun…Dom y un solo «Entra / Sale» para todos los días (el día que se prende toma el horario de los demás). «Horario distinto por día» muestra una línea por día. Antes cada día sumaba dos campos y un botón y el diálogo crecía sin fin.
 - [x] HOME-1. Tarjetas del inicio rellenas, con borde dorado y flecha «›» para que se note que abren otra pantalla; el título puede usar dos renglones.
 - [x] NAV-1. Transición entre pantallas: deslizar 260 ms en vez del fundido de 700 ms (al volver al inicio se encimaban las dos pantallas).

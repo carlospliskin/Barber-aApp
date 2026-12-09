@@ -54,7 +54,7 @@
     <string name="catalog_barber_name">Nombre del barbero</string>
     <string name="catalog_schedule">Horario</string>
     <string name="catalog_schedule_of">Horario de %1$s</string>
-    <string name="catalog_no_schedule">Sin horario: no se puede reservar</string>
+    <string name="catalog_no_schedule">⚠ Falta su horario: toca «Horario» para que puedan reservar con él</string>
     <plurals name="catalog_days_working">
         <item quantity="one">%1$d día a la semana</item>
         <item quantity="other">%1$d días a la semana</item>
@@ -64,7 +64,7 @@
     <string name="catalog_save">Guardar</string>
     <string name="catalog_cancel">Cancelar</string>
     <string name="catalog_inactive">Inactivo</string>
-    <string name="catalog_invite">Invitar</string>
+    <string name="catalog_invite">Darle la app</string>
     <string name="catalog_invite_title">Invitación para %1$s</string>
     <string name="catalog_invite_tap_copy">Toca para copiar</string>
     <string name="catalog_invite_copied">Copiado ✓</string>
@@ -108,6 +108,12 @@
     <string name="catalog_schedule_none">Elige al menos un día para que los clientes puedan reservar con él.</string>
     <string name="catalog_schedule_per_day">Horario distinto por día</string>
     <string name="catalog_schedule_same">Mismo horario todos los días</string>
+    <!-- TXT-1 -->
+    <string name="catalog_time_off_title">Días libres (toca la ✕ para quitar uno)</string>
+    <string name="catalog_time_off_chip">Libre %1$s</string>
+    <string name="catalog_invite_why">«Darle la app»: un código para que %1$s vea su agenda en su teléfono. Si no la usa, no hace falta.</string>
+    <string name="catalog_barber_active">Activo</string>
+    <string name="catalog_barber_off">Apagado</string>
     <!-- CAT-1 -->
     <string name="catalog_time_off_remove_cd">Quitar el día libre %1$s</string>
     <string name="catalog_barber_inactive">Desactivado: no aparece al reservar</string>
