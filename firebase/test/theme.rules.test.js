@@ -79,6 +79,14 @@ describe("RW-1 programa de lealtad de la barbería", () => {
     for (const rewards of bad) await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { rewards }));
   });
 
+  test("REM-1-b y REF-1: días del aviso «¿Ya te toca?» (7–60) y si los clientes pueden invitar a un amigo", async () => {
+    await world();
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { rewards: { enabled: true, visits: 10, reward: "", revisitDays: 28, referrals: false } }));
+    for (const extra of [{ revisitDays: 6 }, { revisitDays: 61 }, { revisitDays: 14.5 }, { referrals: "no" }]) {
+      await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { rewards: { enabled: true, visits: 10, reward: "", ...extra } }));
+    }
+  });
+
   test("solo el dueño", async () => {
     await world();
     await assertFails(updateDoc(doc(db("luis"), "tenants/ana"), { rewards: { enabled: true, visits: 5, reward: "" } }));

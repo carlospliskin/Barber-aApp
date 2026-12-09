@@ -57,8 +57,25 @@ class VendorViewModelTest {
         ActivateLicenseUseCase(repo, clock),
         SuspendLicenseUseCase(repo),
         ResumeLicenseUseCase(repo, clock),
-        clock
+        clock,
+        com.barberia.feature.vendor.domain.GiveReferralMonthUseCase(repo, clock)
     )
+
+    @Test fun `REF-1 el CEO ve quien recomendo a quien y da el mes gratis a los dos`() {
+        repo.shops += VendorShop(
+            "t3",
+            "Nueva",
+            now,
+            ShopLicense(LicenseStatus.ACTIVE, LicensePlan.BASIC, now.plus(Duration.ofDays(30))),
+            referredBy = "t2"
+        )
+        val vm = vm()
+        assertEquals(listOf("t3" to "t2"), vm.state.value.referrals.map { (a, b) -> a.id to b.id })
+        assertEquals("Navaja", vm.state.value.referrerName("t3"))
+        vm.onIntent(VendorIntent.GiveReferralMonth("t3"))
+        assertEquals(2, repo.referralGrants.size)
+        assertTrue(vm.state.value.referrals.isEmpty())
+    }
 
     @Test fun `el CEO ve sus barberias y empieza en Atender`() {
         val s = vm().state.value

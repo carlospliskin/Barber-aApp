@@ -8,7 +8,10 @@ enum class FieldError {
     PASSWORD_TOO_SHORT,
     NAME_REQUIRED,
     BUSINESS_NAME_REQUIRED,
-    PHONE_INVALID
+    PHONE_INVALID,
+
+    /** REF-1: el código de quien lo recomendó no tiene 6 letras o números. */
+    REFERRAL_CODE_INVALID
 }
 
 sealed interface AuthFailure {
@@ -22,6 +25,9 @@ sealed interface AuthFailure {
     /** A7-d: el plan gratuito llegó a su límite del día; se reintenta mañana y sigue donde quedó. */
     data object DailyLimit : AuthFailure
     data object NotSignedIn : AuthFailure
+
+    /** REF-1: ninguna barbería tiene ese código de recomendación. */
+    data object ReferralNotFound : AuthFailure
 
     /** N6: Google no dio una cuenta (sin Play services, sin cuentas o sin red). */
     data object GoogleUnavailable : AuthFailure

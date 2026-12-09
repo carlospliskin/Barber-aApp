@@ -17,6 +17,7 @@ val vendorPresentationModule = module {
     factoryOf(::ActivateLicenseUseCase)
     factoryOf(::SuspendLicenseUseCase)
     factoryOf(::ResumeLicenseUseCase)
+    factory { com.barberia.feature.vendor.domain.GiveReferralMonthUseCase(get(), get()) } // REF-1
     viewModelOf(::VendorViewModel)
     viewModelOf(::VendorAccessViewModel)
     factoryOf(::GetVendorContactUseCase) // LIC-3

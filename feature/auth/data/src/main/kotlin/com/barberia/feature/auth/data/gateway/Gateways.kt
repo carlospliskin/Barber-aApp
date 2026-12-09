@@ -55,7 +55,9 @@ internal data class TenantRecord(
     val name: String,
     val ownerUid: String,
     val timezone: String,
-    val license: com.barberia.feature.license.domain.ShopLicense
+    val license: com.barberia.feature.license.domain.ShopLicense,
+    /** REF-1: barbería que lo recomendó. */
+    val referredBy: String? = null
 )
 
 internal interface ProfileGateway {
@@ -63,6 +65,9 @@ internal interface ProfileGateway {
 
     /** Escribe perfil + barbería en un solo batch: o se guardan los dos o ninguno. */
     suspend fun createOwner(uid: String, profile: ProfileRecord, tenant: TenantRecord)
+
+    /** REF-1: `shareCodes/{code}` → id de la barbería (null si no existe). Necesita sesión. */
+    suspend fun resolveShareCode(code: String): String?
     suspend fun createClient(uid: String, profile: ProfileRecord)
 
     /** A7: borra `users/{uid}`. */

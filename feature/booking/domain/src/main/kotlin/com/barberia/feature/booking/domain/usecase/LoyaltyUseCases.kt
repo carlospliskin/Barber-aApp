@@ -6,6 +6,7 @@ import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ClientReferral
 import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
@@ -127,5 +128,23 @@ class SearchClientsUseCase(private val bookings: BookingRepository) {
 
     private companion object {
         const val MIN_LETTERS = 2
+    }
+}
+
+/** REF-1: invitaciones de la barbería (para que el dueño dé los sellos). */
+class ObserveReferralsUseCase(private val bookings: BookingRepository) {
+    operator fun invoke(tenantId: String): Flow<List<ClientReferral>> = bookings.observeReferrals(tenantId)
+}
+
+/** REF-1: el dueño da un sello extra al amigo y a quien lo invitó, cuando el amigo ya fue a su primera cita. */
+class GiveReferralStampUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, referral: ClientReferral, rewards: ShopRewards): BookingResult<Unit> {
+        if (!rewards.enabled) return AppResult.Failure(BookingFailure.NoRewardAvailable)
+        val friend = when (val r = bookings.client(tenantId, referral.friendUid)) {
+            is AppResult.Success -> r.value
+            is AppResult.Failure -> return r
+        }
+        if (!referral.readyWith(friend)) return AppResult.Failure(BookingFailure.NotYetVisited)
+        return bookings.giveReferralStamp(tenantId, referral)
     }
 }

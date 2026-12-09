@@ -162,6 +162,15 @@ internal interface BookingGateway {
     /** SUG-1-b: `popular` = {serviceId, style} en el documento de la barbería. */
     suspend fun updatePopular(tenantId: String, popular: Map<String, Any?>)
 
+    /** REF-1: `referrals/{friendUid}` = {by, createdAt del servidor}. */
+    suspend fun recordReferral(tenantId: String, friendUid: String, by: String)
+
+    /** REF-1: las 50 invitaciones más recientes (id = uid del amigo). */
+    fun observeReferrals(tenantId: String): Flow<List<Pair<String, Map<String, Any?>>>>
+
+    /** REF-1: batch: `rewardedAt` en la invitación y `bonus` +1 en las dos fichas (con `lastReferral`). */
+    suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String)
+
     /** Crea `shareCodes/{code}` y lo guarda en la barbería. `false` si el código ya existe. */
     suspend fun claimShareCode(tenantId: String, code: String): Boolean
 }

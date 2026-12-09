@@ -52,6 +52,8 @@ data class ClientHomeState(
     val shop: Barbershop? = null,
     val loading: Boolean = true,
     val code: String = "",
+    /** REF-1: el cliente que lo invitó (del enlace); se anota al unirse. */
+    val referredBy: String? = null,
     val joining: Boolean = false,
     val appointments: List<Appointment> = emptyList(),
     val cancellingId: String? = null,
@@ -136,8 +138,8 @@ sealed interface ClientHomeIntent : UiIntent {
     data class CodeChanged(val value: String) : ClientHomeIntent
     data object Join : ClientHomeIntent
 
-    /** Q-R: texto del QR escaneado (o del enlace que abrió la app). */
-    data class Scanned(val text: String) : ClientHomeIntent
+    /** Q-R: texto del QR escaneado (o del enlace que abrió la app). REF-1: [referredBy], quien invitó; si no, se busca en [text]. */
+    data class Scanned(val text: String, val referredBy: String? = null) : ClientHomeIntent
     data object Leave : ClientHomeIntent
 
     /** R-5: abre la confirmación; [Cancel] es el "sí" del diálogo. */
@@ -253,17 +255,17 @@ class ClientHomeViewModel(
 
             is ClientHomeIntent.Scanned -> {
                 val code = ShareCodes.fromScan(intent.text) ?: return setState { copy(failure = BookingFailure.NotShareQr) }
-                setState { copy(code = code, failure = null) }
+                setState { copy(code = code, referredBy = intent.referredBy ?: ShareCodes.referrerFrom(intent.text), failure = null) }
                 handleIntent(ClientHomeIntent.Join)
             }
 
             ClientHomeIntent.Join -> {
                 setState { copy(joining = true, failure = null) }
                 val uid = currentState.uid ?: return
-                val r = join(currentState.code, uid)
+                val r = join(currentState.code, uid, currentState.referredBy)
                 setState {
                     when (r) {
-                        is AppResult.Success -> copy(joining = false, shop = r.value, code = "")
+                        is AppResult.Success -> copy(joining = false, shop = r.value, code = "", referredBy = null)
                         is AppResult.Failure -> copy(joining = false, failure = r.error)
                     }
                 }

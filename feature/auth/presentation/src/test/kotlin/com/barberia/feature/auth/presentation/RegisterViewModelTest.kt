@@ -51,6 +51,15 @@ class RegisterViewModelTest {
         assertEquals(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678"), auth.lastOwner)
     }
 
+    @Test fun `REF-1 el duenio escribe el codigo de quien lo recomendo`() = runTest {
+        val vm = vm()
+        vm.fill(AccountType.OWNER)
+        vm.onIntent(RegisterIntent.BusinessNameChanged("Barber Gold"))
+        vm.onIntent(RegisterIntent.ReferralCodeChanged("abc234"))
+        vm.onIntent(RegisterIntent.Submit)
+        assertEquals("ABC234", auth.lastOwner?.referralCode)
+    }
+
     @Test fun `duenio sin nombre de barberia marca ese campo y no envia`() = runTest {
         val vm = vm()
         vm.fill(AccountType.OWNER)

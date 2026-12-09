@@ -227,6 +227,24 @@ class BookingPresentationTest {
         assertEquals("t1", store.saved["uid-1"])
     }
 
+    @Test fun `REF-1 al unirse con la invitacion de otro cliente se anota quien invito`() {
+        val vm = clientHome()
+        vm.onIntent(ClientHomeIntent.Scanned(com.barberia.feature.booking.domain.usecase.ShareCodes.inviteLink("ABC234", "cli")))
+        assertEquals("t1", store.saved["uid-1"])
+        assertEquals(listOf(Triple("t1", "uid-1", "cli")), bookings.referralsRecorded)
+    }
+
+    @Test fun `REF-1 el enlace pendiente tambien trae quien invito (enlace o Play)`() {
+        val pending = com.barberia.feature.booking.presentation.client.PendingShareCode()
+        pending.offer("barberia://unirse?c=abc234&r=cli")
+        assertEquals("ABC234", pending.consume())
+        assertEquals("cli", pending.takeReferrer())
+        assertNull(pending.takeReferrer())
+        pending.offer("c=ABC234&r=leo") // referrer de Google Play
+        assertEquals("ABC234", pending.consume())
+        assertEquals("leo", pending.takeReferrer())
+    }
+
     @Test fun `Q-R un QR que no es de una barberia avisa y no se une`() {
         val vm = clientHome()
         vm.onIntent(ClientHomeIntent.Scanned("https://example.com"))

@@ -124,7 +124,8 @@ fun ClientHomeRoute(
     LaunchedEffect(pendingCode, state.uid, state.loading) {
         if (pendingCode != null && state.uid != null && !state.loading) {
             val code = pending.consume() ?: return@LaunchedEffect
-            if (state.shop == null) viewModel.onIntent(ClientHomeIntent.Scanned(code))
+            val referrer = pending.takeReferrer() // REF-1
+            if (state.shop == null) viewModel.onIntent(ClientHomeIntent.Scanned(code, referrer))
         }
     }
     val context = LocalContext.current

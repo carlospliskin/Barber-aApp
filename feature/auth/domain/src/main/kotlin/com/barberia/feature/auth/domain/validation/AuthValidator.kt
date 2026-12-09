@@ -92,6 +92,22 @@ object AuthValidator {
         addAll(phone(phone))
     }
 
+    /** REF-1: código de 6 letras o números (sin espacios ni guiones); vacío = no lo recomendó nadie. */
+    fun normalizeReferral(raw: String?): String? = raw?.uppercase()?.filter { it.isLetterOrDigit() }?.takeIf { it.isNotEmpty() }
+
+    fun referral(raw: String?): Set<FieldError> {
+        val code = normalizeReferral(raw) ?: return emptySet()
+        return if (code.length == REFERRAL_LENGTH &&
+            code.all { it in 'A'..'Z' || it in '0'..'9' }
+        ) {
+            emptySet()
+        } else {
+            setOf(FieldError.REFERRAL_CODE_INVALID)
+        }
+    }
+
+    private const val REFERRAL_LENGTH = 6
+
     fun ownerProfile(ownerName: String, businessName: String, phone: String?): Set<FieldError> = buildSet {
         if (ownerName.isBlank()) add(FieldError.NAME_REQUIRED)
         if (businessName.isBlank()) add(FieldError.BUSINESS_NAME_REQUIRED)

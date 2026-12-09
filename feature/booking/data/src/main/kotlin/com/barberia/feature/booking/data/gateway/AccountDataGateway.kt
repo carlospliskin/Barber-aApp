@@ -18,6 +18,9 @@ internal interface AccountDataGateway {
     /** Bloque 11: historial de pagos de la licencia (se borra con la barbería, A7). */
     suspend fun licenseHistoryIds(tenantId: String): List<String>
 
+    /** REF-1: invitaciones de clientes (hasta [limit]). */
+    suspend fun referralIds(tenantId: String, limit: Int): List<String>
+
     /** VT-1: resúmenes de ventas por mes. */
     suspend fun statsIds(tenantId: String): List<String>
 

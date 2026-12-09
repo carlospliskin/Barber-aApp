@@ -51,11 +51,15 @@ data class ClientRecord(
     val rewardsUsed: Int,
     val penaltyUntil: Instant?,
     /** SUG-1-c: la última cita que tocó la ficha (solo se lee; al escribir la pone la operación). */
-    val lastAppointmentId: String? = null
+    val lastAppointmentId: String? = null,
+    /** REF-1: sellos extra por invitar a un amigo (o por ser el invitado); cuentan como visitas para el premio. */
+    val bonus: Int = 0
 ) {
-    fun availableRewards(p: LoyaltyPolicy): Int = (completed / p.visitsPerReward - rewardsUsed).coerceAtLeast(0)
+    private val stamps: Int get() = completed + bonus
 
-    fun visitsTowardNext(p: LoyaltyPolicy): Int = completed % p.visitsPerReward
+    fun availableRewards(p: LoyaltyPolicy): Int = (stamps / p.visitsPerReward - rewardsUsed).coerceAtLeast(0)
+
+    fun visitsTowardNext(p: LoyaltyPolicy): Int = stamps % p.visitsPerReward
 
     fun isPenalized(now: Instant): Boolean = penaltyUntil?.isAfter(now) == true
 
@@ -105,3 +109,11 @@ private const val RELIABLE_VISITS = 3
 fun String.searchKey(): String = java.text.Normalizer.normalize(trim().lowercase(), java.text.Normalizer.Form.NFD)
     .replace(Regex("\\p{Mn}+"), "")
     .replace(Regex("\\s+"), " ")
+
+/**
+ * REF-1: invitación de un cliente a un amigo nuevo (`tenants/{t}/referrals/{friendUid}`). Cuando el amigo ya fue a su
+ * primera cita, el dueño da un sello extra a cada uno (una vez).
+ */
+data class ClientReferral(val friendUid: String, val by: String, val rewarded: Boolean = false) {
+    fun readyWith(friend: ClientRecord?): Boolean = !rewarded && (friend?.completed ?: 0) >= 1
+}

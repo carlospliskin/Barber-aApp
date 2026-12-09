@@ -196,6 +196,19 @@ class BookingDataTest {
         }
         var themeWritten: String? = null
         var rewardsWritten: Map<String, Any?>? = null
+        var referralWritten: Triple<String, String, String>? = null
+        var stampGiven: Triple<String, String, String>? = null
+        val referralDocs = kotlinx.coroutines.flow.MutableStateFlow<List<Pair<String, Map<String, Any?>>>>(emptyList())
+
+        override suspend fun recordReferral(tenantId: String, friendUid: String, by: String) {
+            referralWritten = Triple(tenantId, friendUid, by)
+        }
+
+        override fun observeReferrals(tenantId: String) = referralDocs
+
+        override suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String) {
+            stampGiven = Triple(tenantId, friendUid, by)
+        }
         var locationWritten: Map<String, Any?>? = null
         override suspend fun updateLocation(tenantId: String, location: Map<String, Any?>) {
             locationWritten = location
@@ -813,6 +826,31 @@ class BookingDataTest {
             mapOf("enabled" to true, "visits" to 5L, "reward" to "Corte gratis", "revisitDays" to 21L, "referrals" to true),
             gw.rewardsWritten
         )
+    }
+
+    @Test fun `REF-1 el sello extra se lee y se conserva al escribir la ficha`() {
+        val c = com.barberia.feature.booking.data.mapper.ClientMapper.fromMap(
+            "u",
+            mapOf("name" to "Ana", "completed" to 3L, "bonus" to 2L)
+        )!!
+        assertEquals(2, c.bonus)
+        assertEquals(2L, com.barberia.feature.booking.data.mapper.ClientMapper.toMap(c, "a1")["bonus"])
+    }
+
+    @Test fun `REF-1 invitaciones se anotan, se leen y el sello va a los dos`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.recordReferral("t", "eva", "cli"))
+        assertEquals(Triple("t", "eva", "cli"), gw.referralWritten)
+        gw.referralDocs.value =
+            listOf("eva" to mapOf("by" to "cli"), "leo" to mapOf("by" to "cli", "rewardedAt" to java.time.Instant.EPOCH), "x" to mapOf())
+        assertEquals(
+            listOf(
+                com.barberia.feature.booking.domain.model.ClientReferral("eva", "cli"),
+                com.barberia.feature.booking.domain.model.ClientReferral("leo", "cli", rewarded = true)
+            ),
+            repo.observeReferrals("t").first()
+        )
+        repo.giveReferralStamp("t", com.barberia.feature.booking.domain.model.ClientReferral("eva", "cli"))
+        assertEquals(Triple("t", "eva", "cli"), gw.stampGiven)
     }
 
     @Test fun `REM-1-b y REF-1 los dias del aviso y las invitaciones se leen y sin campo son 21 y encendidas`() = runTest {

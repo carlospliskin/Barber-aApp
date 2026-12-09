@@ -60,6 +60,9 @@ sealed interface ShopRewardsIntent : UiIntent {
 
     /** REM-1-b: días para el aviso «¿Ya te toca?» (una de [ShopRewards.REVISIT_OPTIONS]). */
     data class RevisitDaysChanged(val days: Int) : ShopRewardsIntent
+
+    /** REF-1: los clientes pueden invitar a un amigo (sello extra a los dos). */
+    data class ReferralsChanged(val on: Boolean) : ShopRewardsIntent
     data object Save : ShopRewardsIntent
 }
 
@@ -100,6 +103,8 @@ class ShopRewardsViewModel(
             }
 
             is ShopRewardsIntent.RewardChanged -> edit { copy(reward = intent.text) }
+
+            is ShopRewardsIntent.ReferralsChanged -> edit { copy(referrals = intent.on) }
 
             is ShopRewardsIntent.RevisitDaysChanged -> if (intent.days in
                 ShopRewards.REVISIT_OPTIONS
@@ -161,6 +166,14 @@ fun ShopRewardsCard(modifier: Modifier = Modifier, viewModel: ShopRewardsViewMod
                     stringResource(R.string.rewards_reward_label),
                     error = state.failure?.let { stringResource(it.messageRes()) }
                 )
+                // REF-1
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.rewards_referrals), style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.rewards_referrals_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = d.referrals, onCheckedChange = { viewModel.onIntent(ShopRewardsIntent.ReferralsChanged(it)) })
+                }
                 Text(
                     stringResource(
                         R.string.rewards_preview,

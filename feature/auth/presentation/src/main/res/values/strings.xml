@@ -12,6 +12,10 @@
     <string name="auth_type_owner">Tengo una barbería</string>
     <string name="auth_name">Tu nombre</string>
     <string name="auth_business_name">Nombre de la barbería</string>
+    <!-- REF-1 -->
+    <string name="auth_referral_code">¿Te recomendó otra barbería? Su código (opcional)</string>
+    <string name="auth_error_referral">El código tiene 6 letras o números</string>
+    <string name="auth_error_referral_not_found">Ninguna barbería tiene ese código. Revísalo o déjalo vacío.</string>
     <string name="auth_phone">Teléfono</string>
     <string name="auth_phone_optional">Teléfono (opcional)</string>
     <string name="auth_register">Crear cuenta</string>

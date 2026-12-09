@@ -498,6 +498,38 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         Unit
     }
 
+    private fun referralRef(tenantId: String, friendUid: String) = tenantRef(tenantId).collection("referrals").document(friendUid)
+
+    override suspend fun recordReferral(tenantId: String, friendUid: String, by: String) = firebaseCall {
+        referralRef(tenantId, friendUid).set(mapOf("by" to by, "createdAt" to FieldValue.serverTimestamp())).await()
+        Unit
+    }
+
+    override fun observeReferrals(tenantId: String): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
+        val registration = tenantRef(tenantId).collection("referrals")
+            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .limit(MAX_REFERRALS)
+            .addSnapshotListener { snapshot, error ->
+                ReadMeter.listened(snapshot)
+                if (error != null) {
+                    close(error.toGatewayError())
+                } else {
+                    trySend(snapshot?.documents.orEmpty().map { it.id to it.data.orEmpty().fromFirestore() })
+                }
+            }
+        awaitClose { registration.remove() }
+    }
+
+    override suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String) = firebaseCall {
+        val stamp = mapOf("bonus" to FieldValue.increment(1), "lastReferral" to friendUid, "updatedAt" to FieldValue.serverTimestamp())
+        db.batch()
+            .update(referralRef(tenantId, friendUid), "rewardedAt", FieldValue.serverTimestamp())
+            .update(clientRef(tenantId, friendUid), stamp)
+            .update(clientRef(tenantId, by), stamp)
+            .commit().await()
+        Unit
+    }
+
     override suspend fun updateTheme(tenantId: String, theme: String) = firebaseCall {
         tenantRef(tenantId).update("theme", theme).await()
         Unit
@@ -527,6 +559,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         /** NS-3: estados que apartan horario. */
         val ACTIVE = listOf("BOOKED", "PENDING")
         const val MAX_CLIENTS = 500L // F7-5: de 50 en 50 con «Ver más», hasta 500
+        const val MAX_REFERRALS = 50L // REF-1
     }
 }
 

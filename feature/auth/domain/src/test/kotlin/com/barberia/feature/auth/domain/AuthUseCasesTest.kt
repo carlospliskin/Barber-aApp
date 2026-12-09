@@ -69,6 +69,23 @@ class AuthUseCasesTest {
         assertEquals(listOf("saveMode:OWNER"), session.calls)
     }
 
+    @Test fun `REF-1 el codigo de quien lo recomendo se normaliza y uno mal escrito no pasa`() = runTest {
+        val auth = FakeAuthRepository()
+        RegisterOwnerUseCase(auth, FakeSessionRepository())(
+            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = " abc-234 ")
+        )
+        assertEquals("ABC234", auth.lastOwner?.referralCode)
+        val bad = RegisterOwnerUseCase(FakeAuthRepository(), FakeSessionRepository())(
+            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = "AB")
+        )
+        assertEquals(AppResult.Failure(AuthFailure.Validation(setOf(FieldError.REFERRAL_CODE_INVALID))), bad)
+        RegisterOwnerUseCase(
+            auth,
+            FakeSessionRepository()
+        )(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = "  "))
+        assertEquals(null, auth.lastOwner?.referralCode)
+    }
+
     @Test fun `registro de duenio sin telefono es valido`() = runTest {
         val auth = FakeAuthRepository()
         val r = RegisterOwnerUseCase(auth, FakeSessionRepository())(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null))

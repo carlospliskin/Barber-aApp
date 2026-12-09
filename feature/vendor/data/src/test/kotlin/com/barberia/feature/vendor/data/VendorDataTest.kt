@@ -48,6 +48,12 @@ class VendorDataTest {
             written = Triple(tenantId, license, entry)
         }
 
+        var tenantUpdates: List<Triple<String, Map<String, Any?>, Map<String, Any?>?>>? = null
+        override suspend fun updateTenants(items: List<Triple<String, Map<String, Any?>, Map<String, Any?>?>>) {
+            error?.let { throw it }
+            tenantUpdates = items
+        }
+
         var config: Map<String, Any?>? = null
         override suspend fun vendorConfig(): Map<String, Any?>? = config
         override suspend fun saveVendorConfig(data: Map<String, Any?>) {
@@ -134,6 +140,47 @@ class VendorDataTest {
         assertEquals("t1", t)
         assertEquals(mapOf("status" to "ACTIVE", "plan" to "BASIC", "maxBarbers" to 3L, "expiresAt" to expires), license)
         assertEquals(license + mapOf("term" to "YEAR", "note" to "OXXO", "amount" to 1200L), entry)
+    }
+
+    @Test fun `REF-1 se leen los campos de recomendacion`() = runTest {
+        gw.tenants = listOf(
+            "bea" to
+                (
+                    shop("bea", at).second +
+                        mapOf("referredBy" to "ana", "referralMonths" to 2L, "referralYear" to 2026L, "referralRewarded" to true)
+                    )
+        )
+        val s = ((repo.shops() as AppResult.Success<*>).value as List<*>).first() as VendorShop
+        assertEquals("ana", s.referredBy)
+        assertEquals(2, s.referralMonths)
+        assertEquals(2026, s.referralYear)
+        assertEquals(true, s.referralRewarded)
+    }
+
+    @Test fun `REF-1 el mes gratis escribe las dos barberias y el historial solo de quien gano dias`() = runTest {
+        val lic = com.barberia.feature.license.domain.ShopLicense(
+            com.barberia.feature.license.domain.LicenseStatus.ACTIVE,
+            com.barberia.feature.license.domain.LicensePlan.BASIC,
+            at
+        )
+        val bea = VendorShop("bea", "Nueva", at, lic, referredBy = "ana")
+        val ana = VendorShop("ana", "Gold", at, lic)
+        repo.rewardReferral(
+            listOf(
+                com.barberia.feature.vendor.domain.ReferralGrant(bea, lic, 1, 2026, markRewarded = true),
+                com.barberia.feature.vendor.domain.ReferralGrant(ana, null, 6, 2026, markRewarded = false)
+            )
+        )
+        val (b, a) = gw.tenantUpdates!!
+        assertEquals("bea", b.first)
+        assertEquals(true, b.second["referralRewarded"])
+        assertEquals(1L, b.second["referralMonths"])
+        assertEquals(2026L, b.second["referralYear"])
+        assertEquals("BASIC", (b.second["license"] as Map<*, *>)["plan"])
+        assertEquals("REFERRAL", b.third!!["term"])
+        assertEquals("Recomendado por Gold", b.third!!["note"])
+        assertEquals(mapOf<String, Any?>("referralMonths" to 6L, "referralYear" to 2026L), a.second)
+        assertEquals(null, a.third)
     }
 
     @Test fun `sin monto no se manda el campo`() = runTest {

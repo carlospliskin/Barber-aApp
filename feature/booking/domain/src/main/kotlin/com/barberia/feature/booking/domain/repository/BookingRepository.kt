@@ -5,6 +5,7 @@ import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ClientReferral
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -163,6 +164,15 @@ interface BookingRepository {
         uid: String,
         change: (ClientRecord) -> BookingResult<ClientRecord>
     ): BookingResult<ClientRecord>
+
+    /** REF-1: el amigo nuevo anota quién lo invitó (mejor esfuerzo: si no se puede, se une igual). */
+    suspend fun recordReferral(tenantId: String, friendUid: String, by: String): BookingResult<Unit>
+
+    /** REF-1: invitaciones de la barbería (solo el dueño), las más recientes primero. */
+    fun observeReferrals(tenantId: String): Flow<List<ClientReferral>>
+
+    /** REF-1: un batch: sello +1 en las dos fichas y la invitación marcada. */
+    suspend fun giveReferralStamp(tenantId: String, referral: ClientReferral): BookingResult<Unit>
 
     /** Barbería a la que apunta un código para compartir (B0), o null. */
     suspend fun resolveShareCode(code: String): BookingResult<String?>

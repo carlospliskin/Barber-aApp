@@ -109,7 +109,8 @@ internal class FirebaseAccountRepository(
                         completion.businessName,
                         ownerUid = account.uid,
                         timezone = DEFAULT_TIMEZONE,
-                        license = LicensePolicy.newTrial(now())
+                        license = LicensePolicy.newTrial(now()),
+                        referredBy = referrer(completion.referralCode)
                     )
                 )
             }
@@ -129,7 +130,8 @@ internal class FirebaseAccountRepository(
                     registration.businessName,
                     ownerUid = uid,
                     timezone = DEFAULT_TIMEZONE,
-                    license = LicensePolicy.newTrial(now())
+                    license = LicensePolicy.newTrial(now()),
+                    referredBy = referrer(registration.referralCode)
                 )
             )
         }
@@ -239,11 +241,18 @@ internal class FirebaseAccountRepository(
         }
     }
 
+    /** REF-1: el código → la barbería que lo recomendó; uno que no existe detiene el registro (y se deshace). */
+    private suspend fun referrer(code: String?): String? = code?.let { profiles.resolveShareCode(it) ?: throw ReferralNotFound() }
+
+    private class ReferralNotFound : Exception()
+
     private suspend fun attempt(block: suspend () -> Unit): AuthResult<Unit> = try {
         block()
         AppResult.Success(Unit)
     } catch (e: CancellationException) {
         throw e
+    } catch (e: ReferralNotFound) {
+        AppResult.Failure(AuthFailure.ReferralNotFound)
     } catch (e: GatewayError) {
         AppResult.Failure(e.toFailure())
     } catch (e: Exception) {

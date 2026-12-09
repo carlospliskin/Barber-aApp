@@ -73,3 +73,21 @@ class SaveVendorContactUseCase(private val repo: VendorRepository) {
         return repo.saveContact(clean)
     }
 }
+
+/** REF-1: «Dar mes gratis a los dos» (lo hace el CEO al ver que el recomendado pagó). Un batch con las dos barberías. */
+class GiveReferralMonthUseCase(
+    private val repo: VendorRepository,
+    private val clock: Clock,
+    private val zone: ZoneId = ZoneId.of("America/Mexico_City")
+) {
+    suspend operator fun invoke(referred: VendorShop, referrer: VendorShop): VendorResult<Unit> {
+        if (referred.referredBy != referrer.id || referred.referralRewarded || !Referrals.hasPaid(referred)) {
+            return AppResult.Failure(VendorFailure.NotEligible)
+        }
+        val now = clock.instant()
+        val year = now.atZone(zone).year
+        return repo.rewardReferral(
+            listOf(Referrals.grant(referred, year, now, markRewarded = true), Referrals.grant(referrer, year, now, markRewarded = false))
+        )
+    }
+}

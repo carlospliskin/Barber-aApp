@@ -48,6 +48,7 @@ data class CompleteProfileState(
     val name: String = "",
     val businessName: String = "",
     val phone: String = "",
+    val referralCode: String = "",
     val saving: Boolean = false,
     val fieldErrors: Set<FieldError> = emptySet(),
     val failure: AuthFailure? = null
@@ -58,6 +59,9 @@ sealed interface CompleteProfileIntent : UiIntent {
     data class NameChanged(val value: String) : CompleteProfileIntent
     data class BusinessNameChanged(val value: String) : CompleteProfileIntent
     data class PhoneChanged(val value: String) : CompleteProfileIntent
+
+    /** REF-1 */
+    data class ReferralCodeChanged(val value: String) : CompleteProfileIntent
     data object Submit : CompleteProfileIntent
     data object Cancel : CompleteProfileIntent
 }
@@ -102,6 +106,9 @@ class CompleteProfileViewModel(
                 )
             }
 
+            is CompleteProfileIntent.ReferralCodeChanged ->
+                setState { copy(referralCode = intent.value, fieldErrors = fieldErrors - FieldError.REFERRAL_CODE_INVALID, failure = null) }
+
             CompleteProfileIntent.Submit -> submit()
 
             CompleteProfileIntent.Cancel -> signOut()
@@ -113,7 +120,7 @@ class CompleteProfileViewModel(
         if (s.saving) return
         setState { copy(saving = true, fieldErrors = emptySet(), failure = null) }
         val completion = if (s.isOwner) {
-            ProfileCompletion.Owner(s.name, s.businessName, s.phone.ifBlank { null })
+            ProfileCompletion.Owner(s.name, s.businessName, s.phone.ifBlank { null }, s.referralCode)
         } else {
             ProfileCompletion.Client(s.name, s.phone)
         }
@@ -171,6 +178,14 @@ fun CompleteProfileScreen(state: CompleteProfileState, onIntent: (CompleteProfil
                 stringResource(R.string.auth_business_name),
                 enabled = enabled,
                 error = state.fieldErrors.textFor(FieldError.BUSINESS_NAME_REQUIRED)
+            )
+            Spacer(Modifier.height(12.dp))
+            BarberTextField(
+                state.referralCode,
+                { onIntent(CompleteProfileIntent.ReferralCodeChanged(it)) },
+                stringResource(R.string.auth_referral_code),
+                enabled = enabled,
+                error = state.fieldErrors.textFor(FieldError.REFERRAL_CODE_INVALID)
             )
         }
         Spacer(Modifier.height(12.dp))

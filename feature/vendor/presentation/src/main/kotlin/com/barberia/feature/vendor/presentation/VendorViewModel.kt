@@ -59,6 +59,14 @@ data class VendorState(
     val reasons: Map<String, Attention> get() = panel?.let { p -> VendorBoard.attention(p.shops, now).associateBy { it.shop.id } }.orEmpty()
 
     fun shop(id: String) = panel?.shops?.find { it.id == id }
+
+    /** REF-1: recomendados que ya pagaron y esperan su mes (con quien los recomendó). */
+    val referrals: List<Pair<VendorShop, VendorShop>> get() = panel?.let {
+        com.barberia.feature.vendor.domain.Referrals.pending(it.shops)
+    }.orEmpty()
+
+    /** REF-1: «Recomendado por …» del renglón. */
+    fun referrerName(id: String): String? = shop(id)?.referredBy?.let { shop(it)?.name ?: it }
 }
 
 sealed interface VendorIntent : UiIntent {
@@ -74,6 +82,7 @@ sealed interface VendorIntent : UiIntent {
     data class AskSuspend(val shopId: String) : VendorIntent
     data object ConfirmSuspend : VendorIntent
     data class Resume(val shopId: String) : VendorIntent
+    data class GiveReferralMonth(val shopId: String) : VendorIntent
     data object CloseDialog : VendorIntent
     data object DismissFailure : VendorIntent
 }
@@ -88,7 +97,8 @@ class VendorViewModel(
     private val activate: ActivateLicenseUseCase,
     private val suspend: SuspendLicenseUseCase,
     private val resume: ResumeLicenseUseCase,
-    private val clock: Clock
+    private val clock: Clock,
+    private val giveReferral: com.barberia.feature.vendor.domain.GiveReferralMonthUseCase
 ) : MviViewModel<VendorState, VendorIntent, VendorEffect>(VendorState()) {
 
     init {
@@ -136,6 +146,11 @@ class VendorViewModel(
             is VendorIntent.Resume -> {
                 val shop = currentState.shop(intent.shopId) ?: return
                 run { resume(shop) }
+            }
+
+            is VendorIntent.GiveReferralMonth -> {
+                val (referred, referrer) = currentState.referrals.find { it.first.id == intent.shopId } ?: return
+                run { giveReferral(referred, referrer) }
             }
 
             VendorIntent.CloseDialog -> setState { copy(dialog = null, failure = null) }

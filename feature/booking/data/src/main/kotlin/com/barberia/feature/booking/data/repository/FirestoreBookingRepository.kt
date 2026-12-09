@@ -413,6 +413,28 @@ internal class FirestoreBookingRepository(
         )
     }
 
+    override suspend fun recordReferral(tenantId: String, friendUid: String, by: String) = attempt {
+        gateway.recordReferral(tenantId, friendUid, by)
+    }
+
+    override fun observeReferrals(tenantId: String): Flow<List<com.barberia.feature.booking.domain.model.ClientReferral>> =
+        gateway.observeReferrals(tenantId).map { docs ->
+            docs.mapNotNull { (id, m) ->
+                (m["by"] as? String)?.let {
+                    com.barberia.feature.booking.domain.model.ClientReferral(
+                        id,
+                        it,
+                        rewarded =
+                            m["rewardedAt"] != null
+                    )
+                }
+            }
+        }.asBookingFlow()
+
+    override suspend fun giveReferralStamp(tenantId: String, referral: com.barberia.feature.booking.domain.model.ClientReferral) = attempt {
+        gateway.giveReferralStamp(tenantId, referral.friendUid, referral.by)
+    }
+
     override suspend fun updatePopular(tenantId: String, popular: com.barberia.feature.booking.domain.model.PopularStyle) = attempt {
         forget(tenantId)
         gateway.updatePopular(tenantId, mapOf("serviceId" to popular.serviceId, "style" to popular.style))

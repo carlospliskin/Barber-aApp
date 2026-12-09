@@ -14,7 +14,7 @@ internal object ClientMapper {
         "rewardsUsed" to c.rewardsUsed.toLong(),
         "penaltyUntil" to c.penaltyUntil,
         "lastAppointmentId" to lastAppointmentId
-    )
+    ) + (if (c.bonus > 0) mapOf("bonus" to c.bonus.toLong()) else emptyMap()) // REF-1: se conserva (las reglas lo exigen)
 
     fun fromMap(uid: String, m: Map<String, Any?>?): ClientRecord? {
         m ?: return null
@@ -25,7 +25,8 @@ internal object ClientMapper {
             noShows = (m["noShows"] as? Number)?.toInt() ?: 0,
             rewardsUsed = (m["rewardsUsed"] as? Number)?.toInt() ?: 0,
             penaltyUntil = m["penaltyUntil"] as? Instant,
-            lastAppointmentId = m["lastAppointmentId"] as? String
+            lastAppointmentId = m["lastAppointmentId"] as? String,
+            bonus = (m["bonus"] as? Number)?.toInt() ?: 0
         )
     }
 }

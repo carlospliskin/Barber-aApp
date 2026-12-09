@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberSettingsDivider
 import com.barberia.core.designsystem.component.BarberSettingsGroup
@@ -20,7 +23,7 @@ import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.feature.booking.presentation.R
 import org.koin.androidx.compose.koinViewModel
 
-private enum class ShopSetting { PLAN, LOCATION, REWARDS, THEME, ZONE }
+private enum class ShopSetting { PLAN, LOCATION, REWARDS, THEME, ZONE, RECOMMEND }
 
 /**
  * R-9: "Tu barbería" en Ajustes como lista: cada renglón dice cómo está (plan, premios, colores, zona) y abre su
@@ -33,7 +36,8 @@ fun ShopSettingsSection(
     rewardsVm: ShopRewardsViewModel = koinViewModel(),
     themeVm: ShopThemeViewModel = koinViewModel(),
     zoneVm: ShopZoneViewModel = koinViewModel(),
-    locationVm: ShopLocationViewModel = koinViewModel()
+    locationVm: ShopLocationViewModel = koinViewModel(),
+    shareVm: ShareCodeViewModel = koinViewModel()
 ) {
     var open by rememberSaveable { mutableStateOf<ShopSetting?>(null) }
     val license by licenseVm.state.collectAsStateWithLifecycle()
@@ -41,6 +45,7 @@ fun ShopSettingsSection(
     val theme by themeVm.state.collectAsStateWithLifecycle()
     val zone by zoneVm.state.collectAsStateWithLifecycle()
     val location by locationVm.state.collectAsStateWithLifecycle()
+    val share by shareVm.state.collectAsStateWithLifecycle()
 
     BarberSettingsGroup(title) {
         license.status?.let { status ->
@@ -78,6 +83,13 @@ fun ShopSettingsSection(
         BarberSettingsRow(Icons.Filled.DateRange, stringResource(R.string.shop_settings_zone), {
             open = ShopSetting.ZONE
         }, zone.zone?.label())
+        // REF-1: recomendar la app a otro dueño con el mismo código de la barbería
+        share.code?.let { code ->
+            BarberSettingsDivider()
+            BarberSettingsRow(Icons.Filled.Share, stringResource(R.string.recommend_title), {
+                open = ShopSetting.RECOMMEND
+            }, stringResource(R.string.recommend_summary, code))
+        }
     }
 
     open?.let { setting ->
@@ -88,7 +100,31 @@ fun ShopSettingsSection(
                 ShopSetting.REWARDS -> ShopRewardsCard(viewModel = rewardsVm)
                 ShopSetting.THEME -> ShopThemeCard(viewModel = themeVm)
                 ShopSetting.ZONE -> ShopZoneCard(viewModel = zoneVm)
+                ShopSetting.RECOMMEND -> share.code?.let { RecommendAppCard(it) }
             }
         }
+    }
+}
+
+/** REF-1: el dueño recomienda la app; el código es el de su barbería. Mes gratis a los dos al primer pago del otro. */
+@Composable
+private fun RecommendAppCard(code: String) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val message = stringResource(R.string.recommend_message, code, com.barberia.feature.booking.domain.usecase.ShareCodes.PLAY_LINK)
+    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+        androidx.compose.material3.Text(
+            stringResource(R.string.recommend_title),
+            style = androidx.compose.material3.MaterialTheme.typography.titleMedium
+        )
+        androidx.compose.material3.Text(stringResource(R.string.recommend_how))
+        androidx.compose.material3.Text(
+            code,
+            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
+            letterSpacing = 5.sp,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+        )
+        com.barberia.core.designsystem.component.BarberButton(stringResource(R.string.booking_share_whatsapp), {
+            com.barberia.feature.booking.presentation.common.shareWhatsApp(context, message)
+        })
     }
 }

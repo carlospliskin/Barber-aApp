@@ -155,7 +155,20 @@ private fun ShopRow(shop: VendorShop, attention: Attention?, state: VendorState,
         Text(shop.name.ifBlank { shop.id }, style = MaterialTheme.typography.titleMedium)
         Text(licenseLine(shop, state), color = MaterialTheme.colorScheme.onSurfaceVariant)
         attention?.let { Text(reasonText(it), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall) }
+        // REF-1
+        state.referrerName(shop.id)?.let { by ->
+            Text(
+                stringResource(if (shop.referralRewarded) R.string.vendor_referred_done else R.string.vendor_referred_by, by),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (state.referrals.any { it.first.id == shop.id }) {
+                TextButton(onClick = { onIntent(VendorIntent.GiveReferralMonth(shop.id)) }, enabled = !state.busy) {
+                    Text(stringResource(R.string.vendor_referral_give))
+                }
+            }
             val st = shop.state(state.now)
             TextButton(onClick = { onIntent(VendorIntent.OpenActivate(shop.id)) }, enabled = !state.busy) {
                 Text(
@@ -321,5 +334,6 @@ fun VendorFailure.messageRes() = when (this) {
     VendorFailure.CannotResume -> R.string.vendor_error_resume
     VendorFailure.NoLicense -> R.string.vendor_no_license
     VendorFailure.InvalidContact -> R.string.vendor_error_contact
+    VendorFailure.NotEligible -> R.string.vendor_error_referral
     VendorFailure.Unknown -> R.string.vendor_error_unknown
 }

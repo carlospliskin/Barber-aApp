@@ -104,7 +104,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 3,
-      "unitTests": 16
+      "unitTests": 21
     },
     {
       "path": ":feature:vendor:data",
@@ -115,7 +115,7 @@
         ":feature:vendor:domain"
       ],
       "kotlinFiles": 1,
-      "unitTests": 8
+      "unitTests": 10
     },
     {
       "path": ":feature:vendor:presentation",
@@ -128,7 +128,7 @@
         ":feature:vendor:domain"
       ],
       "kotlinFiles": 4,
-      "unitTests": 12
+      "unitTests": 13
     },
     {
       "path": ":feature:auth:domain",
@@ -139,7 +139,7 @@
         ":core:session"
       ],
       "kotlinFiles": 7,
-      "unitTests": 61
+      "unitTests": 62
     },
     {
       "path": ":feature:auth:data",
@@ -152,7 +152,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 6,
-      "unitTests": 28
+      "unitTests": 29
     },
     {
       "path": ":feature:auth:presentation",
@@ -164,7 +164,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 48
+      "unitTests": 49
     },
     {
       "path": ":feature:catalog:domain",
@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 233
+      "unitTests": 238
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 75
+      "unitTests": 77
     },
     {
       "path": ":feature:booking:presentation",
@@ -237,7 +237,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 64
+      "unitTests": 66
     },
     {
       "path": ":feature:agenda:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 10,
-      "unitTests": 60
+      "unitTests": 63
     },
     {
       "path": ":feature:home:presentation",
@@ -731,6 +731,7 @@
         "NameChanged",
         "PasswordChanged",
         "PhoneChanged",
+        "ReferralCodeChanged",
         "Result",
         "Started",
         "Submit",
@@ -772,6 +773,7 @@
         "NameChanged",
         "OwnerSelected",
         "PhoneChanged",
+        "ReferralCodeChanged",
         "Submit"
       ],
       "useCases": [
@@ -871,6 +873,7 @@
         "DismissFailure",
         "FindWalkIns",
         "Forgive",
+        "GiveReferralStamp",
         "LinkPhoneChanged",
         "QueryChanged",
         "Redeem",
@@ -936,6 +939,7 @@
         "ConfirmSuspend",
         "DismissFailure",
         "FounderChanged",
+        "GiveReferralMonth",
         "NameChanged",
         "NoteChanged",
         "OpenActivate",
@@ -1466,6 +1470,20 @@
       ]
     },
     {
+      "name": "GiveReferralMonthUseCase",
+      "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
+      "uses": [
+        "VendorRepository"
+      ]
+    },
+    {
+      "name": "GiveReferralStampUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "IsVendorUseCase",
       "file": "feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt",
       "uses": [
@@ -1611,6 +1629,13 @@
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
         "SessionRepository"
+      ]
+    },
+    {
+      "name": "ObserveReferralsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {

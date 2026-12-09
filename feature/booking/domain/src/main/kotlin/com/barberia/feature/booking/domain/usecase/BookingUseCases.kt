@@ -445,7 +445,7 @@ class ObserveMyAppointmentsUseCase(private val bookings: BookingRepository, priv
 
 class JoinBarbershopUseCase(private val bookings: BookingRepository, private val store: JoinedBarbershopStore) {
     /** B0/R8: código de 6 caracteres → barbería; se guarda en el teléfono. */
-    suspend operator fun invoke(rawCode: String, uid: String): BookingResult<Barbershop> {
+    suspend operator fun invoke(rawCode: String, uid: String, referredBy: String? = null): BookingResult<Barbershop> {
         val code = ShareCodes.normalize(rawCode) ?: return AppResult.Failure(BookingFailure.InvalidCode)
         val tenantId = when (val r = bookings.resolveShareCode(code)) {
             is AppResult.Success -> r.value ?: return AppResult.Failure(BookingFailure.InvalidCode)
@@ -456,6 +456,10 @@ class JoinBarbershopUseCase(private val bookings: BookingRepository, private val
             is AppResult.Failure -> return r
         }
         store.save(uid, tenantId)
+        // REF-1: si llegó por la invitación de otro cliente, se anota (las reglas solo lo dejan si es nuevo aquí).
+        if (referredBy != null && referredBy != uid && shop.rewards.enabled && shop.rewards.referrals) {
+            bookings.recordReferral(tenantId, uid, referredBy)
+        }
         return AppResult.Success(shop)
     }
 }
@@ -519,8 +523,23 @@ object ShareCodes {
     /** Páginas públicas: sitio de Ordo (repo pos-farmacia, `sitio-ordo/barberia/`). Si cambia el dominio, cambia aquí. */
     const val WEB_BASE = "https://carlospliskin.github.io/medikapp-descargas/barberia"
 
+    /** REF-1: la app en Google Play (para recomendarla a otro dueño). */
+    const val PLAY_LINK = "https://play.google.com/store/apps/details?id=com.barberiashop.app"
+
     /** Enlace que abre `unirse.html`, que muestra el código y abre la app con `barberia://unirse?c=`. */
     private const val DEEP_LINK = "barberia://unirse"
+
+    /** REF-1: el enlace con el que un cliente invita a un amigo a su barbería (`r` = uid de quien invita). */
+    fun inviteLink(code: String, uid: String): String = "${link(code)}&r=$uid"
+
+    /** REF-1: quién invita, del enlace de invitación (o del enlace a la app); null si no es una invitación. */
+    fun referrerFrom(text: String): String? = text.trim().let { if ('?' in it) it.substringAfter('?') else it }.split('&')
+        .firstOrNull { it.startsWith("r=") }?.removePrefix("r=")?.takeIf {
+            it.isNotEmpty() && it.length <= MAX_UID &&
+                it.all(Char::isLetterOrDigit)
+        }
+
+    private const val MAX_UID = 128
 
     /** Q-R: lo que lleva el QR. Con la cámara del teléfono abre la página; con el escáner de la app, el código. */
     fun link(code: String): String = "$WEB_BASE/unirse.html?c=$code"

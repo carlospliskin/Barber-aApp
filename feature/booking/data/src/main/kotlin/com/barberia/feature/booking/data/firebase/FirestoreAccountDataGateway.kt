@@ -56,6 +56,10 @@ internal class FirestoreAccountDataGateway(private val db: FirebaseFirestore) : 
         db.collection("tenants").document(tenantId).collection("sales").limit(limit.toLong()).read().documents.map { it.id }
     }
 
+    override suspend fun referralIds(tenantId: String, limit: Int) = firebaseCall {
+        db.collection("tenants").document(tenantId).collection("referrals").limit(limit.toLong()).read().documents.map { it.id }
+    }
+
     override suspend fun statsIds(tenantId: String) = firebaseCall {
         db.collection("tenants").document(tenantId).collection("stats").read().documents.map { it.id }
     }

@@ -37,6 +37,11 @@
     <string name="vendor_renew">Renovar</string>
     <string name="vendor_resume">Reanudar</string>
     <string name="vendor_suspend">Suspender</string>
+    <!-- REF-1 -->
+    <string name="vendor_referred_by">Recomendado por: %1$s</string>
+    <string name="vendor_referred_done">Recomendado por: %1$s · mes gratis ya dado</string>
+    <string name="vendor_referral_give">Dar mes gratis a los dos</string>
+    <string name="vendor_error_referral">Todavía no pagó su primer plan o el mes ya se dio.</string>
     <string name="vendor_cancel">Cancelar</string>
     <string name="vendor_activate_title">Activar %1$s</string>
     <string name="vendor_activate_confirm">Guardar y anotar pago</string>

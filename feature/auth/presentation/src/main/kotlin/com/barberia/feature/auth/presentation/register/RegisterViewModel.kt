@@ -31,6 +31,8 @@ class RegisterViewModel(private val registerOwner: RegisterOwnerUseCase, private
                 copy(phone = com.barberia.core.common.PhoneInput.clean(intent.value))
             }
 
+            is RegisterIntent.ReferralCodeChanged -> edit(FieldError.REFERRAL_CODE_INVALID) { copy(referralCode = intent.value) }
+
             RegisterIntent.Back -> sendEffect(RegisterEffect.Close)
 
             RegisterIntent.Submit -> submit()
@@ -45,7 +47,7 @@ class RegisterViewModel(private val registerOwner: RegisterOwnerUseCase, private
         setState { copy(isLoading = true, fieldErrors = emptySet(), failure = null) }
         val s = currentState
         val result = when (s.type) {
-            AccountType.OWNER -> registerOwner(OwnerRegistration(s.email, s.password, s.name, s.businessName, s.phone))
+            AccountType.OWNER -> registerOwner(OwnerRegistration(s.email, s.password, s.name, s.businessName, s.phone, s.referralCode))
             AccountType.CLIENT -> registerClient(ClientRegistration(s.email, s.password, s.name, s.phone))
         }
         // Éxito: la sesión cambia y SessionViewModel lleva al home. Aquí solo se limpia la carga.

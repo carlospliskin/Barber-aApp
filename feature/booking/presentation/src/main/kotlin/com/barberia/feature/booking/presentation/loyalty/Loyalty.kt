@@ -61,7 +61,9 @@ data class LoyaltyState(
     val now: Instant = Instant.EPOCH,
     /** RW-1: lo define el dueño; vacío = "corte gratis". */
     val reward: String = "",
-    val rewardsEnabled: Boolean = true
+    val rewardsEnabled: Boolean = true,
+    /** REF-1: enlace para invitar a un amigo (null si el dueño lo apagó o todavía no tiene ficha aquí). */
+    val inviteLink: String? = null
 ) : UiState {
     val penalizedUntil: Instant? get() = penaltyUntil?.takeIf { it.isAfter(now) }
     val visible: Boolean get() = loaded && (rewardsEnabled || penalizedUntil != null)
@@ -92,12 +94,16 @@ class LoyaltyViewModel(
                     if (shop == null) {
                         flowOf(null)
                     } else {
-                        observeMine(shop.id, uid).catch { }.map { it to shop.rewards } // sin tarjeta, sin cortar
+                        observeMine(shop.id, uid).catch { }.map { Triple(it, shop, uid) } // sin tarjeta, sin cortar
                     }
                 }
-                .collect { pair ->
-                    val c = pair?.first
-                    val rewards = pair?.second ?: ShopRewards.DEFAULT
+                .collect { triple ->
+                    val c = triple?.first
+                    val shop = triple?.second
+                    val rewards = shop?.rewards ?: ShopRewards.DEFAULT
+                    // REF-1: las reglas piden que quien invita ya tenga ficha en la barbería
+                    val invite = shop?.shareCode?.takeIf { c != null && rewards.enabled && rewards.referrals }
+                        ?.let { com.barberia.feature.booking.domain.usecase.ShareCodes.inviteLink(it, triple.third) }
                     val p = loyalty.forShop(rewards)
                     setState {
                         copy(
@@ -108,7 +114,8 @@ class LoyaltyViewModel(
                             rewardsAvailable = if (rewards.enabled) c?.availableRewards(p) ?: 0 else 0,
                             penaltyUntil = c?.penaltyUntil,
                             reward = rewards.reward,
-                            rewardsEnabled = rewards.enabled
+                            rewardsEnabled = rewards.enabled,
+                            inviteLink = invite
                         )
                     }
                 }
@@ -152,6 +159,14 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
                     stringResource(R.string.loyalty_reward, s.rewardsAvailable, s.rewardLabel()),
                     color = MaterialTheme.colorScheme.primary
                 )
+            }
+            // REF-1
+            s.inviteLink?.let { link ->
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val message = stringResource(R.string.loyalty_invite_message, link)
+                androidx.compose.material3.TextButton(onClick = {
+                    com.barberia.feature.booking.presentation.common.shareWhatsApp(context, message)
+                }) { Text(stringResource(R.string.loyalty_invite)) }
             }
         }
     }

@@ -37,6 +37,24 @@ class FakeVendorRepository : VendorRepository {
         return AppResult.Success(Unit)
     }
 
+    val referralGrants = mutableListOf<com.barberia.feature.vendor.domain.ReferralGrant>()
+
+    override suspend fun rewardReferral(grants: List<com.barberia.feature.vendor.domain.ReferralGrant>): VendorResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        referralGrants += grants
+        shops.replaceAll { s ->
+            grants.find { it.shop.id == s.id }?.let { g ->
+                s.copy(
+                    license = g.license ?: s.license,
+                    referralMonths = g.months,
+                    referralYear = g.year,
+                    referralRewarded = s.referralRewarded || g.markRewarded
+                )
+            } ?: s
+        }
+        return AppResult.Success(Unit)
+    }
+
     var contact: VendorContact? = null
 
     override suspend fun contact(): VendorResult<VendorContact?> = failure?.let { AppResult.Failure(it) } ?: AppResult.Success(contact)

@@ -93,6 +93,14 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
                 enabled = enabled,
                 error = state.fieldErrors.textFor(FieldError.BUSINESS_NAME_REQUIRED)
             )
+            Spacer(Modifier.height(12.dp))
+            BarberTextField(
+                state.referralCode,
+                { onIntent(RegisterIntent.ReferralCodeChanged(it)) },
+                stringResource(R.string.auth_referral_code),
+                enabled = enabled,
+                error = state.fieldErrors.textFor(FieldError.REFERRAL_CODE_INVALID)
+            )
         }
         Spacer(Modifier.height(12.dp))
         BarberTextField(

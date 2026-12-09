@@ -25,6 +25,7 @@ import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
 import com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase
+import com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase
 import com.barberia.feature.booking.domain.usecase.JoinBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LeaveBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LinkWalkInVisitsUseCase
@@ -39,6 +40,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMonthSalesUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveReferralsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase
 import com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
@@ -117,6 +119,8 @@ val bookingPresentationModule = module {
     factoryOf(::RedeemRewardUseCase)
     factoryOf(::ForgivePenaltyUseCase)
     factoryOf(::ObserveClientsUseCase)
+    factoryOf(::ObserveReferralsUseCase) // REF-1
+    factoryOf(::GiveReferralStampUseCase)
     factoryOf(::ClientsTrustUseCase)
     factoryOf(::ObserveMyLoyaltyUseCase)
     factoryOf(::ObserveMonthSalesUseCase) // VT-1

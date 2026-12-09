@@ -18,6 +18,9 @@ interface VendorRepository {
     /** Cambia la licencia y anota [record] en `licenseHistory`, juntos (batch). */
     suspend fun apply(tenantId: String, license: ShopLicense, record: VendorRecord): VendorResult<Unit>
 
+    /** REF-1: las dos barberías juntas (batch); cada una con su renglón `REFERRAL` en el historial si ganó días. */
+    suspend fun rewardReferral(grants: List<ReferralGrant>): VendorResult<Unit>
+
     /** LIC-3: `config/vendor` (1 lectura). */
     suspend fun contact(): VendorResult<VendorContact?>
 

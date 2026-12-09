@@ -39,14 +39,17 @@ class SignInUseCase(private val auth: AuthRepository) {
 /** BR-2: el dueño recién registrado entra directo a su barbería (no le vuelve a preguntar el modo). */
 class RegisterOwnerUseCase(private val auth: AuthRepository, private val session: SessionRepository) {
     suspend operator fun invoke(r: OwnerRegistration): AuthResult<Unit> {
-        val errors = AuthValidator.ownerRegistration(r.email, r.password, r.ownerName, r.businessName, r.phone)
+        val errors =
+            AuthValidator.ownerRegistration(r.email, r.password, r.ownerName, r.businessName, r.phone) +
+                AuthValidator.referral(r.referralCode)
         if (errors.isNotEmpty()) return invalid(errors)
         return auth.registerOwner(
             r.copy(
                 email = r.email.normalizedEmail(),
                 ownerName = r.ownerName.trim(),
                 businessName = r.businessName.trim(),
-                phone = r.phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone)
+                phone = r.phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone),
+                referralCode = AuthValidator.normalizeReferral(r.referralCode)
             )
         ).also { if (it is AppResult.Success) session.saveMode(AppMode.OWNER) }
     }
@@ -83,7 +86,7 @@ class CompleteProfileUseCase(private val auth: AuthRepository, private val sessi
         }
 
         is ProfileCompletion.Owner -> {
-            val errors = AuthValidator.ownerProfile(c.ownerName, c.businessName, c.phone)
+            val errors = AuthValidator.ownerProfile(c.ownerName, c.businessName, c.phone) + AuthValidator.referral(c.referralCode)
             if (errors.isNotEmpty()) {
                 invalid(errors)
             } else {
@@ -91,7 +94,8 @@ class CompleteProfileUseCase(private val auth: AuthRepository, private val sessi
                     c.copy(
                         ownerName = c.ownerName.trim(),
                         businessName = c.businessName.trim(),
-                        phone = c.phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone)
+                        phone = c.phone?.takeIf { it.isNotBlank() }?.let(AuthValidator::normalizePhone),
+                        referralCode = AuthValidator.normalizeReferral(c.referralCode)
                     )
                 ).also { if (it is AppResult.Success) session.saveMode(AppMode.OWNER) } // BR-2
             }

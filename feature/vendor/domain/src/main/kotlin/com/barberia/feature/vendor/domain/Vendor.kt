@@ -10,12 +10,24 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 /** Bloque 11: una barbería como la ve el CEO (nunca sus citas ni sus clientes). */
-data class VendorShop(val id: String, val name: String, val createdAt: Instant?, val license: ShopLicense?) {
+data class VendorShop(
+    val id: String,
+    val name: String,
+    val createdAt: Instant?,
+    val license: ShopLicense?,
+    /** REF-1: barbería que la recomendó. */
+    val referredBy: String? = null,
+    /** REF-1: meses gratis ganados por recomendar en [referralYear]. */
+    val referralMonths: Int = 0,
+    val referralYear: Int? = null,
+    /** REF-1: el recomendado ya dio su mes (a los dos). */
+    val referralRewarded: Boolean = false
+) {
     fun state(now: Instant): LicenseState = LicensePolicy.state(license, now)
 }
 
 /** Qué se anotó en `licenseHistory` (las reglas aceptan estos `term`). */
-enum class PaymentKind { MONTH, YEAR, LIFETIME, TRIAL, SUSPEND, RESUME }
+enum class PaymentKind { MONTH, YEAR, LIFETIME, TRIAL, SUSPEND, RESUME, REFERRAL }
 
 /** Un renglón del historial de una licencia, para sumar lo cobrado. [amount] en pesos; null = no se dijo. */
 data class VendorPayment(val tenantId: String, val kind: PaymentKind, val at: Instant, val amount: Int?)
@@ -57,6 +69,9 @@ sealed interface VendorFailure {
     data object CannotResume : VendorFailure
     data object NoLicense : VendorFailure
     data object InvalidContact : VendorFailure
+
+    /** REF-1: no recomendado por esa barbería, sin pagar todavía o ya se dio el mes. */
+    data object NotEligible : VendorFailure
     data object Unknown : VendorFailure
 }
 
@@ -136,5 +151,41 @@ object VendorBoard {
             LicenseStatus.ACTIVE
         }
         return license.copy(status = status)
+    }
+}
+
+/**
+ * REF-1: lo que cambia en una barbería al dar el mes por recomendar. [license] null = no gana días (tope del año,
+ * de por vida o sin licencia); [months] y [year] son los meses del año ya contando este.
+ */
+data class ReferralGrant(val shop: VendorShop, val license: ShopLicense?, val months: Int, val year: Int, val markRewarded: Boolean)
+
+object Referrals {
+    const val MAX_MONTHS_PER_YEAR = 6
+    val FREE_MONTH: java.time.Duration = java.time.Duration.ofDays(30)
+
+    fun monthsIn(shop: VendorShop, year: Int): Int = if (shop.referralYear == year) shop.referralMonths else 0
+
+    /** Ya pagó un plan (no la prueba): el premio es por algo real, registrarse no cuenta. */
+    fun hasPaid(shop: VendorShop): Boolean =
+        shop.license?.let { it.status == LicenseStatus.ACTIVE && it.plan != com.barberia.feature.license.domain.LicensePlan.TRIAL } == true
+
+    /** Recomendados que ya pagaron y no han recibido su mes, con quien los recomendó. */
+    fun pending(all: List<VendorShop>): List<Pair<VendorShop, VendorShop>> {
+        val byId = all.associateBy { it.id }
+        return all.filter { !it.referralRewarded && hasPaid(it) }.mapNotNull { s -> s.referredBy?.let(byId::get)?.let { s to it } }
+    }
+
+    fun grant(shop: VendorShop, year: Int, now: Instant, markRewarded: Boolean): ReferralGrant {
+        val before = monthsIn(shop, year)
+        val license = shop.license
+        val expires = license?.expiresAt
+        if (license == null || expires == null ||
+            before >= MAX_MONTHS_PER_YEAR
+        ) {
+            return ReferralGrant(shop, null, before, year, markRewarded)
+        }
+        val from = if (expires.isAfter(now)) expires else now
+        return ReferralGrant(shop, license.copy(expiresAt = from.plus(FREE_MONTH)), before + 1, year, markRewarded)
     }
 }

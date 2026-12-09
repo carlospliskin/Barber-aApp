@@ -65,12 +65,21 @@ interface SessionRepository {
     fun refresh()
 }
 
-data class OwnerRegistration(val email: String, val password: String, val ownerName: String, val businessName: String, val phone: String?)
+data class OwnerRegistration(
+    val email: String,
+    val password: String,
+    val ownerName: String,
+    val businessName: String,
+    val phone: String?,
+    /** REF-1: código de la barbería que lo recomendó (opcional). */
+    val referralCode: String? = null
+)
 
 data class ClientRegistration(val email: String, val password: String, val name: String, val phone: String)
 
 /** N6: datos que faltan para quien entró con Google (el correo ya viene verificado de Google). */
 sealed interface ProfileCompletion {
     data class Client(val name: String, val phone: String) : ProfileCompletion
-    data class Owner(val ownerName: String, val businessName: String, val phone: String?) : ProfileCompletion
+    data class Owner(val ownerName: String, val businessName: String, val phone: String?, val referralCode: String? = null) :
+        ProfileCompletion
 }

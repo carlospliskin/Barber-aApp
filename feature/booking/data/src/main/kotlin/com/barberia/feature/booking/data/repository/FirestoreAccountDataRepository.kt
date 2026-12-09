@@ -27,7 +27,10 @@ internal class FirestoreAccountDataRepository(private val gateway: AccountDataGa
     }
 
     override suspend fun deleteClientRecords(uid: String, tenantIds: Set<String>) = attempt {
-        tenantIds.map { "tenants/$it/clients/$uid" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
+        // REF-1: también la invitación con la que llegó (quién lo invitó)
+        tenantIds.flatMap {
+            listOf("tenants/$it/clients/$uid", "tenants/$it/referrals/$uid")
+        }.chunked(BATCH).forEach { gateway.deleteAll(it) }
     }
 
     override suspend fun deleteBarbershop(tenantId: String) = attempt {
@@ -48,6 +51,11 @@ internal class FirestoreAccountDataRepository(private val gateway: AccountDataGa
         gateway.revokedIds(tenantId).map { "$root/revoked/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
         gateway.licenseHistoryIds(tenantId).map { "$root/licenseHistory/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
         gateway.statsIds(tenantId).map { "$root/stats/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) } // VT-1
+        while (true) { // REF-1: invitaciones de clientes
+            val ids = gateway.referralIds(tenantId, BATCH)
+            if (ids.isEmpty()) break
+            gateway.deleteAll(ids.map { "$root/referrals/$it" })
+        }
         while (true) { // PRD-2: ventas de mostrador
             val ids = gateway.saleIds(tenantId, BATCH)
             if (ids.isEmpty()) break

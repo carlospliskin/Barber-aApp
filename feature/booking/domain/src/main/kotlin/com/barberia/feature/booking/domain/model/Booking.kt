@@ -200,6 +200,9 @@ sealed interface BookingFailure {
     data object StaffCancelAfterStart : BookingFailure
     data object NotYours : BookingFailure
 
+    /** REF-1: el amigo invitado todavía no va a su primera cita. */
+    data object NotYetVisited : BookingFailure
+
     /** NS-4: la barbería no ha puesto su ubicación en el mapa (no se puede calcular cuánto falta). */
     data object NoShopLocation : BookingFailure
     data object AlreadyClosed : BookingFailure

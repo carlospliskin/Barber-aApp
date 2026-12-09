@@ -36,6 +36,9 @@ interface VendorGateway {
     /** Batch: `tenants/{t}.license` + un renglón nuevo en `licenseHistory` (con `by` y `at` del servidor). */
     suspend fun apply(tenantId: String, license: Map<String, Any?>, entry: Map<String, Any?>)
 
+    /** REF-1: varias barberías en un batch: campos de `tenants/{t}` y, si no es null, un renglón de `licenseHistory`. */
+    suspend fun updateTenants(items: List<Triple<String, Map<String, Any?>, Map<String, Any?>?>>)
+
     /** LIC-3: `config/vendor`. */
     suspend fun vendorConfig(): Map<String, Any?>?
 
@@ -78,6 +81,24 @@ internal class FirestoreVendorGateway(private val db: FirebaseFirestore, private
                 entry.timestamps() + mapOf("by" to me, "at" to FieldValue.serverTimestamp())
             )
             .commit().await()
+        Unit
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    override suspend fun updateTenants(items: List<Triple<String, Map<String, Any?>, Map<String, Any?>?>>) = firebaseCall {
+        val me = uid() ?: throw GatewayError.PermissionDenied()
+        val batch = db.batch()
+        items.forEach { (tenantId, fields, entry) ->
+            val tenant = db.collection("tenants").document(tenantId)
+            batch.update(tenant, fields.mapValues { (_, v) -> if (v is Map<*, *>) (v as Map<String, Any?>).timestamps() else v })
+            entry?.let {
+                batch.set(
+                    tenant.collection("licenseHistory").document(),
+                    it.timestamps() + mapOf("by" to me, "at" to FieldValue.serverTimestamp())
+                )
+            }
+        }
+        batch.commit().await()
         Unit
     }
 
@@ -128,7 +149,16 @@ class FirestoreVendorRepository(private val gateway: VendorGateway, private val 
 
     private fun shopOf(doc: Pair<String, Map<String, Any?>>): VendorShop {
         val (id, t) = doc
-        return VendorShop(id, t["name"] as? String ?: "", t["createdAt"] as? Instant, licenseOf(t["license"]))
+        return VendorShop(
+            id,
+            t["name"] as? String ?: "",
+            t["createdAt"] as? Instant,
+            licenseOf(t["license"]),
+            referredBy = t["referredBy"] as? String,
+            referralMonths = (t["referralMonths"] as? Number)?.toInt() ?: 0,
+            referralYear = (t["referralYear"] as? Number)?.toInt(),
+            referralRewarded = t["referralRewarded"] as? Boolean ?: false
+        )
     }
 
     override suspend fun payments(since: Instant) = attempt {
@@ -139,13 +169,47 @@ class FirestoreVendorRepository(private val gateway: VendorGateway, private val 
         }
     }
 
+    private fun licenseMap(license: ShopLicense): Map<String, Any?> = mapOf(
+        "status" to license.status.name,
+        "plan" to license.plan.name,
+        "maxBarbers" to license.maxBarbers.toLong(),
+        "expiresAt" to license.expiresAt
+    )
+
+    override suspend fun rewardReferral(grants: List<com.barberia.feature.vendor.domain.ReferralGrant>) = attempt {
+        val items = grants.filter { it.shop.license != null }.map { g ->
+            val other = grants.firstOrNull { it.shop.id != g.shop.id }?.shop?.name.orEmpty()
+            val fields = buildMap<String, Any?> {
+                g.license?.let { put("license", licenseMap(it)) }
+                put("referralMonths", g.months.toLong())
+                put("referralYear", g.year.toLong())
+                if (g.markRewarded) put("referralRewarded", true)
+            }
+            val note = if (g.markRewarded) "Recomendado por $other" else "Recomendó a $other"
+            val entry = g.license?.let {
+                licenseMap(it) +
+                    mapOf("term" to PaymentKind.REFERRAL.name, "note" to note.take(VendorRecord.MAX_NOTE))
+            }
+            Triple(g.shop.id, fields, entry)
+        }
+        gateway.updateTenants(items)
+        lock.withLock {
+            grants.forEach { g ->
+                cache?.get(g.shop.id)?.let {
+                    cache!![g.shop.id] = it.copy(
+                        license = g.license ?: it.license,
+                        referralMonths = g.months,
+                        referralYear = g.year,
+                        referralRewarded = it.referralRewarded || g.markRewarded
+                    )
+                }
+            }
+        }
+        Unit
+    }
+
     override suspend fun apply(tenantId: String, license: ShopLicense, record: VendorRecord) = attempt {
-        val l = mapOf(
-            "status" to license.status.name,
-            "plan" to license.plan.name,
-            "maxBarbers" to license.maxBarbers.toLong(),
-            "expiresAt" to license.expiresAt
-        )
+        val l = licenseMap(license)
         val entry =
             l + mapOf("term" to record.kind.name, "note" to record.note) +
                 (record.amount?.let { mapOf("amount" to it.toLong()) } ?: emptyMap())

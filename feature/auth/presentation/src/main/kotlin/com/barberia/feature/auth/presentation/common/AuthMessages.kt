@@ -17,6 +17,7 @@ fun FieldError.messageRes(): Int = when (this) {
     FieldError.NAME_REQUIRED -> R.string.auth_error_name
     FieldError.BUSINESS_NAME_REQUIRED -> R.string.auth_error_business
     FieldError.PHONE_INVALID -> R.string.auth_error_phone
+    FieldError.REFERRAL_CODE_INVALID -> R.string.auth_error_referral
 }
 
 @StringRes
@@ -43,6 +44,8 @@ fun AuthFailure.messageRes(): Int = when (this) {
     AuthFailure.WrongReauth -> R.string.auth_error_wrong_reauth
 
     AuthFailure.ModeNotAllowed -> R.string.auth_error_mode
+
+    AuthFailure.ReferralNotFound -> R.string.auth_error_referral_not_found
 
     is AuthFailure.Unknown -> R.string.auth_error_unknown
 }

@@ -88,8 +88,22 @@ data class ClientsState(
     /** F7-5: resultado de «Buscar en todos» y para qué texto (clave sin acentos). */
     val found: List<ClientRecord> = emptyList(),
     val foundFor: String? = null,
-    val searchingAll: Boolean = false
+    val searchingAll: Boolean = false,
+    /** REF-1: invitaciones de clientes a amigos (las 50 más recientes). */
+    val referrals: List<com.barberia.feature.booking.domain.model.ClientReferral> = emptyList()
 ) : UiState {
+    /** REF-1: las que esperan el sello (sin darse todavía). */
+    val pendingReferrals: List<com.barberia.feature.booking.domain.model.ClientReferral> get() = referrals.filterNot { it.rewarded }
+
+    private fun find(uid: String) = clients.find { it.uid == uid } ?: found.find { it.uid == uid }
+
+    /** REF-1: nombres del amigo y de quien lo invitó (null si su ficha no está cargada). */
+    fun namesOf(r: com.barberia.feature.booking.domain.model.ClientReferral): Pair<String?, String?> =
+        find(r.friendUid)?.name to find(r.by)?.name
+
+    /** REF-1: el amigo ya vino (según su ficha cargada); el caso de uso lo vuelve a revisar. */
+    fun isReady(r: com.barberia.feature.booking.domain.model.ClientReferral): Boolean = r.readyWith(find(r.friendUid))
+
     val hasMore: Boolean get() = clients.size >= limit && limit < MAX
 
     /** F7-5: búsqueda en lo cargado, sin acentos ni mayúsculas (no gasta lecturas) + lo de «Buscar en todos». */
@@ -131,6 +145,9 @@ sealed interface ClientsIntent : UiIntent {
     data object FindWalkIns : ClientsIntent
     data object ConfirmLink : ClientsIntent
     data object CancelLink : ClientsIntent
+
+    /** REF-1: un sello extra al amigo y a quien lo invitó. */
+    data class GiveReferralStamp(val friendUid: String) : ClientsIntent
 }
 
 sealed interface ClientsEffect : UiEffect
@@ -147,7 +164,9 @@ class ClientsViewModel(
     private val linkWalkIns: LinkWalkInVisitsUseCase,
     private val searchClients: SearchClientsUseCase,
     loyalty: LoyaltyPolicy,
-    private val clock: Clock
+    private val clock: Clock,
+    observeReferrals: com.barberia.feature.booking.domain.usecase.ObserveReferralsUseCase,
+    private val giveStamp: com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase
 ) : MviViewModel<ClientsState, ClientsIntent, ClientsEffect>(ClientsState(loyalty = loyalty)) {
 
     private val limit = MutableStateFlow(ClientsState.PAGE)
@@ -167,6 +186,13 @@ class ClientsViewModel(
                     if (t == null) emptyFlow() else observeClients(t, l).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                 }
                 .collect { list -> setState { copy(clients = list, now = clock.instant()) } }
+        }
+        // REF-1: las invitaciones, solo si el dueño las tiene encendidas (una lectura por invitación).
+        launchInScope {
+            state.map { s -> s.tenantId?.takeIf { s.shopRewards.enabled && s.shopRewards.referrals } }
+                .distinctUntilChanged()
+                .flatMapLatest { t -> if (t == null) kotlinx.coroutines.flow.flowOf(emptyList()) else observeReferrals(t).catch { } }
+                .collect { list -> setState { copy(referrals = list) } }
         }
     }
 
@@ -234,6 +260,11 @@ class ClientsViewModel(
             }
 
             ClientsIntent.CancelLink -> setState { copy(linkingUid = null, walkIns = null, linkPhone = "") }
+
+            is ClientsIntent.GiveReferralStamp -> {
+                val r = currentState.pendingReferrals.find { it.friendUid == intent.friendUid } ?: return
+                act(r.friendUid) { t -> giveStamp(t, r, currentState.shopRewards) }
+            }
         }
     }
 
@@ -274,6 +305,32 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
                     stringResource(if (state.hasMore) R.string.clients_search_empty_more else R.string.clients_search_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+        // REF-1: invitaciones que esperan su sello
+        if (state.pendingReferrals.isNotEmpty() && state.query.isBlank()) {
+            Text(stringResource(R.string.clients_referrals_title), style = MaterialTheme.typography.titleSmall)
+            state.pendingReferrals.forEach { r ->
+                val (friend, by) = state.namesOf(r)
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            stringResource(
+                                R.string.clients_referral_line,
+                                friend ?: stringResource(R.string.clients_referral_new_friend),
+                                by ?: stringResource(R.string.clients_referral_someone)
+                            )
+                        )
+                        if (state.isReady(r)) {
+                            TextButton(
+                                onClick = { viewModel.onIntent(ClientsIntent.GiveReferralStamp(r.friendUid)) },
+                                enabled = state.busyUid != r.friendUid
+                            ) { Text(stringResource(R.string.clients_referral_give)) }
+                        } else {
+                            Text(stringResource(R.string.clients_referral_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
             }
         }
         state.visible.forEach { c ->

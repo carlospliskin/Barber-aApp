@@ -76,7 +76,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | [x] | N4 | Reagendar en un paso (hoy es cancelar y volver a reservar) | — |
 | [x] | R-17-c | Dibujo del estilo en "Tu próxima cita" y en la agenda del barbero | — |
 | [x] | F7-9 | Reintentar claro al marcar atendida/no-show sin red | — |
-| [ ] | REF-1 | Recomendaciones (segunda versión, solo escrito): dueño→dueño un mes gratis al primer pago, tope 6 al año; cliente→cliente, apagable por el dueño. Detalle en HOJA_DE_RUTA | Aprobado 9 dic |
+| [x] | REF-1 | Recomendaciones (segunda versión, solo escrito): dueño→dueño un mes gratis al primer pago, tope 6 al año; cliente→cliente, apagable por el dueño. Detalle en HOJA_DE_RUTA | Aprobado 9 dic |
 | [x] | RW-2 | Premios recalculados al cambiar la meta, con aviso | — |
 
 ## Ola 3 · Calidad y mantenimiento (P2)
@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-09 | REF-1 | (ver git) | Recomendaciones: dueño→dueño (código al registrarse, mes gratis lo da el CEO, tope 6/año) y cliente→cliente (enlace de invitación, sello extra a los dos). Reglas 302/302; falta publicarlas y que `unirse.html` pase `r` (REF-1-b) |
 | 2026-12-09 | REM-1-b · PROP-1-b | (ver git) | El dueño elige a las cuántas semanas llega «¿Ya te toca?»; «Cierre de hoy» en Ventas con propinas por barbero |
 | 2026-12-09 | F7-10 · Q2-d | (ver git) | Maestro 12/12: canjear premio (`12_dueno_premio`); la semilla de 00:00 a 00:15 ya no falla. Tabla de tareas al día (8 que ya estaban hechas) |
 | 2026-12-07 | R-13..R-16 | 6f4fc9a | Versión en el login, barra flotante, Ajustes en lista, estilos por servicio |

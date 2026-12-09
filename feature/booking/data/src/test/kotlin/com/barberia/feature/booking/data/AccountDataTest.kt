@@ -56,6 +56,9 @@ class AccountDataTest {
         override suspend fun licenseHistoryIds(tenantId: String) =
             under("tenants/$tenantId/licenseHistory/").keys.map { it.substringAfterLast('/') }
 
+        override suspend fun referralIds(tenantId: String, limit: Int) =
+            under("tenants/$tenantId/referrals/").keys.take(limit).map { it.substringAfterLast('/') }
+
         override suspend fun statsIds(tenantId: String) = under("tenants/$tenantId/stats/").keys.map { it.substringAfterLast('/') }
         override suspend fun saleIds(tenantId: String, limit: Int) =
             under("tenants/$tenantId/sales/").keys.take(limit).map { it.substringAfterLast('/') }
@@ -101,6 +104,7 @@ class AccountDataTest {
     @Test fun `borra las fichas del cliente`() = runTest {
         gw.docs["tenants/t1/clients/cli"] = mapOf("name" to "Ana")
         gw.docs["tenants/t2/clients/cli"] = mapOf("name" to "Ana")
+        gw.docs["tenants/t1/referrals/cli"] = mapOf("by" to "otro") // REF-1: quién lo invitó
         repo.deleteClientRecords("cli", setOf("t1", "t2"))
         assertTrue(gw.docs.isEmpty())
     }
@@ -118,6 +122,7 @@ class AccountDataTest {
         gw.docs["tenants/t1/licenseHistory/h1"] = mapOf("plan" to "PRO") // Bloque 11
         gw.docs["tenants/t1/stats/2026-11"] = mapOf("completed" to 3L) // VT-1
         repeat(3) { gw.docs["tenants/t1/sales/v$it"] = mapOf("cents" to 12_000L) } // PRD-2
+        repeat(2) { gw.docs["tenants/t1/referrals/r$it"] = mapOf("by" to "c0") } // REF-1
         gw.docs["staffInvites/OTR234"] = mapOf("tenantId" to "t2")
 
         assertEquals(AppResult.Success(Unit), repo.deleteBarbershop("t1"))

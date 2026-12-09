@@ -199,8 +199,8 @@ Sin Storage (Spark), las fotos no pueden subirse a la nube. Por partes:
   - Las pantallas pasarían a Compose Multiplatform.
 - Orden: domain → mvi → designsystem → presentation → data → app iOS. La farmacia ya tiene esa forma (`shared` + `caja-ui`).
 
-## REF-1 · Recomendaciones (segunda versión, decidido el 9 dic) 📝
-Solo escrito: se construye después de publicar. Todo en Spark (sin Cloud Functions).
+## REF-1 · Recomendaciones (segunda versión, decidido el 9 dic) ✅
+Hecho el 9 dic (ver PLAN). Pendiente: REF-1-b (`unirse.html` debe pasar `r`) y REF-1-c (confirmar el sello extra). Todo en Spark (sin Cloud Functions).
 
 **Dueño recomienda a otro dueño**
 - Cada dueño tiene un código de recomendación en Ajustes y lo comparte por WhatsApp.

@@ -104,6 +104,9 @@ class FirebaseAccountRepositoryTest {
         var writeError: GatewayError? = null
         var fetchCount = 0
         var writeGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+        val shareCodes = mutableMapOf<String, String>()
+
+        override suspend fun resolveShareCode(code: String): String? = shareCodes[code]
 
         override suspend fun fetch(uid: String): ProfileRecord? {
             fetchCount++
@@ -267,6 +270,15 @@ class FirebaseAccountRepositoryTest {
     }
 
     // ── Registro ──────────────────────────────────────────────────────────────
+    @Test fun `REF-1 el codigo de quien lo recomendo se guarda como su barberia y uno que no existe no registra`() = runTest {
+        profiles.shareCodes["ABC234"] = "t9"
+        assertEquals(AppResult.Success(Unit), repo().registerOwner(owner.copy(referralCode = "ABC234")))
+        assertEquals("t9", profiles.tenants["u1"]?.referredBy)
+        profiles.tenants.clear()
+        assertEquals(AppResult.Failure(AuthFailure.ReferralNotFound), repo().registerOwner(owner.copy(referralCode = "ZZZ999")))
+        assertTrue(profiles.tenants.isEmpty())
+    }
+
     @Test fun `registro de duenio crea perfil y barberia con el uid como id (reglas sin lecturas extra)`() = runTest {
         val repo = repo()
         assertEquals(AppResult.Success(Unit), repo.registerOwner(owner))

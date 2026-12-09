@@ -60,8 +60,23 @@ class LoyaltyPresentationTest {
         com.barberia.feature.booking.domain.usecase.LinkWalkInVisitsUseCase(repo),
         com.barberia.feature.booking.domain.usecase.SearchClientsUseCase(repo),
         loyalty,
-        clock
+        clock,
+        com.barberia.feature.booking.domain.usecase.ObserveReferralsUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase(repo)
     )
+
+    @Test fun `REF-1 el duenio ve las invitaciones y da un sello a los dos cuando el amigo ya vino`() = kotlinx.coroutines.runBlocking {
+        repo.clients["eva"] = ClientRecord("eva", "Eva", 1, 0, 0, null)
+        repo.recordReferral("t1", "eva", "c1")
+        val vm = clientsVm()
+        val r = vm.state.value.pendingReferrals.single()
+        assertEquals("Eva" to "Ana", vm.state.value.namesOf(r))
+        assertTrue(vm.state.value.isReady(r))
+        vm.onIntent(ClientsIntent.GiveReferralStamp("eva"))
+        assertEquals(1, repo.clients.getValue("eva").bonus)
+        assertEquals(1, repo.clients.getValue("c1").bonus)
+        assertTrue(vm.state.value.pendingReferrals.isEmpty())
+    }
 
     @Test fun `P5 el duenio ve sus clientes, penalizados primero`() {
         val vm = clientsVm()
@@ -127,6 +142,14 @@ class LoyaltyPresentationTest {
         assertEquals(10, s.visitsPerReward)
         assertEquals(now.plusSeconds(86_400), s.penalizedUntil)
         assertFalse(s.canBook) // U10: se avisa antes de entrar a reservar
+    }
+
+    @Test fun `REF-1 el cliente con ficha invita a un amigo con su enlace, si el duenio no lo apago`() {
+        repo.barbershops["t1"] = repo.barbershops["t1"]!!.copy(shareCode = "ABC234")
+        assertEquals(com.barberia.feature.booking.domain.usecase.ShareCodes.inviteLink("ABC234", "c2"), loyaltyVm().state.value.inviteLink)
+        repo.barbershops["t1"] =
+            repo.barbershops["t1"]!!.copy(rewards = com.barberia.feature.booking.domain.model.ShopRewards(referrals = false))
+        assertEquals(null, loyaltyVm().state.value.inviteLink)
     }
 
     // ── RW-1: el programa lo define cada dueño ───────────────────────────────
@@ -212,6 +235,14 @@ class LoyaltyPresentationTest {
         assertEquals(35, vm.state.value.draft.revisitDays)
         vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopRewardsIntent.Save)
         assertEquals(35, repo.barbershops["t1"]!!.rewards.revisitDays)
+    }
+
+    @Test fun `REF-1 el duenio apaga las invitaciones de sus clientes`() {
+        val vm = rewardsVm()
+        assertTrue(vm.state.value.draft.referrals)
+        vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopRewardsIntent.ReferralsChanged(false))
+        vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopRewardsIntent.Save)
+        assertFalse(repo.barbershops["t1"]!!.rewards.referrals)
     }
 
     @Test fun `RW-1 las visitas no bajan de 3 ni suben de 30`() {

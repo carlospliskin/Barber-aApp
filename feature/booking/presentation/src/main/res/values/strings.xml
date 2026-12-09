@@ -361,6 +361,21 @@
     <string name="booking_summary_with">con %1$s</string>
     <string name="booking_pick_time">Elige día y hora</string>
     <string name="rewards_title">Premios por visitas</string>
+    <!-- REF-1 -->
+    <string name="loyalty_invite">Invita a un amigo: un sello extra para cada uno</string>
+    <string name="loyalty_invite_message">Te invito a mi barbería: reserva desde el celular con este enlace y, en tu primera cita, los dos ganamos un sello para el premio: %1$s</string>
+    <string name="recommend_title">Recomienda la app</string>
+    <string name="recommend_summary">Tu código: %1$s · un mes gratis</string>
+    <string name="recommend_how">Pásale tu código a otro dueño de barbería. Lo escribe al registrarse y, cuando pague su primer plan, los dos ganan un mes gratis (hasta 6 meses al año).</string>
+    <string name="recommend_message">Uso esta app para las citas de mi barbería. Si te registras como dueño, escribe mi código %1$s y cuando pagues tu primer plan los dos ganamos un mes gratis: %2$s</string>
+    <string name="clients_referrals_title">Invitaciones</string>
+    <string name="clients_referral_line">%1$s, invitado por %2$s</string>
+    <string name="clients_referral_new_friend">Un amigo nuevo</string>
+    <string name="clients_referral_someone">un cliente</string>
+    <string name="clients_referral_give">Dar un sello a los dos</string>
+    <string name="clients_referral_waiting">Todavía no viene a su primera cita.</string>
+    <string name="rewards_referrals">Invitar a un amigo</string>
+    <string name="rewards_referrals_hint">Tus clientes invitan a un amigo; cuando el amigo viene a su primera cita, das un sello extra a cada uno desde Clientes.</string>
     <!-- REM-1-b -->
     <string name="rewards_revisit_label">Recordarles volver a las</string>
     <string name="rewards_revisit_weeks">%1$d semanas</string>

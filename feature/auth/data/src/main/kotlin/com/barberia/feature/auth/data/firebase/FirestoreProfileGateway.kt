@@ -42,11 +42,15 @@ internal class FirestoreProfileGateway(private val db: FirebaseFirestore, privat
                     "timezone" to tenant.timezone,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "license" to tenant.license.toMap()
-                )
+                ) + listOfNotNull(tenant.referredBy?.let { "referredBy" to it })
             )
             .commit()
             .await()
         Unit
+    }
+
+    override suspend fun resolveShareCode(code: String): String? = firebaseCall {
+        db.collection("shareCodes").document(code).read().getString("tenantId")
     }
 
     override suspend fun createClient(uid: String, profile: ProfileRecord) = firebaseCall {

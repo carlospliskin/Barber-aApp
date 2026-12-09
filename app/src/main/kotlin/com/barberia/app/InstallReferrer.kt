@@ -24,8 +24,10 @@ object InstallReferrer {
                     override fun onInstallReferrerSetupFinished(responseCode: Int) {
                         when (responseCode) {
                             InstallReferrerClient.InstallReferrerResponse.OK -> {
+                                // REF-1: se pasa todo (código y quién invitó); PendingShareCode saca cada cosa
                                 runCatching { client.installReferrer.installReferrer }.getOrNull()
-                                    ?.let(ShareCodes::fromReferrer)
+                                    ?.takeIf { ShareCodes.fromReferrer(it) != null }
+                                    ?.let { java.net.URLDecoder.decode(it, Charsets.UTF_8) }
                                     ?.let(onCode)
                                 prefs.edit().putBoolean(KEY_DONE, true).apply()
                             }

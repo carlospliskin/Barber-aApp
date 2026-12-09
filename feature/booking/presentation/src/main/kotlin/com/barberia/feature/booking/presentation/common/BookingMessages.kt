@@ -29,6 +29,7 @@ fun BookingFailure.messageRes(): Int = when (this) {
     BookingFailure.TooEarly -> R.string.booking_error_too_early
     is BookingFailure.Penalized -> R.string.booking_error_penalized
     BookingFailure.NoRewardAvailable -> R.string.booking_error_no_reward
+    BookingFailure.NotYetVisited -> R.string.clients_referral_waiting
     BookingFailure.NoConnection -> R.string.booking_error_connection
     BookingFailure.NoAccess -> R.string.booking_error_no_access
     BookingFailure.ShopGone -> R.string.booking_error_shop_gone

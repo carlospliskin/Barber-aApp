@@ -336,6 +336,27 @@ class FakeBookingRepository : BookingRepository {
 
     override suspend fun resolveShareCode(code: String): BookingResult<String?> = AppResult.Success(shareCodes[code])
 
+    val referralsRecorded = mutableListOf<Triple<String, String, String>>()
+    val referrals = MutableStateFlow<List<com.barberia.feature.booking.domain.model.ClientReferral>>(emptyList())
+
+    override suspend fun recordReferral(tenantId: String, friendUid: String, by: String): BookingResult<Unit> {
+        referralsRecorded += Triple(tenantId, friendUid, by)
+        referrals.value = referrals.value + com.barberia.feature.booking.domain.model.ClientReferral(friendUid, by)
+        return AppResult.Success(Unit)
+    }
+
+    override fun observeReferrals(tenantId: String) = referrals
+
+    override suspend fun giveReferralStamp(
+        tenantId: String,
+        referral: com.barberia.feature.booking.domain.model.ClientReferral
+    ): BookingResult<Unit> {
+        listOf(referral.friendUid, referral.by).forEach { uid -> clients[uid]?.let { clients[uid] = it.copy(bonus = it.bonus + 1) } }
+        publishClients()
+        referrals.value = referrals.value.map { if (it.friendUid == referral.friendUid) it.copy(rewarded = true) else it }
+        return AppResult.Success(Unit)
+    }
+
     var barbershopFailure: BookingFailure? = null
 
     override suspend fun barbershop(tenantId: String): BookingResult<Barbershop?> =
