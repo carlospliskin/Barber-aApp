@@ -376,6 +376,8 @@
     <string name="sales_counter_no_products">Aún no tienes productos. Agrégalos en Catálogo › Productos (cera, gel, perfume…).</string>
     <string name="sales_counter_sold">Vendido: %1$d × %2$s (%3$s)</string>
     <string name="sales_counter_undo">Deshacer venta</string>
+    <string name="sales_counter_no_products_barber">Aún no hay productos para vender. Pídele al dueño que los agregue en Catálogo › Productos.</string>
+    <string name="sales_sell_only">Vende aquí lo que se lleva un cliente sin cita (cera, gel…). Si te equivocas, tienes 15 minutos para deshacerla. El resumen del mes lo ve el dueño.</string>
     <string name="sales_counter_undone">Venta deshecha: %1$d × %2$s (%3$s) ya no cuenta en el mes.</string>
     <string name="sales_kpi_counter">De mostrador</string>
     <plurals name="sales_kpi_counter_count">

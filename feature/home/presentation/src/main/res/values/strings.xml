@@ -13,6 +13,8 @@
     <string name="home_walkin_sub">por teléfono o en el local</string>
     <string name="home_sales">Ventas del mes</string>
     <string name="home_sales_sub">cobrado y horas pico</string>
+    <string name="home_counter_sale">Venta de mostrador</string>
+    <string name="home_counter_sale_sub">cera, gel… sin cita</string>
     <string name="home_clients_sub">fichas, visitas y premios</string>
     <string name="home_catalog_sub">servicios y barberos</string>
 </resources>

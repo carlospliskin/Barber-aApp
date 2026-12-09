@@ -93,8 +93,25 @@ class SalesPresentationTest {
 
     @Test fun `un barbero no ve las ventas de la barberia`() {
         val s = vm(StaffRole.BARBER).state.value
-        assertTrue(s.noAccess)
+        // PRD-2-b: solo vende en mostrador; el resumen del mes es del dueño.
+        assertTrue(s.sellOnly)
         assertEquals(MonthSales.EMPTY, s.sales)
+        assertEquals(null, s.month)
+    }
+
+    @Test fun `PRD-2-b el barbero vende en mostrador y puede deshacer su venta`() {
+        val vm = vm(StaffRole.BARBER)
+        assertEquals(listOf(wax, gel), vm.state.value.products)
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        val sold = vm.state.value.sold!!
+        assertEquals("uid-1", sold.soldBy)
+        assertEquals(listOf(sold.copy(id = "")), bookings.counterSales)
+        vm.onIntent(SalesIntent.UndoSold)
+        assertEquals(listOf(sold), bookings.undoneSales)
+        assertEquals(sold, vm.state.value.undone)
+        // Nunca ve el resumen, ni después de vender.
+        assertEquals(MonthSales.EMPTY, vm.state.value.sales)
     }
 
     @Test fun `PRD-2 vender en mostrador ofrece solo productos activos y empieza con el primero`() {

@@ -223,6 +223,14 @@ private fun Today(
                     onClick = onOpenCatalog,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
+            } else {
+                // PRD-2-b: el barbero vende en mostrador (Ventas en modo «solo vender»).
+                BarberTile(
+                    title = stringResource(R.string.home_counter_sale),
+                    subtitle = stringResource(R.string.home_counter_sale_sub),
+                    onClick = onOpenSales,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
             }
         }
         if (isOwner && !needsSetup) {

@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 51
+      "unitTests": 52
     },
     {
       "path": ":feature:home:presentation",

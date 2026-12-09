@@ -103,7 +103,9 @@ data class SalesState(
     val sold: CounterSale? = null,
     /** PRD-2-c: la venta que se acaba de deshacer (aviso) y si se está deshaciendo. */
     val undone: CounterSale? = null,
-    val undoing: Boolean = false
+    val undoing: Boolean = false,
+    /** PRD-2-b: el barbero solo vende en mostrador; el resumen del mes es del dueño. */
+    val sellOnly: Boolean = false
 ) : UiState {
     /** No hay ventas en meses que no han llegado. */
     val canGoNext: Boolean get() = month != null && currentMonth != null && month < currentMonth
@@ -145,6 +147,9 @@ class SalesViewModel(
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
     private val query = MutableStateFlow<SalesQuery?>(null)
+
+    /** PRD-2-b: la barbería del personal (dueño o barbero), para los productos que se venden. */
+    private val shop = MutableStateFlow<String?>(null)
     private var uid: String? = null
     private var zone: ZoneId = DEFAULT_ZONE
 
@@ -156,13 +161,23 @@ class SalesViewModel(
                 .collect { (tenantId, role, userId) ->
                     uid = userId
                     if (tenantId == null || role == null) return@collect
-                    // Las ventas de la barbería son del dueño; el barbero no las ve.
+                    zone = (getBarbershop(tenantId) as? AppResult.Success)?.value?.zone ?: DEFAULT_ZONE
+                    shop.value = tenantId
+                    // Las ventas de la barbería son del dueño; el barbero no las ve, pero vende en mostrador (PRD-2-b).
                     if (role != StaffRole.OWNER) {
-                        setState { copy(noAccess = true, loading = false, sales = MonthSales.EMPTY) }
+                        setState {
+                            copy(
+                                tenantId = tenantId,
+                                sellOnly = true,
+                                noAccess = false,
+                                loading = false,
+                                sales = MonthSales.EMPTY,
+                                month = null
+                            )
+                        }
                         query.value = null
                         return@collect
                     }
-                    zone = (getBarbershop(tenantId) as? AppResult.Success)?.value?.zone ?: DEFAULT_ZONE
                     val now = YearMonth.now(clock.withZone(zone))
                     setState { copy(tenantId = tenantId, month = now, currentMonth = now, noAccess = false) }
                     query.value = SalesQuery(tenantId, now)
@@ -182,7 +197,7 @@ class SalesViewModel(
         }
         // PRD-2: los productos del catálogo (1 documento, ya en caché).
         launchInScope {
-            query.map { it?.tenantId }.distinctUntilChanged().flatMapLatest { t ->
+            shop.flatMapLatest { t ->
                 if (t == null) emptyFlow() else observeCatalog(t).catch { }
             }.collect { c -> setState { copy(products = c.bookableExtras.filter { it.isProduct }) } }
         }
@@ -216,7 +231,7 @@ class SalesViewModel(
     private suspend fun sell() {
         val form = currentState.counter ?: return
         if (form.saving) return
-        val tenantId = query.value?.tenantId ?: return
+        val tenantId = currentState.tenantId ?: return
         val seller = uid ?: return
         val product = currentState.products.find { it.id == form.productId } ?: return
         editCounter { copy(saving = true, failure = null) }
@@ -226,12 +241,12 @@ class SalesViewModel(
         }
     }
 
-    /** PRD-2-c: la pantalla de Ventas es del dueño, que puede deshacer cuando sea. */
+    /** PRD-2-c: el dueño deshace cuando sea; el barbero, en los primeros 15 min (PRD-2-b). */
     private suspend fun undo() {
         val sale = currentState.sold ?: return
         if (currentState.undoing) return
         setState { copy(undoing = true, failure = null) }
-        when (val r = undoCounterSale(sale, byOwner = true)) {
+        when (val r = undoCounterSale(sale, byOwner = !currentState.sellOnly)) {
             is AppResult.Success -> setState { copy(undoing = false, sold = null, undone = sale) }
             is AppResult.Failure -> setState { copy(undoing = false, failure = r.error) }
         }
@@ -252,7 +267,8 @@ class SalesViewModel(
 @Composable
 fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(topBar = { BarberTopBar(stringResource(R.string.sales_title), onBack) }) { padding ->
+    val title = stringResource(if (state.sellOnly) R.string.sales_counter_title else R.string.sales_title)
+    Scaffold(topBar = { BarberTopBar(title, onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -265,7 +281,12 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
                 BarberNoticeCard(tone = Tone.DANGER) { Text(stringResource(R.string.sales_no_access), Modifier.padding(16.dp)) }
                 return@Column
             }
-            MonthSelector(state, viewModel::onIntent)
+            if (state.sellOnly) {
+                // PRD-2-b: el barbero solo vende; lo explica para que no busque el resumen.
+                Text(stringResource(R.string.sales_sell_only), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                MonthSelector(state, viewModel::onIntent)
+            }
             // PRD-2: vender un producto sin cita.
             BarberButton(stringResource(R.string.sales_counter_open), {
                 viewModel.onIntent(SalesIntent.OpenCounterSale)
@@ -294,6 +315,10 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
             state.failure?.let { f ->
                 BarberNoticeCard(tone = Tone.WARNING) { Text(stringResource(f.messageRes()), Modifier.padding(16.dp)) }
             }
+            if (state.sellOnly) {
+                Spacer(Modifier.height(16.dp))
+                return@Column
+            }
             val s = state.sales
             Kpis(s)
             if (s.completed == 0 && s.counterSales == 0 && !state.loading) {
@@ -312,13 +337,13 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
             Spacer(Modifier.height(16.dp))
         }
     }
-    state.counter?.let { CounterSaleDialog(it, state.products, viewModel::onIntent) }
+    state.counter?.let { CounterSaleDialog(it, state.products, canEditCatalog = !state.sellOnly, onIntent = viewModel::onIntent) }
 }
 
 /** PRD-2: elegir el producto (fichas con precio), la cantidad (− n +) y vender. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, onIntent: (SalesIntent) -> Unit) {
+internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, canEditCatalog: Boolean = true, onIntent: (SalesIntent) -> Unit) {
     val product = products.find { it.id == form.productId }
     BarberFormDialog(
         title = stringResource(R.string.sales_counter_title),
@@ -331,7 +356,10 @@ internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, onInten
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (products.isEmpty()) {
-                Text(stringResource(R.string.sales_counter_no_products), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(if (canEditCatalog) R.string.sales_counter_no_products else R.string.sales_counter_no_products_barber),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 return@Column
             }
             Text(stringResource(R.string.sales_counter_product), style = MaterialTheme.typography.titleSmall)
