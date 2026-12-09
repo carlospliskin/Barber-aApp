@@ -53,12 +53,13 @@ class VendorBoardTest {
             VendorPayment("activa", PaymentKind.YEAR, Instant.parse("2026-12-02T18:00:00Z"), 1_200),
             VendorPayment("vida", PaymentKind.LIFETIME, Instant.parse("2026-12-06T18:00:00Z"), 3_500),
             VendorPayment("cobrar", PaymentKind.YEAR, Instant.parse("2026-11-28T18:00:00Z"), 2_000), // otro mes
+            VendorPayment("activa", PaymentKind.MONTH, Instant.parse("2026-12-04T18:00:00Z"), 249), // PLN-1: el mes cuenta
             VendorPayment("susp", PaymentKind.SUSPEND, Instant.parse("2026-12-03T18:00:00Z"), null),
             // 1 dic 05:00 UTC es 30 nov en México: no cuenta
             VendorPayment("prueba", PaymentKind.YEAR, Instant.parse("2026-12-01T05:00:00Z"), 999)
         )
         val s = VendorBoard.stats(all, payments, now, zone)
-        assertEquals(VendorStats(total = 9, trial = 2, active = 3, overdue = 3, suspended = 1, attention = 5, monthIncome = 4_700), s)
+        assertEquals(VendorStats(total = 9, trial = 2, active = 3, overdue = 3, suspended = 1, attention = 5, monthIncome = 4_949), s)
     }
 
     @Test fun `suspender conserva plan y vigencia y reanudar la regresa`() {

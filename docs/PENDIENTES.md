@@ -28,7 +28,7 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Sigue: REF-1 (recomendaciones, por decidir), BOM-1 (Compose BOM nuevo, pide SDK 37.1) La tableta (R-2) va al final.
 - Ventas y horas pico del dueño (VT-1) ✅, reglas publicadas en prod el 8 dic: un documento por mes, 1 lectura por mes visto. Extras por separado (VT-4) ✅; meses anteriores (VT-2) no aplica.
 - Índices y reglas de Firestore ya desplegados en prod (VEN-2) ✅. Falta la SHA-1 de la llave de subida (L1-d).
-- Horario de atención (HR-1), avisos de citas nuevas (NT-1), planes y pago (PL-1) ✅. Ubicación con "Cómo llegar" (LOC-1) ✅.
+- Horario de atención (HR-1), avisos de citas nuevas (NT-1) ✅. Planes: Básico 3 / Pro 5 / Equipo 10, por mes, año o de por vida; **sin precios ni datos de pago en la app** (Google Play), solo «Hablar con soporte»; precios en `web/planes.html` (PLN-1, PLN-2) ✅. Ubicación con "Cómo llegar" (LOC-1) ✅.
 - Cuentas falsas (EM-1..4) ✅: formato real, sin correos temporales, sugerencia de errores de dedo y reservar solo con correo verificado. **Publicar reglas en prod** (EM-4 y LOC-1) y declarar ubicación en Play (LOC-2).
 - CI: tests unitarios, ktlint, reglas de Firestore (211), tests instrumentados (10) y 6 flujos de Maestro (estilos, cobrar, reservar, agendar, cancelar e invitación del barbero; `scripts/e2e.sh`). **Instrumentados en rojo desde el 8 dic (Q1-c).**
 
@@ -41,7 +41,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | L1 | **P0** | Crear el proyecto real de Firebase (plan Spark), llenar `firebase.properties` y publicar reglas e índices. | [FIREBASE.md](FIREBASE.md) |
 | PLAY-1 | **P0** | Decirme responsable y correo de contacto para las páginas de privacidad y borrado; activar GitHub Pages y publicarlas; llenar el formulario «Seguridad de los datos» en Play Console. | [RELEASE.md](RELEASE.md) |
 | V3 | **P0** | Después de L1: activar App Check (Play Integrity) en modo monitor una semana y luego exigirlo. | [RELEASE.md](RELEASE.md) |
-| DEP-2 | **P0** | ~~Publicar reglas e índices en prod~~ (hecho el 2026-12-08). Falta: capturar banco, CLABE y precios en el panel del vendedor. | [FIREBASE.md](FIREBASE.md) |
+| DEP-2 | **P0** | ~~Publicar reglas e índices en prod~~ (hecho el 2026-12-08). Falta: capturar tu nombre y WhatsApp en el panel del proveedor y **volver a publicar las reglas** (PLN-1/PLN-2). Banco y CLABE ya no van en la app. | [FIREBASE.md](FIREBASE.md) |
 | AN-2 | **P0** | En Firebase: ligar el proyecto a Google Analytics. En Play: declarar Analytics y Diagnóstico de fallos en Seguridad de los datos. | [RELEASE.md](RELEASE.md) |
 | NS-4-b | P1 | En Play «Seguridad de los datos»: declarar **ubicación aproximada** (opcional, «Voy en camino»; solo se envían minutos y distancia). | [RELEASE.md](RELEASE.md) |
 | BR-5 | P2 | Subir a Play el ícono y el gráfico destacado en negro y oro (el de la app ya cambió, BR-4). | [RELEASE.md](RELEASE.md) |
@@ -51,6 +51,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
 | Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
+| PLN-5 | P1 | S | Publicar `web/planes.html` con PLAY-1 (poner tu WhatsApp en `{{WHATSAPP}}`). |
 
 ## 3. Primeras semanas después de publicar (P2)
 
@@ -77,5 +78,5 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | C17 | Editar el catálogo sin red falla con aviso. Aceptado para el lanzamiento. |
 
 ## Fuera del plan Spark
-Pagos en la app (MercadoPago) y notificaciones push desde el servidor: necesitan Cloud Functions (plan Blaze).
+Cobro con tarjeta y activación automática (Mercado Pago, PLN-3) y notificaciones push desde el servidor: necesitan Cloud Functions (plan Blaze).
 Se retoman solo si se cambia de plan.

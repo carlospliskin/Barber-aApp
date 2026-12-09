@@ -7,4 +7,4 @@ export const TRIAL = (extra = {}) => ({
 
 export const EXPIRED_TRIAL = () => TRIAL({ expiresAt: new Date(Date.now() - DAY) });
 
-export const ACTIVE_LIFETIME = (plan) => ({ status: "ACTIVE", plan, maxBarbers: plan === "BASIC" ? 3 : 5, expiresAt: null });
+export const ACTIVE_LIFETIME = (plan) => ({ status: "ACTIVE", plan, maxBarbers: { BASIC: 3, PRO: 5, TEAM: 10 }[plan], expiresAt: null });

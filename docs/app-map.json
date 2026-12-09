@@ -68,7 +68,7 @@
       "dependsOn": [
         ":core:firebase"
       ],
-      "kotlinFiles": 1,
+      "kotlinFiles": 2,
       "unitTests": 0
     },
     {
@@ -76,8 +76,8 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 19,
-      "unitTests": 9
+      "kotlinFiles": 20,
+      "unitTests": 10
     },
     {
       "path": ":core:ui-testing",
@@ -92,8 +92,8 @@
       "folder": "feature/license/domain",
       "layer": "Kotlin puro",
       "dependsOn": [],
-      "kotlinFiles": 2,
-      "unitTests": 21
+      "kotlinFiles": 3,
+      "unitTests": 25
     },
     {
       "path": ":feature:vendor:domain",
@@ -104,7 +104,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 3,
-      "unitTests": 14
+      "unitTests": 15
     },
     {
       "path": ":feature:vendor:data",
@@ -267,8 +267,8 @@
         ":feature:catalog:domain",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 11,
-      "unitTests": 52
+      "kotlinFiles": 10,
+      "unitTests": 53
     },
     {
       "path": ":feature:home:presentation",
@@ -944,18 +944,15 @@
       "intents": [
         "AmountChanged",
         "AskSuspend",
-        "BankChanged",
-        "ClabeChanged",
         "CloseDialog",
         "ConfirmActivate",
         "ConfirmSuspend",
         "DismissFailure",
-        "HolderChanged",
+        "FounderChanged",
         "NameChanged",
         "NoteChanged",
         "OpenActivate",
         "PlanChanged",
-        "PriceChanged",
         "Refresh",
         "Resume",
         "Save",
@@ -2023,5 +2020,5 @@
       ]
     }
   ],
-  "rulesTests": 262
+  "rulesTests": 265
 }

@@ -8,6 +8,7 @@ import com.barberia.core.mvi.UiState
 import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseTerm
+import com.barberia.feature.license.domain.PlanPrices
 import com.barberia.feature.vendor.domain.ActivateLicenseUseCase
 import com.barberia.feature.vendor.domain.Attention
 import com.barberia.feature.vendor.domain.IsVendorUseCase
@@ -31,8 +32,13 @@ sealed interface VendorDialog {
         val plan: LicensePlan = LicensePlan.BASIC,
         val term: LicenseTerm = LicenseTerm.YEAR,
         val amount: String = "",
-        val note: String = ""
-    ) : VendorDialog
+        val note: String = "",
+        /** PLN-1: Fundador (primeras 20 barberías) paga la mitad del primer año. */
+        val founder: Boolean = false
+    ) : VendorDialog {
+        /** PLN-1: al cambiar plan, vigencia o Fundador se propone el monto de la lista; el CEO puede escribir otro. */
+        fun withSuggestedAmount(): Activate = copy(amount = PlanPrices.suggested(plan, term, founder)?.toString().orEmpty())
+    }
 
     data class ConfirmSuspend(val shopId: String) : VendorDialog
 }
@@ -61,6 +67,7 @@ sealed interface VendorIntent : UiIntent {
     data class OpenActivate(val shopId: String) : VendorIntent
     data class PlanChanged(val plan: LicensePlan) : VendorIntent
     data class TermChanged(val term: LicenseTerm) : VendorIntent
+    data class FounderChanged(val founder: Boolean) : VendorIntent
     data class AmountChanged(val text: String) : VendorIntent
     data class NoteChanged(val text: String) : VendorIntent
     data object ConfirmActivate : VendorIntent
@@ -103,12 +110,14 @@ class VendorViewModel(
             is VendorIntent.OpenActivate -> {
                 // Renovar propone lo mismo que ya tiene (si es un plan que se vende).
                 val plan = currentState.shop(intent.shopId)?.license?.plan?.takeIf { it != LicensePlan.TRIAL } ?: LicensePlan.BASIC
-                setState { copy(dialog = VendorDialog.Activate(intent.shopId, plan), failure = null) }
+                setState { copy(dialog = VendorDialog.Activate(intent.shopId, plan).withSuggestedAmount(), failure = null) }
             }
 
-            is VendorIntent.PlanChanged -> editActivate { copy(plan = intent.plan) }
+            is VendorIntent.PlanChanged -> editActivate { copy(plan = intent.plan).withSuggestedAmount() }
 
-            is VendorIntent.TermChanged -> editActivate { copy(term = intent.term) }
+            is VendorIntent.TermChanged -> editActivate { copy(term = intent.term).withSuggestedAmount() }
+
+            is VendorIntent.FounderChanged -> editActivate { copy(founder = intent.founder).withSuggestedAmount() }
 
             is VendorIntent.AmountChanged -> editActivate { copy(amount = intent.text.filter { !it.isWhitespace() }) }
 

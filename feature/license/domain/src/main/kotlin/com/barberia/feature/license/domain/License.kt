@@ -11,11 +11,14 @@ import java.time.ZoneOffset
  */
 enum class LicenseStatus { TRIAL, ACTIVE, REVOKED }
 
-/** Decisión del dueño (7-dic-2026): Básico hasta 3 barberos, Pro hasta 5. La prueba da lo del Pro. */
-enum class LicensePlan(val maxBarbers: Int) { TRIAL(5), BASIC(3), PRO(5) }
+/**
+ * Decisión del dueño (7-dic-2026): Básico hasta 3 barberos, Pro hasta 5. La prueba da lo del Pro.
+ * PLN-1 (9-dic-2026): Equipo hasta 10, para barberías grandes (las reglas cuentan hasta 20 activos).
+ */
+enum class LicensePlan(val maxBarbers: Int) { TRIAL(5), BASIC(3), PRO(5), TEAM(10) }
 
-/** Decisión del dueño (7-dic-2026): se vende anual o de por vida. */
-enum class LicenseTerm { YEAR, LIFETIME }
+/** Decisión del dueño (7-dic-2026): anual o de por vida. PLN-1 (9-dic-2026): también por mes. */
+enum class LicenseTerm { MONTH, YEAR, LIFETIME }
 
 /** [expiresAt] null = de por vida (solo ACTIVE; una prueba siempre vence). */
 data class ShopLicense(val status: LicenseStatus, val plan: LicensePlan, val expiresAt: Instant?) {
@@ -83,6 +86,7 @@ object LicensePolicy {
             ?.takeIf { it.isAfter(now) }
             ?: now
         val expires = when (term) {
+            LicenseTerm.MONTH -> from.atOffset(ZoneOffset.UTC).plusMonths(1).toInstant()
             LicenseTerm.YEAR -> from.atOffset(ZoneOffset.UTC).plusYears(1).toInstant()
             LicenseTerm.LIFETIME -> null
         }

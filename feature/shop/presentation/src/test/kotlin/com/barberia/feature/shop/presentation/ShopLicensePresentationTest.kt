@@ -12,6 +12,7 @@ import com.barberia.feature.license.domain.LicensePolicy
 import com.barberia.feature.license.domain.LicenseState
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.ShopLicense
+import com.barberia.feature.shop.presentation.owner.ShopLicenseEffect
 import com.barberia.feature.shop.presentation.owner.ShopLicenseIntent
 import com.barberia.feature.shop.presentation.owner.ShopLicenseViewModel
 import java.time.Clock
@@ -19,12 +20,15 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -77,24 +81,23 @@ class ShopLicensePresentationTest {
         assertNull(vm().state.value.status)
     }
 
-    @Test fun `PL-1 abrir los planes trae precios y CLABE una sola vez y elige el primero con precio`() {
+    @Test fun `PLN-2 Hablar con soporte trae el contacto una sola vez y abre WhatsApp`() = runTest {
         repo.licenses["uid-1"] = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null)
-        val pro = com.barberia.feature.license.domain.PlanOffer(LicensePlan.PRO, com.barberia.feature.license.domain.LicenseTerm.YEAR)
-        repo.vendorContact = com.barberia.feature.license.domain.VendorContact(
-            "Carlos",
-            "525512345678",
-            "BBVA",
-            "Carlos P.",
-            "012180001234567890",
-            mapOf(pro to 1500)
-        )
+        val carlos = com.barberia.feature.license.domain.VendorContact("Carlos", "525512345678")
+        repo.vendorContact = carlos
         val vm = vm()
-        vm.onIntent(ShopLicenseIntent.OpenPlans)
-        vm.onIntent(ShopLicenseIntent.OpenPlans)
+        vm.onIntent(ShopLicenseIntent.ContactSupport)
+        assertEquals(ShopLicenseEffect.OpenSupport(carlos), vm.effects.first())
+        vm.onIntent(ShopLicenseIntent.ContactSupport)
+        assertEquals(ShopLicenseEffect.OpenSupport(carlos), vm.effects.first())
         assertEquals(1, repo.vendorContactReads)
-        assertEquals(true, vm.state.value.showPlans)
-        assertEquals(pro, vm.state.value.selected)
-        vm.onIntent(ShopLicenseIntent.ClosePlans)
-        assertEquals(false, vm.state.value.showPlans)
+    }
+
+    @Test fun `PLN-2 sin red o sin contacto publicado lo dice y no abre nada`() {
+        repo.licenses["uid-1"] = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null)
+        repo.vendorContact = null
+        val vm = vm()
+        vm.onIntent(ShopLicenseIntent.ContactSupport)
+        assertTrue(vm.state.value.contactFailed)
     }
 }

@@ -46,6 +46,7 @@ import com.barberia.core.designsystem.component.Tone
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseState
 import com.barberia.feature.license.domain.LicenseTerm
+import com.barberia.feature.license.domain.PlanPrices
 import com.barberia.feature.vendor.domain.Attention
 import com.barberia.feature.vendor.domain.VendorFailure
 import com.barberia.feature.vendor.domain.VendorFilter
@@ -217,7 +218,7 @@ private fun ActivateDialog(d: VendorDialog.Activate, state: VendorState, onInten
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.vendor_plan), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(LicensePlan.BASIC, LicensePlan.PRO).forEach { p ->
+                PlanPrices.PLANS.forEach { p ->
                     BarberChip(text = stringResource(p.labelRes()), selected = p == d.plan, onClick = {
                         onIntent(VendorIntent.PlanChanged(p))
                     })
@@ -227,11 +228,18 @@ private fun ActivateDialog(d: VendorDialog.Activate, state: VendorState, onInten
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LicenseTerm.entries.forEach { t ->
                     BarberChip(
-                        text = stringResource(if (t == LicenseTerm.YEAR) R.string.vendor_term_year else R.string.vendor_term_lifetime),
+                        text = stringResource(t.labelRes()),
                         selected = t == d.term,
                         onClick = { onIntent(VendorIntent.TermChanged(t)) }
                     )
                 }
+            }
+            if (d.term == LicenseTerm.YEAR) {
+                BarberChip(
+                    text = stringResource(R.string.vendor_founder),
+                    selected = d.founder,
+                    onClick = { onIntent(VendorIntent.FounderChanged(!d.founder)) }
+                )
             }
             BarberTextField(
                 d.amount,
@@ -241,7 +249,7 @@ private fun ActivateDialog(d: VendorDialog.Activate, state: VendorState, onInten
                 error = state.failure?.let { stringResource(it.messageRes()) }
             )
             BarberTextField(d.note, { onIntent(VendorIntent.NoteChanged(it)) }, stringResource(R.string.vendor_note))
-            if (shop?.state(state.now) is LicenseState.Active && d.term == LicenseTerm.YEAR) {
+            if (shop?.state(state.now) is LicenseState.Active && d.term != LicenseTerm.LIFETIME) {
                 Text(
                     stringResource(R.string.vendor_renew_hint),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -284,6 +292,13 @@ private fun LicensePlan.labelRes() = when (this) {
     LicensePlan.TRIAL -> R.string.vendor_plan_trial
     LicensePlan.BASIC -> R.string.vendor_plan_basic
     LicensePlan.PRO -> R.string.vendor_plan_pro
+    LicensePlan.TEAM -> R.string.vendor_plan_team
+}
+
+private fun LicenseTerm.labelRes() = when (this) {
+    LicenseTerm.MONTH -> R.string.vendor_term_month
+    LicenseTerm.YEAR -> R.string.vendor_term_year
+    LicenseTerm.LIFETIME -> R.string.vendor_term_lifetime
 }
 
 fun VendorFailure.messageRes() = when (this) {

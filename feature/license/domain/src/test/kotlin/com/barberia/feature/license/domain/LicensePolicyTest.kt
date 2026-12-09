@@ -89,6 +89,15 @@ class LicensePolicyTest {
         assertEquals(3, LicensePlan.BASIC.maxBarbers)
         assertEquals(5, LicensePlan.PRO.maxBarbers)
         assertEquals(5, LicensePlan.TRIAL.maxBarbers)
+        assertEquals(10, LicensePlan.TEAM.maxBarbers)
+    }
+
+    @Test
+    fun `PLN-1 activar un mes suma un mes y renovar antes de vencer suma desde el vencimiento`() {
+        val first = LicensePolicy.activate(LicensePlan.TEAM, LicenseTerm.MONTH, now, current = LicensePolicy.newTrial(now))
+        assertEquals(now.atOffset(ZoneOffset.UTC).plusMonths(1).toInstant(), first.expiresAt)
+        val again = LicensePolicy.activate(LicensePlan.TEAM, LicenseTerm.MONTH, now, current = first)
+        assertEquals(now.atOffset(ZoneOffset.UTC).plusMonths(2).toInstant(), again.expiresAt)
     }
 
     @Test

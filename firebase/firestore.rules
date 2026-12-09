@@ -68,13 +68,14 @@ service cloud.firestore {
             || (l.status in ['ACTIVE', 'TRIAL'] && l.expiresAt is timestamp && l.expiresAt > request.time));
     }
 
-    // Lo único que el CEO puede guardar (lo que la app entiende, LicensePlan): Básico 3 barberos, Pro y prueba 5.
+    // Lo único que el CEO puede guardar (lo que la app entiende, LicensePlan): Básico 3 barberos, Pro y prueba 5, Equipo 10.
     function licenciaValida(l) {
       return l is map
         && l.keys().hasOnly(['status', 'plan', 'maxBarbers', 'expiresAt'])
         && l.keys().hasAll(['status', 'plan', 'maxBarbers', 'expiresAt'])
         && l.status in ['TRIAL', 'ACTIVE', 'REVOKED']
-        && ((l.plan == 'BASIC' && l.maxBarbers == 3) || (l.plan in ['PRO', 'TRIAL'] && l.maxBarbers == 5))
+        && ((l.plan == 'BASIC' && l.maxBarbers == 3) || (l.plan in ['PRO', 'TRIAL'] && l.maxBarbers == 5)
+            || (l.plan == 'TEAM' && l.maxBarbers == 10))
         && (l.expiresAt is timestamp || (l.expiresAt == null && l.status != 'TRIAL'));
     }
 
@@ -98,24 +99,12 @@ service cloud.firestore {
     }
 
     // LIC-3: contacto del CEO para los avisos de licencia. Lo lee cualquiera con sesión; solo el CEO lo escribe.
+    // PLN-2: solo nombre y WhatsApp. Precios, banco y CLABE no van en la app (Google Play pide su cobro si la app lleva a pagar).
     match /config/{id} {
-      function validPrice(p, k) {
-        return !(k in p) || (p[k] is int && p[k] >= 0 && p[k] <= 1000000);
-      }
-      function validPrices(p) {
-        return p is map && p.keys().hasOnly(['BASIC_YEAR', 'BASIC_LIFETIME', 'PRO_YEAR', 'PRO_LIFETIME'])
-          && validPrice(p, 'BASIC_YEAR') && validPrice(p, 'BASIC_LIFETIME')
-          && validPrice(p, 'PRO_YEAR') && validPrice(p, 'PRO_LIFETIME');
-      }
       allow get: if signedIn() && id == 'vendor';
       allow list, delete: if false;
       allow create, update: if id == 'vendor' && isVendor()
-        && request.resource.data.keys().hasOnly(['name', 'whatsapp', 'updatedAt', 'bank', 'holder', 'clabe', 'prices'])
-        // PL-1: datos para transferir (opcionales) y precios en pesos por plan.
-        && (!('bank' in request.resource.data) || (request.resource.data.bank is string && request.resource.data.bank.size() <= 40))
-        && (!('holder' in request.resource.data) || (request.resource.data.holder is string && request.resource.data.holder.size() <= 60))
-        && (!('clabe' in request.resource.data) || (request.resource.data.clabe is string && request.resource.data.clabe.matches('^[0-9]{18}$')))
-        && (!('prices' in request.resource.data) || validPrices(request.resource.data.prices))
+        && request.resource.data.keys().hasOnly(['name', 'whatsapp', 'updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.whatsapp is string
@@ -253,7 +242,7 @@ service cloud.firestore {
         allow get, list: if isSelf(tenantId) || isVendor();
         allow create: if isVendor()
           && request.resource.data.keys().hasOnly(['status', 'plan', 'maxBarbers', 'expiresAt', 'term', 'note', 'by', 'at', 'amount'])
-          && request.resource.data.term in ['YEAR', 'LIFETIME', 'TRIAL', 'SUSPEND', 'RESUME']
+          && request.resource.data.term in ['MONTH', 'YEAR', 'LIFETIME', 'TRIAL', 'SUSPEND', 'RESUME']
           && (!('amount' in request.resource.data) || (request.resource.data.amount is int
               && request.resource.data.amount >= 0 && request.resource.data.amount <= 1000000))
           && request.resource.data.by == request.auth.uid

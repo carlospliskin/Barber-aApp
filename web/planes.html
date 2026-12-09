@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planes · The Room</title>
+<link rel="stylesheet" href="estilo.css">
+<!--
+  PLN-2: los precios y la forma de pago viven AQUÍ y en WhatsApp, nunca dentro de la app (Google Play pediría su
+  cobro). La app no enlaza a esta página. Mismos números que PlanPrices.kt; si cambian, cambian los dos.
+  Antes de publicar: reemplazar {{WHATSAPP}} (52 + 10 dígitos) igual que {{CORREO}} en las otras páginas.
+-->
+<style>
+.planes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 1.5rem 0; }
+.plan { border: 1px solid rgba(201, 168, 76, .45); border-radius: 18px; padding: 1.2rem 1.3rem; }
+.plan.destacado { border-color: #C9A84C; box-shadow: 0 0 0 1px #C9A84C inset; }
+.plan h2 { margin: 0 0 .2rem; }
+.plan .barberos { opacity: .75; margin: 0 0 .8rem; }
+.precio { font-size: 1.9rem; font-weight: 700; color: #C9A84C; margin: .1rem 0; }
+.precio small { font-size: .95rem; font-weight: 400; color: inherit; opacity: .75; }
+.otro { margin: .15rem 0; }
+.boton { display: inline-block; padding: .8em 1.6em; border-radius: 14px; text-decoration: none; font-weight: 600;
+  background: #C9A84C; color: #0A0A0B; margin: .3em 0; }
+table { border-collapse: collapse; width: 100%; margin: .8rem 0; }
+td, th { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid rgba(127, 127, 127, .25); }
+</style>
+</head>
+<body>
+<main>
+<h1>Planes de The Room</h1>
+<p>Agenda, recordatorios, premios por visitas, ventas de mostrador y reportes para tu barbería.
+Empieza con <strong>15 días gratis</strong>, con todo incluido y sin tarjeta.</p>
+
+<div class="planes">
+  <section class="plan">
+    <h2>Básico</h2>
+    <p class="barberos">Hasta 3 barberos</p>
+    <p class="precio">$1,990 <small>al año</small></p>
+    <p class="otro">o $249 al mes</p>
+    <p class="otro">o $4,990 de por vida</p>
+  </section>
+  <section class="plan destacado">
+    <h2>Pro</h2>
+    <p class="barberos">Hasta 5 barberos</p>
+    <p class="precio">$3,490 <small>al año</small></p>
+    <p class="otro">o $429 al mes</p>
+    <p class="otro">o $8,490 de por vida</p>
+  </section>
+  <section class="plan">
+    <h2>Equipo</h2>
+    <p class="barberos">Hasta 10 barberos</p>
+    <p class="precio">$4,990 <small>al año</small></p>
+    <p class="otro">o $599 al mes</p>
+    <p class="otro">o $11,990 de por vida</p>
+  </section>
+</div>
+
+<p class="meta">Precios en pesos mexicanos, IVA incluido. Todos los planes traen todo; solo cambia cuántos barberos activos puedes tener.</p>
+
+<h2>Precio Fundador</h2>
+<p>Las primeras 20 barberías pagan <strong>la mitad del primer año</strong>: Básico $995, Pro $1,745 y Equipo $2,495.</p>
+
+<h2>Cómo pagar</h2>
+<ol>
+  <li>Escríbenos por WhatsApp con el nombre de tu barbería y el plan que quieres.</li>
+  <li>Te mandamos los datos para pagar por transferencia o depósito.</li>
+  <li>Mándanos el comprobante. Activamos tu plan normalmente el mismo día, y lo ves en la app, en «Tu plan».</li>
+</ol>
+<p><a class="boton" href="https://wa.me/{{WHATSAPP}}?text=Hola%2C%20me%20interesa%20un%20plan%20de%20The%20Room%20para%20mi%20barber%C3%ADa.">Escribir por WhatsApp</a></p>
+
+<h2>Preguntas frecuentes</h2>
+<table>
+  <tr><th>¿Qué pasa si se vence?</th><td>Tus clientes ya no pueden reservar en la app, pero no se borra nada. Lo ya agendado se atiende. Al renovar, todo sigue igual.</td></tr>
+  <tr><th>¿Renuevo antes y pierdo días?</th><td>No. Lo que pagues se suma desde la fecha en que vencía tu plan.</td></tr>
+  <tr><th>¿Puedo cambiar a un plan más grande?</th><td>Sí. Pagas la diferencia proporcional y se activa el nuevo plan.</td></tr>
+  <tr><th>¿«De por vida» es para siempre?</th><td>Es por la vida del producto: mientras The Room siga funcionando, no vuelves a pagar.</td></tr>
+  <tr><th>¿Una cuenta sirve para varias sucursales?</th><td>No. Cada plan es para un local, con su horario y su ubicación. Cada sucursal lleva su propio plan.</td></tr>
+</table>
+
+<p class="meta"><a href="privacidad.html">Aviso de privacidad</a> · <a href="borrar-cuenta.html">Borrar tu cuenta</a></p>
+</main>
+</body>
+</html>

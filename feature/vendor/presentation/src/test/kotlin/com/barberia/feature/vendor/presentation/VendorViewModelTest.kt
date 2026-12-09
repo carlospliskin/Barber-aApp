@@ -96,6 +96,32 @@ class VendorViewModelTest {
         assertTrue(vm.state.value.visible.none { it.id == "t1" }) // ya no hay que atenderla
     }
 
+    @Test fun `PLN-1 el monto se propone con la lista de precios y sigue al plan, la vigencia y Fundador`() {
+        val vm = vm()
+        vm.onIntent(VendorIntent.OpenActivate("t1"))
+        fun amount() = (vm.state.value.dialog as VendorDialog.Activate).amount
+        assertEquals("1990", amount()) // Básico anual
+        vm.onIntent(VendorIntent.TermChanged(LicenseTerm.MONTH))
+        assertEquals("249", amount())
+        vm.onIntent(VendorIntent.PlanChanged(LicensePlan.TEAM))
+        assertEquals("599", amount())
+        vm.onIntent(VendorIntent.TermChanged(LicenseTerm.YEAR))
+        vm.onIntent(VendorIntent.FounderChanged(true))
+        assertEquals("2495", amount())
+        vm.onIntent(VendorIntent.AmountChanged("2000")) // el CEO puede escribir otro monto
+        vm.onIntent(VendorIntent.ConfirmActivate)
+        assertEquals(2000, repo.applied.getValue("t1").second.amount)
+        assertEquals(LicensePlan.TEAM, repo.applied.getValue("t1").first.plan)
+    }
+
+    @Test fun `PLN-1 renovar propone el mismo plan con su precio`() {
+        val vm = vm()
+        vm.onIntent(VendorIntent.OpenActivate("t2"))
+        val d = vm.state.value.dialog as VendorDialog.Activate
+        assertEquals(LicensePlan.PRO, d.plan)
+        assertEquals("3490", d.amount)
+    }
+
     @Test fun `monto con letras no se guarda`() {
         val vm = vm()
         vm.onIntent(VendorIntent.OpenActivate("t1"))

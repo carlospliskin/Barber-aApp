@@ -1,0 +1,17 @@
+# PLN-2 · Tu plan: el dueño ve su prueba y «Hablar con soporte», sin precios, CLABE ni «cómo pagar»
+# (Google Play pediría su cobro si la app lleva a pagar por fuera).
+appId: com.barberiashop.app.qa
+name: 07_dueno_plan
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Ajustes"
+- scrollUntilVisible:
+    element: "Tu plan"
+- tapOn: "Tu plan"
+- extendedWaitUntil:
+    visible: "Hablar con soporte"
+    timeout: 10000
+- assertVisible: "Hasta 5 barberos activos"
+- assertNotVisible: "Ver planes y cómo pagar"
+- assertNotVisible: ".*CLABE.*"
+- assertNotVisible: ".*\\$.*"

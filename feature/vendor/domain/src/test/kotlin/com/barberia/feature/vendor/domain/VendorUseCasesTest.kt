@@ -53,6 +53,14 @@ class VendorUseCasesTest {
         assertEquals(VendorRecord(PaymentKind.YEAR, "Transferencia", 2_400), record)
     }
 
+    @Test fun `PLN-1 activar un mes de Equipo anota un pago de mes`() = runTest {
+        repo.shops += trial
+        ActivateLicenseUseCase(repo, clock)(trial, LicensePlan.TEAM, LicenseTerm.MONTH, amount = 599, note = "")
+        val (license, record) = repo.applied.getValue("t1")
+        assertEquals(ShopLicense(LicenseStatus.ACTIVE, LicensePlan.TEAM, Instant.parse("2027-01-07T18:00:00Z")), license)
+        assertEquals(VendorRecord(PaymentKind.MONTH, "", 599), record)
+    }
+
     @Test fun `pago o nota fuera de rango no se guardan`() = runTest {
         val activate = ActivateLicenseUseCase(repo, clock)
         assertEquals(AppResult.Failure(VendorFailure.InvalidPayment), activate(trial, LicensePlan.BASIC, LicenseTerm.YEAR, -1, ""))

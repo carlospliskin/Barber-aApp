@@ -34,7 +34,11 @@ class LoadVendorPanelUseCase(
 /** Activar o renovar: renovar antes de vencer suma desde el vencimiento ([LicensePolicy.activate]). */
 class ActivateLicenseUseCase(private val repo: VendorRepository, private val clock: Clock) {
     suspend operator fun invoke(shop: VendorShop, plan: LicensePlan, term: LicenseTerm, amount: Int?, note: String): VendorResult<Unit> {
-        val kind = if (term == LicenseTerm.YEAR) PaymentKind.YEAR else PaymentKind.LIFETIME
+        val kind = when (term) {
+            LicenseTerm.MONTH -> PaymentKind.MONTH
+            LicenseTerm.YEAR -> PaymentKind.YEAR
+            LicenseTerm.LIFETIME -> PaymentKind.LIFETIME
+        }
         val record = VendorRecord(kind, note.trim(), amount)
         if (!record.isValid) return AppResult.Failure(VendorFailure.InvalidPayment)
         val license = LicensePolicy.activate(plan, term, clock.instant(), shop.license)

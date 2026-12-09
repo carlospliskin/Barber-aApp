@@ -122,6 +122,15 @@ describe("Bloque 11: el CEO (vendors/)", () => {
     await assertSucceeds(updateDoc(t, { license: { ...ACTIVE_LIFETIME("PRO"), status: "REVOKED" } }));
   });
 
+  test("PLN-1: plan Equipo (10 barberos) y vigencia de un mes", async () => {
+    await world();
+    const t = doc(db("ceo"), "tenants/ana");
+    await assertSucceeds(updateDoc(t, { license: ACTIVE_LIFETIME("TEAM") }));
+    await assertSucceeds(updateDoc(t, { license: { status: "ACTIVE", plan: "TEAM", maxBarbers: 10, expiresAt: new Date(Date.now() + 31 * DAY) } }));
+    await assertFails(updateDoc(t, { license: { status: "ACTIVE", plan: "TEAM", maxBarbers: 5, expiresAt: null } }));
+    await assertFails(updateDoc(t, { license: { status: "ACTIVE", plan: "PRO", maxBarbers: 10, expiresAt: null } }));
+  });
+
   test("el CEO solo guarda licencias que la app entiende", async () => {
     await world();
     const t = doc(db("ceo"), "tenants/ana");
@@ -155,6 +164,13 @@ describe("Bloque 11: el CEO (vendors/)", () => {
     await assertSucceeds(getDoc(doc(db("ana"), `tenants/ana/licenseHistory/${ref.id}`)));
     await assertFails(getDoc(doc(db("eva"), `tenants/ana/licenseHistory/${ref.id}`)));
     await assertFails(updateDoc(doc(db("ceo"), `tenants/ana/licenseHistory/${ref.id}`), { amount: 1 }));
+  });
+
+  test("PLN-1: el historial acepta el pago de un mes", async () => {
+    await world();
+    const entry = { status: "ACTIVE", plan: "TEAM", maxBarbers: 10, expiresAt: new Date(Date.now() + 31 * DAY), term: "MONTH", note: "", by: "ceo", at: serverTimestamp(), amount: 599 };
+    await assertSucceeds(addDoc(collection(db("ceo"), "tenants/ana/licenseHistory"), entry));
+    await assertFails(addDoc(collection(db("ceo"), "tenants/ana/licenseHistory"), { ...entry, term: "WEEK" }));
   });
 
   test("el panel lee el historial de todas las barberías en una consulta; solo el CEO", async () => {
@@ -207,15 +223,13 @@ describe("LIC-3: el contacto del CEO (config/vendor)", () => {
     await assertFails(getDocs(collection(db("ceo"), "config")));
   });
 
-  test("PL-1: banco, titular, CLABE de 18 dígitos y precios por plan", async () => {
+  test("PLN-2: sin datos de pago en la app (política de Google Play): ni banco, ni CLABE, ni precios", async () => {
     await world();
     const d = db("ceo");
-    const pay = { bank: "BBVA", holder: "Carlos P.", clabe: "012180001234567890", prices: { BASIC_YEAR: 1200, PRO_LIFETIME: 6000 } };
-    await assertSucceeds(setDoc(doc(d, "config/vendor"), { ...contact, ...pay }));
-    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, clabe: "1234" }));
-    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, prices: { TRIAL_YEAR: 10 } }));
-    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, prices: { BASIC_YEAR: -5 } }));
-    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, ...pay, holder: "x".repeat(61) }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, bank: "BBVA" }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, holder: "Carlos P." }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, clabe: "012180001234567890" }));
+    await assertFails(setDoc(doc(d, "config/vendor"), { ...contact, prices: { BASIC_YEAR: 1990 } }));
   });
 });
 
@@ -277,6 +291,12 @@ describe("LIC-1: límite de barberos activos según el plan", () => {
     await assertFails(save(1, barbers(6)));
     await world(ACTIVE_LIFETIME("PRO"));
     await assertFails(save(1, barbers(6)));
+  });
+
+  test("PLN-1: Equipo: 10 activos sí, 11 no", async () => {
+    await world(ACTIVE_LIFETIME("TEAM"));
+    await assertSucceeds(save(1, barbers(10)));
+    await assertFails(save(1, barbers(11)));
   });
 
   test("el orden no importa: un activo al final también cuenta", async () => {

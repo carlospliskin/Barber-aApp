@@ -73,14 +73,18 @@ No se trae: sucursales, emparejar tabletas con código de 10 minutos, existencia
 
 Precios en pesos mexicanos. Se ajustan después de hablar con las primeras 5–10 barberías.
 
-Decidido: **Básico hasta 3 barberos**, **Pro hasta 5**, y se venden **por año** o **de por vida** (no mensual).
+Decidido (7-dic): Básico 3 y Pro 5, anual o de por vida. **Actualizado (9-dic, PLN-1):** se agregan **Equipo (10)** y el **mensual**.
+La lista vive en `PlanPrices.kt` (solo la ve el CEO) y en `web/planes.html` (pública). Precios con IVA incluido.
 
-| Plan | Barberos activos | Anual | De por vida |
-|---|---|---|---|
-| **Prueba** | 5 (todo incluido) | 15 días gratis, sin tarjeta | — |
-| **Básico** | 3 | **$1,990** | **$4,990** |
-| **Pro** | 5 | **$3,490** | **$8,490** |
-| **Fundador** (primeras 20) | igual que su plan | 50 % el primer año ($995 / $1,745) | — |
+| Plan | Barberos activos | Mensual | Anual | De por vida |
+|---|---|---|---|---|
+| **Prueba** | 5 (todo incluido) | — | 15 días gratis, sin tarjeta | — |
+| **Básico** | 3 | $249 | **$1,990** | **$4,990** |
+| **Pro** | 5 | $429 | **$3,490** | **$8,490** |
+| **Equipo** | 10 | $599 | **$4,990** | **$11,990** |
+| **Fundador** (primeras 20) | igual que su plan | — | 50 % el primer año ($995 / $1,745 / $2,495) | — |
+
+El mensual cuesta más que el anual entre 12 (el anual ahorra unos 4 meses) para empujar al anual.
 
 Por qué esos números:
 - **Anual** ≈ 10 meses de un mensual de $199 / $349: el dueño siente que se lleva 2 meses gratis.
@@ -93,7 +97,8 @@ Por qué esos números:
 
 Cómo cobrar al principio, sin pasarela:
 - Transferencia, OXXO o un link de pago. Tú activas en el panel y anotas el pago.
-- **Importante con Google Play:** la app **no** debe tener botón ni link para pagar. Eso obligaría a usar la facturación de
+- Siguiente fase (PLN-3): Mercado Pago (link y suscripción mensual con tarjeta) y activación automática; necesita Blaze.
+- **Importante con Google Play (PLN-2, ya aplicado):** la app **no** debe tener botón ni link para pagar, ni precios ni CLABE. Eso obligaría a usar la facturación de
   Play, que cobra comisión. Se vende por fuera (WhatsApp, sitio, visita) y la app solo muestra el estado y "contacta a tu proveedor".
 - Los planes se guardan en `license.plan`. El límite de barberos se revisa en la app (dominio); también en las reglas (LIC-1, `activeCount`).
 

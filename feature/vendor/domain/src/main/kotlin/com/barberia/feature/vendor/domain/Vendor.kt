@@ -15,7 +15,7 @@ data class VendorShop(val id: String, val name: String, val createdAt: Instant?,
 }
 
 /** Qué se anotó en `licenseHistory` (las reglas aceptan estos `term`). */
-enum class PaymentKind { YEAR, LIFETIME, TRIAL, SUSPEND, RESUME }
+enum class PaymentKind { MONTH, YEAR, LIFETIME, TRIAL, SUSPEND, RESUME }
 
 /** Un renglón del historial de una licencia, para sumar lo cobrado. [amount] en pesos; null = no se dijo. */
 data class VendorPayment(val tenantId: String, val kind: PaymentKind, val at: Instant, val amount: Int?)
@@ -90,6 +90,8 @@ object VendorBoard {
         }
     }.sortedWith(compareBy<Attention> { if (it.reason in ENDING) 1 else 0 }.thenBy { s -> s.shop.license?.expiresAt ?: Instant.MIN })
 
+    private val PAID = setOf(PaymentKind.MONTH, PaymentKind.YEAR, PaymentKind.LIFETIME)
+
     private val ENDING = setOf(Attention.Reason.TRIAL_ENDING, Attention.Reason.PAID_ENDING)
 
     fun stats(all: List<VendorShop>, payments: List<VendorPayment>, now: Instant, zone: ZoneId): VendorStats {
@@ -102,7 +104,7 @@ object VendorBoard {
             suspended = filter(all, VendorFilter.SUSPENDED, now).size,
             attention = attention(all, now).size,
             monthIncome = payments
-                .filter { it.kind == PaymentKind.YEAR || it.kind == PaymentKind.LIFETIME }
+                .filter { it.kind in PAID }
                 .filter { YearMonth.from(it.at.atZone(zone)) == month }
                 .sumOf { it.amount ?: 0 }
         )

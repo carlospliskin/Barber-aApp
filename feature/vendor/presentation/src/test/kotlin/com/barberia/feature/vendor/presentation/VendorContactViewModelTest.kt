@@ -54,25 +54,4 @@ class VendorContactViewModelTest {
         assertEquals(VendorFailure.InvalidContact, vm.state.value.failure)
         assertEquals(null, repo.contact)
     }
-
-    @Test fun `PL-1 guarda banco, CLABE y precios y un precio vacio no se guarda`() {
-        val vm = vm()
-        vm.onIntent(VendorContactIntent.NameChanged("Carlos"))
-        vm.onIntent(VendorContactIntent.WhatsappChanged("5512345678"))
-        vm.onIntent(VendorContactIntent.BankChanged("BBVA"))
-        vm.onIntent(VendorContactIntent.HolderChanged("Carlos P."))
-        vm.onIntent(VendorContactIntent.ClabeChanged("012 180 001234567890"))
-        vm.onIntent(VendorContactIntent.PriceChanged(com.barberia.feature.license.domain.PlanOffer.ALL[0], "1,200"))
-        vm.onIntent(VendorContactIntent.PriceChanged(com.barberia.feature.license.domain.PlanOffer.ALL[1], ""))
-        vm.onIntent(VendorContactIntent.Save)
-        val saved = repo.contact!!
-        assertEquals("012180001234567890", saved.clabe)
-        assertEquals(mapOf(com.barberia.feature.license.domain.PlanOffer.ALL[0] to 1200), saved.prices)
-        assertTrue(vm.state.value.saved)
-    }
-
-    @Test fun `PL-1 muestra los precios guardados`() {
-        repo.contact = VendorContact("Carlos", "525512345678", prices = mapOf(com.barberia.feature.license.domain.PlanOffer.ALL[3] to 6000))
-        assertEquals("6000", vm().state.value.prices[com.barberia.feature.license.domain.PlanOffer.ALL[3]])
-    }
 }
