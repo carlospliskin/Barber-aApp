@@ -3,10 +3,12 @@
 //
 // Borra TODO lo del proyecto demo-barberia en los emuladores y crea:
 //   - dueño   dueno@e2e.test   (correo verificado) con la barbería "E2E Barber" en prueba de 15 días
-//   - cliente cliente@e2e.test (correo verificado), todavía sin unirse a la barbería
+//   - cliente cliente@e2e.test (correo verificado), todavía sin unirse a la barbería, con una cita de HOY que
+//     empezó hace 10 minutos (para cobrarla en 02_dueno_cobra)
+//   - barbero barbero@e2e.test (correo verificado), todavía sin invitación
 //   - catálogo: servicio "Corte E2E" (30 min, $150), barbero "Luis E2E" que trabaja todo el día, todos los días
 //   - código para unirse: ABC234
-// La contraseña de las dos cuentas está en e2e/config.yaml (solo existe en el emulador).
+// La contraseña de las cuentas está en e2e/config.yaml (solo existe en el emulador).
 //
 // Uso: node e2e/seed.mjs   (con `cd firebase && npm run emulators` encendido)
 // Usa la API REST de los emuladores con `Bearer owner`: se salta las reglas (solo en el emulador).
@@ -71,9 +73,11 @@ await reset();
 const now = new Date();
 const owner = await user("dueno@e2e.test", "Dueño E2E");
 const client = await user("cliente@e2e.test", "Ana E2E");
+const barber = await user("barbero@e2e.test", "Beto E2E");
 
 await set(`users/${owner}`, { displayName: "Dueño E2E", email: "dueno@e2e.test", phone: null, staffTenantId: owner, staffRole: "OWNER", createdAt: now });
 await set(`users/${client}`, { displayName: "Ana E2E", email: "cliente@e2e.test", phone: null, staffTenantId: null, staffRole: null, createdAt: now });
+await set(`users/${barber}`, { displayName: "Beto E2E", email: "barbero@e2e.test", phone: null, staffTenantId: null, staffRole: null, createdAt: now });
 await set(`tenants/${owner}`, {
   name: "E2E Barber",
   ownerUid: owner,
@@ -90,4 +94,26 @@ await set(`tenants/${owner}/catalog/main`, {
 });
 await set(`shareCodes/${SHARE_CODE}`, { tenantId: owner, createdAt: now });
 
-console.log(`Semilla lista: dueño ${owner}, cliente ${client}, código ${SHARE_CODE}`);
+// Cita de Ana que empezó hace 10 minutos (hora de la Ciudad de México, UTC-6), en bloques de 5 min.
+// Entre las 00:00 y las 00:15 no cabe hoy: se omite y 02_dueno_cobra fallaría (no correr la suite a esa hora).
+const mx = new Date(now.getTime() - 6 * 3600 * 1000);
+const date = mx.toISOString().slice(0, 10);
+const nowMinute = mx.getUTCHours() * 60 + mx.getUTCMinutes();
+const start = nowMinute - 10 - (nowMinute % 5);
+if (start >= 0) {
+  const startsAt = new Date(Date.UTC(mx.getUTCFullYear(), mx.getUTCMonth(), mx.getUTCDate()) + (start + 360) * 60_000);
+  const slotKeys = Array.from({ length: 6 }, (_, i) => String(start + i * 5));
+  await set(`tenants/${owner}/appointments/hoy1`, {
+    clientUid: client, clientName: "Ana E2E", barberId: "b1", barberName: "Luis E2E", serviceId: "s1",
+    serviceName: "Corte E2E", priceCents: 15000, date, startMinute: start, endMinute: start + 30, startsAt,
+    status: "BOOKED", slotKeys, dayId: `b1_${date}`, createdAt: now,
+  });
+  await set(`tenants/${owner}/clients/${client}`, {
+    name: "Ana E2E", nameKey: "ana e2e", completed: 0, noShows: 0, rewardsUsed: 0, penaltyUntil: null,
+    lastAppointmentId: "hoy1", updatedAt: now,
+  });
+} else {
+  console.warn("Entre las 00:00 y las 00:15 no se siembra la cita de hoy");
+}
+
+console.log(`Semilla lista: dueño ${owner}, cliente ${client}, barbero ${barber}, código ${SHARE_CODE}`);

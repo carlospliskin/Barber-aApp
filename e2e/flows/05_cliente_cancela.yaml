@@ -1,0 +1,28 @@
+# Q2-c · Cancelar: Ana cancela su cita de mañana a las 10:00 y el horario queda libre.
+appId: com.barberiashop.app.qa
+name: 05_cliente_cancela
+---
+- runFlow:
+    file: ../common/login.yaml
+    env:
+      EMAIL: cliente@e2e.test
+- extendedWaitUntil:
+    visible: "Encuentra tu barbería"
+    timeout: 20000
+- tapOn: "Código de la barbería"
+- inputText: "ABC234"
+- hideKeyboard
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "TU PRÓXIMA CITA"
+    timeout: 20000
+- assertVisible: "Visitas: 1 de 10 para corte gratis"
+- assertVisible: "Corte E2E · Low Fade"
+- tapOn: "Cancelar cita"
+- assertVisible: "¿Cancelar tu cita?"
+- tapOn:
+    text: "Cancelar cita"
+    below: "El horario se libera.*"
+- extendedWaitUntil:
+    visible: "Aún no tienes cita."
+    timeout: 15000

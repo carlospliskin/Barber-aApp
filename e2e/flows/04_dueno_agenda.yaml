@@ -1,7 +1,7 @@
 # Q2 · Agendar: el dueño agenda a un cliente sin app mañana a las 11:00 y en la agenda de mañana
-# ve esa cita y la que reservó Ana en 02_cliente_reserva.
+# ve esa cita y la que reservó Ana en 03_cliente_reserva.
 appId: com.barberiashop.app.qa
-name: 03_dueno_agenda
+name: 04_dueno_agenda
 ---
 - runFlow: ../common/dueno.yaml
 - tapOn: "\\+ Agendar cliente"

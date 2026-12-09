@@ -30,7 +30,7 @@ Lo que sigue en orden (licencias, panel del CEO, rediseño, cortes, KMP): [HOJA_
 - Índices y reglas de Firestore ya desplegados en prod (VEN-2) ✅. Falta la SHA-1 de la llave de subida (L1-d).
 - Horario de atención (HR-1), avisos de citas nuevas (NT-1), planes y pago (PL-1) ✅. Ubicación con "Cómo llegar" (LOC-1) ✅.
 - Cuentas falsas (EM-1..4) ✅: formato real, sin correos temporales, sugerencia de errores de dedo y reservar solo con correo verificado. **Publicar reglas en prod** (EM-4 y LOC-1) y declarar ubicación en Play (LOC-2).
-- CI: tests unitarios, ktlint, reglas de Firestore (211), tests instrumentados (10) y 3 flujos de Maestro (estilos → reservar → agendar; `scripts/e2e.sh`).
+- CI: tests unitarios, ktlint, reglas de Firestore (211), tests instrumentados (10) y 6 flujos de Maestro (estilos, cobrar, reservar, agendar, cancelar e invitación del barbero; `scripts/e2e.sh`). **Instrumentados en rojo desde el 8 dic (Q1-c).**
 
 ## 1. Lo que te toca a ti (Carlos)
 

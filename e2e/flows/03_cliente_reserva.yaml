@@ -1,6 +1,7 @@
-# Q2 · Reservar: el cliente se une con el código, ve los estilos del dueño y reserva mañana a las 10:00.
+# Q2 · Reservar: el cliente se une con el código, ve la visita que le cobraron, los estilos del dueño
+# y reserva mañana a las 10:00.
 appId: com.barberiashop.app.qa
-name: 02_cliente_reserva
+name: 03_cliente_reserva
 ---
 - runFlow:
     file: ../common/login.yaml
@@ -16,6 +17,7 @@ name: 02_cliente_reserva
 - extendedWaitUntil:
     visible: "Aún no tienes cita."
     timeout: 20000
+- assertVisible: "Visitas: 1 de 10 para corte gratis"
 - tapOn: "Reservar cita"
 - tapOn: "Corte E2E"
 # Los estilos que eligió el dueño en 01_dueno_estilos

@@ -1,0 +1,29 @@
+# Q2-c · Cobrar: el dueño marca atendida la cita de hoy de Ana (sembrada, empezó hace 10 min), la deshace
+# y la vuelve a marcar. La agenda pasa los $150 de «por cobrar» a «cobrado».
+appId: com.barberiashop.app.qa
+name: 02_dueno_cobra
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Agenda"
+- extendedWaitUntil:
+    visible: "Ana E2E"
+    timeout: 15000
+- assertVisible: "Reservada"
+- tapOn: "Atendida"
+- extendedWaitUntil:
+    visible: "Deshacer"
+    timeout: 10000
+- assertVisible: "atendidas 1 · no llegaron 0"
+# Deshacer la devuelve a reservada
+- tapOn: "Deshacer"
+- extendedWaitUntil:
+    visible: "Reservada"
+    timeout: 10000
+- assertNotVisible: "atendidas 1 · no llegaron 0"
+- tapOn: "Atendida"
+- extendedWaitUntil:
+    visible: "Deshacer"
+    timeout: 10000
+- assertVisible:
+    text: "\\$150"
+    above: "cobrado"

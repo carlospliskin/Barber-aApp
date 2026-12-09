@@ -135,6 +135,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          profile: pixel_6 # tamaño de teléfono real (el de fábrica es 320×640 y el teclado tapa medio formulario)
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: firebase/node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-barberia "ANDROID_SERIAL=emulator-5554 ADB_SERVER_PORT=5037 SKIP_BUILD=1 scripts/e2e.sh"

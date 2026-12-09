@@ -1,5 +1,6 @@
 # Q2: pruebas de punta a punta con Maestro. Corren en orden y dependen de la semilla (e2e/seed.mjs):
-# el dueño elige estilos → el cliente los ve y reserva → el dueño agenda y ve las dos citas.
+# el dueño elige estilos → cobra la cita de hoy de Ana → Ana ve su visita, los estilos y reserva →
+# el dueño agenda y ve las dos citas de mañana → Ana cancela → el barbero entra con su invitación.
 # Correrlas: scripts/e2e.sh
 flows:
   - flows/*
@@ -7,5 +8,8 @@ executionOrder:
   continueOnFailure: false
   flowsOrder:
     - 01_dueno_estilos
-    - 02_cliente_reserva
-    - 03_dueno_agenda
+    - 02_dueno_cobra
+    - 03_cliente_reserva
+    - 04_dueno_agenda
+    - 05_cliente_cancela
+    - 06_barbero_invitacion

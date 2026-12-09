@@ -46,9 +46,11 @@ En el CI los corre el job `instrumented` (emulador API 34 + `firebase emulators:
 ## Pruebas de punta a punta (Q2, Maestro)
 
 La app QA completa contra Emulator Suite, tocando la pantalla como una persona. Los flujos están en
-`e2e/flows` (YAML legible) y corren en orden: el dueño elige estilos → el cliente los ve y reserva →
-el dueño agenda a un cliente sin app y ve las dos citas. `e2e/seed.mjs` **borra** el emulador de Firebase y
-siembra dueño, cliente, barbería, catálogo y el código `ABC234`.
+`e2e/flows` (YAML legible) y corren en orden: el dueño elige estilos → cobra la cita de hoy (y la deshace) →
+el cliente ve su visita y los estilos y reserva → el dueño agenda a un cliente sin app y ve las dos citas →
+el cliente cancela → el barbero entra con la invitación del dueño. `e2e/seed.mjs` **borra** el emulador de
+Firebase y siembra dueño, cliente, barbero, barbería, catálogo, una cita de hoy que ya empezó y el código `ABC234`.
+No correrlas entre las 00:00 y las 00:15: a esa hora no cabe la cita de hoy.
 
 ```bash
 brew install mobile-dev-inc/tap/maestro   # una vez

@@ -11,6 +11,7 @@ env:
     timeout: 30000
 - tapOn: "Email"
 - inputText: ${EMAIL}
+- hideKeyboard # en pantallas chicas el teclado tapa la contraseña
 - tapOn: "Contraseña"
 - inputText: ${PASSWORD}
 - hideKeyboard

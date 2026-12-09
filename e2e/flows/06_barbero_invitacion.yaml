@@ -1,0 +1,34 @@
+# Q2-c · Invitación: el dueño le da la app a Luis, Beto entra con ese código, elige el modo Barbero
+# y ve el inicio del personal con la cita que se cobró hoy.
+appId: com.barberiashop.app.qa
+name: 06_barbero_invitacion
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Catálogo"
+- tapOn: "Barberos"
+- tapOn: "Darle la app"
+- extendedWaitUntil:
+    visible: "Invitación para Luis E2E"
+    timeout: 15000
+- copyTextFrom: "[A-Z0-9]{6}"
+- runFlow:
+    file: ../common/login.yaml
+    env:
+      EMAIL: barbero@e2e.test
+- extendedWaitUntil:
+    visible: "¿Eres barbero?"
+    timeout: 20000
+- tapOn: "Código de invitación"
+- inputText: ${maestro.copiedText}
+- hideKeyboard
+- tapOn: "Aceptar invitación"
+- extendedWaitUntil:
+    visible: "¿Cómo quieres entrar?"
+    timeout: 20000
+- tapOn: "Barbero"
+- extendedWaitUntil:
+    visible: "Cobrado hoy"
+    timeout: 20000
+- assertVisible: "Ana E2E"
+- assertVisible: "Venta de mostrador"
+- assertNotVisible: "Catálogo"
