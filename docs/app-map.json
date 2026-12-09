@@ -104,7 +104,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 3,
-      "unitTests": 21
+      "unitTests": 22
     },
     {
       "path": ":feature:vendor:data",
@@ -2099,5 +2099,5 @@
       ]
     }
   ],
-  "rulesTests": 302
+  "rulesTests": 303
 }

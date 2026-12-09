@@ -29,6 +29,17 @@ class VendorUseCasesTest {
             ShopLicense(LicenseStatus.TRIAL, LicensePlan.TRIAL, now.plus(Duration.ofDays(12)))
         )
 
+    @Test fun `LIC-4 una barberia sin licencia (de antes del bloque 10) se activa desde el panel`() = runTest {
+        repo.shops += trial.copy(license = null)
+        assertEquals(
+            AppResult.Success(Unit),
+            ActivateLicenseUseCase(repo, clock)(trial.copy(license = null), LicensePlan.BASIC, LicenseTerm.YEAR, 1_200, "")
+        )
+        val l = repo.applied.getValue("t1").first
+        assertEquals(LicenseStatus.ACTIVE, l.status)
+        assertTrue(l.expiresAt!!.isAfter(now))
+    }
+
     @Test fun `solo quien tiene vendors uid es CEO`() = runTest {
         repo.vendors += "ceo"
         assertEquals(AppResult.Success(true), IsVendorUseCase(repo)("ceo"))

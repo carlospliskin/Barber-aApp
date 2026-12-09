@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "cd .. && firebase emulators:exec --only firestore --project demo-rules \"node --test --test-concurrency=1 firebase/test/*.test.js\"",
-    "emulators": "cd .. && firebase emulators:start --only auth,firestore --project demo-barberia"
+    "emulators": "cd .. && firebase emulators:start --only auth,firestore --project demo-barberia",
+    "cost": "node rules-cost.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

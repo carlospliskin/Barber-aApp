@@ -157,3 +157,7 @@ adb -s <serial> install -r app/build/outputs/apk/qa/app-qa.apk
 La app QA (`com.barberiashop.app.qa`) convive con la de producción sin tocar sus datos. `localhost` ya está permitido
 en `network_security_config` de qa/debug.
 
+
+## Costo de las reglas (MOV-1-c)
+
+`cd firebase && npm run cost` (con el emulador encendido) mide las 5 escrituras más pesadas y compara con `rules-cost.json`. Falla si alguna crece más de 15%. Si el cambio lo vale, se guarda la base nueva con `node rules-cost.mjs --base`.

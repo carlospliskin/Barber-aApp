@@ -66,7 +66,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Esfuerzo | Qué falta |
 |---|---|---|
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
-| LIC-4 | S | Barberías viejas del emulador sin licencia (en producción no hay). |
 
 ## 5. Parciales o sin verificar
 

@@ -49,6 +49,16 @@ function book(uid, id = "c1", extra = {}) {
   return b.commit();
 }
 
+describe("LIC-4 barbería sin licencia (de antes del bloque 10)", () => {
+  test("el CEO le pone licencia y con eso vuelve a recibir reservas", async () => {
+    await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+    await seed("users/ceo", profile());
+    await seed("vendors/ceo", { name: "Carlos" });
+    await seed("tenants/ana", { name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: new Date() });
+    await assertSucceeds(updateDoc(doc(db("ceo"), "tenants/ana"), { license: ACTIVE_LIFETIME("BASIC") }));
+  });
+});
+
 describe("Bloque 10: la prueba de 15 días al registrarse", () => {
   test("el dueño crea su barbería con la prueba de 15 días", async () => {
     await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
