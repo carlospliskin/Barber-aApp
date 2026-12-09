@@ -1,7 +1,9 @@
 package com.barberia.feature.booking.data.firebase
 
 import com.barberia.core.firebase.GatewayError
+import com.barberia.core.firebase.ReadMeter
 import com.barberia.core.firebase.firebaseCall
+import com.barberia.core.firebase.read
 import com.barberia.core.firebase.toGatewayError
 import com.barberia.feature.booking.data.gateway.BookingGateway
 import com.barberia.feature.booking.data.gateway.SlotTakenException
@@ -26,14 +28,14 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     private fun tenantRef(id: String) = db.collection("tenants").document(id)
 
     override suspend fun getDay(tenantId: String, dayId: String): Map<String, Any?>? = firebaseCall {
-        tenantRef(tenantId).collection("days").document(dayId).get().await().data
+        tenantRef(tenantId).collection("days").document(dayId).read().data
     }
 
     override suspend fun activeAppointments(tenantId: String, clientUid: String) = firebaseCall {
         tenantRef(tenantId).collection("appointments")
             .whereEqualTo("clientUid", clientUid)
             .whereIn("status", ACTIVE) // NS-3: las pedidas también apartan horario
-            .get().await()
+            .read()
             .documents.map { it.id to it.data.orEmpty().fromFirestore() }
     }
 
@@ -53,11 +55,11 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
                 db.runTransaction { tx ->
                     // N1: una cita sin cuenta no tiene ficha (ni lectura extra)
                     val clientRef = clientUid?.let { tenantRef(tenantId).collection("clients").document(it) }
-                    val hasClient = clientRef == null || tx.get(clientRef).exists()
+                    val hasClient = clientRef == null || tx.read(clientRef).exists()
 
                     // lecturas antes que escrituras
                     @Suppress("UNCHECKED_CAST")
-                    val booked = (tx.get(dayRef).get("booked") as? Map<String, Any?>).orEmpty()
+                    val booked = (tx.read(dayRef).get("booked") as? Map<String, Any?>).orEmpty()
                     if (keys.any { it in booked }) throw SlotTakenException()
                     tx.set(apptRef, appointment.toFirestore() + ("createdAt" to FieldValue.serverTimestamp()))
                     tx.set(
@@ -84,7 +86,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
                 val newDay = days.document(write.newDayId)
                 db.runTransaction { tx ->
                     @Suppress("UNCHECKED_CAST")
-                    val booked = (tx.get(newDay).get("booked") as? Map<String, Any?>).orEmpty()
+                    val booked = (tx.read(newDay).get("booked") as? Map<String, Any?>).orEmpty()
                     val sameDay = write.oldDayId == write.newDayId
                     // Los bloques de la propia cita no cuentan como ocupados (se puede correr 15 min).
                     if (write.newKeys.any { k -> booked[k] != null && !(sameDay && booked[k] == write.oldId) }) {
@@ -137,7 +139,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             .whereEqualTo("status", "COMPLETED")
             .whereIn("clientPhone", phones.toList())
             .limit(WALK_IN_LIMIT)
-            .get().await()
+            .read()
             .documents.map { it.id to it.data.orEmpty().fromFirestore() }
     }
 
@@ -151,7 +153,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             val apptRef = tenantRef(tenantId).collection("appointments").document(apptId)
             val clientRef = tenantRef(tenantId).collection("clients").document(clientUid)
             db.runTransaction { tx ->
-                val next = updateClient(tx.get(clientRef).data?.fromFirestore()).toFirestore() +
+                val next = updateClient(tx.read(clientRef).data?.fromFirestore()).toFirestore() +
                     ("updatedAt" to FieldValue.serverTimestamp())
                 tx.update(apptRef, mapOf("clientUid" to clientUid, "updatedAt" to FieldValue.serverTimestamp()))
                 tx.set(clientRef, next)
@@ -162,7 +164,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     override suspend fun penaltyCancelled(tenantId: String, noShowId: String) = firebaseCall {
         tenantRef(tenantId).collection("appointments")
             .whereEqualTo("penaltyOf", noShowId)
-            .get().await()
+            .read()
             .documents.map { it.id to it.data.orEmpty().fromFirestore() }
     }
 
@@ -249,6 +251,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
                 .orderBy("date")
                 .limit(MAX_LISTED)
                 .addSnapshotListener { snapshot, error ->
+                    ReadMeter.listened(snapshot)
                     if (error != null) {
                         close(error.toGatewayError())
                     } else {
@@ -262,6 +265,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         var q = tenantRef(tenantId).collection("appointments").whereEqualTo("date", date)
         if (barberId != null) q = q.whereEqualTo("barberId", barberId) // las reglas exigen este filtro al barbero
         val registration = q.addSnapshotListener { snapshot, error ->
+            ReadMeter.listened(snapshot)
             if (error != null) {
                 close(error.toGatewayError())
             } else {
@@ -285,7 +289,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             val clientRef = clientUid?.let { tenantRef(tenantId).collection("clients").document(it) }
             db.runTransaction { tx ->
                 val next = if (clientRef != null && updateClient != null) {
-                    updateClient(tx.get(clientRef).data?.fromFirestore()).toFirestore() +
+                    updateClient(tx.read(clientRef).data?.fromFirestore()).toFirestore() +
                         ("updatedAt" to FieldValue.serverTimestamp())
                 } else {
                     null // N1: cita sin cuenta
@@ -337,6 +341,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     override fun observeDaySales(tenantId: String, date: String): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
         val registration = tenantRef(tenantId).collection("sales").whereEqualTo("date", date).limit(DAY_SALES_LIMIT)
             .addSnapshotListener { snapshot, error ->
+                ReadMeter.listened(snapshot)
                 if (error != null) {
                     close(error.toGatewayError())
                 } else {
@@ -348,13 +353,14 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
 
     override fun observeSales(tenantId: String, monthId: String): Flow<Map<String, Any?>?> = callbackFlow {
         val registration = tenantRef(tenantId).collection("stats").document(monthId).addSnapshotListener { snapshot, error ->
+            ReadMeter.listened(snapshot)
             if (error != null) close(error.toGatewayError()) else trySend(snapshot?.data)
         }
         awaitClose { registration.remove() }
     }
 
     override suspend fun getAppointment(tenantId: String, id: String): Map<String, Any?>? = firebaseCall {
-        tenantRef(tenantId).collection("appointments").document(id).get().await().data?.fromFirestore()
+        tenantRef(tenantId).collection("appointments").document(id).read().data?.fromFirestore()
     }
 
     override suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant) = firebaseCall {
@@ -371,11 +377,12 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     private fun clientRef(tenantId: String, uid: String) = tenantRef(tenantId).collection("clients").document(uid)
 
     override suspend fun getClient(tenantId: String, uid: String): Map<String, Any?>? = firebaseCall {
-        clientRef(tenantId, uid).get().await().data?.fromFirestore()
+        clientRef(tenantId, uid).read().data?.fromFirestore()
     }
 
     override fun observeClient(tenantId: String, uid: String): Flow<Map<String, Any?>?> = callbackFlow {
         val registration = clientRef(tenantId, uid).addSnapshotListener { snapshot, error ->
+            ReadMeter.listened(snapshot)
             if (error != null) close(error.toGatewayError()) else trySend(snapshot?.data?.fromFirestore())
         }
         awaitClose { registration.remove() }
@@ -387,20 +394,19 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             .startAt(prefix)
             .endAt(prefix + "\uf8ff")
             .limit(limit)
-            .get()
-            .await()
+            .read()
             .documents.map { it.id to it.data.orEmpty().fromFirestore() }
     }
 
     override suspend fun clientsMissingSearchKey(tenantId: String, limit: Long) = firebaseCall {
         val clients = tenantRef(tenantId).collection("clients")
         val server = com.google.firebase.firestore.AggregateSource.SERVER
-        val all = clients.count().get(server).await().count
-        val keyed = clients.orderBy("nameKey").count().get(server).await().count
+        val all = clients.count().read().count
+        val keyed = clients.orderBy("nameKey").count().read().count
         if (all == keyed) {
             emptyList()
         } else {
-            clients.limit(limit).get().await().documents
+            clients.limit(limit).read().documents
                 .filter { !it.contains("nameKey") }
                 .map { it.id to it.data.orEmpty().fromFirestore() }
         }
@@ -415,6 +421,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             .orderBy("updatedAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .limit(limit.coerceIn(1, MAX_CLIENTS))
             .addSnapshotListener { snapshot, error ->
+                ReadMeter.listened(snapshot)
                 if (error != null) {
                     close(error.toGatewayError())
                 } else {
@@ -428,22 +435,22 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         firebaseCall {
             val ref = clientRef(tenantId, uid)
             db.runTransaction { tx ->
-                val current = tx.get(ref).data?.fromFirestore() ?: return@runTransaction
+                val current = tx.read(ref).data?.fromFirestore() ?: return@runTransaction
                 update(current)?.let { tx.set(ref, it.toFirestore() + ("updatedAt" to FieldValue.serverTimestamp())) }
             }.await()
         }
     }
 
     override suspend fun shareCode(code: String): String? = firebaseCall {
-        db.collection("shareCodes").document(code).get().await().getString("tenantId")
+        db.collection("shareCodes").document(code).read().getString("tenantId")
     }
 
     override suspend fun vendorConfig(): Map<String, Any?>? = firebaseCall {
-        db.collection("config").document("vendor").get().await().data
+        db.collection("config").document("vendor").read().data
     }
 
     override suspend fun tenant(tenantId: String): Map<String, Any?>? = firebaseCall {
-        tenantRef(tenantId).get().await().data?.let { data ->
+        tenantRef(tenantId).read().data?.let { data ->
             // Bloque 10: la fecha de la licencia sale de aquí como Instant (el repositorio no conoce Firebase)
             val license = data["license"] as? Map<*, *> ?: return@let data
             data + ("license" to license + ("expiresAt" to (license["expiresAt"] as? Timestamp)?.toInstant()))
@@ -455,7 +462,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             .whereIn("status", ACTIVE) // NS-3: las pedidas también apartan horario
             .whereGreaterThanOrEqualTo("date", fromDate)
             .limit(1)
-            .get().await().isEmpty
+            .read().isEmpty
     }
 
     override suspend fun updateLocation(tenantId: String, location: Map<String, Any?>) = firebaseCall {
@@ -480,7 +487,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
 
     override suspend fun claimShareCode(tenantId: String, code: String): Boolean = firebaseCall {
         val ref = db.collection("shareCodes").document(code)
-        if (ref.get().await().exists()) return@firebaseCall false
+        if (ref.read().exists()) return@firebaseCall false
         db.batch()
             .set(ref, mapOf("tenantId" to tenantId, "createdAt" to FieldValue.serverTimestamp()))
             .update(tenantRef(tenantId), "shareCode", code)

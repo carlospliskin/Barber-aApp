@@ -42,6 +42,7 @@ class BarberiaApplication : Application() {
             crashReports = BuildConfig.CRASH_REPORTS,
             appCheckInstaller = appCheckInstaller() // por build type: src/release, src/debug, src/qa
         )
+        installReadMeter() // ESC-1: debug y QA, solo si se pide (src/debug/ReadMeter.kt); release no
         // Errores inesperados de pantallas: no cierran la app; en release se reportan como no fatales.
         MviErrors.reporter = if (BuildConfig.CRASH_REPORTS) {
             { FirebaseCrashlytics.getInstance().recordException(it) }

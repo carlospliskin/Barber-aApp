@@ -58,7 +58,7 @@
       "folder": "core/firebase",
       "layer": "Android",
       "dependsOn": [],
-      "kotlinFiles": 3,
+      "kotlinFiles": 4,
       "unitTests": 4
     },
     {

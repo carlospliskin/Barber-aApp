@@ -104,34 +104,52 @@ Cómo cobrar al principio, sin pasarela:
 
 ## ¿La capa gratuita alcanza para 100 barberías?
 
-**No del todo.** Spark alcanza holgado para **40–60 barberías activas** y para unas 100 solo si el uso es ligero.
+**No.** Medido el 9 dic (ESC-1), Spark alcanza para unas **25–30 barberías activas**. Tras ESC-2 (compartir catálogo y
+barbería entre pantallas) deberían ser **35–40**. Para 100 hay que pasar a Blaze.
 El límite que manda son las **50 000 lecturas al día**, y son de todo el proyecto, no de cada barbería.
 
-Estimación por barbería en un día normal: 20 citas, 3 personas en el equipo y unos 30 clientes que abren la app.
+**Medición** (`scripts/lecturas.sh`: corre cada recorrido de Maestro con el medidor `core/firebase/ReadMeter.kt` y cuenta
+lo que cobra Firestore; detalle por colección en `build/lecturas.md`). Cada recorrido incluye entrar a la app:
 
-| Qué | Lecturas | Escrituras |
+| Recorrido | Lecturas | Lo que más pesa |
 |---|---|---|
-| Equipo abriendo la agenda (~10 veces cada uno) | ~600 | — |
-| Clientes viendo horarios y reservando | ~350 | ~60 |
-| Completar, cancelar, no-show, días libres | ~50 | ~40 |
-| **Total por barbería** | **~1 000** | **~100** |
+| Entrar y una pantalla del dueño (estilos, plan) | 13–14 | barbería 5–8, catálogo 2–7 |
+| Agenda de mañana (2–3 citas en la semilla) | 28 | catálogo 9, barbería 8, días 5 |
+| Cobrar una cita | 24 | citas 8, barbería 7, fichas 5 |
+| Cliente: ver horarios y reservar | 22 | barbería 5, catálogo 4, fichas 4, días 3 |
+| Cliente: cancelar | 12 | — |
+| Mostrador (vender y deshacer) | 21 | ventas 6, barbería 6, estadísticas 4 |
+| Agendar en un hueco / mover una cita | 25–28 | — |
 
-Con eso: 50 000 lecturas ÷ 1 000 = **~50 barberías**. Las escrituras (20 000 al día) darían para ~200.
-Auth con correo y Google no tiene límite práctico en Spark.
+**Hallazgo:** el catálogo (1 documento) y la barbería se leen de nuevo en **cada pantalla** (cada una abre su propio
+listener): son 10–15 de cada 25 lecturas. Se arregla en ESC-2.
+
+**Un día de una barbería** (20 citas, 3 personas, 30 clientes que abren la app), con lo medido:
+
+| Qué | Lecturas hoy | Tras ESC-2 |
+|---|---|---|
+| Equipo abriendo la agenda (3 × 10 veces, ~14 base + 20 citas del día) | ~1 050 | ~750 |
+| Clientes viendo horarios y reservando (30 × ~22) | ~660 | ~450 |
+| Cobrar, cancelar, no-show, mover | ~100 | ~80 |
+| **Total por barbería** | **~1 800** | **~1 300** |
+
+Con eso: 50 000 ÷ 1 800 = **~28 barberías** hoy y 50 000 ÷ 1 300 = **~38** tras ESC-2. Las escrituras (20 000 al día)
+no son el límite. Auth con correo y Google no tiene límite práctico en Spark.
+Volver a medir con `scripts/lecturas.sh` después de cada bloque grande.
 
 **El riesgo:** si se acaba la cuota, la app falla para **todas** las barberías hasta la medianoche del Pacífico
 (2 de la tarde en México). Por eso:
 
 1. Mientras no haya clientes de pago, Spark está bien.
 2. Con el primer cliente que paga, conviene pasar a **Blaze** (pago por uso) con una **alerta de presupuesto**.
-   - Con 100 barberías serían unas 100 000 lecturas al día. Pagando solo lo que pasa de lo gratis, son centavos de dólar al día.
+   - Con 100 barberías serían unas 130 000–180 000 lecturas al día. Pagando solo lo que pasa de lo gratis, son centavos de dólar al día.
    - El código no cambia. Las reglas "solo Spark" del proyecto (sin Functions, Storage ni SMS) se pueden mantener, y se relajan
      solo si hace falta (por ejemplo, fotos de cortes en Storage).
 3. Mantenerlo "preparado para crecer":
    - Un solo proyecto para todas las barberías (ya es así).
    - Nada de `list` abiertos (ya es así).
    - Caché local y el tema en memoria (ya es así).
-   - Medir lecturas por pantalla con el emulador antes de cada bloque grande (pendiente, ESC-1).
+   - Medir lecturas por pantalla con `scripts/lecturas.sh` después de cada bloque grande (ESC-1, hecho).
 
 ## 12 · Módulo de componentes y rediseño del inicio (teléfono y tableta) ⏳
 

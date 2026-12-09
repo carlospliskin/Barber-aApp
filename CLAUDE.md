@@ -38,6 +38,7 @@ scripts/test-emulator.sh ver todos      # 3 emuladores CON ventana: cliente, due
 scripts/test-emulator.sh start          # igual pero sin ventana (tests)
 scripts/android-tests.sh                # tests instrumentados (SDK real + reglas) en ese emulador; requiere Firebase
 scripts/e2e.sh                          # pruebas de punta a punta (Maestro, e2e/flows) en el emulador cliente; requiere Firebase
+scripts/lecturas.sh                     # ESC-1: lecturas de Firestore por recorrido de Maestro → build/lecturas.md
 scripts/test-emulator.sh stop
 adb -P 5038 -s emulator-5700 shell am start -n com.barberiashop.app.debug/com.barberia.app.ComponentGalleryActivity   # componentes en los 6 temas (solo debug)
 ./gradlew :app:assembleQa -PfirebaseEmulatorHost=localhost   # QA para teléfono físico (con adb reverse 9199 y 8085)

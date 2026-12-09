@@ -1,6 +1,8 @@
 package com.barberia.feature.catalog.data.firebase
 
+import com.barberia.core.firebase.ReadMeter
 import com.barberia.core.firebase.firebaseCall
+import com.barberia.core.firebase.read
 import com.barberia.core.firebase.toGatewayError
 import com.barberia.feature.catalog.data.gateway.CatalogGateway
 import com.google.firebase.firestore.FieldValue
@@ -20,6 +22,7 @@ internal class FirestoreCatalogGateway(private val db: FirebaseFirestore) : Cata
 
     override fun observe(tenantId: String): Flow<Map<String, Any?>?> = callbackFlow {
         val registration = doc(tenantId).addSnapshotListener { snapshot, error ->
+            ReadMeter.listened(snapshot)
             if (error != null) close(error.toGatewayError()) else trySend(snapshot?.data)
         }
         awaitClose { registration.remove() }
@@ -29,7 +32,7 @@ internal class FirestoreCatalogGateway(private val db: FirebaseFirestore) : Cata
         firebaseCall {
             val ref = doc(tenantId)
             db.runTransaction { tx ->
-                val current = tx.get(ref).data
+                val current = tx.read(ref).data
                 update(current)?.let { tx.set(ref, it + ("updatedAt" to FieldValue.serverTimestamp())) }
             }.await()
         }

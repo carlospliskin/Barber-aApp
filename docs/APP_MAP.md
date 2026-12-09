@@ -128,7 +128,7 @@ graph LR
 | [`:core:common`](../core/common) | Kotlin puro | 4 | 3 | — |
 | [`:core:session`](../core/session) | Kotlin puro | 1 | 0 | — |
 | [`:core:mvi`](../core/mvi) | Android + Compose | 2 | 4 | — |
-| [`:core:firebase`](../core/firebase) | Android | 3 | 4 | — |
+| [`:core:firebase`](../core/firebase) | Android | 4 | 4 | — |
 | [`:core:firebase-testing`](../core/firebase-testing) | Android | 2 | 0 | `:core:firebase` |
 | [`:core:designsystem`](../core/designsystem) | Android + Compose | 20 | 15 | — |
 | [`:core:ui-testing`](../core/ui-testing) | Android | 1 | 0 | — |

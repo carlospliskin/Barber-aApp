@@ -3,6 +3,7 @@ package com.barberia.feature.vendor.data
 import com.barberia.core.common.AppResult
 import com.barberia.core.firebase.GatewayError
 import com.barberia.core.firebase.firebaseCall
+import com.barberia.core.firebase.read
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
 import com.barberia.feature.license.domain.ShopLicense
@@ -39,18 +40,18 @@ interface VendorGateway {
 }
 
 internal class FirestoreVendorGateway(private val db: FirebaseFirestore, private val uid: () -> String?) : VendorGateway {
-    override suspend fun vendorExists(uid: String) = firebaseCall { db.collection("vendors").document(uid).get().await().exists() }
+    override suspend fun vendorExists(uid: String) = firebaseCall { db.collection("vendors").document(uid).read().exists() }
 
     override suspend fun tenants() = firebaseCall {
-        db.collection("tenants").get().await().documents.map { it.id to it.data.orEmpty().instants() }
+        db.collection("tenants").read().documents.map { it.id to it.data.orEmpty().instants() }
     }
 
     override suspend fun history(since: Instant) = firebaseCall {
         db.collectionGroup("licenseHistory").whereGreaterThanOrEqualTo("at", Timestamp(since.epochSecond, since.nano))
-            .get().await().documents.mapNotNull { d -> d.reference.parent.parent?.id?.let { it to d.data.orEmpty().instants() } }
+            .read().documents.mapNotNull { d -> d.reference.parent.parent?.id?.let { it to d.data.orEmpty().instants() } }
     }
 
-    override suspend fun vendorConfig() = firebaseCall { db.collection("config").document("vendor").get().await().data }
+    override suspend fun vendorConfig() = firebaseCall { db.collection("config").document("vendor").read().data }
 
     override suspend fun saveVendorConfig(data: Map<String, Any?>) = firebaseCall {
         db.collection("config").document("vendor").set(data + ("updatedAt" to FieldValue.serverTimestamp())).await()

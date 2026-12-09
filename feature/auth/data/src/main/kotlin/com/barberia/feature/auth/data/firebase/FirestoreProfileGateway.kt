@@ -2,6 +2,7 @@ package com.barberia.feature.auth.data.firebase
 
 import com.barberia.core.firebase.CachePurge
 import com.barberia.core.firebase.firebaseCall
+import com.barberia.core.firebase.read
 import com.barberia.feature.auth.data.gateway.ProfileGateway
 import com.barberia.feature.auth.data.gateway.ProfileRecord
 import com.barberia.feature.auth.data.gateway.TenantRecord
@@ -18,7 +19,7 @@ import kotlinx.coroutines.tasks.await
 internal class FirestoreProfileGateway(private val db: FirebaseFirestore, private val purge: CachePurge) : ProfileGateway {
 
     override suspend fun fetch(uid: String): ProfileRecord? = firebaseCall {
-        val doc = db.collection(USERS).document(uid).get().await()
+        val doc = db.collection(USERS).document(uid).read()
         if (!doc.exists()) return@firebaseCall null
         ProfileRecord(
             displayName = doc.getString("displayName").orEmpty(),
@@ -59,11 +60,11 @@ internal class FirestoreProfileGateway(private val db: FirebaseFirestore, privat
     }
 
     override suspend fun tenantExists(tenantId: String): Boolean = firebaseCall {
-        db.collection(TENANTS).document(tenantId).get().await().exists()
+        db.collection(TENANTS).document(tenantId).read().exists()
     }
 
     override suspend fun isRevoked(tenantId: String, uid: String): Boolean = firebaseCall {
-        db.collection(TENANTS).document(tenantId).collection("revoked").document(uid).get().await().exists()
+        db.collection(TENANTS).document(tenantId).collection("revoked").document(uid).read().exists()
     }
 
     override suspend fun leaveStaff(uid: String) = firebaseCall {
