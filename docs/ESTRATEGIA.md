@@ -119,7 +119,7 @@ Todo lo técnico que Claude puede hacer sin esperar a Carlos ni a Blaze. Un punt
 |---|---|---|---|---|
 | [x] 1 | **ESC-1** | Medir lecturas y escrituras reales por pantalla y por acción (emulador) y rehacer la tabla de cupo de HOJA_DE_RUTA | M | Dice cuántas barberías caben en Spark antes de vender, y mide cada punto que sigue |
 | [x] 1b | **ESC-2** | Compartir el listener del catálogo y de la barbería entre pantallas (hoy cada pantalla lo vuelve a leer: 10–15 de cada 25 lecturas) | S | Lo encontró ESC-1: sube de ~28 a ~38 barberías en Spark |
-| [ ] 2 | **MOV-1-b** | El cliente con app ve «La barbería movió tu cita» (antes → después) al abrir la app | S | Cierra MOV-1 mientras está fresco |
+| [x] 2 | **MOV-1-b** | El cliente con app ve «La barbería movió tu cita» (antes → después) al abrir la app | S | Cierra MOV-1 mientras está fresco |
 | [ ] 3 | **MOV-2** | Barbero enfermo: pasar todas sus citas de un día a otro barbero en un paso; las que no caben se avisan por WhatsApp o se cancelan | M | Reusa el «mover» de MOV-1 |
 | [ ] 4 | **TARDE-1** | Cita que se atrasa o cliente que llega tarde: «Recorrer X min» corre esta cita y las siguientes del barbero que se encimen | M | También reusa MOV-1 |
 | [ ] 5 | **PROP-1** | Propina al cobrar; sale por barbero en Ventas y en el cierre | M | Toca reglas de citas: medir antes el límite de 1000 expresiones (MOV-1-c) |
@@ -200,6 +200,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
 | 2026-12-09 | PLN-1 · PLN-2 | (ver git) | Plan Equipo (10) y mensual, precios propuestos en el panel del CEO con Fundador; sin precios ni CLABE en la app (Google Play), «Hablar con soporte»; `web/planes.html` |
 | 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
+| 2026-12-09 | MOV-1-b | (ver git) | El cliente ve que la barbería cambió su cita |
 | 2026-12-09 | ESC-2 | (ver git) | Catálogo y barbería compartidos entre pantallas: −34 % lecturas, ~36 barberías en Spark |
 | 2026-12-09 | ESC-1 | (ver git) | Lecturas medidas por recorrido (`scripts/lecturas.sh`): ~28 barberías en Spark; hallazgo ESC-2 |
 | 2026-12-09 | MOV-1 | (ver git) | Mover una cita desde la agenda (hora, barbero, día o servicio) (reglas en prod) |

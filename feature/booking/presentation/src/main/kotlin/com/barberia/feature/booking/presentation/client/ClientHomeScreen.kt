@@ -334,7 +334,7 @@ private fun HomeTab(
  * falta en una pastilla y el total; cancelar es un botón rojo de ancho completo (antes, texto chico).
  */
 @Composable
-private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit, onBookAgain: (LastVisit) -> Unit) {
+internal fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit, onBookAgain: (LastVisit) -> Unit) {
     OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             val next = state.next
@@ -383,6 +383,7 @@ private fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeInt
                 }
                 next.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
             }
+            if (next.movedFrom != null) MovedNote()
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -450,6 +451,17 @@ private fun OnTheWayButton(a: Appointment, state: ClientHomeState, onIntent: (Cl
             )
         }
     }
+}
+
+/** MOV-1-b: la barbería movió la cita (hora, día, barbero o servicio): lo que se ve ya es lo nuevo. */
+@Composable
+private fun MovedNote() {
+    Text(
+        stringResource(R.string.client_moved),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.tertiary
+    )
 }
 
 /** NS-3: aviso de cita pedida, pendiente de que la barbería la apruebe. */
@@ -530,6 +542,7 @@ private fun AppointmentRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (a.isPending) PendingNote()
+        if (a.movedFrom != null) MovedNote()
         CancelOrNote(a, cancelling, canCancel, started, onIntent)
     }
 }

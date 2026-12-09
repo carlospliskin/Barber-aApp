@@ -84,6 +84,8 @@
     <string name="agenda_add_walkin">+ Agendar cliente</string>
     <string name="agenda_walkin_tag">Sin app</string>
     <string name="client_pending">⏳ Por aprobar: la barbería revisará tu solicitud. Tu horario ya está apartado.</string>
+    <!-- MOV-1-b -->
+    <string name="client_moved">La barbería cambió tu cita. Estos son los datos nuevos.</string>
     <string name="client_pending_withdraw">Retirar solicitud</string>
     <string name="client_on_the_way">🚗 Voy en camino</string>
     <string name="client_on_the_way_locating">Calculando cuánto te falta…</string>
