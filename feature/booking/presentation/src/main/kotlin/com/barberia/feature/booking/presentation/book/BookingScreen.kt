@@ -52,6 +52,7 @@ import com.barberia.core.designsystem.component.BarberOptionCard
 import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTileGrid
 import com.barberia.core.designsystem.component.BarberTopBar
+import com.barberia.core.designsystem.component.HairConfetti
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.feature.booking.presentation.R
@@ -71,8 +72,13 @@ fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill
     LaunchedEffect(prefill) {
         prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId, it.rescheduleId)) }
     }
-    CollectEffects(viewModel.effects) { if (it == BookingEffect.Booked) onDone() }
-    BookingScreen(state, viewModel::onIntent, onBack)
+    // CONF-1: al confirmar, una ráfaga de pelillos sobre la pantalla; al terminar se sale.
+    var celebrating by rememberSaveable { mutableStateOf(false) }
+    CollectEffects(viewModel.effects) { if (it == BookingEffect.Booked) celebrating = true }
+    Box(Modifier.fillMaxSize()) {
+        BookingScreen(state, viewModel::onIntent, onBack)
+        if (celebrating) HairConfetti(onFinished = onDone)
+    }
 }
 
 @Composable
