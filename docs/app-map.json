@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 66
+      "unitTests": 67
     },
     {
       "path": ":feature:booking:presentation",
@@ -2015,5 +2015,5 @@
       ]
     }
   ],
-  "rulesTests": 269
+  "rulesTests": 272
 }

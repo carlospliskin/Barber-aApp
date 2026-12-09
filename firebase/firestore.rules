@@ -812,7 +812,15 @@ service cloud.firestore {
           && (!('nameKey' in d) || isText(d.nameKey, 0, 80))
           && d.completed is int && d.noShows is int && d.rewardsUsed is int
           && d.lastAppointmentId is string
-          && d.updatedAt == request.time;
+          && (d.updatedAt == request.time || addsSearchKey(d));
+      }
+
+      // F7-5-c: el dueño pone la clave de búsqueda a una ficha de antes de F7-5-b. Solo esa clave (ni updatedAt,
+      // para no cambiar el orden de la lista) y solo si no tenía.
+      function addsSearchKey(d) {
+        return resource != null && isSelf(tenantId)
+          && !('nameKey' in resource.data)
+          && d.diff(resource.data).affectedKeys().hasOnly(['nameKey']);
       }
 
       function apptPath(d) {
@@ -916,6 +924,7 @@ service cloud.firestore {
       allow get: if (signedIn() && request.auth.uid == clientUid) || isTenantStaff();
       allow list: if isSelf(tenantId);
       allow create, update: if validShape(request.resource.data) && (
+        addsSearchKey(request.resource.data) ||
         createdAtFirstBooking(request.resource.data) ||
         redeemsReward(request.resource.data)
         || forgives(request.resource.data)

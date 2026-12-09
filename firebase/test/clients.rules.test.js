@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, deleteField, doc, endAt, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAt, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, getCountFromServer, deleteField, doc, endAt, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAt, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
 import { TRIAL } from "./licenses.js";
 let env;
@@ -395,5 +395,33 @@ describe("F7-5 buscar clientes por nombre (nameKey)", () => {
     if (r.size !== 1) throw new Error(`esperaba 1, llegaron ${r.size}`);
     await assertFails(byPrefix("luis", "jos"));
     await assertFails(byPrefix("cli", "jos"));
+  });
+  // F7-5-c: las fichas de antes no tienen clave; el dueño se la pone sin tocar nada más (ni updatedAt: no cambia el orden).
+  const addKey = (uid, data) => updateDoc(doc(db(uid), "tenants/ana/clients/cli"), data);
+
+  test("el dueño pone la clave a una ficha vieja, sin tocar nada más", async () => {
+    await world({ name: "José Pérez", completed: 3 });
+    await assertSucceeds(addKey("ana", { nameKey: "jose perez" }));
+  });
+
+  test("nadie más la pone, ni se cuela otro cambio, ni se pisa una clave que ya existe", async () => {
+    await world({ name: "José Pérez", completed: 3 });
+    await assertFails(addKey("luis", { nameKey: "jose perez" }));
+    await assertFails(addKey("cli", { nameKey: "jose perez" }));
+    await assertFails(addKey("ana", { nameKey: "jose perez", completed: 9 }));
+    await assertFails(addKey("ana", { nameKey: 7 }));
+    await env.clearFirestore();
+    await world({ name: "José Pérez", nameKey: "jose perez" });
+    await assertFails(addKey("ana", { nameKey: "otro" }));
+  });
+
+  test("el dueño cuenta cuántas fichas no tienen clave (2 conteos); nadie más", async () => {
+    await world({ name: "José Pérez" });
+    await seed("tenants/ana/clients/c2", { name: "Ana", nameKey: "ana", completed: 0, noShows: 0, rewardsUsed: 0, penaltyUntil: null, lastAppointmentId: "x", updatedAt: new Date() });
+    const clients = (uid) => collection(db(uid), "tenants/ana/clients");
+    const all = (await assertSucceeds(getCountFromServer(clients("ana")))).data().count;
+    const keyed = (await assertSucceeds(getCountFromServer(query(clients("ana"), orderBy("nameKey"))))).data().count;
+    if (all !== 2 || keyed !== 1) throw new Error(`esperaba 2 y 1, llegaron ${all} y ${keyed}`);
+    await assertFails(getCountFromServer(clients("luis")));
   });
 });

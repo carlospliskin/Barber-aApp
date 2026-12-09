@@ -227,6 +227,16 @@ class BookingDataTest {
         var counterSale: Triple<Map<String, Any?>, String, Map<String, Any?>>? = null
         var clientSearch: String? = null
         var found: List<Pair<String, Map<String, Any?>>> = emptyList()
+        var missingKey: List<Pair<String, Map<String, Any?>>> = emptyList()
+        var missingChecks = 0
+        val keysSet = mutableListOf<Pair<String, String>>()
+        override suspend fun clientsMissingSearchKey(tenantId: String, limit: Long): List<Pair<String, Map<String, Any?>>> {
+            missingChecks++
+            return missingKey
+        }
+        override suspend fun setClientSearchKey(tenantId: String, uid: String, key: String) {
+            keysSet += uid to key
+        }
         override suspend fun searchClients(tenantId: String, prefix: String, limit: Long): List<Pair<String, Map<String, Any?>>> {
             clientSearch = prefix
             return found
@@ -456,6 +466,14 @@ class BookingDataTest {
         val r = repo.searchClients("t1", "jose")
         assertEquals("jose", gw.clientSearch)
         assertEquals(AppResult.Success(listOf(ClientRecord("c1", "José Pérez", 3, 0, 0, null))), r)
+    }
+
+    @Test fun `F7-5-c antes de la primera busqueda las fichas viejas reciben su clave, una sola vez`() = runTest {
+        gw.missingKey = listOf("c0" to mapOf("name" to "Ñoño Ruiz", "completed" to 1L))
+        repo.searchClients("t1", "nono")
+        repo.searchClients("t1", "nono r")
+        assertEquals(listOf("c0" to "nono ruiz"), gw.keysSet)
+        assertEquals(1, gw.missingChecks)
     }
 
     @Test fun `VT-1 cancelar no toca el resumen`() = runTest {

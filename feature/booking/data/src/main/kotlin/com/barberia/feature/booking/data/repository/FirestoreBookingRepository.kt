@@ -20,6 +20,7 @@ import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.ShopTheme
 import com.barberia.feature.booking.domain.model.dayId
 import com.barberia.feature.booking.domain.model.salesDelta
+import com.barberia.feature.booking.domain.model.searchKey
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
@@ -229,8 +230,22 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     override fun observeClient(tenantId: String, uid: String): Flow<ClientRecord?> =
         gateway.observeClient(tenantId, uid).map { ClientMapper.fromMap(uid, it) }.asBookingFlow()
 
+    /** F7-5-c: barberías cuyas fichas viejas ya tienen clave de búsqueda (se revisa una vez por sesión). */
+    private val keyedTenants = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
     override suspend fun searchClients(tenantId: String, prefix: String) = attempt {
+        if (tenantId !in keyedTenants) fillSearchKeys(tenantId)
         gateway.searchClients(tenantId, prefix, SEARCH_LIMIT).mapNotNull { (uid, m) -> ClientMapper.fromMap(uid, m) }
+    }
+
+    /** F7-5-c: si falla, la búsqueda sigue (con lo que ya tenía clave) y se reintenta en la siguiente. */
+    private suspend fun fillSearchKeys(tenantId: String) {
+        runCatching {
+            gateway.clientsMissingSearchKey(tenantId, BACKFILL_LIMIT).forEach { (uid, m) ->
+                (m["name"] as? String)?.let { gateway.setClientSearchKey(tenantId, uid, it.searchKey()) }
+            }
+            keyedTenants += tenantId
+        }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
     }
 
     override fun observeClients(tenantId: String, limit: Int): Flow<List<ClientRecord>> =
@@ -389,3 +404,4 @@ private fun <T> Flow<T>.asBookingFlow(): Flow<T> = catch { e ->
 }
 
 private const val SEARCH_LIMIT = 20L // F7-5
+private const val BACKFILL_LIMIT = 500L // F7-5-c: el máximo de fichas que la lista deja ver

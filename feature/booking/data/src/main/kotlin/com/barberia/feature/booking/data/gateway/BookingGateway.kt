@@ -113,6 +113,15 @@ internal interface BookingGateway {
     /** F7-5: fichas con `nameKey` que empieza con [prefix] (orderBy de un solo campo: sin índice compuesto). */
     suspend fun searchClients(tenantId: String, prefix: String, limit: Long): List<Pair<String, Map<String, Any?>>>
 
+    /**
+     * F7-5-c: fichas sin `nameKey` (escritas antes de F7-5-b). Primero dos conteos (≈2 lecturas); solo si no
+     * cuadran lee las fichas (hasta [limit]) y devuelve las que no tienen clave.
+     */
+    suspend fun clientsMissingSearchKey(tenantId: String, limit: Long): List<Pair<String, Map<String, Any?>>>
+
+    /** F7-5-c: pone solo la clave de búsqueda (sin tocar `updatedAt`, para no cambiar el orden de la lista). */
+    suspend fun setClientSearchKey(tenantId: String, uid: String, key: String)
+
     /** Transacción sobre la ficha; [update] devuelve null para no guardar. */
     suspend fun updateClient(tenantId: String, uid: String, update: (Map<String, Any?>) -> Map<String, Any?>?)
 

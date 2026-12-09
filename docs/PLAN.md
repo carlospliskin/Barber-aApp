@@ -324,7 +324,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [ ] LOC-2. Play Console → Seguridad de los datos: declarar "Ubicación precisa" (la de la barbería, la da el dueño, se muestra a sus clientes) (P1, S).
 - [x] F7-5. Clientes: buscar por nombre (sin acentos) y «Ver más» de 50 en 50 (hasta 500).
 - [x] F7-5-b. «Buscar «x» en todos los clientes» cuando no están todos cargados: una consulta por el principio del nombre en `nameKey` (sin acentos ni mayúsculas; hasta 20 lecturas, solo si se toca). La ficha guarda `nameKey` en cada escritura (reglas: texto opcional de hasta 80).
-- [ ] F7-5-c. Las fichas escritas antes de F7-5-b no tienen `nameKey`: «Buscar en todos» no las encuentra hasta su siguiente visita o premio (sí aparecen con «Ver más») (P3).
+- [x] F7-5-c. Fichas sin `nameKey` (9 dic): antes de la primera «Buscar en todos» de la sesión, dos conteos (≈2 lecturas); solo si no cuadran se leen las fichas (hasta 500) y el dueño pone la clave a las que no la tienen, sin tocar `updatedAt` (el orden de la lista no cambia). Regla `addsSearchKey`: solo el dueño, solo `nameKey`, solo si no tenía. Si falla, la búsqueda sigue y se reintenta. Tests de reglas (48/48) y del repositorio.
 - [x] N4. «Cambiar hora»: aparta la nueva y cancela la anterior; respeta las 2 h y no cuenta la vieja en el límite.
 - [x] F7-9. Agenda: sin red al marcar aparece «Reintentar».
 - [x] F7-4. Clientes y lealtad recalculan la penalización cada minuto.

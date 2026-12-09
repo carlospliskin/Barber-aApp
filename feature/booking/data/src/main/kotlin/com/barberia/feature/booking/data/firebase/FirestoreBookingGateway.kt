@@ -354,6 +354,24 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             .documents.map { it.id to it.data.orEmpty().fromFirestore() }
     }
 
+    override suspend fun clientsMissingSearchKey(tenantId: String, limit: Long) = firebaseCall {
+        val clients = tenantRef(tenantId).collection("clients")
+        val server = com.google.firebase.firestore.AggregateSource.SERVER
+        val all = clients.count().get(server).await().count
+        val keyed = clients.orderBy("nameKey").count().get(server).await().count
+        if (all == keyed) {
+            emptyList()
+        } else {
+            clients.limit(limit).get().await().documents
+                .filter { !it.contains("nameKey") }
+                .map { it.id to it.data.orEmpty().fromFirestore() }
+        }
+    }
+
+    override suspend fun setClientSearchKey(tenantId: String, uid: String, key: String) {
+        firebaseCall { clientRef(tenantId, uid).update("nameKey", key).await() }
+    }
+
     override fun observeClients(tenantId: String, limit: Long): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
         val registration = tenantRef(tenantId).collection("clients")
             .orderBy("updatedAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
