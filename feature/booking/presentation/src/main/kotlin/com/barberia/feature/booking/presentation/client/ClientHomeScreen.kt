@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -189,7 +192,7 @@ fun ClientHomeScreen(
             JoinContent(state, onIntent, onScan, scanUnavailable)
             Spacer(Modifier.height(24.dp))
             extraSettings()
-            AccountActions(onSignOut, onDeleteAccount)
+            JoinAccountFooter(onSignOut, onDeleteAccount)
         }
         return
     }
@@ -232,24 +235,62 @@ fun ClientHomeScreen(
     }
 }
 
+/**
+ * JOIN-1: un solo camino a la vista. Lo común es escanear el QR del local (botón principal); si no, el código.
+ * La invitación del barbero ya no es un segundo formulario siempre visible: es un enlace que abre una hoja.
+ */
 @Composable
 private fun JoinContent(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit, onScan: () -> Unit, scanUnavailable: Boolean) {
+    var invite by rememberSaveable { mutableStateOf(false) }
     Spacer(Modifier.height(24.dp))
     Text(stringResource(R.string.booking_join_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
     Text(stringResource(R.string.booking_join_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(8.dp))
+    // Q-R: escáner de Google Play services (no pide permiso de cámara).
+    BarberButton(stringResource(R.string.booking_scan_qr), onScan, enabled = !state.joining)
+    if (scanUnavailable) Text(stringResource(R.string.booking_scan_unavailable), color = MaterialTheme.colorScheme.tertiary)
+    Text(
+        stringResource(R.string.booking_join_or_code),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+    )
     BarberTextField(
         state.code,
         { onIntent(ClientHomeIntent.CodeChanged(it)) },
         stringResource(R.string.booking_code),
         error = state.failure?.let { stringResource(it.messageRes()) }
     )
-    BarberButton(stringResource(R.string.booking_join), { onIntent(ClientHomeIntent.Join) }, isLoading = state.joining)
-    // Q-R: escáner de Google Play services (no pide permiso de cámara).
-    OutlinedButton(onClick = onScan, enabled = !state.joining, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.booking_scan_qr))
+    OutlinedButton(
+        onClick = { onIntent(ClientHomeIntent.Join) },
+        enabled = state.code.isNotBlank() && !state.joining,
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth().height(54.dp)
+    ) {
+        if (state.joining) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Text(stringResource(R.string.booking_join), style = MaterialTheme.typography.titleMedium)
+        }
     }
-    if (scanUnavailable) Text(stringResource(R.string.booking_scan_unavailable), color = MaterialTheme.colorScheme.tertiary)
-    RedeemInviteCard()
+    TextButton(onClick = { invite = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(stringResource(R.string.booking_join_barber_link))
+    }
+    if (invite) BarberSheet(onDismiss = { invite = false }) { RedeemInviteCard() }
+}
+
+/** JOIN-1: sin barbería todavía, la cuenta va discreta al pie (en Ajustes sigue con botones grandes, R-9). */
+@Composable
+private fun JoinAccountFooter(onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        TextButton(onClick = onSignOut) {
+            Text(stringResource(R.string.booking_sign_out), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick = onDeleteAccount) {
+            Text(stringResource(R.string.booking_delete_account), color = MaterialTheme.colorScheme.error)
+        }
+    }
 }
 
 @Composable

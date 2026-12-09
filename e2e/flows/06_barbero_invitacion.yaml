@@ -16,8 +16,9 @@ name: 06_barbero_invitacion
     env:
       EMAIL: barbero@e2e.test
 - extendedWaitUntil:
-    visible: "¿Eres barbero?"
+    visible: "¿Eres barbero? Tengo una invitación"
     timeout: 20000
+- tapOn: "¿Eres barbero? Tengo una invitación" # JOIN-1: la invitación se abre en una hoja
 - tapOn: "Código de invitación"
 - inputText: ${maestro.copiedText}
 - hideKeyboard

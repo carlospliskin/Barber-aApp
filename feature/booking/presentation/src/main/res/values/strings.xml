@@ -1,6 +1,8 @@
 <resources>
     <string name="booking_join_title">Encuentra tu barbería</string>
-    <string name="booking_join_hint">Escanea el QR de tu barbería o escribe su código de 6 letras.</string>
+    <string name="booking_join_hint">Escanea el QR que está en tu barbería para reservar y juntar visitas.</string>
+    <string name="booking_join_or_code">o escribe su código de 6 letras</string>
+    <string name="booking_join_barber_link">¿Eres barbero? Tengo una invitación</string>
     <string name="booking_code">Código de la barbería</string>
     <string name="booking_join">Entrar</string>
     <string name="booking_change_shop">Cambiar de barbería</string>

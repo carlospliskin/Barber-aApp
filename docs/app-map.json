@@ -77,7 +77,7 @@
       "layer": "Android + Compose",
       "dependsOn": [],
       "kotlinFiles": 20,
-      "unitTests": 11
+      "unitTests": 13
     },
     {
       "path": ":core:ui-testing",
@@ -237,7 +237,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 52
+      "unitTests": 55
     },
     {
       "path": ":feature:agenda:presentation",
