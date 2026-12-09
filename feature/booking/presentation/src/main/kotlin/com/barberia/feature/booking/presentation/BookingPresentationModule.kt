@@ -46,6 +46,7 @@ import com.barberia.feature.booking.domain.usecase.SearchClientsUseCase
 import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
+import com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
 import com.barberia.feature.booking.presentation.book.BookingViewModel
 import com.barberia.feature.booking.presentation.client.ClientHomeViewModel
@@ -67,6 +68,7 @@ val bookingPresentationModule = module {
     factoryOf(::GetAvailableSlotsUseCase)
     factoryOf(::BookAppointmentUseCase)
     factoryOf(::SellAtCounterUseCase) // PRD-2
+    factoryOf(::UndoCounterSaleUseCase) // PRD-2-c
     factoryOf(::SearchClientsUseCase) // F7-5
     factoryOf(::RescheduleAppointmentUseCase) // N4
     factoryOf(::CancelAppointmentUseCase)

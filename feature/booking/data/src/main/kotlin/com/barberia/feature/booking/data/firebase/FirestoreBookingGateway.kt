@@ -266,7 +266,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
-    override suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>) {
+    override suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>): String =
         firebaseCall {
             val saleRef = tenantRef(tenantId).collection("sales").document()
             val statsRef = tenantRef(tenantId).collection("stats").document(monthId)
@@ -279,7 +279,20 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
                 )
                 .commit()
                 .await()
-            Unit
+            saleRef.id
+        }
+
+    override suspend fun undoCounterSale(tenantId: String, saleId: String, monthId: String, decrements: Map<String, Any?>) {
+        firebaseCall {
+            db.batch()
+                .update(tenantRef(tenantId).collection("sales").document(saleId), "undoneAt", FieldValue.serverTimestamp())
+                .set(
+                    tenantRef(tenantId).collection("stats").document(monthId),
+                    decrements.asIncrements() + ("lastUndo" to saleId) + ("updatedAt" to FieldValue.serverTimestamp()),
+                    com.google.firebase.firestore.SetOptions.merge()
+                )
+                .commit()
+                .await()
         }
     }
 

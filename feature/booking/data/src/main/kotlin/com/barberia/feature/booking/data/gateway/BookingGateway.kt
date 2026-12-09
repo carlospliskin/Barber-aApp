@@ -81,7 +81,13 @@ internal interface BookingGateway {
      * PRD-2: en un batch, crea `sales/{id}` con [sale] (+ `createdAt`) y suma [increments] a `stats/{monthId}` con
      * `lastSale` = ese id (las reglas comprueban que la suma sea exactamente la de la venta).
      */
-    suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>)
+    suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>): String
+
+    /**
+     * PRD-2-c: en un batch marca la venta (`undoneAt`) y resta del mes [decrements] con `lastUndo` = ese id
+     * (las reglas comprueban que la resta sea exactamente la de la venta).
+     */
+    suspend fun undoCounterSale(tenantId: String, saleId: String, monthId: String, decrements: Map<String, Any?>)
 
     /** VT-1: resumen del mes (null si aún no hay nada). */
     fun observeSales(tenantId: String, monthId: String): Flow<Map<String, Any?>?>

@@ -68,6 +68,7 @@ class SalesPresentationTest {
         ObserveMonthSalesUseCase(bookings),
         ObserveCatalogUseCase(catalog),
         SellAtCounterUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase(bookings, clock),
         clock
     )
 
@@ -110,10 +111,10 @@ class SalesPresentationTest {
         vm.onIntent(SalesIntent.CounterQuantityChanged(+1))
         vm.onIntent(SalesIntent.CounterQuantityChanged(+1))
         vm.onIntent(SalesIntent.ConfirmCounterSale)
-        val sale = CounterSale("t1", "p2", "Gel", Money(8_000), 3, LocalDate.of(2026, 11, 30), "uid-1")
+        val sale = CounterSale("t1", "p2", "Gel", Money(8_000), 3, LocalDate.of(2026, 11, 30), "uid-1", soldAt = clock.instant())
         assertEquals(listOf(sale), bookings.counterSales)
         assertEquals(null, vm.state.value.counter)
-        assertEquals(sale, vm.state.value.sold)
+        assertEquals(sale.copy(id = "v1"), vm.state.value.sold)
         assertEquals(Money(54_000), vm.state.value.sales.revenue)
         assertEquals(1, vm.state.value.sales.counterSales)
     }
@@ -145,5 +146,32 @@ class SalesPresentationTest {
         vm.onIntent(SalesIntent.ConfirmCounterSale)
         vm.onIntent(SalesIntent.DismissSold)
         assertEquals(null, vm.state.value.sold)
+    }
+
+    @Test fun `PRD-2-c deshacer la venta recien hecha la resta del mes`() {
+        val vm = vm()
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        val before = vm.state.value.sales.revenue
+        val sold = vm.state.value.sold!!
+        vm.onIntent(SalesIntent.UndoSold)
+        assertEquals(listOf(sold), bookings.undoneSales)
+        assertEquals(null, vm.state.value.sold)
+        assertEquals(sold, vm.state.value.undone)
+        assertEquals(Money(before.cents - sold.total.cents), vm.state.value.sales.revenue)
+        assertEquals(0, vm.state.value.sales.counterSales)
+        vm.onIntent(SalesIntent.DismissSold)
+        assertEquals(null, vm.state.value.undone)
+    }
+
+    @Test fun `PRD-2-c si no se pudo deshacer sigue el aviso y dice por que`() {
+        val vm = vm()
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        bookings.counterFailure = BookingFailure.NoConnection
+        vm.onIntent(SalesIntent.UndoSold)
+        assertEquals("v1", vm.state.value.sold?.id)
+        assertEquals(BookingFailure.NoConnection, vm.state.value.failure)
+        assertEquals(false, vm.state.value.undoing)
     }
 }

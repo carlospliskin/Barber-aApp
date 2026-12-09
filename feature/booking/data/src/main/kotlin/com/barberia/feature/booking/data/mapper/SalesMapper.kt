@@ -55,6 +55,14 @@ internal object SalesMapper {
         "days" to mapOf(s.date.dayOfMonth.toString() to Increment(s.total.cents))
     )
 
+    /** PRD-2-c: lo contrario de [counterIncrements]. */
+    fun counterDecrements(s: CounterSale): Map<String, Any?> = mapOf(
+        "cents" to Increment(-s.total.cents),
+        "counterSales" to Increment(-1),
+        "counterCents" to Increment(-s.total.cents),
+        "days" to mapOf(s.date.dayOfMonth.toString() to Increment(-s.total.cents))
+    )
+
     private fun line(name: String, d: SalesDelta) = mapOf("name" to name, "n" to Increment(d.completed), "cents" to Increment(d.cents))
 
     fun fromMap(raw: Map<String, Any?>?): MonthSales {

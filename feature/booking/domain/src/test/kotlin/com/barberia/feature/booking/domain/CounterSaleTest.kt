@@ -33,8 +33,9 @@ class CounterSaleTest {
     @Test fun `vender guarda la venta con el dia de la barberia y quien la vendio`() = runTest {
         val r = sell("t1", "ana", wax, quantity = 2, zone = cdmx)
         val sale = CounterSale("t1", "p1", "Cera", Money(12_000), 2, LocalDate.of(2026, 11, 30), "ana")
-        assertEquals(AppResult.Success(sale), r)
-        assertEquals(listOf(sale), bookings.counterSales)
+        // PRD-2-c: vuelve con su id y la hora (para poder deshacerla).
+        assertEquals(AppResult.Success(sale.copy(id = "v1", soldAt = clock.instant())), r)
+        assertEquals(listOf(sale.copy(soldAt = clock.instant())), bookings.counterSales)
         assertEquals(Money(24_000), sale.total)
     }
 
@@ -64,5 +65,34 @@ class CounterSaleTest {
         // Más de $100,000 en una venta: lo rechazarían las reglas.
         assertEquals(AppResult.Failure(BookingFailure.InvalidQuantity), sell("t1", "ana", wax.copy(price = Money(9_000_000)), 2, cdmx))
         assertTrue(bookings.counterSales.isEmpty())
+    }
+
+    // ── PRD-2-c: deshacer una venta de mostrador ─────────────────────────────
+    private fun undoAt(minutesLater: Long) = com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase(
+        bookings,
+        Clock.fixed(clock.instant().plusSeconds(minutesLater * 60), ZoneId.of("UTC"))
+    )
+
+    @Test fun `PRD-2-c deshacer resta la venta del mes`() = runTest {
+        val sale = (sell("t1", "luis", wax, quantity = 2, zone = cdmx) as AppResult.Success).value
+        assertEquals(AppResult.Success(Unit), undoAt(5)(sale, byOwner = false))
+        assertEquals(listOf("v1"), bookings.undoneSales.map { it.id })
+        val s = ObserveMonthSalesUseCase(bookings)("t1", YearMonth.of(2026, 11)).first()
+        assertEquals(Money(0), s.revenue)
+        assertEquals(Money(0), s.counter)
+        assertEquals(0, s.counterSales)
+        assertEquals(Money(0), s.days[30] ?: Money(0))
+    }
+
+    @Test fun `PRD-2-c quien vendio tiene 15 minutos y el duenio siempre`() = runTest {
+        val sale = (sell("t1", "luis", wax, quantity = 1, zone = cdmx) as AppResult.Success).value
+        assertEquals(AppResult.Failure(BookingFailure.UndoExpired), undoAt(15)(sale, byOwner = false))
+        assertEquals(emptyList<CounterSale>(), bookings.undoneSales)
+        assertEquals(AppResult.Success(Unit), undoAt(60 * 24)(sale, byOwner = true))
+    }
+
+    @Test fun `PRD-2-c una venta sin id no se puede deshacer`() = runTest {
+        val sale = CounterSale("t1", "p1", "Cera", Money(12_000), 1, LocalDate.of(2026, 11, 30), "ana")
+        assertEquals(AppResult.Failure(BookingFailure.UndoExpired), undoAt(0)(sale, byOwner = true))
     }
 }

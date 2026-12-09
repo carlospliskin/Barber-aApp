@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 197
+      "unitTests": 200
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 64
+      "unitTests": 65
     },
     {
       "path": ":feature:booking:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 49
+      "unitTests": 51
     },
     {
       "path": ":feature:home:presentation",
@@ -918,7 +918,8 @@
         "DismissSold",
         "NextMonth",
         "OpenCounterSale",
-        "PreviousMonth"
+        "PreviousMonth",
+        "UndoSold"
       ],
       "useCases": [
         "GetBarbershopUseCase",
@@ -1811,6 +1812,13 @@
       "uses": []
     },
     {
+      "name": "UndoCounterSaleUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/SalesUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "UndoMarkUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
       "uses": [
@@ -1954,7 +1962,8 @@
         "create",
         "get",
         "list",
-        "delete"
+        "delete",
+        "update"
       ]
     },
     {
@@ -2014,5 +2023,5 @@
       ]
     }
   ],
-  "rulesTests": 257
+  "rulesTests": 262
 }

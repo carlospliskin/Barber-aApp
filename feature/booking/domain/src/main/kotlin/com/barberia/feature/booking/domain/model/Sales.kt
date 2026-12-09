@@ -61,7 +61,11 @@ data class CounterSale(
     /** Día de la barbería (su zona horaria) en que se vendió. */
     val date: LocalDate,
     /** uid de quien la vendió. */
-    val soldBy: String
+    val soldBy: String,
+    /** PRD-2-c: id del documento (lo da el servidor al vender; vacío antes de guardarla). */
+    val id: String = "",
+    /** PRD-2-c: cuándo se vendió (para el plazo de deshacer de quien la vendió). */
+    val soldAt: java.time.Instant? = null
 ) {
     val total: Money get() = Money(unitPrice.cents * quantity)
 
@@ -70,6 +74,9 @@ data class CounterSale(
 
         /** Igual que las reglas: \$100,000 por venta como máximo. */
         const val MAX_CENTS = 10_000_000L
+
+        /** PRD-2-c: quien la vendió la deshace en este plazo (igual que las reglas); el dueño, siempre. */
+        val UNDO_WINDOW: java.time.Duration = java.time.Duration.ofMinutes(15)
     }
 }
 
@@ -131,6 +138,14 @@ data class MonthSales(
             counter = Money(counter.cents + s.total.cents),
             counterSales = counterSales + 1,
             days = days + (s.date.dayOfMonth to Money((days[s.date.dayOfMonth]?.cents ?: 0) + s.total.cents))
+        )
+
+        /** PRD-2-c: el mes sin esa venta (al deshacerla). */
+        fun MonthSales.minus(s: CounterSale): MonthSales = copy(
+            revenue = Money(revenue.cents - s.total.cents),
+            counter = Money(counter.cents - s.total.cents),
+            counterSales = counterSales - 1,
+            days = days + (s.date.dayOfMonth to Money((days[s.date.dayOfMonth]?.cents ?: 0) - s.total.cents))
         )
     }
 }

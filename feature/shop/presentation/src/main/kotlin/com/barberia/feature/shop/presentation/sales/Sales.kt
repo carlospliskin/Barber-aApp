@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -99,7 +100,10 @@ data class SalesState(
     val products: List<Extra> = emptyList(),
     val counter: CounterForm? = null,
     /** PRD-2: la última venta de mostrador (para el aviso «Vendido»). */
-    val sold: CounterSale? = null
+    val sold: CounterSale? = null,
+    /** PRD-2-c: la venta que se acaba de deshacer (aviso) y si se está deshaciendo. */
+    val undone: CounterSale? = null,
+    val undoing: Boolean = false
 ) : UiState {
     /** No hay ventas en meses que no han llegado. */
     val canGoNext: Boolean get() = month != null && currentMonth != null && month < currentMonth
@@ -120,6 +124,9 @@ sealed interface SalesIntent : UiIntent {
     data object ConfirmCounterSale : SalesIntent
     data object DismissCounterSale : SalesIntent
     data object DismissSold : SalesIntent
+
+    /** PRD-2-c: deshacer la venta del aviso «Vendido» (se hizo por error). */
+    data object UndoSold : SalesIntent
 }
 
 sealed interface SalesEffect : UiEffect
@@ -133,6 +140,7 @@ class SalesViewModel(
     observeSales: ObserveMonthSalesUseCase,
     observeCatalog: ObserveCatalogUseCase,
     private val sellAtCounter: SellAtCounterUseCase,
+    private val undoCounterSale: com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase,
     private val clock: Clock
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
@@ -186,7 +194,7 @@ class SalesViewModel(
 
             SalesIntent.NextMonth -> if (currentState.canGoNext) moveTo { it.plusMonths(1) }
 
-            SalesIntent.OpenCounterSale -> setState { copy(counter = CounterForm(products.firstOrNull()?.id), sold = null) }
+            SalesIntent.OpenCounterSale -> setState { copy(counter = CounterForm(products.firstOrNull()?.id), sold = null, undone = null) }
 
             is SalesIntent.CounterProductSelected -> editCounter { copy(productId = intent.productId, failure = null) }
 
@@ -197,7 +205,9 @@ class SalesViewModel(
 
             SalesIntent.DismissCounterSale -> setState { copy(counter = null) }
 
-            SalesIntent.DismissSold -> setState { copy(sold = null) }
+            SalesIntent.DismissSold -> setState { copy(sold = null, undone = null) }
+
+            SalesIntent.UndoSold -> undo()
         }
     }
 
@@ -213,6 +223,17 @@ class SalesViewModel(
         when (val r = sellAtCounter(tenantId, seller, product, form.quantity, zone)) {
             is AppResult.Success -> setState { copy(counter = null, sold = r.value) }
             is AppResult.Failure -> editCounter { copy(saving = false, failure = r.error) }
+        }
+    }
+
+    /** PRD-2-c: la pantalla de Ventas es del dueño, que puede deshacer cuando sea. */
+    private suspend fun undo() {
+        val sale = currentState.sold ?: return
+        if (currentState.undoing) return
+        setState { copy(undoing = true, failure = null) }
+        when (val r = undoCounterSale(sale, byOwner = true)) {
+            is AppResult.Success -> setState { copy(undoing = false, sold = null, undone = sale) }
+            is AppResult.Failure -> setState { copy(undoing = false, failure = r.error) }
         }
     }
 
@@ -251,8 +272,21 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
             }, Modifier.fillMaxWidth())
             state.sold?.let { s ->
                 BarberNoticeCard(tone = Tone.INFO) {
+                    Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 4.dp)) {
+                        Text(stringResource(R.string.sales_counter_sold, s.quantity, s.productName, s.total.label))
+                        // PRD-2-c: ¿se vendió por error? Se deshace aquí mismo.
+                        TextButton(
+                            onClick = { viewModel.onIntent(SalesIntent.UndoSold) },
+                            enabled = !state.undoing,
+                            modifier = Modifier.align(Alignment.End)
+                        ) { Text(stringResource(R.string.sales_counter_undo)) }
+                    }
+                }
+            }
+            state.undone?.let { s ->
+                BarberNoticeCard(tone = Tone.INFO) {
                     Text(
-                        stringResource(R.string.sales_counter_sold, s.quantity, s.productName, s.total.label),
+                        stringResource(R.string.sales_counter_undone, s.quantity, s.productName, s.total.label),
                         Modifier.padding(16.dp)
                     )
                 }

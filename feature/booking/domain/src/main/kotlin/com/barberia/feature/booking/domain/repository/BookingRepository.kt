@@ -127,7 +127,10 @@ interface BookingRepository {
     fun observeMonthSales(tenantId: String, month: java.time.YearMonth): Flow<com.barberia.feature.booking.domain.model.MonthSales>
 
     /** PRD-2: guarda la venta de mostrador y la suma al resumen de su mes, en un solo cambio. */
-    suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit>
+    suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<String>
+
+    /** PRD-2-c: marca la venta como deshecha y la resta del resumen de su mes, en un solo cambio. */
+    suspend fun undoCounterSale(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit>
 
     suspend fun client(tenantId: String, uid: String): BookingResult<ClientRecord?>
 

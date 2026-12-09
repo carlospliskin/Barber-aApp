@@ -26,11 +26,30 @@ class SellAtCounterUseCase(private val bookings: BookingRepository, private val 
     suspend operator fun invoke(tenantId: String, soldBy: String, product: Extra, quantity: Int, zone: ZoneId): BookingResult<CounterSale> {
         if (!product.isProduct || !product.active) return AppResult.Failure(BookingFailure.ExtraUnavailable)
         if (quantity !in 1..CounterSale.MAX_QUANTITY) return AppResult.Failure(BookingFailure.InvalidQuantity)
-        val sale = CounterSale(tenantId, product.id, product.name, product.price, quantity, LocalDate.now(clock.withZone(zone)), soldBy)
+        val sale = CounterSale(
+            tenantId,
+            product.id,
+            product.name,
+            product.price,
+            quantity,
+            LocalDate.now(clock.withZone(zone)),
+            soldBy,
+            soldAt = clock.instant()
+        )
         if (sale.total.cents > CounterSale.MAX_CENTS) return AppResult.Failure(BookingFailure.InvalidQuantity)
         return when (val r = bookings.sellAtCounter(sale)) {
-            is AppResult.Success -> AppResult.Success(sale)
+            is AppResult.Success -> AppResult.Success(sale.copy(id = r.value))
             is AppResult.Failure -> r
         }
+    }
+}
+
+/** PRD-2-c: deshacer una venta de mostrador hecha por error: quien la vendió en 15 min, el dueño siempre. */
+class UndoCounterSaleUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(sale: CounterSale, byOwner: Boolean): BookingResult<Unit> {
+        if (sale.id.isBlank()) return AppResult.Failure(BookingFailure.UndoExpired)
+        val inTime = sale.soldAt?.let { clock.instant().isBefore(it.plus(CounterSale.UNDO_WINDOW)) } ?: false
+        if (!byOwner && !inTime) return AppResult.Failure(BookingFailure.UndoExpired)
+        return bookings.undoCounterSale(sale)
     }
 }

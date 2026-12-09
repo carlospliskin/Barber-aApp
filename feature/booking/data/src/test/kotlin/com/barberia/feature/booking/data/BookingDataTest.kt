@@ -230,8 +230,18 @@ class BookingDataTest {
             clientSearch = prefix
             return found
         }
-        override suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>) {
+        override suspend fun sellAtCounter(
+            tenantId: String,
+            sale: Map<String, Any?>,
+            monthId: String,
+            increments: Map<String, Any?>
+        ): String {
             counterSale = Triple(sale, monthId, increments)
+            return "v9"
+        }
+        var undone: Triple<String, String, Map<String, Any?>>? = null
+        override suspend fun undoCounterSale(tenantId: String, saleId: String, monthId: String, decrements: Map<String, Any?>) {
+            undone = Triple(saleId, monthId, decrements)
         }
         override fun observeSales(tenantId: String, monthId: String) = kotlinx.coroutines.flow.flowOf(salesDoc)
         val appointments = mutableMapOf<String, Map<String, Any?>>()
@@ -346,7 +356,7 @@ class BookingDataTest {
             java.time.LocalDate.of(2026, 11, 30),
             "ana"
         )
-        assertEquals(AppResult.Success(Unit), repo.sellAtCounter(sale))
+        assertEquals(AppResult.Success("v9"), repo.sellAtCounter(sale))
         val (doc, month, inc) = gw.counterSale!!
         assertEquals(
             mapOf(
@@ -369,6 +379,33 @@ class BookingDataTest {
                 "days" to mapOf("30" to Increment(24_000))
             ),
             inc
+        )
+    }
+
+    @Test fun `PRD-2-c deshacer resta justo lo de la venta en su mes`() = runTest {
+        val sale = com.barberia.feature.booking.domain.model.CounterSale(
+            "t1",
+            "p1",
+            "Cera",
+            Money(12_000),
+            2,
+            java.time.LocalDate.of(2026, 11, 30),
+            "ana",
+            id = "v9"
+        )
+        assertEquals(AppResult.Success(Unit), repo.undoCounterSale(sale))
+        assertEquals(
+            Triple(
+                "v9",
+                "2026-11",
+                mapOf(
+                    "cents" to Increment(-24_000),
+                    "counterSales" to Increment(-1),
+                    "counterCents" to Increment(-24_000),
+                    "days" to mapOf("30" to Increment(-24_000))
+                )
+            ),
+            gw.undone
         )
     }
 

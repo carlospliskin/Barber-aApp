@@ -375,6 +375,8 @@
     <string name="sales_counter_confirm">Vender</string>
     <string name="sales_counter_no_products">Aún no tienes productos. Agrégalos en Catálogo › Productos (cera, gel, perfume…).</string>
     <string name="sales_counter_sold">Vendido: %1$d × %2$s (%3$s)</string>
+    <string name="sales_counter_undo">Deshacer venta</string>
+    <string name="sales_counter_undone">Venta deshecha: %1$d × %2$s (%3$s) ya no cuenta en el mes.</string>
     <string name="sales_kpi_counter">De mostrador</string>
     <plurals name="sales_kpi_counter_count">
         <item quantity="one">%d venta</item>

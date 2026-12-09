@@ -237,14 +237,28 @@ class FakeBookingRepository : BookingRepository {
     val counterSales = mutableListOf<com.barberia.feature.booking.domain.model.CounterSale>()
     var counterFailure: BookingFailure? = null
 
-    override suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit> {
+    /** PRD-2-c: ventas deshechas, en orden. */
+    val undoneSales = mutableListOf<com.barberia.feature.booking.domain.model.CounterSale>()
+
+    override suspend fun undoCounterSale(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit> {
+        counterFailure?.let { return AppResult.Failure(it) }
+        undoneSales += sale
+        val key = sale.tenantId to java.time.YearMonth.from(sale.date)
+        with(com.barberia.feature.booking.domain.model.MonthSales) {
+            sales.value =
+                sales.value + (key to (sales.value[key] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY).minus(sale))
+        }
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<String> {
         counterFailure?.let { return AppResult.Failure(it) }
         counterSales += sale
         val key = sale.tenantId to java.time.YearMonth.from(sale.date)
         with(com.barberia.feature.booking.domain.model.MonthSales) {
             sales.value = sales.value + (key to (sales.value[key] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY).plus(sale))
         }
-        return AppResult.Success(Unit)
+        return AppResult.Success("v${counterSales.size}")
     }
 
     override fun observeMonthSales(tenantId: String, month: java.time.YearMonth) =

@@ -206,6 +206,15 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override suspend fun undoCounterSale(sale: com.barberia.feature.booking.domain.model.CounterSale) = attempt {
+        gateway.undoCounterSale(
+            sale.tenantId,
+            sale.id,
+            SalesMapper.monthId(java.time.YearMonth.from(sale.date)),
+            SalesMapper.counterDecrements(sale)
+        )
+    }
+
     override fun observeMonthSales(tenantId: String, month: java.time.YearMonth): Flow<MonthSales> =
         gateway.observeSales(tenantId, SalesMapper.monthId(month)).map(SalesMapper::fromMap).asBookingFlow()
 

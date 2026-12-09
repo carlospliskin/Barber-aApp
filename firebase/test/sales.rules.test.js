@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, increment, serverTimestamp, setDoc, Timestamp, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, increment, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from "firebase/firestore";
 
 import { TRIAL } from "./licenses.js";
 let env;
@@ -205,5 +205,70 @@ describe("Borrar la cuenta del dueño con ventas", () => {
     await assertSucceeds(complete("ana"));
     await assertFails(getDocs(collection(db("luis"), "tenants/ana/stats")));
     await assertFails(deleteDoc(doc(db("luis"), `tenants/ana/stats/${month}`)));
+  });
+});
+
+// PRD-2-c: deshacer una venta de mostrador: la venta queda marcada (undoneAt) y el mes resta justo lo suyo.
+function undo(uid, { id = "v1", stats = {}, statsMonth = null, mark = true, withStats = true } = {}) {
+  const d = db(uid);
+  const b = writeBatch(d);
+  const date = today();
+  if (mark) b.update(doc(d, `tenants/ana/sales/${id}`), { undoneAt: serverTimestamp() });
+  if (withStats) {
+    b.set(doc(d, `tenants/ana/stats/${statsMonth ?? date.slice(0, 7)}`), {
+      cents: increment(-24000), counterSales: increment(-1), counterCents: increment(-24000),
+      days: { [String(Number(date.slice(8)))]: increment(-24000) }, lastUndo: id, updatedAt: serverTimestamp(), ...stats,
+    }, { merge: true });
+  }
+  return b.commit();
+}
+
+describe("PRD-2-c deshacer una venta de mostrador", () => {
+  test("quien vendió (en 15 min) o el dueño la deshacen y el mes resta justo eso", async () => {
+    await world();
+    await assertSucceeds(sell("luis"));
+    await assertSucceeds(undo("luis"));
+    let s;
+    await env.withSecurityRulesDisabled(async (ctx) => { s = (await getDoc(doc(ctx.firestore(), `tenants/ana/stats/${today().slice(0, 7)}`))).data(); });
+    if (s.counterSales !== 0 || s.counterCents !== 0 || s.cents !== 0) throw new Error(JSON.stringify(s));
+    await assertSucceeds(sell("luis", { id: "v2" }));
+    await assertSucceeds(undo("ana", { id: "v2" }));
+  });
+
+  test("una sola vez", async () => {
+    await world();
+    await assertSucceeds(sell("ana"));
+    await assertSucceeds(undo("ana"));
+    await assertFails(undo("ana"));
+  });
+
+  test("el mes resta exactamente lo de la venta y nada más", async () => {
+    await world();
+    await assertSucceeds(sell("ana"));
+    await assertFails(undo("ana", { stats: { cents: increment(-99999) } }));
+    await assertFails(undo("ana", { stats: { counterCents: increment(-1) } }));
+    await assertFails(undo("ana", { stats: { counterSales: increment(-2) } }));
+    await assertFails(undo("ana", { stats: { completed: increment(-1) } }));
+    await assertFails(undo("ana", { stats: { lastSale: "otra" } }));
+  });
+
+  test("la marca y la resta van juntas", async () => {
+    await world();
+    await assertSucceeds(sell("ana"));
+    await assertFails(undo("ana", { withStats: false }));
+    await assertFails(undo("ana", { mark: false }));
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana/sales/v1"), { undoneAt: serverTimestamp(), cents: 1 }));
+  });
+
+  test("otro barbero, el cliente o quien vendió después de 15 min no", async () => {
+    await world();
+    await seed("users/pepe", profile({ staffTenantId: "ana", staffRole: "BARBER", staffBarberId: "b2", staffInviteCode: "INV567" }));
+    await assertSucceeds(sell("luis"));
+    await assertFails(undo("pepe"));
+    await assertFails(undo("cli"));
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), "tenants/ana/sales/v1"), { createdAt: Timestamp.fromMillis(Date.now() - 20 * 60_000) }));
+    await assertFails(undo("luis"));
+    await assertSucceeds(undo("ana"));
   });
 });
