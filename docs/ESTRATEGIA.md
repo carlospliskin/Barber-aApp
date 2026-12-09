@@ -87,7 +87,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | [x] | Q4 | Tests de pantallas con Compose (login, reserva, galería de estilos) |
 | [x] | Q5 | Accesibilidad: contraste, tamaños táctiles y TalkBack (los íconos de cortes ya llevan nombre) |
 | [x] | Q6 | Revisión automática de versiones n/n-1 (Renovate o script) |
-| [ ] | ~~AR2~~ · AR3 · ~~AR4~~ | Sacar el inicio de `:app`; dividir `feature:booking`; ~~`core:session`~~ (hecho) |
+| [x] | ~~AR2~~ · ~~AR3~~ · ~~AR4~~ | Sacar el inicio de `:app`; dividir `feature:booking`; ~~`core:session`~~ (hecho) |
 
 ## Ola 4 · Crecer sin sustos (cuando haya clientes que pagan)
 
