@@ -175,7 +175,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 83
+      "unitTests": 85
     },
     {
       "path": ":feature:catalog:data",

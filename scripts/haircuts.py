@@ -10,6 +10,7 @@ Los drawables `cut_<id>_*.xml` y `beard_<id>_*.xml` (sm/lg) van en core/designsy
 Uso: python3 scripts/haircuts.py
 """
 import json
+import re
 import pathlib
 import sys
 
@@ -60,6 +61,24 @@ def main() -> int:
         if any(i not in ids for i in pop):
             print("Un corte de 'popular' no existe", file=sys.stderr)
             return 1
+    # R-17-b: las citas y servicios guardan el NOMBRE del estilo. Si un corte cambia de nombre, el anterior va en
+    # "aliases" para que lo ya guardado siga encontrando su ícono. Se compara con el Haircuts.kt que ya existe.
+    taken = {c["name"].lower() for c in cuts}
+    aliases = {}
+    for c in cuts:
+        for a in c.get("aliases", []):
+            if a.lower() in taken or a.lower() in aliases:
+                print(f"El alias '{a}' choca con un nombre u otro alias", file=sys.stderr)
+                return 1
+            aliases[a.lower()] = (a, c["id"])
+    if DOMAIN.exists():
+        before = dict(re.findall(r'Haircut\(\s*"([^"]+)",\s*"([^"]+)"', DOMAIN.read_text(encoding="utf-8")))
+        for c in cuts:
+            old = before.get(c["id"])
+            if old and old != c["name"] and old.lower() not in aliases and old.lower() != c["name"].lower():
+                print(f"'{old}' ahora se llama '{c['name']}': agrega \"aliases\": [\"{old}\"] a ese corte"
+                      " para que las citas guardadas no pierdan el ícono", file=sys.stderr)
+                return 1
     for cat in data["categories"]:
         unknown = [i for i in cat["cuts"] if i not in ids]
         if unknown:
@@ -80,11 +99,18 @@ def main() -> int:
         fields = ",\n".join(f"            {kstr(c[k])}" for k in ("id", "name", "description", "length", "sides"))
         lines.append(f"        Haircut(\n{fields}\n        ),")
     lines.append("    )\n")
+    lines.append("    /** R-17-b: nombres anteriores de un corte → su id (las citas guardadas siguen encontrando su ícono). */")
+    lines.append("    val aliases: Map<String, String> = mapOf(")
+    lines.extend(f"        {kstr(a)} to {kstr(i)}," for a, i in aliases.values())
+    lines.append("    )\n")
     lines.append("    private val byId = all.associateBy { it.id }")
-    lines.append("    private val byLowerName = all.associateBy { it.name.lowercase() }\n")
+    lines.append("    private val byKey = all.associateBy { key(it.name) } + aliases.map { (old, id) -> key(old) to byId.getValue(id) }\n")
+    lines.append("    /** R-17-b: sin acentos, sin mayúsculas y con un solo espacio entre palabras. */")
+    lines.append("    private fun key(name: String) = java.text.Normalizer.normalize(name.trim(), java.text.Normalizer.Form.NFD)")
+    lines.append("        .replace(Regex(\"\\\\p{M}+\"), \"\").lowercase().replace(Regex(\"\\\\s+\"), \" \")\n")
     lines.append("    fun byId(id: String): Haircut? = byId[id]\n")
-    lines.append("    /** El servicio guarda el nombre del estilo; si coincide con un corte (sin importar mayúsculas), tiene ícono. */")
-    lines.append("    fun byName(name: String): Haircut? = byLowerName[name.trim().lowercase()]\n")
+    lines.append("    /** El servicio guarda el nombre del estilo; si coincide con un corte (o un nombre anterior, o su id), tiene ícono. */")
+    lines.append("    fun byName(name: String): Haircut? = byKey[key(name)] ?: byId[name.trim()]\n")
     lines.append("    fun cutsOf(category: HaircutCategory): List<Haircut> = category.cutIds.mapNotNull(byId::get)")
     beard_ids = ", ".join(kstr(c["id"]) for c in beards["categories"])
     lines.append("\n    /** R-18: categorías de barba (van después de los cortes). */")

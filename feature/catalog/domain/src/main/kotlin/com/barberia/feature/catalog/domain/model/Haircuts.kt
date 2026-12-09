@@ -1655,13 +1655,20 @@ object Haircuts {
         )
     )
 
+    /** R-17-b: nombres anteriores de un corte → su id (las citas guardadas siguen encontrando su ícono). */
+    val aliases: Map<String, String> = mapOf()
+
     private val byId = all.associateBy { it.id }
-    private val byLowerName = all.associateBy { it.name.lowercase() }
+    private val byKey = all.associateBy { key(it.name) } + aliases.map { (old, id) -> key(old) to byId.getValue(id) }
+
+    /** R-17-b: sin acentos, sin mayúsculas y con un solo espacio entre palabras. */
+    private fun key(name: String) = java.text.Normalizer.normalize(name.trim(), java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "").lowercase().replace(Regex("\\s+"), " ")
 
     fun byId(id: String): Haircut? = byId[id]
 
-    /** El servicio guarda el nombre del estilo; si coincide con un corte (sin importar mayúsculas), tiene ícono. */
-    fun byName(name: String): Haircut? = byLowerName[name.trim().lowercase()]
+    /** El servicio guarda el nombre del estilo; si coincide con un corte (o un nombre anterior, o su id), tiene ícono. */
+    fun byName(name: String): Haircut? = byKey[key(name)] ?: byId[name.trim()]
 
     fun cutsOf(category: HaircutCategory): List<Haircut> = category.cutIds.mapNotNull(byId::get)
 

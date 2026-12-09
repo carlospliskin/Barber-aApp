@@ -31,6 +31,20 @@ class HaircutsTest {
         assertNull(Haircuts.byName("Tijera"))
     }
 
+    @Test fun `R-17-b el estilo se encuentra aunque cambien acentos, espacios o se guarde el id`() {
+        assertEquals("mid_fade", Haircuts.byName("Míd  Fádé")?.id)
+        assertEquals("mid_fade", Haircuts.byName("mid_fade")?.id)
+        assertEquals("goatee", Haircuts.byName("GOATEE")?.id)
+        assertNull(Haircuts.byName(""))
+    }
+
+    @Test fun `R-17-b los nombres anteriores de un corte llevan a ese corte y no chocan con otro`() {
+        Haircuts.aliases.forEach { (old, id) ->
+            assertEquals(id, Haircuts.byName(old)?.id)
+            assertTrue(Haircuts.all.none { it.name.equals(old, ignoreCase = true) })
+        }
+    }
+
     @Test fun `R-18 las barbas tienen icono y se encuentran por nombre`() {
         assertEquals("goatee", Haircuts.byName("goatee")?.id)
         assertEquals(193, Haircuts.all.size)

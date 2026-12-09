@@ -46,7 +46,7 @@ adb -P 5038 -s emulator-5700 shell am start -n com.barberiashop.app.debug/com.ba
 
 ## Al cambiar algo
 - Nueva pantalla, ruta, ViewModel, caso de uso, módulo o regla → `python3 scripts/app_map.py`.
-- Cambia `design/haircuts/haircut_catalog.json`, `design/beards/beard_catalog.json` o sus íconos → `python3 scripts/haircuts.py` (regenera `Haircuts.kt` y `HaircutIcons.kt`).
+- Cambia `design/haircuts/haircut_catalog.json`, `design/beards/beard_catalog.json` o sus íconos → `python3 scripts/haircuts.py` (regenera `Haircuts.kt` y `HaircutIcons.kt`). Si renombras un corte, deja el nombre anterior en su `"aliases"` (las citas guardan el nombre; el script no genera sin él).
 - Nuevo módulo → usa los plugins `barberia.jvm.library` / `barberia.android.library` / `barberia.android.compose`.
 - Nueva dependencia en Koin → `KoinGraphTest` debe seguir en verde.
 - Enum usado como argumento de navegación → regla `-keep` en `app/proguard-rules.pro` y probar con `assembleQa`.

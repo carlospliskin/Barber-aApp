@@ -124,7 +124,7 @@ Todo lo técnico que Claude puede hacer sin esperar a Carlos ni a Blaze. Un punt
 | [x] 4 | **TARDE-1** | Cita que se atrasa o cliente que llega tarde: «Recorrer X min» corre esta cita y las siguientes del barbero que se encimen | M | También reusa MOV-1 |
 | [x] 5 | **PROP-1** | Propina al cobrar; sale por barbero en Ventas y en el cierre | M | Toca reglas de citas: medir antes el límite de 1000 expresiones (MOV-1-c) |
 | [x] 6 | **SUG-1-b** | Sugerir el estilo más pedido de la barbería a quien nunca ha ido (contador en un documento, sin leer citas) | S | — |
-| [ ] 7 | **R-17-b** | El estilo se guarda por id además del nombre: si el paquete renombra un corte, no pierde su ícono | S | — |
+| [x] 7 | **R-17-b** | El estilo se guarda por id además del nombre: si el paquete renombra un corte, no pierde su ícono | S | — |
 | [ ] 8 | **BR-2-b** | El barbero que acepta su invitación no ve la pregunta Barbero / Cliente | S | — |
 | [ ] 9 | **VEN-3** | Panel del CEO paginado (no leer todas las barberías en cada «Actualizar») | S | Solo importa con cientos de barberías: al final |
 
@@ -200,6 +200,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | TXT-1 | (ver git) | Textos de la tarjeta del barbero que se explican solos |
 | 2026-12-09 | PLN-1 · PLN-2 | (ver git) | Plan Equipo (10) y mensual, precios propuestos en el panel del CEO con Fundador; sin precios ni CLABE en la app (Google Play), «Hablar con soporte»; `web/planes.html` |
 | 2026-12-09 | Q2 | (ver git) | Pruebas de punta a punta con Maestro (estilos, reservar, agendar) con semilla propia; job `e2e` en el CI |
+| 2026-12-09 | R-17-b | (ver git) | Nombres anteriores de un corte (`aliases`); el generador frena un renombre sin alias |
 | 2026-12-09 | SUG-1-b | (ver git) | «Lo más pedido aquí» para el cliente nuevo; reglas nuevas, publicadas en prod el 9 dic |
 | 2026-12-09 | PROP-1 | (ver git) | Propina en citas atendidas, por barbero en Ventas; reglas nuevas, publicadas en prod el 9 dic |
 | 2026-12-09 | TARDE-1 | (ver git) | «Se atrasa»: recorrer la cita y las siguientes que se enciman |
