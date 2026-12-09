@@ -77,6 +77,10 @@ internal object SalesMapper {
         "days" to mapOf(s.date.dayOfMonth.toString() to Increment(-s.total.cents))
     )
 
+    /** PROP-1: la propina suma al total de propinas y a las de su barbero (no a lo cobrado). */
+    fun tipIncrements(barberId: String, cents: Long): Map<String, Any?> =
+        mapOf("tipsCents" to Increment(cents), "tips" to mapOf(barberId to Increment(cents)))
+
     private fun line(name: String, d: SalesDelta) = mapOf("name" to name, "n" to Increment(d.completed), "cents" to Increment(d.cents))
 
     fun fromMap(raw: Map<String, Any?>?): MonthSales {
@@ -88,6 +92,11 @@ internal object SalesMapper {
             extras = Money(raw.long("extrasCents")),
             counterSales = raw.int("counterSales"),
             counter = Money(raw.long("counterCents")),
+            tips = Money(raw.long("tipsCents")),
+            tipsByBarber = (raw["tips"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->
+                val id = k as? String ?: return@mapNotNull null
+                id to Money((v as? Number)?.toLong() ?: 0)
+            }.toMap(),
             services = lines(raw["services"]),
             barbers = lines(raw["barbers"]),
             hours = (raw["hours"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->

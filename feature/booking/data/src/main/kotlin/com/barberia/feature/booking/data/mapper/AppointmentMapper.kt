@@ -63,6 +63,7 @@ internal object AppointmentMapper {
             penaltyOf = m["penaltyOf"] as? String, // F7-2-b
             movedFrom = m["movedFrom"] as? String, // MOV-1
             movedTo = m["movedTo"] as? String, // MOV-2: solo se lee (lo escribe la transacción de mover)
+            tip = (m["tipCents"] as? Number)?.let { Money(it.toLong()) }, // PROP-1: solo se lee (lo escribe addTip)
             onTheWay = (m["onTheWay"] as? Map<*, *>)?.let { ot ->
                 // NS-4
                 val at = ot["at"] as? Instant ?: return@let null

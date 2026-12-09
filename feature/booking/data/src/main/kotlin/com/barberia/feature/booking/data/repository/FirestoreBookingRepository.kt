@@ -183,6 +183,16 @@ internal class FirestoreBookingRepository(
         )
     }
 
+    override suspend fun addTip(appointment: Appointment, tip: com.barberia.feature.catalog.domain.model.Money) = attempt {
+        gateway.addTip(
+            appointment.tenantId,
+            appointment.id,
+            tip.cents,
+            SalesMapper.monthId(java.time.YearMonth.from(appointment.date)),
+            SalesMapper.tipIncrements(appointment.barberId, tip.cents)
+        )
+    }
+
     override suspend fun addExtras(
         appointment: Appointment,
         extras: List<com.barberia.feature.booking.domain.model.BookedExtra>,

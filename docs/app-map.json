@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 223
+      "unitTests": 226
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 71
+      "unitTests": 73
     },
     {
       "path": ":feature:booking:presentation",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 70
+      "unitTests": 72
     },
     {
       "path": ":feature:shop:presentation",
@@ -975,24 +975,28 @@
         "DismissDelay",
         "DismissFailure",
         "DismissReassign",
+        "DismissTip",
         "FilterBarber",
         "NextDay",
         "NoShow",
         "OpenAddExtras",
         "OpenDelay",
         "OpenReassign",
+        "OpenTip",
         "PreviousDay",
         "ReassignTo",
         "RemoveExtra",
         "Retry",
         "Select",
         "SelectDate",
+        "TipPesos",
         "Today",
         "ToggleDraftExtra",
         "Undo"
       ],
       "useCases": [
         "AddExtrasUseCase",
+        "AddTipUseCase",
         "ApproveRequestUseCase",
         "CancelByStaffUseCase",
         "ClientsTrustUseCase",
@@ -1245,6 +1249,13 @@
       "uses": [
         "CatalogEditor",
         "CatalogRepository"
+      ]
+    },
+    {
+      "name": "AddTipUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
       ]
     },
     {
@@ -2041,5 +2052,5 @@
       ]
     }
   ],
-  "rulesTests": 281
+  "rulesTests": 288
 }

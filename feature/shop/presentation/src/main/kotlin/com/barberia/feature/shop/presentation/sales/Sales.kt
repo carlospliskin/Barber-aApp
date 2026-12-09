@@ -351,6 +351,7 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
                 PeakHours(s)
                 Ranking(stringResource(R.string.sales_top_services), s.topServices)
                 Ranking(stringResource(R.string.sales_top_barbers), s.topBarbers)
+                TipsRanking(s)
             }
             Text(
                 stringResource(R.string.sales_footnote),
@@ -504,6 +505,8 @@ private fun Kpis(s: MonthSales) {
             val count = pluralStringResource(R.plurals.sales_kpi_counter_count, s.counterSales, s.counterSales)
             Kpi("${stringResource(R.string.sales_kpi_counter)} · $count", s.counter.label, Modifier.fillMaxWidth())
         }
+        // PROP-1: propinas (no van en lo cobrado: son de los barberos).
+        if (s.tips.cents > 0) Kpi(stringResource(R.string.sales_kpi_tips), s.tips.label, Modifier.fillMaxWidth())
         // VT-4: de lo cobrado, cuánto fue de extras (solo si hubo; se cuentan desde esta versión).
         if (s.extras.cents > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -633,6 +636,21 @@ private fun PeakHours(s: MonthSales) {
 }
 
 private fun WeekHour.dayLabel(style: TextStyle) = day.getDisplayName(style, SPANISH).replaceFirstChar { it.titlecase(SPANISH) }
+
+/** PROP-1: cuánto se lleva de propina cada barbero este mes. */
+@Composable
+private fun TipsRanking(s: MonthSales) {
+    val lines = s.tipRanking
+    if (lines.isEmpty()) return
+    Section(stringResource(R.string.sales_tips_by_barber)) {
+        lines.forEach { line ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(line.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(line.revenue.label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
 
 @Composable
 private fun Ranking(title: String, lines: List<SalesLine>) {

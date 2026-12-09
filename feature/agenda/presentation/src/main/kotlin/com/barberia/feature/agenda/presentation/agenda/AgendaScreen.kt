@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,7 @@ import com.barberia.core.designsystem.component.ReceiptLine
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.ClientTrust
+import com.barberia.feature.booking.domain.usecase.AddTipUseCase
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.TrustTag
 import com.barberia.feature.booking.presentation.common.dayParts
@@ -267,6 +269,7 @@ private fun AgendaContent(
         ReassignDialog(state, onIntent)
         state.shiftResult?.let { ShiftNotice(it, onIntent) }
         DelayDialog(state, onIntent)
+        TipDialog(state, onIntent)
         val s = state.summary
         // AG-1: tres números del día de un vistazo.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -747,6 +750,42 @@ private fun DelayDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
     }
 }
 
+/** PROP-1: cantidades rápidas (pesos). */
+private val TIP_OPTIONS = listOf(20, 50, 100)
+
+/** PROP-1: propina de una cita atendida: una cantidad rápida u otra escrita. */
+@Composable
+private fun TipDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
+    val a = state.tipping ?: return
+    var text by androidx.compose.runtime.saveable.rememberSaveable(a.id) { mutableStateOf(TIP_OPTIONS[1].toString()) }
+    val pesos = text.toIntOrNull()
+    val valid = pesos != null && pesos * 100L in AddTipUseCase.MIN_CENTS..AddTipUseCase.MAX_CENTS
+    BarberFormDialog(
+        title = stringResource(R.string.agenda_tip_title, a.clientName),
+        onDismiss = { onIntent(AgendaIntent.DismissTip) },
+        confirmText = stringResource(R.string.agenda_tip_confirm),
+        onConfirm = { pesos?.let { onIntent(AgendaIntent.TipPesos(it)) } },
+        dismissText = stringResource(R.string.agenda_add_extra_cancel),
+        confirmEnabled = valid,
+        subtitle = stringResource(R.string.agenda_tip_hint, a.barberName)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TIP_OPTIONS.forEach { p ->
+                    BarberChip(stringResource(R.string.agenda_tip_option, p), pesos == p, { text = p.toString() })
+                }
+            }
+            com.barberia.core.designsystem.component.BarberTextField(
+                value = text,
+                onValueChange = { v -> text = v.filter(Char::isDigit).take(4) },
+                label = stringResource(R.string.agenda_tip_other),
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                error = if (text.isNotEmpty() && !valid) stringResource(R.string.agenda_tip_range) else null
+            )
+        }
+    }
+}
+
 /** TARDE-1: cuántas se recorrieron y cuáles se quedaron. */
 @Composable
 private fun ShiftNotice(r: ShiftResult, onIntent: (AgendaIntent) -> Unit) {
@@ -853,6 +892,11 @@ private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (Age
                         Text(stringResource(R.string.agenda_undo), style = MaterialTheme.typography.labelMedium)
                     }
                 }
+                if (state.canTip(a)) {
+                    TextButton(onClick = { onIntent(AgendaIntent.OpenTip(a.id)) }, enabled = state.busyId != a.id) {
+                        Text(stringResource(R.string.agenda_tip), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         a.price.label,
@@ -862,6 +906,13 @@ private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (Age
                         textDecoration = if (a.status == AppointmentStatus.COMPLETED) null else TextDecoration.LineThrough
                     )
                     Text(statusText(a), style = MaterialTheme.typography.labelSmall, color = color)
+                    a.tip?.let { tip ->
+                        Text(
+                            stringResource(R.string.agenda_tip_given, tip.label),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.primary
+                        )
+                    }
                 }
             }
         }

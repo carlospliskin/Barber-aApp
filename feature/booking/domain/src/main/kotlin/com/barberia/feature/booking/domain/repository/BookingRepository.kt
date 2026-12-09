@@ -5,6 +5,7 @@ import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.catalog.domain.model.Money
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
@@ -168,4 +169,7 @@ interface BookingRepository {
 
     /** NT-1: citas creadas después de [since] (del barbero si se da; si no, de toda la barbería). Máx. 20. */
     suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant): BookingResult<List<Appointment>>
+
+    /** PROP-1: propina en una cita atendida, sumada al mes en el mismo paso. */
+    suspend fun addTip(appointment: Appointment, tip: com.barberia.feature.catalog.domain.model.Money): BookingResult<Unit>
 }

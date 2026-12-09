@@ -57,7 +57,11 @@ internal interface BookingGateway {
     /** NS-2: el cliente confirma que va (`confirmedAt` y `updatedAt` con la hora del servidor). */
     suspend fun confirmAttendance(tenantId: String, apptId: String)
 
+    /** PROP-1: `tipCents`/`tipAt` en la cita y [increments] + `lastTip` en `stats/{monthId}`, en un batch. */
+    suspend fun addTip(tenantId: String, apptId: String, tipCents: Long, monthId: String, increments: Map<String, Any?>)
+
     /** PROD-2: reemplaza la lista de extras y el total (las reglas solo dejan agregar). */
+
     suspend fun addExtras(tenantId: String, apptId: String, extras: List<Map<String, Any>>, priceCents: Long)
 
     /** PROD-2-b: lista sin el extra, cuál se quitó (`removedExtra`, lo piden las reglas) y el total. */

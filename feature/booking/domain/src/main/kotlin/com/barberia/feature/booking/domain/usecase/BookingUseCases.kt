@@ -663,3 +663,22 @@ class ShiftFollowingUseCase(private val move: MoveAppointmentUseCase, private va
         return ShiftOutcome(moved, notMoved)
     }
 }
+
+/**
+ * PROP-1: propina en una cita ya atendida, una vez. Se suma al mes aparte de lo cobrado (es del barbero) y por
+ * barbero, en el mismo paso. Mismo tope que las reglas: de 1 a 5,000 pesos.
+ */
+class AddTipUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(appointment: Appointment, tip: Money): BookingResult<Unit> {
+        if (appointment.status != AppointmentStatus.COMPLETED || appointment.tip != null) {
+            return AppResult.Failure(BookingFailure.AlreadyClosed)
+        }
+        if (tip.cents !in MIN_CENTS..MAX_CENTS) return AppResult.Failure(BookingFailure.InvalidQuantity)
+        return bookings.addTip(appointment, tip)
+    }
+
+    companion object {
+        const val MIN_CENTS = 100L
+        const val MAX_CENTS = 500_000L
+    }
+}

@@ -91,6 +91,20 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    override suspend fun addTip(appointment: Appointment, tip: com.barberia.feature.catalog.domain.model.Money): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(tip = tip) else it }
+        val key = appointment.tenantId to java.time.YearMonth.from(appointment.date)
+        val m = sales.value[key] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY
+        val before = m.tipsByBarber[appointment.barberId]?.cents ?: 0
+        val updated = m.copy(
+            tips = com.barberia.feature.catalog.domain.model.Money(m.tips.cents + tip.cents),
+            tipsByBarber = m.tipsByBarber + (appointment.barberId to com.barberia.feature.catalog.domain.model.Money(before + tip.cents))
+        )
+        sales.value = sales.value + (key to updated)
+        return AppResult.Success(Unit)
+    }
+
     /** PROD-2-b: extras quitados, en orden. */
     val removedExtras = mutableListOf<com.barberia.feature.booking.domain.model.BookedExtra>()
 

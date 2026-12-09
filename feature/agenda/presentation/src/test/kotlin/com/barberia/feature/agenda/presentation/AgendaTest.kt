@@ -98,7 +98,8 @@ class AgendaTest {
             com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase(bookings, clock),
             clock,
             com.barberia.feature.booking.domain.usecase.ReassignDayUseCase(mover(catalog, clock)),
-            com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase(mover(catalog, clock), clock)
+            com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase(mover(catalog, clock), clock),
+            com.barberia.feature.booking.domain.usecase.AddTipUseCase(bookings)
         )
 
     private fun mover(catalog: FakeCatalogRepository, clock: Clock) = com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(
@@ -536,5 +537,36 @@ class AgendaTest {
         val vm = vm(StaffRole.OWNER, catalog = working)
         val a2 = vm.state.value.appointments.first { it.id == "a2" }
         assertFalse(vm.state.value.canDelay(a2.copy(date = monday.plusDays(1))))
+    }
+
+    // ── PROP-1: propina ──────────────────────────────────────────────────────
+    @Test fun `PROP-1 en una cita atendida se pone la propina una vez y suma al mes de su barbero`() {
+        val vm = vm(StaffRole.OWNER)
+        val a1 = vm.state.value.appointments.first { it.id == "a1" }
+        assertFalse(vm.state.value.canTip(a1)) // aún reservada
+        vm.onIntent(AgendaIntent.Complete("a1"))
+        val done = vm.state.value.appointments.first { it.id == "a1" }
+        assertTrue(vm.state.value.canTip(done))
+        vm.onIntent(AgendaIntent.OpenTip("a1"))
+        assertEquals("a1", vm.state.value.tipping?.id)
+        vm.onIntent(AgendaIntent.TipPesos(50))
+        assertNull(vm.state.value.tipping)
+        val withTip = vm.state.value.appointments.first { it.id == "a1" }
+        assertEquals(Money(5_000), withTip.tip)
+        assertFalse(vm.state.value.canTip(withTip))
+        assertFalse(vm.state.value.canUndo(withTip)) // la propina quedaría sumada
+        val month = bookings.sales.value["t1" to java.time.YearMonth.of(2026, 11)]
+        assertEquals(mapOf("b1" to Money(5_000)), month?.tipsByBarber)
+    }
+
+    @Test fun `PROP-1 una cantidad fuera de rango no se guarda y el dialogo sigue abierto`() {
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(AgendaIntent.Complete("a1"))
+        vm.onIntent(AgendaIntent.OpenTip("a1"))
+        vm.onIntent(AgendaIntent.TipPesos(0))
+        assertEquals("a1", vm.state.value.tipping?.id)
+        assertNull(vm.state.value.appointments.first { it.id == "a1" }.tip)
+        vm.onIntent(AgendaIntent.DismissTip)
+        assertNull(vm.state.value.tipping)
     }
 }

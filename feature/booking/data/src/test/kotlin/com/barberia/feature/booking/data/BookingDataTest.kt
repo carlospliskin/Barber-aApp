@@ -236,6 +236,11 @@ class BookingDataTest {
         var sales: Pair<String, Map<String, Any?>>? = null
         var salesDoc: Map<String, Any?>? = null
         var counterSale: Triple<Map<String, Any?>, String, Map<String, Any?>>? = null
+        var tip: List<Any>? = null
+
+        override suspend fun addTip(tenantId: String, apptId: String, tipCents: Long, monthId: String, increments: Map<String, Any?>) {
+            tip = listOf(tenantId, apptId, tipCents, monthId, increments)
+        }
         var clientSearch: String? = null
         var found: List<Pair<String, Map<String, Any?>>> = emptyList()
         var missingKey: List<Pair<String, Map<String, Any?>>> = emptyList()
@@ -439,6 +444,31 @@ class BookingDataTest {
             ),
             gw.undone
         )
+    }
+
+    @Test fun `PROP-1 la propina se guarda en la cita y suma al mes total y de su barbero`() = runTest {
+        val atendida = cita.copy(status = AppointmentStatus.COMPLETED)
+        assertEquals(AppResult.Success(Unit), repo.addTip(atendida, Money(5_000)))
+        assertEquals(
+            listOf("t", "a1", 5_000L, "2026-11", mapOf("tipsCents" to Increment(5_000L), "tips" to mapOf("b1" to Increment(5_000L)))),
+            gw.tip
+        )
+    }
+
+    @Test fun `PROP-1 la propina se lee en la cita y en el resumen del mes`() = runTest {
+        val conPropina = cita.copy(status = AppointmentStatus.COMPLETED, tip = Money(5_000))
+        assertEquals(
+            conPropina,
+            AppointmentMapper.fromMap(
+                "a1",
+                "t",
+                AppointmentMapper.toMap(cita.copy(status = AppointmentStatus.COMPLETED)) + ("tipCents" to 5_000L)
+            )
+        )
+        gw.salesDoc = mapOf("tipsCents" to 7_000L, "tips" to mapOf("b1" to 5_000L, "b2" to 2_000L))
+        val s = repo.observeMonthSales("t1", java.time.YearMonth.of(2026, 11)).first()
+        assertEquals(Money(7_000), s.tips)
+        assertEquals(mapOf("b1" to Money(5_000), "b2" to Money(2_000)), s.tipsByBarber)
     }
 
     @Test fun `PRD-2 el resumen guardado trae lo de mostrador`() = runTest {

@@ -97,7 +97,11 @@ data class MonthSales(
     val extras: Money = Money(0),
     /** PRD-2: ventas de mostrador (productos sin cita) y lo que sumaron; ya van dentro de [revenue]. */
     val counterSales: Int = 0,
-    val counter: Money = Money(0)
+    val counter: Money = Money(0),
+    /** PROP-1: propinas del mes; no van dentro de [revenue] (son del barbero, no de la barbería). */
+    val tips: Money = Money(0),
+    /** PROP-1: propinas por id de barbero. */
+    val tipsByBarber: Map<String, Money> = emptyMap()
 ) {
     /** VT-4: lo cobrado sin contar extras ni mostrador (cortes y servicios). */
     val servicesOnly: Money get() = Money(revenue.cents - extras.cents - counter.cents)
@@ -107,6 +111,12 @@ data class MonthSales(
 
     val topServices: List<SalesLine> get() = services.filter { it.count > 0 }.sortedByDescending { it.revenue.cents }
     val topBarbers: List<SalesLine> get() = barbers.filter { it.count > 0 }.sortedByDescending { it.revenue.cents }
+
+    /** PROP-1: propinas por barbero (con su nombre si atendió este mes), de mayor a menor; [SalesLine.count] no aplica. */
+    val tipRanking: List<SalesLine>
+        get() = tipsByBarber.filterValues { it.cents > 0 }
+            .map { (id, m) -> SalesLine(id, barbers.find { it.id == id }?.name ?: id, 0, m) }
+            .sortedByDescending { it.revenue.cents }
 
     /** La casilla con más clientes; null si aún no hay ninguno. */
     val peak: WeekHour? get() = hours.filterValues { it > 0 }.maxByOrNull { it.value }?.key

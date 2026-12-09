@@ -16,6 +16,7 @@ import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.domain.model.whatsAppNumber
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
+import com.barberia.feature.booking.domain.usecase.AddTipUseCase
 import com.barberia.feature.booking.domain.usecase.AgendaSections
 import com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
@@ -34,6 +35,7 @@ import com.barberia.feature.booking.domain.usecase.summarize
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Extra
+import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import java.time.Clock
 import java.time.Instant
@@ -98,7 +100,9 @@ data class AgendaState(
     /** TARDE-1: cita cuyo diálogo «¿Cuánto se atrasa?» está abierto. */
     val delaying: Appointment? = null,
     val shifting: Boolean = false,
-    val shiftResult: ShiftResult? = null
+    val shiftResult: ShiftResult? = null,
+    /** PROP-1: cita atendida a la que se le pone propina (diálogo abierto). */
+    val tipping: Appointment? = null
 ) : UiState {
     /**
      * TARDE-1: una cita reservada de hoy que aún no termina (o terminó hace menos de una hora) puede atrasarse: si no
@@ -174,6 +178,9 @@ data class AgendaState(
     /** NS-3: aprobar una cita pedida antes de la hora. */
     fun canApprove(a: Appointment) = a.isPending && now.isBefore(a.startsAt)
 
+    /** PROP-1: propina en una cita atendida, una vez. */
+    fun canTip(a: Appointment) = a.status == AppointmentStatus.COMPLETED && a.tip == null
+
     /** F7-2: solo el dueño (el que filtra) y dentro de 15 min. */
     fun canUndo(a: Appointment) = canFilter && a.canUndo(now)
 
@@ -205,6 +212,11 @@ sealed interface AgendaIntent : UiIntent {
     data class OpenDelay(val id: String) : AgendaIntent
     data class DelayBy(val minutes: Int) : AgendaIntent
     data object DismissDelay : AgendaIntent
+
+    /** PROP-1: propina en pesos enteros. */
+    data class OpenTip(val id: String) : AgendaIntent
+    data class TipPesos(val pesos: Int) : AgendaIntent
+    data object DismissTip : AgendaIntent
 
     data object PreviousDay : AgendaIntent
     data object NextDay : AgendaIntent
@@ -251,7 +263,8 @@ class AgendaViewModel(
     private val restorePenalty: RestorePenaltyCancellationsUseCase,
     private val clock: Clock,
     private val reassign: com.barberia.feature.booking.domain.usecase.ReassignDayUseCase,
-    private val shift: com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase
+    private val shift: com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase,
+    private val addTip: AddTipUseCase
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
     private var zone: ZoneId = ZoneId.of("America/Mexico_City")
@@ -409,6 +422,20 @@ class AgendaViewModel(
             AgendaIntent.DismissDelay -> if (!currentState.shifting) setState { copy(delaying = null) }
 
             is AgendaIntent.DelayBy -> delayBy(intent.minutes)
+
+            is AgendaIntent.OpenTip -> currentState.appointments.find { it.id == intent.id }
+                ?.takeIf { currentState.canTip(it) }
+                ?.let { a -> setState { copy(tipping = a) } }
+
+            AgendaIntent.DismissTip -> setState { copy(tipping = null) }
+
+            is AgendaIntent.TipPesos -> {
+                val a = currentState.tipping ?: return
+                val cents = intent.pesos * 100L
+                if (cents !in AddTipUseCase.MIN_CENTS..AddTipUseCase.MAX_CENTS) return
+                setState { copy(tipping = null) }
+                act(a.id) { addTip(it, Money(cents)) }
+            }
 
             AgendaIntent.Retry -> currentState.retry?.let { again ->
                 setState { copy(retry = null, failure = null) }

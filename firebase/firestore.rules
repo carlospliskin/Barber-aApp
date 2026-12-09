@@ -460,6 +460,8 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
           && isSelf(tenantId)
           && request.time < resource.data.get('updatedAt', timestamp.value(0)) + duration.value(15, 'm')
+          // PROP-1: con propina ya no (quedaría sumada en el mes)
+          && !('tipCents' in resource.data)
           && clientTouchedNow(resource.data);
       }
 
@@ -575,6 +577,23 @@ service cloud.firestore {
 
       // MOV-1: la otra mitad de mover: se cancela antes de su hora apuntando a la nueva, que se crea en este batch.
       // Solo una comparación si no es una mudanza (el presupuesto de 1000 expresiones es de toda la escritura).
+      // PROP-1: propina en una cita atendida, una vez, por su barbero o el dueño, sumada al mes en el mismo batch.
+      // La comparación barata va primero: el resto solo se evalúa al poner una propina (límite de 1000 expresiones).
+      function addsTip() {
+        return request.resource.data.get('tipCents', null) != null && !('tipCents' in resource.data) && addsTipNow();
+      }
+
+      function addsTipNow() {
+        let t = request.resource.data.tipCents;
+        return resource.data.status == 'COMPLETED'
+          && isStaffFor(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tipCents', 'tipAt', 'updatedAt'])
+          && t is int && t >= 100 && t <= 500000
+          && request.resource.data.tipAt == request.time
+          && getAfter(/databases/$(database)/documents/tenants/$(tenantId)/stats/$(resource.data.date[0:7])).data
+            .get('lastTip', '') == apptId;
+      }
+
       function movesOut() {
         return request.resource.data.get('movedTo', null) is string && movesOutTo(apptData(request.resource.data.movedTo));
       }
@@ -590,7 +609,7 @@ service cloud.firestore {
 
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (movesOut() || anonymizes() || undoesMark() || addsExtras() || removesExtra() || confirmsAttendance() || announcesOnTheWay()
+        && (addsTip() || movesOut() || anonymizes() || undoesMark() || addsExtras() || removesExtra() || confirmsAttendance() || announcesOnTheWay()
           || cancelsForPenalty() || restoresAfterPenalty() || linksWalkIn() || (resource.data.status in ['BOOKED', 'PENDING']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
@@ -649,10 +668,39 @@ service cloud.firestore {
 
       function knownKeys(d) {
         return d.keys().hasOnly(['completed', 'noShows', 'cents', 'extrasCents', 'services', 'barbers', 'hours', 'days', 'lastOp',
-            'counterSales', 'counterCents', 'lastSale', 'lastUndo', 'updatedAt'])
+            'counterSales', 'counterCents', 'lastSale', 'lastUndo', 'tipsCents', 'tips', 'lastTip', 'updatedAt'])
           && d.updatedAt == request.time
-          && d.get('services', {}) is map && d.get('barbers', {}) is map
+          && d.get('services', {}) is map && d.get('barbers', {}) is map && d.get('tips', {}) is map
           && d.get('hours', {}) is map && d.get('days', {}) is map;
+      }
+
+      // PROP-1: el cambio es una propina (cambia lastTip).
+      function isTip(d) {
+        return d.get('lastTip', '') != prevStr('lastTip');
+      }
+
+      // PROP-1: lo demás no toca las propinas.
+      function noTipChange(d) {
+        return delta(d, 'tipsCents') == 0 && d.get('tips', {}) == (resource == null ? {} : resource.data.get('tips', {}));
+      }
+
+      function prevTip(barberId) {
+        return resource == null ? 0 : resource.data.get('tips', {}).get(barberId, 0);
+      }
+
+      // PROP-1: suma exactamente la propina que se pone ahora a la cita [lastTip], al total y a su barbero, y nada más.
+      function validTipStats(d) {
+        let a = getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(d.lastTip)).data;
+        return knownKeys(d)
+          && d.lastTip is string
+          && a.get('tipAt', null) == request.time
+          && a.date.matches(month + '-[0-9]{2}')
+          && delta(d, 'tipsCents') == a.tipCents
+          && d.get('tips', {}).get(a.barberId, 0) - prevTip(a.barberId) == a.tipCents
+          && d.tips.diff(resource == null ? {} : resource.data.get('tips', {})).affectedKeys().hasOnly([a.barberId])
+          && delta(d, 'completed') == 0 && delta(d, 'noShows') == 0 && delta(d, 'cents') == 0 && delta(d, 'extrasCents') == 0
+          && delta(d, 'counterSales') == 0 && delta(d, 'counterCents') == 0
+          && d.get('lastOp', '') == prevStr('lastOp') && !isCounterSale(d) && !isUndo(d);
       }
 
       // PRD-2: el cambio viene de una venta de mostrador (cambia lastSale) y no de una cita.
@@ -713,9 +761,11 @@ service cloud.firestore {
       // Borrar la cuenta: el dueño lista y borra sus meses.
       allow list, delete: if isSelf(tenantId);
       allow create, update: if isStaffOfTenant(tenantId)
+        && (isTip(request.resource.data) && validTipStats(request.resource.data)
+          || !isTip(request.resource.data) && noTipChange(request.resource.data)
         && ((isCounterSale(request.resource.data) && !isUndo(request.resource.data) && validCounterStats(request.resource.data))
           || (isUndo(request.resource.data) && !isCounterSale(request.resource.data) && validUndoStats(request.resource.data))
-          || (!isCounterSale(request.resource.data) && !isUndo(request.resource.data) && validStats(request.resource.data)));
+          || (!isCounterSale(request.resource.data) && !isUndo(request.resource.data) && validStats(request.resource.data))));
     }
 
     // PRD-2: venta de mostrador (un producto sin cita). Se crea junto con el resumen del mes y no se edita.

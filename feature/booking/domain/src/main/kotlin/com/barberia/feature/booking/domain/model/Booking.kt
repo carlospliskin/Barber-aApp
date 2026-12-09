@@ -61,7 +61,9 @@ data class Appointment(
     /** MOV-1: el personal la movió desde esta cita (que quedó cancelada en el mismo paso). */
     val movedFrom: String? = null,
     /** MOV-2: en la vieja (cancelada), la cita nueva a la que se movió: se muestra «Movida», no «Cancelada». */
-    val movedTo: String? = null
+    val movedTo: String? = null,
+    /** PROP-1: propina que dejó al pagar (se pone después de «Atendida», una vez). */
+    val tip: Money? = null
 ) {
     /** NS-4: «Voy en camino» una vez, de 90 min antes a 15 min después del inicio, si sigue reservada. */
     fun canAnnounce(now: Instant): Boolean = status == AppointmentStatus.BOOKED && onTheWay == null &&
@@ -87,7 +89,8 @@ data class Appointment(
     /** F7-2: "atendida" o "no llegó" se pueden deshacer durante [UNDO_WINDOW]. */
     fun canUndo(now: Instant): Boolean {
         val at = markedAt ?: return false
-        return status in UNDOABLE && now.isBefore(at.plus(UNDO_WINDOW))
+        // PROP-1: con propina ya no (quedaría sumada en el mes; las reglas tampoco lo dejan)
+        return status in UNDOABLE && tip == null && now.isBefore(at.plus(UNDO_WINDOW))
     }
 
     companion object {

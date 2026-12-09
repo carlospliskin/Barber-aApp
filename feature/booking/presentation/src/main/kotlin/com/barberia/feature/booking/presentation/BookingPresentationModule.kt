@@ -3,6 +3,7 @@ package com.barberia.feature.booking.presentation
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
+import com.barberia.feature.booking.domain.usecase.AddTipUseCase
 import com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase
 import com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase
 import com.barberia.feature.booking.domain.usecase.BookAppointmentUseCase
@@ -136,4 +137,5 @@ val bookingPresentationModule = module {
     factoryOf(::MoveAppointmentUseCase) // MOV-1
     factoryOf(::ReassignDayUseCase) // MOV-2
     factoryOf(::ShiftFollowingUseCase) // TARDE-1
+    factoryOf(::AddTipUseCase) // PROP-1
 }

@@ -463,4 +463,16 @@
     <string name="greet_afternoon_plain">Buenas tardes</string>
     <string name="greet_night_plain">Buenas noches</string>
     <!-- PL-1 -->
+    <!-- PROP-1: propina -->
+    <string name="agenda_tip">Propina</string>
+    <string name="agenda_tip_given">+ %1$s propina</string>
+    <string name="agenda_tip_title">Propina de %1$s</string>
+    <string name="agenda_tip_hint">Se le suma a %1$s en las ventas del mes. Una vez puesta ya no se cambia.</string>
+    <string name="agenda_tip_option">$%1$d</string>
+    <string name="agenda_tip_other">Otra cantidad (pesos)</string>
+    <string name="agenda_tip_range">De $1 a $5,000</string>
+    <string name="agenda_tip_confirm">Guardar propina</string>
+    <!-- PROP-1 -->
+    <string name="sales_kpi_tips">Propinas (de los barberos, aparte de lo cobrado)</string>
+    <string name="sales_tips_by_barber">Propinas por barbero</string>
 </resources>

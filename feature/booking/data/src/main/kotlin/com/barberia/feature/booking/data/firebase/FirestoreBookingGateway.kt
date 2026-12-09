@@ -212,6 +212,24 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun addTip(tenantId: String, apptId: String, tipCents: Long, monthId: String, increments: Map<String, Any?>) {
+        firebaseCall {
+            val now = FieldValue.serverTimestamp()
+            db.batch()
+                .update(
+                    tenantRef(tenantId).collection("appointments").document(apptId),
+                    mapOf("tipCents" to tipCents, "tipAt" to now, "updatedAt" to now)
+                )
+                .set(
+                    tenantRef(tenantId).collection("stats").document(monthId),
+                    increments.asIncrements() + ("lastTip" to apptId) + ("updatedAt" to now),
+                    com.google.firebase.firestore.SetOptions.merge()
+                )
+                .commit()
+                .await()
+        }
+    }
+
     override suspend fun addExtras(tenantId: String, apptId: String, extras: List<Map<String, Any>>, priceCents: Long) {
         firebaseCall {
             tenantRef(tenantId).collection("appointments").document(apptId)
