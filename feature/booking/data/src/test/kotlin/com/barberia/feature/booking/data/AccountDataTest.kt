@@ -57,6 +57,8 @@ class AccountDataTest {
             under("tenants/$tenantId/licenseHistory/").keys.map { it.substringAfterLast('/') }
 
         override suspend fun statsIds(tenantId: String) = under("tenants/$tenantId/stats/").keys.map { it.substringAfterLast('/') }
+        override suspend fun saleIds(tenantId: String, limit: Int) =
+            under("tenants/$tenantId/sales/").keys.take(limit).map { it.substringAfterLast('/') }
 
         override suspend fun shareCodeOf(tenantId: String) = docs["tenants/$tenantId"]?.get("shareCode") as String?
 
@@ -115,6 +117,7 @@ class AccountDataTest {
         gw.docs["tenants/t1/revoked/luis"] = mapOf("barberId" to "b1") // A16
         gw.docs["tenants/t1/licenseHistory/h1"] = mapOf("plan" to "PRO") // Bloque 11
         gw.docs["tenants/t1/stats/2026-11"] = mapOf("completed" to 3L) // VT-1
+        repeat(3) { gw.docs["tenants/t1/sales/v$it"] = mapOf("cents" to 12_000L) } // PRD-2
         gw.docs["staffInvites/OTR234"] = mapOf("tenantId" to "t2")
 
         assertEquals(AppResult.Success(Unit), repo.deleteBarbershop("t1"))

@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 188
+      "unitTests": 192
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 59
+      "unitTests": 61
     },
     {
       "path": ":feature:booking:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 40
+      "unitTests": 47
     },
     {
       "path": ":feature:home:presentation",
@@ -909,13 +909,21 @@
       "viewModelFile": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt",
       "embedded": [],
       "intents": [
+        "ConfirmCounterSale",
+        "CounterProductSelected",
+        "CounterQuantityChanged",
+        "DismissCounterSale",
+        "DismissSold",
         "NextMonth",
+        "OpenCounterSale",
         "PreviousMonth"
       ],
       "useCases": [
         "GetBarbershopUseCase",
+        "ObserveCatalogUseCase",
         "ObserveMonthSalesUseCase",
-        "ObserveSessionUserUseCase"
+        "ObserveSessionUserUseCase",
+        "SellAtCounterUseCase"
       ]
     },
     {
@@ -1709,6 +1717,13 @@
       ]
     },
     {
+      "name": "SellAtCounterUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/SalesUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "SendPasswordResetUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
@@ -1910,8 +1925,19 @@
       "path": "/tenants/{tenantId}/stats/{month}",
       "ops": [
         "get",
+        "list",
+        "delete",
         "create",
         "update"
+      ]
+    },
+    {
+      "path": "/tenants/{tenantId}/sales/{saleId}",
+      "ops": [
+        "create",
+        "get",
+        "list",
+        "delete"
       ]
     },
     {
@@ -1971,5 +1997,5 @@
       ]
     }
   ],
-  "rulesTests": 240
+  "rulesTests": 250
 }

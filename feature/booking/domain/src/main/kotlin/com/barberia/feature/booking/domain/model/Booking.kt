@@ -200,6 +200,9 @@ sealed interface BookingFailure {
     data object NotShareQr : BookingFailure
     data object HasActiveAppointments : BookingFailure
 
+    /** PRD-2: cantidad fuera de 1–99 o venta de más de \$100,000. */
+    data object InvalidQuantity : BookingFailure
+
     /** Bloque 10: la prueba o el plan vencieron, o la licencia está suspendida: no se crean citas nuevas. */
     data object NotTakingBookings : BookingFailure
 

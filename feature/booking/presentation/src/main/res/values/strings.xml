@@ -50,6 +50,7 @@
     <string name="booking_error_too_many">Ya tienes el máximo de citas activas. Cancela una para reservar otra.</string>
     <string name="booking_error_cancel_late">Ya no se puede cancelar: faltan menos de 2 horas.</string>
     <string name="booking_error_staff_cancel_late">Ya pasó la hora de la cita: márcala como atendida o «no llegó».</string>
+    <string name="booking_error_quantity">Revisa la cantidad: de 1 a 99 piezas y hasta $100,000 por venta.</string>
     <string name="booking_error_has_active">Tienes citas activas aquí. Cancélalas antes de cambiar de barbería.</string>
     <string name="booking_error_code">Código no válido. Revisa las 6 letras.</string>
     <string name="booking_error_connection">Sin conexión. Intenta de nuevo.</string>
@@ -357,8 +358,25 @@
     <string name="sales_top_barbers">Por barbero</string>
     <string name="sales_line">%1$d · %2$s</string>
     <string name="sales_empty">Aún no hay ventas este mes. Se suman solas cuando marcas una cita como "Atendida" en la agenda.</string>
-    <string name="sales_footnote">Solo cuenta las citas marcadas como atendidas desde que existe esta pantalla. Los extras no se incluyen.</string>
+    <string name="sales_footnote">Cuenta las citas marcadas como atendidas (con sus extras) y las ventas de mostrador desde que existe esta pantalla.</string>
     <string name="sales_no_access">Las ventas de la barbería solo las ve el dueño.</string>
+    <!-- PRD-2: venta de mostrador -->
+    <string name="sales_counter_open">+ Venta de mostrador</string>
+    <string name="sales_counter_title">Venta de mostrador</string>
+    <string name="sales_counter_subtitle">Un producto que se lleva sin cita (cera, gel…). Se suma a lo cobrado de hoy.</string>
+    <string name="sales_counter_product">¿Qué vendiste?</string>
+    <string name="sales_counter_quantity">¿Cuántos?</string>
+    <string name="sales_counter_less">Uno menos</string>
+    <string name="sales_counter_more">Uno más</string>
+    <string name="sales_counter_total">Total: %1$s</string>
+    <string name="sales_counter_confirm">Vender</string>
+    <string name="sales_counter_no_products">Aún no tienes productos. Agrégalos en Catálogo › Productos (cera, gel, perfume…).</string>
+    <string name="sales_counter_sold">Vendido: %1$d × %2$s (%3$s)</string>
+    <string name="sales_kpi_counter">De mostrador</string>
+    <plurals name="sales_kpi_counter_count">
+        <item quantity="one">%d venta</item>
+        <item quantity="other">%d ventas</item>
+    </plurals>
     <!-- HR-1 / HOME-4 -->
     <string name="shop_open">Abierto · cierra %1$s</string>
     <string name="shop_closed_today">Cerrado · abre a las %1$s</string>

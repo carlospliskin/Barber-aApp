@@ -182,6 +182,15 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
             gateway.setStatus(appointment.tenantId, appointment.id, status.name, uid, change, sales)
         }
 
+    override suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale) = attempt {
+        gateway.sellAtCounter(
+            sale.tenantId,
+            SalesMapper.counterSale(sale),
+            SalesMapper.monthId(java.time.YearMonth.from(sale.date)),
+            SalesMapper.counterIncrements(sale)
+        )
+    }
+
     override fun observeMonthSales(tenantId: String, month: java.time.YearMonth): Flow<MonthSales> =
         gateway.observeSales(tenantId, SalesMapper.monthId(month)).map(SalesMapper::fromMap).asBookingFlow()
 

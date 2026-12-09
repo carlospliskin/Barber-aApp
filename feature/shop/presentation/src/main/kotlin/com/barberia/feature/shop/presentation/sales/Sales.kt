@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,11 +20,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,13 +34,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberFormDialog
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.Tone
@@ -47,14 +58,19 @@ import com.barberia.core.mvi.UiState
 import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.CounterSale
 import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.model.SalesLine
 import com.barberia.feature.booking.domain.model.WeekHour
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMonthSalesUseCase
+import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.booking.presentation.common.messageRes
+import com.barberia.feature.catalog.domain.model.Extra
+import com.barberia.feature.catalog.domain.model.Money
+import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.YearMonth
@@ -78,15 +94,32 @@ data class SalesState(
     val sales: MonthSales = MonthSales.EMPTY,
     val loading: Boolean = true,
     val noAccess: Boolean = false,
-    val failure: BookingFailure? = null
+    val failure: BookingFailure? = null,
+    /** PRD-2: productos que se pueden vender en mostrador (extras de 0 min activos). */
+    val products: List<Extra> = emptyList(),
+    val counter: CounterForm? = null,
+    /** PRD-2: la última venta de mostrador (para el aviso «Vendido»). */
+    val sold: CounterSale? = null
 ) : UiState {
     /** No hay ventas en meses que no han llegado. */
     val canGoNext: Boolean get() = month != null && currentMonth != null && month < currentMonth
 }
 
+/** PRD-2: diálogo «Venta de mostrador». */
+data class CounterForm(val productId: String?, val quantity: Int = 1, val saving: Boolean = false, val failure: BookingFailure? = null)
+
 sealed interface SalesIntent : UiIntent {
     data object PreviousMonth : SalesIntent
     data object NextMonth : SalesIntent
+
+    data object OpenCounterSale : SalesIntent
+    data class CounterProductSelected(val productId: String) : SalesIntent
+
+    /** +1 o -1 (de 1 a 99). */
+    data class CounterQuantityChanged(val delta: Int) : SalesIntent
+    data object ConfirmCounterSale : SalesIntent
+    data object DismissCounterSale : SalesIntent
+    data object DismissSold : SalesIntent
 }
 
 sealed interface SalesEffect : UiEffect
@@ -98,17 +131,22 @@ class SalesViewModel(
     observeUser: ObserveSessionUserUseCase,
     private val getBarbershop: GetBarbershopUseCase,
     observeSales: ObserveMonthSalesUseCase,
+    observeCatalog: ObserveCatalogUseCase,
+    private val sellAtCounter: SellAtCounterUseCase,
     private val clock: Clock
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
     private val query = MutableStateFlow<SalesQuery?>(null)
+    private var uid: String? = null
+    private var zone: ZoneId = DEFAULT_ZONE
 
     init {
         launchInScope {
             observeUser()
-                .map { u -> u?.staffTenantId to u?.staffRole }
+                .map { u -> Triple(u?.staffTenantId, u?.staffRole, u?.uid) }
                 .distinctUntilChanged()
-                .collect { (tenantId, role) ->
+                .collect { (tenantId, role, userId) ->
+                    uid = userId
                     if (tenantId == null || role == null) return@collect
                     // Las ventas de la barbería son del dueño; el barbero no las ve.
                     if (role != StaffRole.OWNER) {
@@ -116,7 +154,7 @@ class SalesViewModel(
                         query.value = null
                         return@collect
                     }
-                    val zone = (getBarbershop(tenantId) as? AppResult.Success)?.value?.zone ?: DEFAULT_ZONE
+                    zone = (getBarbershop(tenantId) as? AppResult.Success)?.value?.zone ?: DEFAULT_ZONE
                     val now = YearMonth.now(clock.withZone(zone))
                     setState { copy(tenantId = tenantId, month = now, currentMonth = now, noAccess = false) }
                     query.value = SalesQuery(tenantId, now)
@@ -134,12 +172,47 @@ class SalesViewModel(
                 }
             }.collect { s -> setState { copy(sales = s, loading = false, failure = null) } }
         }
+        // PRD-2: los productos del catálogo (1 documento, ya en caché).
+        launchInScope {
+            query.map { it?.tenantId }.distinctUntilChanged().flatMapLatest { t ->
+                if (t == null) emptyFlow() else observeCatalog(t).catch { }
+            }.collect { c -> setState { copy(products = c.bookableExtras.filter { it.isProduct }) } }
+        }
     }
 
     override suspend fun handleIntent(intent: SalesIntent) {
         when (intent) {
             SalesIntent.PreviousMonth -> moveTo { it.minusMonths(1) }
+
             SalesIntent.NextMonth -> if (currentState.canGoNext) moveTo { it.plusMonths(1) }
+
+            SalesIntent.OpenCounterSale -> setState { copy(counter = CounterForm(products.firstOrNull()?.id), sold = null) }
+
+            is SalesIntent.CounterProductSelected -> editCounter { copy(productId = intent.productId, failure = null) }
+
+            is SalesIntent.CounterQuantityChanged ->
+                editCounter { copy(quantity = (quantity + intent.delta).coerceIn(1, CounterSale.MAX_QUANTITY), failure = null) }
+
+            SalesIntent.ConfirmCounterSale -> sell()
+
+            SalesIntent.DismissCounterSale -> setState { copy(counter = null) }
+
+            SalesIntent.DismissSold -> setState { copy(sold = null) }
+        }
+    }
+
+    private fun editCounter(change: CounterForm.() -> CounterForm) = setState { copy(counter = counter?.change()) }
+
+    private suspend fun sell() {
+        val form = currentState.counter ?: return
+        if (form.saving) return
+        val tenantId = query.value?.tenantId ?: return
+        val seller = uid ?: return
+        val product = currentState.products.find { it.id == form.productId } ?: return
+        editCounter { copy(saving = true, failure = null) }
+        when (val r = sellAtCounter(tenantId, seller, product, form.quantity, zone)) {
+            is AppResult.Success -> setState { copy(counter = null, sold = r.value) }
+            is AppResult.Failure -> editCounter { copy(saving = false, failure = r.error) }
         }
     }
 
@@ -172,12 +245,24 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
                 return@Column
             }
             MonthSelector(state, viewModel::onIntent)
+            // PRD-2: vender un producto sin cita.
+            BarberButton(stringResource(R.string.sales_counter_open), {
+                viewModel.onIntent(SalesIntent.OpenCounterSale)
+            }, Modifier.fillMaxWidth())
+            state.sold?.let { s ->
+                BarberNoticeCard(tone = Tone.INFO) {
+                    Text(
+                        stringResource(R.string.sales_counter_sold, s.quantity, s.productName, s.total.label),
+                        Modifier.padding(16.dp)
+                    )
+                }
+            }
             state.failure?.let { f ->
                 BarberNoticeCard(tone = Tone.WARNING) { Text(stringResource(f.messageRes()), Modifier.padding(16.dp)) }
             }
             val s = state.sales
             Kpis(s)
-            if (s.completed == 0 && !state.loading) {
+            if (s.completed == 0 && s.counterSales == 0 && !state.loading) {
                 BarberNoticeCard(tone = Tone.INFO) { Text(stringResource(R.string.sales_empty), Modifier.padding(16.dp)) }
             } else {
                 state.month?.let { DailyBars(s, it) }
@@ -191,6 +276,72 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(16.dp))
+        }
+    }
+    state.counter?.let { CounterSaleDialog(it, state.products, viewModel::onIntent) }
+}
+
+/** PRD-2: elegir el producto (fichas con precio), la cantidad (− n +) y vender. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, onIntent: (SalesIntent) -> Unit) {
+    val product = products.find { it.id == form.productId }
+    BarberFormDialog(
+        title = stringResource(R.string.sales_counter_title),
+        subtitle = stringResource(R.string.sales_counter_subtitle),
+        onDismiss = { onIntent(SalesIntent.DismissCounterSale) },
+        confirmText = stringResource(R.string.sales_counter_confirm).takeIf { product != null },
+        onConfirm = { onIntent(SalesIntent.ConfirmCounterSale) },
+        confirmEnabled = product != null && !form.saving,
+        icon = Icons.Filled.ShoppingCart
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (products.isEmpty()) {
+                Text(stringResource(R.string.sales_counter_no_products), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                return@Column
+            }
+            Text(stringResource(R.string.sales_counter_product), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                products.forEach { p ->
+                    BarberChip("${p.name} · ${p.price.label}", p.id == form.productId, {
+                        onIntent(SalesIntent.CounterProductSelected(p.id))
+                    })
+                }
+            }
+            Text(stringResource(R.string.sales_counter_quantity), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val less = stringResource(R.string.sales_counter_less)
+                val more = stringResource(R.string.sales_counter_more)
+                OutlinedIconButton(
+                    onClick = { onIntent(SalesIntent.CounterQuantityChanged(-1)) },
+                    enabled = form.quantity > 1,
+                    modifier = Modifier.semantics { contentDescription = less }
+                ) {
+                    Text("−", style = MaterialTheme.typography.titleLarge)
+                }
+                Text(
+                    form.quantity.toString(),
+                    Modifier.width(56.dp).semantics { contentDescription = form.quantity.toString() },
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center
+                )
+                OutlinedIconButton(
+                    onClick = { onIntent(SalesIntent.CounterQuantityChanged(+1)) },
+                    enabled = form.quantity < CounterSale.MAX_QUANTITY,
+                    modifier = Modifier.semantics { contentDescription = more }
+                ) {
+                    Text("+", style = MaterialTheme.typography.titleLarge)
+                }
+            }
+            product?.let {
+                Text(
+                    stringResource(R.string.sales_counter_total, Money(it.price.cents * form.quantity).label),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            form.failure?.let { BarberNotice(stringResource(it.messageRes())) }
         }
     }
 }
@@ -230,6 +381,11 @@ private fun Kpis(s: MonthSales) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Kpi(stringResource(R.string.sales_kpi_ticket), s.averageTicket.label, Modifier.weight(1f))
             Kpi(stringResource(R.string.sales_kpi_no_shows), s.noShows.toString(), Modifier.weight(1f))
+        }
+        // PRD-2: ventas de mostrador (solo si hubo).
+        if (s.counterSales > 0) {
+            val count = pluralStringResource(R.plurals.sales_kpi_counter_count, s.counterSales, s.counterSales)
+            Kpi("${stringResource(R.string.sales_kpi_counter)} · $count", s.counter.label, Modifier.fillMaxWidth())
         }
         // VT-4: de lo cobrado, cuánto fue de extras (solo si hubo; se cuentan desde esta versión).
         if (s.extras.cents > 0) {

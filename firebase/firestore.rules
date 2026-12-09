@@ -584,31 +584,95 @@ service cloud.firestore {
         return resource == null ? 0 : resource.data.get(f, 0);
       }
 
+      function prevStr(f) {
+        return resource == null ? '' : resource.data.get(f, '');
+      }
+
+      function delta(d, f) {
+        return d.get(f, 0) - prevNum(f);
+      }
+
       function step(d, f, max) {
-        return d.get(f, 0) is int && d.get(f, 0) - prevNum(f) >= -max && d.get(f, 0) - prevNum(f) <= max;
+        return d.get(f, 0) is int && delta(d, f) >= -max && delta(d, f) <= max;
       }
 
       function apptNow(d) {
         return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(d.lastOp)).data;
       }
 
-      function validStats(d) {
-        return d.keys().hasOnly(['completed', 'noShows', 'cents', 'extrasCents', 'services', 'barbers', 'hours', 'days', 'lastOp', 'updatedAt'])
+      function saleNow(d) {
+        return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/sales/$(d.lastSale)).data;
+      }
+
+      function knownKeys(d) {
+        return d.keys().hasOnly(['completed', 'noShows', 'cents', 'extrasCents', 'services', 'barbers', 'hours', 'days', 'lastOp',
+            'counterSales', 'counterCents', 'lastSale', 'updatedAt'])
           && d.updatedAt == request.time
+          && d.get('services', {}) is map && d.get('barbers', {}) is map
+          && d.get('hours', {}) is map && d.get('days', {}) is map;
+      }
+
+      // PRD-2: el cambio viene de una venta de mostrador (cambia lastSale) y no de una cita.
+      function isCounterSale(d) {
+        return d.get('lastSale', '') != prevStr('lastSale');
+      }
+
+      function validStats(d) {
+        return knownKeys(d)
           && d.lastOp is string
           && step(d, 'completed', 1) && step(d, 'noShows', 1)
           // $100,000 por cita como máximo (cortes + productos)
           && step(d, 'cents', 10000000)
           // VT-4: de esos centavos, los de extras
           && step(d, 'extrasCents', 10000000)
-          && d.get('services', {}) is map && d.get('barbers', {}) is map
-          && d.get('hours', {}) is map && d.get('days', {}) is map
+          // PRD-2: una cita no toca lo de mostrador
+          && delta(d, 'counterSales') == 0 && delta(d, 'counterCents') == 0
           && apptNow(d).updatedAt == request.time
           && apptNow(d).date.matches(month + '-[0-9]{2}');
       }
 
+      // PRD-2: suma exactamente lo de la venta que se crea en el mismo batch, y nada de citas.
+      function validCounterStats(d) {
+        return knownKeys(d)
+          && d.lastSale is string
+          && saleNow(d).createdAt == request.time
+          && saleNow(d).date.matches(month + '-[0-9]{2}')
+          && delta(d, 'counterSales') == 1
+          && delta(d, 'counterCents') == saleNow(d).cents
+          && delta(d, 'cents') == saleNow(d).cents
+          && delta(d, 'completed') == 0 && delta(d, 'noShows') == 0 && delta(d, 'extrasCents') == 0
+          && d.get('lastOp', '') == prevStr('lastOp');
+      }
+
       allow get: if isSelf(tenantId);
-      allow create, update: if isStaffOfTenant(tenantId) && validStats(request.resource.data);
+      // Borrar la cuenta: el dueño lista y borra sus meses.
+      allow list, delete: if isSelf(tenantId);
+      allow create, update: if isStaffOfTenant(tenantId)
+        && ((isCounterSale(request.resource.data) && validCounterStats(request.resource.data))
+          || (!isCounterSale(request.resource.data) && validStats(request.resource.data)));
+    }
+
+    // PRD-2: venta de mostrador (un producto sin cita). Se crea junto con el resumen del mes y no se edita.
+    match /tenants/{tenantId}/sales/{saleId} {
+      function statsAfter(d) {
+        return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/stats/$(d.date.split('-')[0] + '-' + d.date.split('-')[1])).data;
+      }
+
+      function validSale(d) {
+        return d.keys().hasOnly(['productId', 'productName', 'unitCents', 'quantity', 'cents', 'date', 'soldBy', 'createdAt'])
+          && d.keys().hasAll(['productId', 'productName', 'unitCents', 'quantity', 'cents', 'date', 'soldBy', 'createdAt'])
+          && isText(d.productId, 1, 64) && isText(d.productName, 1, 80)
+          && d.quantity is int && d.quantity >= 1 && d.quantity <= 99
+          && d.unitCents is int && d.unitCents >= 0
+          && d.cents is int && d.cents == d.unitCents * d.quantity && d.cents <= 10000000
+          && d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.soldBy == request.auth.uid
+          && d.createdAt == request.time
+          && statsAfter(d).get('lastSale', '') == saleId;
+      }
+
+      allow create: if isStaffOfTenant(tenantId) && validSale(request.resource.data);
+      allow get, list, delete: if isSelf(tenantId);
     }
 
     match /tenants/{tenantId}/days/{dayId} {

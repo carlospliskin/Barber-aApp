@@ -276,7 +276,10 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 ### Diálogos, productos, marca y estilos (diciembre 2026, ronda 3)
 - [x] UI-2. Diálogos con diseño propio en toda la app (`BarberFormDialog`): línea del color de la barbería arriba, título con subtítulo opcional y botones a lo ancho (principal relleno; rojo si borra). La invitación del barbero ya no usa el `AlertDialog` genérico.
 - [x] PRD-1. Productos (cera, gel, perfume, aceite…) separados de los servicios extra: al agregar se elige "Producto" (solo nombre y precio, sin tiempo) o "Servicio extra" (minutos y si ocupa al barbero); el catálogo los lista en dos secciones. Sin cambio de datos ni reglas (un producto es un extra de 0 min).
-- [ ] PRD-2. Vender un producto sin cita (venta de mostrador) y sumarlo a Ventas (P2; hoy se vende agregándolo a una cita).
+- [x] PRD-2. Venta de mostrador: en Ventas, «+ Venta de mostrador» (producto en fichas con precio, cantidad − n +, total). Se guarda `tenants/{t}/sales/{id}` y en el mismo batch suma al resumen del mes (`counterSales`, `counterCents`, `cents` y el día; `lastSale` = la venta). Reglas: solo personal; precio × cantidad, 1–99 piezas, hasta $100,000; el resumen suma exactamente lo de la venta y nada de citas; la venta no se edita. El ticket promedio no cuenta el mostrador.
+- [x] PRD-2-a. Hueco encontrado: borrar la cuenta del dueño fallaba si tenía ventas (las reglas no dejaban listar ni borrar `stats`). Ahora el dueño lista y borra `stats` y `sales`.
+- [ ] PRD-2-b. El barbero no tiene dónde vender en mostrador (Ventas es solo del dueño); las reglas ya lo permiten (P3).
+- [ ] PRD-2-c. Deshacer una venta de mostrador hecha por error (hoy no se borra ni se resta) (P3).
 - [x] BR-4. Marca en negro y oro: poste dorado sobre obsidiana en el ícono, splash del sistema (Android 12+, sin el blanco por defecto), splash de la app e inicio de sesión ("THE ROOM · BARBERÍA" en oro).
 - [ ] BR-5. Subir a Play el ícono 512 y el gráfico destacado en la versión negro y oro (los de `TheRoom-PlayStore` siguen en crema).
 - [x] ST-1. "Estilos" en vez de "íconos": los 16 cortes más pedidos (8 barbas en servicios de barba) a la vista dentro del servicio, un toque para agregar; "Ver todos los cortes" abre la galería con "Más pedidos" primero. El orden de elección es el que ve el cliente (los mejores primero).

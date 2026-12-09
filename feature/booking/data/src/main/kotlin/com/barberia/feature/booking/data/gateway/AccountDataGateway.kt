@@ -21,6 +21,9 @@ internal interface AccountDataGateway {
     /** VT-1: resúmenes de ventas por mes. */
     suspend fun statsIds(tenantId: String): List<String>
 
+    /** PRD-2: ids de ventas de mostrador (hasta [limit]). */
+    suspend fun saleIds(tenantId: String, limit: Int): List<String>
+
     suspend fun shareCodeOf(tenantId: String): String?
 
     /** Batch de borrados (máx. 500 rutas). */

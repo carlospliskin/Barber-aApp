@@ -1,5 +1,6 @@
 package com.barberia.feature.booking.data.mapper
 
+import com.barberia.feature.booking.domain.model.CounterSale
 import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.model.SalesDelta
 import com.barberia.feature.booking.domain.model.SalesLine
@@ -35,6 +36,25 @@ internal object SalesMapper {
         }
     }
 
+    /** PRD-2: documento `sales/{id}` de una venta de mostrador (`createdAt` lo pone el gateway). */
+    fun counterSale(s: CounterSale): Map<String, Any?> = mapOf(
+        "productId" to s.productId,
+        "productName" to s.productName,
+        "unitCents" to s.unitPrice.cents,
+        "quantity" to s.quantity.toLong(),
+        "cents" to s.total.cents,
+        "date" to s.date.toString(),
+        "soldBy" to s.soldBy
+    )
+
+    /** PRD-2: lo que suma al mes: total, mostrador y su día (no es una cita atendida). */
+    fun counterIncrements(s: CounterSale): Map<String, Any?> = mapOf(
+        "cents" to Increment(s.total.cents),
+        "counterSales" to Increment(1),
+        "counterCents" to Increment(s.total.cents),
+        "days" to mapOf(s.date.dayOfMonth.toString() to Increment(s.total.cents))
+    )
+
     private fun line(name: String, d: SalesDelta) = mapOf("name" to name, "n" to Increment(d.completed), "cents" to Increment(d.cents))
 
     fun fromMap(raw: Map<String, Any?>?): MonthSales {
@@ -44,6 +64,8 @@ internal object SalesMapper {
             noShows = raw.int("noShows"),
             revenue = Money(raw.long("cents")),
             extras = Money(raw.long("extrasCents")),
+            counterSales = raw.int("counterSales"),
+            counter = Money(raw.long("counterCents")),
             services = lines(raw["services"]),
             barbers = lines(raw["barbers"]),
             hours = (raw["hours"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->

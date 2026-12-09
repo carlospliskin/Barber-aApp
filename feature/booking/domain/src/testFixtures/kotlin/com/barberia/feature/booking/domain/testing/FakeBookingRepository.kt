@@ -217,6 +217,20 @@ class FakeBookingRepository : BookingRepository {
         emptyMap<Pair<String, java.time.YearMonth>, com.barberia.feature.booking.domain.model.MonthSales>()
     )
 
+    /** PRD-2: ventas de mostrador guardadas, en orden. */
+    val counterSales = mutableListOf<com.barberia.feature.booking.domain.model.CounterSale>()
+    var counterFailure: BookingFailure? = null
+
+    override suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit> {
+        counterFailure?.let { return AppResult.Failure(it) }
+        counterSales += sale
+        val key = sale.tenantId to java.time.YearMonth.from(sale.date)
+        with(com.barberia.feature.booking.domain.model.MonthSales) {
+            sales.value = sales.value + (key to (sales.value[key] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY).plus(sale))
+        }
+        return AppResult.Success(Unit)
+    }
+
     override fun observeMonthSales(tenantId: String, month: java.time.YearMonth) =
         sales.map { it[tenantId to month] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY }
 

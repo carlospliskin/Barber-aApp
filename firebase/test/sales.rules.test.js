@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { doc, getDoc, increment, serverTimestamp, setDoc, Timestamp, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, increment, serverTimestamp, setDoc, Timestamp, writeBatch } from "firebase/firestore";
 
 import { TRIAL } from "./licenses.js";
 let env;
@@ -104,5 +104,106 @@ describe("VT-1 ventas del mes", () => {
   test("un cliente no puede escribir ventas", async () => {
     await world();
     await assertFails(complete("cli"));
+  });
+});
+
+// PRD-2: venta de mostrador (un producto sin cita): tenants/{t}/sales/{id} + el resumen del mes, en un solo batch.
+const today = () => new Date().toISOString().slice(0, 10);
+
+function sell(uid, { id = "v1", sale = {}, stats = {}, statsMonth = null, withStats = true } = {}) {
+  const d = db(uid);
+  const date = sale.date ?? today();
+  const row = { productId: "p1", productName: "Cera", unitCents: 12000, quantity: 2, cents: 24000, date, soldBy: uid, createdAt: serverTimestamp(), ...sale };
+  const b = writeBatch(d);
+  b.set(doc(d, `tenants/ana/sales/${id}`), row);
+  if (withStats) {
+    b.set(doc(d, `tenants/ana/stats/${statsMonth ?? date.slice(0, 7)}`), {
+      cents: increment(row.cents), counterSales: increment(1), counterCents: increment(row.cents),
+      days: { [String(Number(date.slice(8)))]: increment(row.cents) }, lastSale: id, updatedAt: serverTimestamp(), ...stats,
+    }, { merge: true });
+  }
+  return b.commit();
+}
+
+describe("PRD-2 venta de mostrador", () => {
+  test("el dueño o un barbero venden y se suma al mes", async () => {
+    await world();
+    await assertSucceeds(sell("ana"));
+    await assertSucceeds(sell("luis", { id: "v2" }));
+    let s;
+    await env.withSecurityRulesDisabled(async (ctx) => { s = (await getDoc(doc(ctx.firestore(), `tenants/ana/stats/${today().slice(0, 7)}`))).data(); });
+    if (s.counterSales !== 2 || s.counterCents !== 48000 || s.cents !== 48000) throw new Error(JSON.stringify(s));
+  });
+
+  test("después de vender, atender una cita sigue sumando", async () => {
+    await world();
+    await assertSucceeds(sell("ana", { sale: { date: month + "-" + "01" } }));
+    await assertSucceeds(complete("ana"));
+  });
+
+  test("la venta y el resumen van juntos", async () => {
+    await world();
+    await assertFails(sell("ana", { withStats: false }));
+    const d = db("ana");
+    await assertFails(setDoc(doc(d, `tenants/ana/stats/${today().slice(0, 7)}`), {
+      cents: increment(5000), counterSales: increment(1), counterCents: increment(5000), lastSale: "nada", updatedAt: serverTimestamp(),
+    }, { merge: true }));
+  });
+
+  test("el resumen suma exactamente lo de la venta", async () => {
+    await world();
+    await assertFails(sell("ana", { stats: { counterCents: increment(99999) } }));
+    await assertFails(sell("ana", { stats: { cents: increment(99999) } }));
+    await assertFails(sell("ana", { stats: { counterSales: increment(3) } }));
+    await assertFails(sell("ana", { stats: { completed: increment(1) } }));
+    await assertFails(sell("ana", { stats: { extrasCents: increment(24000) } }));
+  });
+
+  test("cantidad, precio y total con sentido", async () => {
+    await world();
+    await assertFails(sell("ana", { sale: { quantity: 0, cents: 0 } }));
+    await assertFails(sell("ana", { sale: { quantity: 100, cents: 1200000 } }));
+    await assertFails(sell("ana", { sale: { cents: 1 } })); // no cuadra con precio × cantidad
+    await assertFails(sell("ana", { sale: { unitCents: 9000000, quantity: 2, cents: 18000000 } })); // más de $100,000
+    await assertFails(sell("ana", { sale: { hack: 1 } }));
+  });
+
+  test("el mes del resumen es el de la venta y la vende quien dice", async () => {
+    await world();
+    await assertFails(sell("ana", { statsMonth: "2001-01" }));
+    await assertFails(sell("ana", { sale: { soldBy: "luis" } }));
+  });
+
+  test("un cliente u otra persona no vende", async () => {
+    await world();
+    await assertFails(sell("cli"));
+  });
+
+  test("una venta no se edita; solo el dueño la ve", async () => {
+    await world();
+    await assertSucceeds(sell("ana"));
+    await assertFails(setDoc(doc(db("ana"), "tenants/ana/sales/v1"), { productName: "Otra" }, { merge: true }));
+    await assertSucceeds(getDoc(doc(db("ana"), "tenants/ana/sales/v1")));
+    await assertFails(getDoc(doc(db("luis"), "tenants/ana/sales/v1")));
+  });
+});
+
+describe("Borrar la cuenta del dueño con ventas", () => {
+  test("el dueño lista y borra sus meses de ventas y sus ventas de mostrador", async () => {
+    await world();
+    await assertSucceeds(complete("ana"));
+    await assertSucceeds(sell("ana"));
+    const d = db("ana");
+    const months = await assertSucceeds(getDocs(collection(d, "tenants/ana/stats")));
+    for (const m of months.docs) await assertSucceeds(deleteDoc(m.ref));
+    const sales = await assertSucceeds(getDocs(collection(d, "tenants/ana/sales")));
+    for (const v of sales.docs) await assertSucceeds(deleteDoc(v.ref));
+  });
+
+  test("nadie más lista ni borra las ventas", async () => {
+    await world();
+    await assertSucceeds(complete("ana"));
+    await assertFails(getDocs(collection(db("luis"), "tenants/ana/stats")));
+    await assertFails(deleteDoc(doc(db("luis"), `tenants/ana/stats/${month}`)));
   });
 });

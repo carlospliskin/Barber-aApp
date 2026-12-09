@@ -1,0 +1,68 @@
+package com.barberia.feature.booking.domain
+
+import com.barberia.core.common.AppResult
+import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.CounterSale
+import com.barberia.feature.booking.domain.model.MonthSales
+import com.barberia.feature.booking.domain.model.MonthSales.Companion.plus
+import com.barberia.feature.booking.domain.testing.FakeBookingRepository
+import com.barberia.feature.booking.domain.usecase.ObserveMonthSalesUseCase
+import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
+import com.barberia.feature.catalog.domain.model.Extra
+import com.barberia.feature.catalog.domain.model.Money
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** PRD-2: vender un producto sin cita (venta de mostrador) y que sume a Ventas. */
+class CounterSaleTest {
+    // 1 de diciembre 03:00 UTC = 30 de noviembre 21:00 en CDMX: la venta es del 30 de noviembre.
+    private val clock = Clock.fixed(Instant.parse("2026-12-01T03:00:00Z"), ZoneId.of("UTC"))
+    private val cdmx = ZoneId.of("America/Mexico_City")
+    private val wax = Extra("p1", "Cera", Money(12_000))
+    private val bookings = FakeBookingRepository()
+    private val sell = SellAtCounterUseCase(bookings, clock)
+
+    @Test fun `vender guarda la venta con el dia de la barberia y quien la vendio`() = runTest {
+        val r = sell("t1", "ana", wax, quantity = 2, zone = cdmx)
+        val sale = CounterSale("t1", "p1", "Cera", Money(12_000), 2, LocalDate.of(2026, 11, 30), "ana")
+        assertEquals(AppResult.Success(sale), r)
+        assertEquals(listOf(sale), bookings.counterSales)
+        assertEquals(Money(24_000), sale.total)
+    }
+
+    @Test fun `la venta suma al mes como mostrador, no como cita atendida`() = runTest {
+        sell("t1", "ana", wax, quantity = 2, zone = cdmx)
+        val s = ObserveMonthSalesUseCase(bookings)("t1", YearMonth.of(2026, 11)).first()
+        assertEquals(Money(24_000), s.revenue)
+        assertEquals(Money(24_000), s.counter)
+        assertEquals(1, s.counterSales)
+        assertEquals(0, s.completed)
+        assertEquals(mapOf(30 to Money(24_000)), s.days)
+    }
+
+    @Test fun `el ticket promedio y lo de servicios no cuentan el mostrador`() {
+        val sale = CounterSale("t1", "p1", "Cera", Money(10_000), 1, LocalDate.of(2026, 11, 30), "ana")
+        val s = MonthSales.EMPTY.copy(completed = 2, revenue = Money(30_000)).plus(sale)
+        assertEquals(Money(40_000), s.revenue)
+        assertEquals(Money(15_000), s.averageTicket)
+        assertEquals(Money(30_000), s.servicesOnly)
+    }
+
+    @Test fun `no se vende un servicio, un producto apagado ni cantidades sin sentido`() = runTest {
+        assertEquals(AppResult.Failure(BookingFailure.ExtraUnavailable), sell("t1", "ana", wax.copy(minutes = 15), 1, cdmx))
+        assertEquals(AppResult.Failure(BookingFailure.ExtraUnavailable), sell("t1", "ana", wax.copy(active = false), 1, cdmx))
+        assertEquals(AppResult.Failure(BookingFailure.InvalidQuantity), sell("t1", "ana", wax, 0, cdmx))
+        assertEquals(AppResult.Failure(BookingFailure.InvalidQuantity), sell("t1", "ana", wax, 100, cdmx))
+        // Más de $100,000 en una venta: lo rechazarían las reglas.
+        assertEquals(AppResult.Failure(BookingFailure.InvalidQuantity), sell("t1", "ana", wax.copy(price = Money(9_000_000)), 2, cdmx))
+        assertTrue(bookings.counterSales.isEmpty())
+    }
+}

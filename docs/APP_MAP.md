@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 84 | 5 | 15 | 776 | 240 |
+| 24 | 16 | 85 | 5 | 16 | 789 | 250 |
 
 ## 1. Módulos y dependencias
 
@@ -142,11 +142,11 @@ graph LR
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 11 | 81 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 18 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 53 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
-| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 188 | `:core:common`, `:feature:catalog:domain` |
-| [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 59 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
+| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 192 | `:core:common`, `:feature:catalog:domain` |
+| [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 61 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
 | [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 52 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 48 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
-| [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 40 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
+| [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 47 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
 | [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 3 | `:core:designsystem`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
 
 ## 2. Navegación
@@ -208,7 +208,7 @@ graph TD
 | `HomeDest` | [`HomeRoute`](../feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeScreen.kt) | [`HomeViewModel`](../feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeViewModel.kt)<br/>+ `ClientHomeRoute` (ClientHomeViewModel), `VerifyEmailCard` (VerifyEmailViewModel) | AnnounceOnTheWay, AskCancel, Cancel, Check, CodeChanged, ConfirmAttendance, DismissCancel, DismissFailure, Join, Leave, NoLocation, Resend, Scanned, SignOut, StartAnnounce, Tick | AnnounceOnTheWayUseCase, CancelAppointmentUseCase, CancelReminderUseCase, CheckEmailVerifiedUseCase, ConfirmAttendanceUseCase, JoinBarbershopUseCase, LeaveBarbershopUseCase, ObserveCatalogUseCase, ObserveCurrentUserUseCase, ObserveJoinedBarbershopUseCase, ObserveLastVisitUseCase, ObserveMyAppointmentsUseCase, ObserveSessionUserUseCase, RememberLastVisitUseCase, ResendVerificationEmailUseCase, SignOutUseCase, SyncRemindersUseCase, SyncRevisitReminderUseCase |
 | `DeleteAccountDest` | [`DeleteAccountRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/account/DeleteAccount.kt) | [`DeleteAccountViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/account/DeleteAccount.kt) | Confirm, GoogleConfirmed, PasswordChanged, UnderstoodToggled | DeleteAccountUseCase, ObserveCurrentUserUseCase |
 | `ClientsDest` | [`ClientsRoute`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt) | [`ClientsViewModel`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt) | CancelLink, ConfirmLink, DismissFailure, FindWalkIns, Forgive, LinkPhoneChanged, QueryChanged, Redeem, ShowMore, StartLink | FindWalkInVisitsUseCase, ForgivePenaltyUseCase, GetBarbershopUseCase, LinkWalkInVisitsUseCase, ObserveClientsUseCase, ObserveSessionUserUseCase, RedeemRewardUseCase |
-| `SalesDest` | [`SalesRoute`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt) | [`SalesViewModel`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt) | NextMonth, PreviousMonth | GetBarbershopUseCase, ObserveMonthSalesUseCase, ObserveSessionUserUseCase |
+| `SalesDest` | [`SalesRoute`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt) | [`SalesViewModel`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/sales/Sales.kt) | ConfirmCounterSale, CounterProductSelected, CounterQuantityChanged, DismissCounterSale, DismissSold, NextMonth, OpenCounterSale, PreviousMonth | GetBarbershopUseCase, ObserveCatalogUseCase, ObserveMonthSalesUseCase, ObserveSessionUserUseCase, SellAtCounterUseCase |
 | `VendorDest` | [`VendorRoute`](../feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorScreen.kt) | [`VendorViewModel`](../feature/vendor/presentation/src/main/kotlin/com/barberia/feature/vendor/presentation/VendorViewModel.kt)<br/>+ `VendorContactCard` (VendorContactViewModel) | AmountChanged, AskSuspend, BankChanged, ClabeChanged, CloseDialog, ConfirmActivate, ConfirmSuspend, DismissFailure, HolderChanged, NameChanged, NoteChanged, OpenActivate, PlanChanged, PriceChanged, Refresh, Resume, Save, SelectFilter, TermChanged, WhatsappChanged | ActivateLicenseUseCase, GetVendorContactUseCase, IsVendorUseCase, LoadVendorPanelUseCase, ObserveSessionUserUseCase, ResumeLicenseUseCase, SaveVendorContactUseCase, SuspendLicenseUseCase |
 | `AgendaDest` | [`AgendaRoute`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/agenda/AgendaScreen.kt) | [`AgendaViewModel`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/agenda/AgendaViewModel.kt) | Approve, Cancel, Complete, ConfirmAddExtras, DismissAddExtras, DismissFailure, FilterBarber, NextDay, NoShow, OpenAddExtras, PreviousDay, Retry, SelectDate, Today, ToggleDraftExtra, Undo | AddExtrasUseCase, ApproveRequestUseCase, CancelByStaffUseCase, ClientsTrustUseCase, GetBarbershopUseCase, MarkCompletedUseCase, MarkNoShowUseCase, ObserveAgendaUseCase, ObserveCatalogUseCase, ObserveSessionUserUseCase, RestorePenaltyCancellationsUseCase, UndoMarkUseCase |
 | `WalkInDest` | [`WalkInRoute`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/walkin/WalkIn.kt) | [`WalkInViewModel`](../feature/agenda/presentation/src/main/kotlin/com/barberia/feature/agenda/presentation/walkin/WalkIn.kt) | Confirm, NameChanged, PhoneChanged, SelectBarber, SelectDate, SelectService, SelectSlot | BookWalkInUseCase, GetAvailableSlotsUseCase, GetBarbershopUseCase, ObserveCatalogUseCase, ObserveSessionUserUseCase |
@@ -288,7 +288,7 @@ para escribir una prueba de interfaz.
 | `MarkCompletedUseCase` | BookingRepository | `AgendaDest` | [AgendaUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt) |
 | `MarkNoShowUseCase` | BookingRepository | `AgendaDest` | [AgendaUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt) |
 | `ObserveAgendaUseCase` | BookingRepository | `AgendaDest` | [AgendaUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt) |
-| `ObserveCatalogUseCase` | CatalogRepository | `AgendaDest`, `BookingDest`, `CatalogBarbersDest`, `CatalogDest`, `HomeDest`, `WalkInDest` | [CatalogUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt) |
+| `ObserveCatalogUseCase` | CatalogRepository | `AgendaDest`, `BookingDest`, `CatalogBarbersDest`, `CatalogDest`, `HomeDest`, `SalesDest`, `WalkInDest` | [CatalogUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt) |
 | `ObserveClientsUseCase` | BookingRepository | `ClientsDest` | [LoyaltyUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt) |
 | `ObserveCurrentUserUseCase` | SessionRepository | `DeleteAccountDest`, `HomeDest`, `ModeSelectionDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
 | `ObserveJoinedBarbershopUseCase` | BookingRepository | `BookingDest`, `HomeDest` | [BookingUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt) |
@@ -316,6 +316,7 @@ para escribir una prueba de interfaz.
 | `RevokeBarberAccessUseCase` | InviteRepository | `CatalogBarbersDest`, `CatalogDest` | [InviteUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/InviteUseCases.kt) |
 | `SaveVendorContactUseCase` | VendorRepository | `VendorDest` | [VendorUseCases.kt](../feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt) |
 | `SelectModeUseCase` | SessionRepository | `ModeSelectionDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
+| `SellAtCounterUseCase` | BookingRepository | `SalesDest` | [SalesUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/SalesUseCases.kt) |
 | `SendPasswordResetUseCase` | AuthRepository | `LoginDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
 | `SetBarberActiveUseCase` | CatalogEditor, CatalogRepository | `CatalogBarbersDest`, `CatalogDest` | [CatalogUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt) |
 | `SetBarberScheduleUseCase` | CatalogEditor, CatalogRepository | `CatalogBarbersDest`, `CatalogDest` | [CatalogUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt) |
@@ -351,7 +352,8 @@ para escribir una prueba de interfaz.
 | `/licenseHistory/{id}` | get, list, create, update ✗, delete |
 | `/tenants/{tenantId}/catalog/{docId}` | get, list ✗, create, update, delete |
 | `/tenants/{tenantId}/appointments/{apptId}` | get, list, create, update, delete |
-| `/tenants/{tenantId}/stats/{month}` | get, create, update |
+| `/tenants/{tenantId}/stats/{month}` | get, list, delete, create, update |
+| `/tenants/{tenantId}/sales/{saleId}` | create, get, list, delete |
 | `/tenants/{tenantId}/days/{dayId}` | get, list ✗, create, update, delete |
 | `/tenants/{tenantId}/revoked/{staffUid}` | get, list, create, update ✗, delete |
 | `/shareCodes/{code}` | get, list ✗, create, update ✗, delete |

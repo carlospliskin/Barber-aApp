@@ -213,6 +213,10 @@ class BookingDataTest {
         override suspend fun getClient(tenantId: String, uid: String) = client
         var sales: Pair<String, Map<String, Any?>>? = null
         var salesDoc: Map<String, Any?>? = null
+        var counterSale: Triple<Map<String, Any?>, String, Map<String, Any?>>? = null
+        override suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>) {
+            counterSale = Triple(sale, monthId, increments)
+        }
         override fun observeSales(tenantId: String, monthId: String) = kotlinx.coroutines.flow.flowOf(salesDoc)
         val appointments = mutableMapOf<String, Map<String, Any?>>()
         override suspend fun getAppointment(tenantId: String, id: String) = appointments[id]
@@ -298,6 +302,49 @@ class BookingDataTest {
         val conExtras = cita.copy(extras = listOf(com.barberia.feature.booking.domain.model.BookedExtra("Cera", Money(3_000))))
         repo.setStatus(conExtras, AppointmentStatus.COMPLETED, null)
         assertEquals(Increment(3_000), gw.sales!!.second["extrasCents"])
+    }
+
+    @Test fun `PRD-2 vender en mostrador guarda la venta y suma al mes como mostrador`() = runTest {
+        val sale = com.barberia.feature.booking.domain.model.CounterSale(
+            "t1",
+            "p1",
+            "Cera",
+            Money(12_000),
+            2,
+            java.time.LocalDate.of(2026, 11, 30),
+            "ana"
+        )
+        assertEquals(AppResult.Success(Unit), repo.sellAtCounter(sale))
+        val (doc, month, inc) = gw.counterSale!!
+        assertEquals(
+            mapOf(
+                "productId" to "p1",
+                "productName" to "Cera",
+                "unitCents" to 12_000L,
+                "quantity" to 2L,
+                "cents" to 24_000L,
+                "date" to "2026-11-30",
+                "soldBy" to "ana"
+            ),
+            doc
+        )
+        assertEquals("2026-11", month)
+        assertEquals(
+            mapOf(
+                "cents" to Increment(24_000),
+                "counterSales" to Increment(1),
+                "counterCents" to Increment(24_000),
+                "days" to mapOf("30" to Increment(24_000))
+            ),
+            inc
+        )
+    }
+
+    @Test fun `PRD-2 el resumen guardado trae lo de mostrador`() = runTest {
+        gw.salesDoc = mapOf("cents" to 24_000L, "counterSales" to 1L, "counterCents" to 24_000L)
+        val s = repo.observeMonthSales("t1", java.time.YearMonth.of(2026, 11)).first()
+        assertEquals(1, s.counterSales)
+        assertEquals(Money(24_000), s.counter)
     }
 
     @Test fun `VT-1 cancelar no toca el resumen`() = runTest {

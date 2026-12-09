@@ -245,6 +245,23 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>) {
+        firebaseCall {
+            val saleRef = tenantRef(tenantId).collection("sales").document()
+            val statsRef = tenantRef(tenantId).collection("stats").document(monthId)
+            db.batch()
+                .set(saleRef, sale + ("createdAt" to FieldValue.serverTimestamp()))
+                .set(
+                    statsRef,
+                    increments.asIncrements() + ("lastSale" to saleRef.id) + ("updatedAt" to FieldValue.serverTimestamp()),
+                    com.google.firebase.firestore.SetOptions.merge()
+                )
+                .commit()
+                .await()
+            Unit
+        }
+    }
+
     override fun observeSales(tenantId: String, monthId: String): Flow<Map<String, Any?>?> = callbackFlow {
         val registration = tenantRef(tenantId).collection("stats").document(monthId).addSnapshotListener { snapshot, error ->
             if (error != null) close(error.toGatewayError()) else trySend(snapshot?.data)

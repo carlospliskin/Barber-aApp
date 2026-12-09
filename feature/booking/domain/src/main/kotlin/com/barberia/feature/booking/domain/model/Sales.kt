@@ -2,6 +2,7 @@ package com.barberia.feature.booking.domain.model
 
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.YearMonth
 
 /** VT-1: día de la semana y hora (0–23) en que empezó una cita: una casilla del mapa de horas pico. */
@@ -50,6 +51,28 @@ fun salesDelta(a: Appointment, to: AppointmentStatus): SalesDelta? {
     )
 }
 
+/** PRD-2: venta de mostrador: un producto (extra de 0 min) que se vende sin cita. */
+data class CounterSale(
+    val tenantId: String,
+    val productId: String,
+    val productName: String,
+    val unitPrice: Money,
+    val quantity: Int,
+    /** Día de la barbería (su zona horaria) en que se vendió. */
+    val date: LocalDate,
+    /** uid de quien la vendió. */
+    val soldBy: String
+) {
+    val total: Money get() = Money(unitPrice.cents * quantity)
+
+    companion object {
+        const val MAX_QUANTITY = 99
+
+        /** Igual que las reglas: \$100,000 por venta como máximo. */
+        const val MAX_CENTS = 10_000_000L
+    }
+}
+
 /** VT-1: ventas de un mes (solo atendidas) y horas pico (clientes atendidos por día y hora). */
 data class MonthSales(
     val completed: Int,
@@ -61,12 +84,16 @@ data class MonthSales(
     /** Día del mes → lo cobrado ese día. */
     val days: Map<Int, Money>,
     /** VT-4: de [revenue], lo que vino de extras. */
-    val extras: Money = Money(0)
+    val extras: Money = Money(0),
+    /** PRD-2: ventas de mostrador (productos sin cita) y lo que sumaron; ya van dentro de [revenue]. */
+    val counterSales: Int = 0,
+    val counter: Money = Money(0)
 ) {
-    /** VT-4: lo cobrado sin contar extras (cortes y servicios). */
-    val servicesOnly: Money get() = Money(revenue.cents - extras.cents)
+    /** VT-4: lo cobrado sin contar extras ni mostrador (cortes y servicios). */
+    val servicesOnly: Money get() = Money(revenue.cents - extras.cents - counter.cents)
 
-    val averageTicket: Money get() = if (completed <= 0) Money(0) else Money(revenue.cents / completed)
+    /** Por cita atendida: el mostrador no cuenta (no es una cita). */
+    val averageTicket: Money get() = if (completed <= 0) Money(0) else Money((revenue.cents - counter.cents) / completed)
 
     val topServices: List<SalesLine> get() = services.filter { it.count > 0 }.sortedByDescending { it.revenue.cents }
     val topBarbers: List<SalesLine> get() = barbers.filter { it.count > 0 }.sortedByDescending { it.revenue.cents }
@@ -97,6 +124,14 @@ data class MonthSales(
                 days = if (d.completed != 0) days + (d.day to Money((days[d.day]?.cents ?: 0) + d.cents)) else days
             )
         }
+
+        /** PRD-2: suma una venta de mostrador (como el repositorio real: total, mostrador y su día). */
+        fun MonthSales.plus(s: CounterSale): MonthSales = copy(
+            revenue = Money(revenue.cents + s.total.cents),
+            counter = Money(counter.cents + s.total.cents),
+            counterSales = counterSales + 1,
+            days = days + (s.date.dayOfMonth to Money((days[s.date.dayOfMonth]?.cents ?: 0) + s.total.cents))
+        )
     }
 }
 

@@ -5,15 +5,24 @@ import com.barberia.core.session.StaffRole
 import com.barberia.core.session.testing.FakeUserSession
 import com.barberia.core.session.testing.user
 import com.barberia.feature.booking.domain.model.Barbershop
+import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.CounterSale
 import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.testing.FakeBookingRepository
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMonthSalesUseCase
+import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
+import com.barberia.feature.catalog.domain.model.Catalog
+import com.barberia.feature.catalog.domain.model.Extra
 import com.barberia.feature.catalog.domain.model.Money
+import com.barberia.feature.catalog.domain.testing.FakeCatalogRepository
+import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
+import com.barberia.feature.shop.presentation.sales.CounterForm
 import com.barberia.feature.shop.presentation.sales.SalesIntent
 import com.barberia.feature.shop.presentation.sales.SalesViewModel
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -45,10 +54,20 @@ class SalesPresentationTest {
         )
     }
 
+    private val wax = Extra("p1", "Cera", Money(12_000))
+    private val gel = Extra("p2", "Gel", Money(8_000))
+    private val catalog = FakeCatalogRepository(
+        Catalog.empty().copy(
+            extras = listOf(wax, gel, Extra("x1", "Masaje", Money(5_000), minutes = 15), Extra("p3", "Aceite", Money(1), active = false))
+        )
+    )
+
     private fun vm(role: StaffRole = StaffRole.OWNER) = SalesViewModel(
         ObserveSessionUserUseCase(FakeUserSession(user(role).copy(staffTenantId = "t1"))),
         GetBarbershopUseCase(bookings),
         ObserveMonthSalesUseCase(bookings),
+        ObserveCatalogUseCase(catalog),
+        SellAtCounterUseCase(bookings, clock),
         clock
     )
 
@@ -75,5 +94,56 @@ class SalesPresentationTest {
         val s = vm(StaffRole.BARBER).state.value
         assertTrue(s.noAccess)
         assertEquals(MonthSales.EMPTY, s.sales)
+    }
+
+    @Test fun `PRD-2 vender en mostrador ofrece solo productos activos y empieza con el primero`() {
+        val vm = vm()
+        assertEquals(listOf(wax, gel), vm.state.value.products)
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        assertEquals(CounterForm(productId = "p1", quantity = 1), vm.state.value.counter)
+    }
+
+    @Test fun `PRD-2 elegir producto y cantidad, vender y que se sume al mes`() {
+        val vm = vm()
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.CounterProductSelected("p2"))
+        vm.onIntent(SalesIntent.CounterQuantityChanged(+1))
+        vm.onIntent(SalesIntent.CounterQuantityChanged(+1))
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        val sale = CounterSale("t1", "p2", "Gel", Money(8_000), 3, LocalDate.of(2026, 11, 30), "uid-1")
+        assertEquals(listOf(sale), bookings.counterSales)
+        assertEquals(null, vm.state.value.counter)
+        assertEquals(sale, vm.state.value.sold)
+        assertEquals(Money(54_000), vm.state.value.sales.revenue)
+        assertEquals(1, vm.state.value.sales.counterSales)
+    }
+
+    @Test fun `PRD-2 la cantidad va de 1 a 99`() {
+        val vm = vm()
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.CounterQuantityChanged(-1))
+        assertEquals(1, vm.state.value.counter?.quantity)
+        repeat(120) { vm.onIntent(SalesIntent.CounterQuantityChanged(+1)) }
+        assertEquals(99, vm.state.value.counter?.quantity)
+    }
+
+    @Test fun `PRD-2 si falla se queda abierto con el motivo y no se suma`() {
+        bookings.counterFailure = BookingFailure.NoConnection
+        val vm = vm()
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        assertEquals(CounterForm(productId = "p1", quantity = 1, failure = BookingFailure.NoConnection), vm.state.value.counter)
+        assertEquals(Money(30_000), vm.state.value.sales.revenue)
+    }
+
+    @Test fun `PRD-2 cerrar el aviso o el dialogo`() {
+        val vm = vm()
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.DismissCounterSale)
+        assertEquals(null, vm.state.value.counter)
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        vm.onIntent(SalesIntent.DismissSold)
+        assertEquals(null, vm.state.value.sold)
     }
 }
