@@ -158,7 +158,17 @@ private fun ShopRow(shop: VendorShop, attention: Attention?, state: VendorState,
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             val st = shop.state(state.now)
             TextButton(onClick = { onIntent(VendorIntent.OpenActivate(shop.id)) }, enabled = !state.busy) {
-                Text(stringResource(if (st is LicenseState.Active) R.string.vendor_renew else R.string.vendor_activate))
+                Text(
+                    stringResource(
+                        if (st is LicenseState.Active ||
+                            st is LicenseState.Grace
+                        ) {
+                            R.string.vendor_renew
+                        } else {
+                            R.string.vendor_activate
+                        }
+                    )
+                )
             }
             if (st == LicenseState.Suspended) {
                 TextButton(onClick = {
@@ -186,6 +196,8 @@ private fun licenseLine(shop: VendorShop, state: VendorState): String {
 
         LicenseState.Expired -> stringResource(R.string.vendor_state_expired)
 
+        is LicenseState.Grace -> stringResource(R.string.vendor_state_grace, st.daysLeft)
+
         LicenseState.Suspended -> stringResource(R.string.vendor_state_suspended)
 
         LicenseState.Missing -> stringResource(R.string.vendor_no_license)
@@ -197,6 +209,7 @@ private fun licenseLine(shop: VendorShop, state: VendorState): String {
 private fun reasonText(a: Attention): String = when (a.reason) {
     Attention.Reason.NO_LICENSE -> stringResource(R.string.vendor_reason_no_license)
     Attention.Reason.OVERDUE -> stringResource(R.string.vendor_reason_overdue, a.days ?: 0)
+    Attention.Reason.GRACE -> stringResource(R.string.vendor_reason_grace, a.days ?: 0)
     Attention.Reason.TRIAL_OVER -> stringResource(R.string.vendor_reason_trial_over, a.days ?: 0)
     Attention.Reason.TRIAL_ENDING -> stringResource(R.string.vendor_reason_trial_ending, a.days ?: 0)
     Attention.Reason.PAID_ENDING -> stringResource(R.string.vendor_reason_paid_ending, a.days ?: 0)
@@ -249,7 +262,7 @@ private fun ActivateDialog(d: VendorDialog.Activate, state: VendorState, onInten
                 error = state.failure?.let { stringResource(it.messageRes()) }
             )
             BarberTextField(d.note, { onIntent(VendorIntent.NoteChanged(it)) }, stringResource(R.string.vendor_note))
-            if (shop?.state(state.now) is LicenseState.Active && d.term != LicenseTerm.LIFETIME) {
+            if (shop?.state(state.now).let { it is LicenseState.Active || it is LicenseState.Grace } && d.term != LicenseTerm.LIFETIME) {
                 Text(
                     stringResource(R.string.vendor_renew_hint),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

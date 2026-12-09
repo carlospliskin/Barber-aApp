@@ -93,7 +93,7 @@
       "layer": "Kotlin puro",
       "dependsOn": [],
       "kotlinFiles": 3,
-      "unitTests": 25
+      "unitTests": 29
     },
     {
       "path": ":feature:vendor:domain",
@@ -104,7 +104,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 3,
-      "unitTests": 15
+      "unitTests": 16
     },
     {
       "path": ":feature:vendor:data",
@@ -2020,5 +2020,5 @@
       ]
     }
   ],
-  "rulesTests": 265
+  "rulesTests": 268
 }

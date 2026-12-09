@@ -34,6 +34,9 @@ sealed interface LicenseState {
     /** [daysLeft] null = de por vida. */
     data class Active(val daysLeft: Int?) : LicenseState
 
+    /** PLN-4: un plan pagado ya venció, pero sigue recibiendo reservas [daysLeft] días mientras llega el pago. */
+    data class Grace(val daysLeft: Int) : LicenseState
+
     data object TrialEnded : LicenseState
 
     data object Expired : LicenseState
@@ -41,14 +44,14 @@ sealed interface LicenseState {
     data object Suspended : LicenseState
 
     /** Los clientes y el personal pueden crear citas nuevas. Lo ya agendado se atiende o se cancela siempre. */
-    val allowsBooking: Boolean get() = this is Trial || this is Active
+    val allowsBooking: Boolean get() = this is Trial || this is Active || this is Grace
 
     /** El dueño ve el aviso: la prueba o el plan están por terminar, o ya no reciben reservas. */
     val needsAttention: Boolean
         get() = when (this) {
             is Trial -> daysLeft <= LicensePolicy.TRIAL_WARN_DAYS
             is Active -> daysLeft != null && daysLeft <= LicensePolicy.PAID_WARN_DAYS
-            Missing, TrialEnded, Expired, Suspended -> true
+            is Grace, Missing, TrialEnded, Expired, Suspended -> true
         }
 }
 
@@ -56,6 +59,9 @@ object LicensePolicy {
     const val TRIAL_DAYS = 15L
     const val TRIAL_WARN_DAYS = 5
     const val PAID_WARN_DAYS = 15
+
+    /** PLN-4: días que un plan pagado sigue recibiendo reservas después de vencer (la prueba no tiene). */
+    const val GRACE_DAYS = 3L
     private const val SECONDS_PER_DAY = 86_400L
 
     fun newTrial(now: Instant): ShopLicense = ShopLicense(LicenseStatus.TRIAL, LicensePlan.TRIAL, now.plus(Duration.ofDays(TRIAL_DAYS)))
@@ -68,7 +74,9 @@ object LicensePolicy {
             return if (license.status == LicenseStatus.ACTIVE) LicenseState.Active(null) else LicenseState.TrialEnded
         }
         if (!now.isBefore(expires)) {
-            return if (license.status == LicenseStatus.TRIAL) LicenseState.TrialEnded else LicenseState.Expired
+            if (license.status == LicenseStatus.TRIAL) return LicenseState.TrialEnded
+            val graceEnds = expires.plus(Duration.ofDays(GRACE_DAYS))
+            return if (now.isBefore(graceEnds)) LicenseState.Grace(daysLeft(now, graceEnds)) else LicenseState.Expired
         }
         val left = daysLeft(now, expires)
         return if (license.status == LicenseStatus.TRIAL) LicenseState.Trial(left) else LicenseState.Active(left)
@@ -77,13 +85,14 @@ object LicensePolicy {
     /**
      * Lo que el CEO guarda al activar o renovar (de `VendorBoard.activation` de la farmacia): renovar antes de que venza
      * suma desde el vencimiento; una suspendida que aún no vence también (la vigencia corre durante la suspensión).
+     * PLN-4: renovar dentro de la gracia también sigue desde el vencimiento (los días de gracia no son gratis).
      */
     fun activate(plan: LicensePlan, term: LicenseTerm, now: Instant, current: ShopLicense?): ShopLicense {
         require(plan != LicensePlan.TRIAL) { "La prueba no se vende" }
         val from = current
             ?.takeIf { it.status == LicenseStatus.ACTIVE || it.status == LicenseStatus.REVOKED }
             ?.expiresAt
-            ?.takeIf { it.isAfter(now) }
+            ?.takeIf { it.plus(Duration.ofDays(GRACE_DAYS)).isAfter(now) }
             ?: now
         val expires = when (term) {
             LicenseTerm.MONTH -> from.atOffset(ZoneOffset.UTC).plusMonths(1).toInstant()

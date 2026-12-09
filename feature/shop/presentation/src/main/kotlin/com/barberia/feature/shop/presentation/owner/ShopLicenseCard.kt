@@ -199,6 +199,10 @@ internal fun LicenseState.headline(license: ShopLicense?): String = when (this) 
 
     LicenseState.Expired -> stringResource(R.string.license_expired)
 
+    is LicenseState.Grace -> pluralStringResource(R.plurals.license_grace, daysLeft, daysLeft)
+
+    // PLN-4
+
     LicenseState.Suspended -> stringResource(R.string.license_suspended)
 
     LicenseState.Missing -> stringResource(R.string.license_missing)

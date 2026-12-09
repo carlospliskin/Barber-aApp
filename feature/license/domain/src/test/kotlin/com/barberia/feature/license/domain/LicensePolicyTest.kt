@@ -63,12 +63,43 @@ class LicensePolicyTest {
     }
 
     @Test
-    fun `anual vencida no deja reservar y avisa 15 dias antes`() {
+    fun `anual vencida y sin gracia no deja reservar y avisa 15 dias antes`() {
         val l = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.BASIC, now.plus(days(20)))
         assertFalse(LicensePolicy.state(l, now).needsAttention)
         assertTrue(LicensePolicy.state(l, now.plus(days(5))).needsAttention)
-        assertEquals(LicenseState.Expired, LicensePolicy.state(l, now.plus(days(21))))
-        assertFalse(LicensePolicy.state(l, now.plus(days(21))).allowsBooking)
+        assertEquals(LicenseState.Expired, LicensePolicy.state(l, now.plus(days(23))))
+        assertFalse(LicensePolicy.state(l, now.plus(days(23))).allowsBooking)
+    }
+
+    @Test
+    fun `PLN-4 un plan pagado vencido sigue recibiendo reservas 3 dias de gracia`() {
+        val expires = now.plus(days(20))
+        val l = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.BASIC, expires)
+        val s = LicensePolicy.state(l, expires)
+        assertEquals(LicenseState.Grace(daysLeft = 3), s)
+        assertTrue(s.allowsBooking)
+        assertTrue(s.needsAttention)
+        assertEquals(LicenseState.Grace(1), LicensePolicy.state(l, expires.plus(days(3)).minusSeconds(60)))
+        assertEquals(LicenseState.Expired, LicensePolicy.state(l, expires.plus(days(3))))
+    }
+
+    @Test
+    fun `PLN-4 la prueba no tiene gracia`() {
+        val l = LicensePolicy.newTrial(now)
+        assertEquals(LicenseState.TrialEnded, LicensePolicy.state(l, l.expiresAt!!.plusSeconds(60)))
+    }
+
+    @Test
+    fun `PLN-4 suspendida no tiene gracia`() {
+        val l = ShopLicense(LicenseStatus.REVOKED, LicensePlan.PRO, now.minus(days(1)))
+        assertEquals(LicenseState.Suspended, LicensePolicy.state(l, now))
+    }
+
+    @Test
+    fun `PLN-4 renovar en la gracia sigue desde el vencimiento (los dias de gracia no son gratis)`() {
+        val current = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, now.minus(days(2)))
+        val l = LicensePolicy.activate(LicensePlan.PRO, LicenseTerm.MONTH, now, current)
+        assertEquals(now.minus(days(2)).atOffset(ZoneOffset.UTC).plusMonths(1).toInstant(), l.expiresAt)
     }
 
     @Test
@@ -116,8 +147,8 @@ class LicensePolicyTest {
     }
 
     @Test
-    fun `renovar ya vencida cuenta desde hoy`() {
-        val current = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, now.minus(days(3)))
+    fun `renovar ya vencida (pasada la gracia) cuenta desde hoy`() {
+        val current = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, now.minus(days(10)))
         val l = LicensePolicy.activate(LicensePlan.PRO, LicenseTerm.YEAR, now, current)
         assertEquals(now.atOffset(ZoneOffset.UTC).plusYears(1).toInstant(), l.expiresAt)
     }

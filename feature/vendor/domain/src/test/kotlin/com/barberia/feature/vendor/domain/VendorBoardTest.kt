@@ -48,6 +48,17 @@ class VendorBoardTest {
         assertEquals(Attention.Reason.NO_LICENSE, attention.first { it.shop.id == "vieja" }.reason)
     }
 
+    @Test fun `PLN-4 la que esta en gracia sale en vencidas y en atender con los dias que le quedan`() {
+        val gracia = shop("gracia", LicenseStatus.ACTIVE, LicensePlan.PRO, days(-1))
+        val list = listOf(activa, gracia, vencida)
+        assertEquals(setOf("gracia", "vencida"), VendorBoard.filter(list, VendorFilter.OVERDUE, now).map { it.id }.toSet())
+        assertEquals(listOf("activa"), VendorBoard.filter(list, VendorFilter.ACTIVE, now).map { it.id })
+        val a = VendorBoard.attention(list, now)
+        assertEquals(listOf("vencida", "gracia"), a.map { it.shop.id })
+        assertEquals(Attention.Reason.GRACE, a.last().reason)
+        assertEquals(2, a.last().days)
+    }
+
     @Test fun `cifras del panel y lo cobrado este mes (sin suspender ni reanudar)`() {
         val payments = listOf(
             VendorPayment("activa", PaymentKind.YEAR, Instant.parse("2026-12-02T18:00:00Z"), 1_200),

@@ -25,9 +25,11 @@
     <string name="vendor_state_lifetime">de por vida</string>
     <string name="vendor_state_trial_over">prueba terminada</string>
     <string name="vendor_state_expired">vencida</string>
+    <string name="vendor_state_grace">vencida · %1$d días de gracia</string>
     <string name="vendor_state_suspended">suspendida</string>
     <string name="vendor_reason_no_license">Barbería anterior a las licencias: actívala o dale prueba.</string>
     <string name="vendor_reason_overdue">Venció hace %1$d días · por cobrar</string>
+    <string name="vendor_reason_grace">Venció · recibe reservas %1$d días más · por cobrar</string>
     <string name="vendor_reason_trial_over">La prueba terminó hace %1$d días</string>
     <string name="vendor_reason_trial_ending">La prueba vence en %1$d días</string>
     <string name="vendor_reason_paid_ending">Vence en %1$d días · por cobrar</string>

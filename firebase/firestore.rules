@@ -62,10 +62,12 @@ service cloud.firestore {
     }
 
     // Igual que LicensePolicy.state: «de por vida» es ACTIVE sin fecha; una prueba siempre vence. Fecha con hora del servidor.
+    // PLN-4: un plan pagado (ACTIVE) sigue recibiendo reservas 3 días después de vencer (LicensePolicy.GRACE_DAYS).
     function vigente(l) {
       return l is map
         && ((l.status == 'ACTIVE' && l.expiresAt == null)
-            || (l.status in ['ACTIVE', 'TRIAL'] && l.expiresAt is timestamp && l.expiresAt > request.time));
+            || (l.status == 'ACTIVE' && l.expiresAt is timestamp && l.expiresAt + duration.value(3, 'd') > request.time)
+            || (l.status == 'TRIAL' && l.expiresAt is timestamp && l.expiresAt > request.time));
     }
 
     // Lo único que el CEO puede guardar (lo que la app entiende, LicensePlan): Básico 3 barberos, Pro y prueba 5, Equipo 10.

@@ -240,6 +240,10 @@
     <string name="license_until">%1$s · vigente hasta el %2$s</string>
     <string name="license_trial_ended">Tu prueba gratis terminó</string>
     <string name="license_expired">Tu plan venció</string>
+    <plurals name="license_grace">
+        <item quantity="one">Tu plan venció · tus clientes pueden reservar %d día más</item>
+        <item quantity="other">Tu plan venció · tus clientes pueden reservar %d días más</item>
+    </plurals>
     <string name="license_suspended">Tu licencia está suspendida</string>
     <string name="license_missing">Tu barbería todavía no tiene un plan</string>
     <string name="license_barbers">Hasta %d barberos activos</string>

@@ -94,6 +94,21 @@ describe("Bloque 10: reservas según la licencia", () => {
     await assertFails(book("eva"));
   });
 
+  test("PLN-4: un plan pagado vencido hace 1 día sigue recibiendo reservas (3 días de gracia)", async () => {
+    await world({ status: "ACTIVE", plan: "PRO", maxBarbers: 5, expiresAt: new Date(Date.now() - 1 * DAY) });
+    await assertSucceeds(book("eva"));
+  });
+
+  test("PLN-4: pasada la gracia (vencido hace 4 días) ya no se reserva", async () => {
+    await world({ status: "ACTIVE", plan: "PRO", maxBarbers: 5, expiresAt: new Date(Date.now() - 4 * DAY) });
+    await assertFails(book("eva"));
+  });
+
+  test("PLN-4: la prueba no tiene gracia (vencida hace 1 hora)", async () => {
+    await world(TRIAL({ expiresAt: new Date(Date.now() - 3_600_000) }));
+    await assertFails(book("eva"));
+  });
+
   test("suspendida no se reserva", async () => {
     await world({ ...ACTIVE_LIFETIME("PRO"), status: "REVOKED" });
     await assertFails(book("eva"));

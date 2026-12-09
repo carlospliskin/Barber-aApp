@@ -34,7 +34,7 @@ enum class VendorFilter { ATTENTION, TRIAL, ACTIVE, OVERDUE, SUSPENDED, ALL }
 
 /** A quién atender ya. [days] = días que faltan (o que pasaron, si venció); null sin fecha. */
 data class Attention(val shop: VendorShop, val reason: Reason, val days: Int?) {
-    enum class Reason { NO_LICENSE, OVERDUE, TRIAL_OVER, TRIAL_ENDING, PAID_ENDING }
+    enum class Reason { NO_LICENSE, OVERDUE, GRACE, TRIAL_OVER, TRIAL_ENDING, PAID_ENDING }
 }
 
 data class VendorStats(
@@ -68,10 +68,20 @@ object VendorBoard {
         fun of(vararg kinds: kotlin.reflect.KClass<out LicenseState>) = all.filter { s -> kinds.any { it.isInstance(s.state(now)) } }
         return when (filter) {
             VendorFilter.ATTENTION -> attention(all, now).map { it.shop }
+
             VendorFilter.TRIAL -> of(LicenseState.Trial::class).sortedBy { (it.state(now) as LicenseState.Trial).daysLeft }
+
             VendorFilter.ACTIVE -> of(LicenseState.Active::class).sortedBy { it.name.lowercase() }
-            VendorFilter.OVERDUE -> of(LicenseState.Expired::class, LicenseState.TrialEnded::class, LicenseState.Missing::class)
+
+            VendorFilter.OVERDUE -> of(
+                LicenseState.Expired::class,
+                LicenseState.Grace::class, // PLN-4: vencida, todavía con reservas
+                LicenseState.TrialEnded::class,
+                LicenseState.Missing::class
+            )
+
             VendorFilter.SUSPENDED -> of(LicenseState.Suspended::class).sortedBy { it.name.lowercase() }
+
             VendorFilter.ALL -> all.sortedBy { it.name.lowercase() }
         }
     }
@@ -83,6 +93,7 @@ object VendorBoard {
         when (val st = s.state(now)) {
             LicenseState.Missing -> Attention(s, Attention.Reason.NO_LICENSE, null)
             LicenseState.Expired -> Attention(s, Attention.Reason.OVERDUE, ago)
+            is LicenseState.Grace -> Attention(s, Attention.Reason.GRACE, st.daysLeft)
             LicenseState.TrialEnded -> Attention(s, Attention.Reason.TRIAL_OVER, ago)
             is LicenseState.Trial -> if (st.needsAttention) Attention(s, Attention.Reason.TRIAL_ENDING, st.daysLeft) else null
             is LicenseState.Active -> if (st.needsAttention) Attention(s, Attention.Reason.PAID_ENDING, st.daysLeft) else null

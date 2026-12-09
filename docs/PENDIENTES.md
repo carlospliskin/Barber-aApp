@@ -51,6 +51,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta |
 |---|---|---|---|
 | Q-R-a | P1 | S | Publicar `web/unirse.html` junto con las otras páginas (PLAY-1) y probar el escáner del QR en un teléfono real. |
+| PLN-4-b | P1 | S | Publicar en prod las reglas de PLN-4 (3 días de gracia al vencer un plan pagado). La app ya lo muestra. |
 | PLN-5 | P1 | S | Publicar `web/planes.html` con PLAY-1 (poner tu WhatsApp en `{{WHATSAPP}}`). |
 
 ## 3. Primeras semanas después de publicar (P2)
