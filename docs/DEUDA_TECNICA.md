@@ -26,7 +26,6 @@ Encontrados revisando el código ya implementado.
 | F7-2 | ✅ | M | **No había "deshacer"** de atendida/no-show. | Ver «Resueltos». |
 | F7-2-c | ✅ | S | "Deshacer" seguía visible pasados los 15 min (y "Atendida" no aparecía al llegar la hora). | Ver «Resueltos». |
 | F7-3 | ✅ | S | **Penalizado con citas futuras.** La penalización no toca las citas ya reservadas. **Decisión:** ¿se cancelan o se respetan? | Si se cancelan: en el mismo flujo del 3.er no-show, cancelar sus citas BOOKED futuras y liberar bloques. | Dominio + reglas del batch. |
-| F7-5 | P2 | M | **Lista de clientes limitada.** Solo los 50 actualizados más recientemente, sin búsqueda ni paginación. Un penalizado antiguo puede no aparecer. | Paginación (`startAfter`) y búsqueda por nombre (prefijo en un campo `nameLower`). | Gateway contra emulador; ViewModel con fake. |
 | F7-6 | ✅ | S | **Clientes sin ficha.** Quien solo ha reservado (sin visita marcada) no aparece en la lista. **Decisión:** ¿deben aparecer? | Crear la ficha al reservar: 1 escritura más por reserva y su regla. | Reglas + dominio. |
 | F7-8 | ✅ | S | **Barberos canjean premios.** La regla usa `isTenantStaff()`. **Decisión:** ¿solo el dueño? | Cambiar a `isSelf(tenantId)` si se decide. | Reglas. |
 | F7-9 | P2 | M | **Marcar estado requiere internet.** Es una transacción, y sin red falla. Hay barberías con conexión mala. | Mostrar claramente "sin conexión, reintenta" con un botón de reintentar. Cola offline más adelante. | ViewModel con repo que falla por red. |
@@ -116,7 +115,7 @@ Encontrados revisando el código ya implementado.
 | 3. Huecos de negocio | F7-1 ✅, F7-2 ✅, N1 ✅, N2 ✅ | Lo que más va a notar una barbería real en su primera semana. |
 | 4. Red de seguridad | Q1, Q2, Q3 | Antes de que el código crezca más. |
 | 5. Fase 9 | A7 ✅, A7-b ✅, A16 ✅, PLAY-1, L1, L2 | Publicación. |
-| 6. Después del lanzamiento | El resto de P2 y P3 (AR1-AR3, F7-4, F7-5, N4-N6, Q4-Q6) | Mejoras sin bloqueo. |
+| 6. Después del lanzamiento | El resto de P2 y P3 (AR1-AR3, F7-4, N4-N6, Q4-Q6) | Mejoras sin bloqueo. |
 
 ---
 

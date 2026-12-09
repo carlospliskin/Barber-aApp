@@ -1,12 +1,14 @@
 package com.barberia.feature.booking.data.mapper
 
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.searchKey
 import java.time.Instant
 
 /** Ficha del cliente ↔ mapa. Los campos coinciden con `validShape()` de firestore.rules. */
 internal object ClientMapper {
     fun toMap(c: ClientRecord, lastAppointmentId: String): Map<String, Any?> = mapOf(
         "name" to c.name,
+        "nameKey" to c.name.searchKey(), // F7-5
         "completed" to c.completed.toLong(),
         "noShows" to c.noShows.toLong(),
         "rewardsUsed" to c.rewardsUsed.toLong(),

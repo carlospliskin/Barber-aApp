@@ -37,6 +37,7 @@ import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
+import com.barberia.feature.booking.domain.model.searchKey
 import com.barberia.feature.booking.domain.model.trust
 import com.barberia.feature.booking.domain.usecase.FindWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
@@ -44,6 +45,7 @@ import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.LinkWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
+import com.barberia.feature.booking.domain.usecase.SearchClientsUseCase
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.TrustTag
 import com.barberia.feature.booking.presentation.common.asBookingFailure
@@ -82,16 +84,26 @@ data class ClientsState(
     val walkIns: List<Appointment>? = null,
     val searching: Boolean = false,
     /** N1-c: cuántas visitas se unieron en la última vez (aviso). */
-    val linkedCount: Int? = null
+    val linkedCount: Int? = null,
+    /** F7-5: resultado de «Buscar en todos» y para qué texto (clave sin acentos). */
+    val found: List<ClientRecord> = emptyList(),
+    val foundFor: String? = null,
+    val searchingAll: Boolean = false
 ) : UiState {
     val hasMore: Boolean get() = clients.size >= limit && limit < MAX
 
-    /** F7-5: búsqueda en lo cargado, sin acentos ni mayúsculas (no gasta lecturas). */
+    /** F7-5: búsqueda en lo cargado, sin acentos ni mayúsculas (no gasta lecturas) + lo de «Buscar en todos». */
     val visible: List<ClientRecord>
         get() {
-            val q = query.fold()
-            return if (q.isEmpty()) clients else clients.filter { it.name.fold().contains(q) }
+            val q = query.searchKey()
+            if (q.isEmpty()) return clients
+            val local = clients.filter { it.name.searchKey().contains(q) }
+            val remote = if (foundFor == q) found.filter { f -> local.none { it.uid == f.uid } } else emptyList()
+            return local + remote
         }
+
+    /** F7-5: hay fichas sin cargar y todavía no se buscó este texto en todas (2 letras o más). */
+    val canSearchAll: Boolean get() = query.searchKey().let { it.length >= 2 && hasMore && foundFor != it }
 
     companion object {
         const val PAGE = 50
@@ -108,6 +120,9 @@ sealed interface ClientsIntent : UiIntent {
     data class Forgive(val uid: String) : ClientsIntent
     data object DismissFailure : ClientsIntent
     data class QueryChanged(val text: String) : ClientsIntent
+
+    /** F7-5: buscar lo escrito entre todas las fichas (no solo las cargadas). */
+    data object SearchAll : ClientsIntent
     data object ShowMore : ClientsIntent
 
     /** N1-c: unir visitas sin app (por teléfono) a esta ficha. */
@@ -130,6 +145,7 @@ class ClientsViewModel(
     private val forgive: ForgivePenaltyUseCase,
     private val findWalkIns: FindWalkInVisitsUseCase,
     private val linkWalkIns: LinkWalkInVisitsUseCase,
+    private val searchClients: SearchClientsUseCase,
     loyalty: LoyaltyPolicy,
     private val clock: Clock
 ) : MviViewModel<ClientsState, ClientsIntent, ClientsEffect>(ClientsState(loyalty = loyalty)) {
@@ -173,6 +189,17 @@ class ClientsViewModel(
             ClientsIntent.DismissFailure -> setState { copy(failure = null) }
 
             is ClientsIntent.QueryChanged -> setState { copy(query = intent.text) }
+
+            ClientsIntent.SearchAll -> {
+                val tenantId = currentState.tenantId ?: return
+                if (!currentState.canSearchAll || currentState.searchingAll) return
+                val key = currentState.query.searchKey()
+                setState { copy(searchingAll = true, failure = null) }
+                when (val r = searchClients(tenantId, key)) {
+                    is AppResult.Success -> setState { copy(searchingAll = false, found = r.value, foundFor = key) }
+                    is AppResult.Failure -> setState { copy(searchingAll = false, failure = r.error) }
+                }
+            }
 
             ClientsIntent.ShowMore -> limit.value = (limit.value + ClientsState.PAGE).coerceAtMost(ClientsState.MAX)
 
@@ -237,7 +264,12 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
             Text(stringResource(R.string.clients_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             BarberTextField(state.query, { viewModel.onIntent(ClientsIntent.QueryChanged(it)) }, stringResource(R.string.clients_search))
-            if (state.visible.isEmpty()) {
+            if (state.canSearchAll) {
+                // F7-5: hasta 20 lecturas, solo si lo pide.
+                TextButton(onClick = { viewModel.onIntent(ClientsIntent.SearchAll) }, enabled = !state.searchingAll) {
+                    Text(stringResource(R.string.clients_search_all, state.query.trim()))
+                }
+            } else if (state.visible.isEmpty()) {
                 Text(
                     stringResource(if (state.hasMore) R.string.clients_search_empty_more else R.string.clients_search_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -345,7 +377,3 @@ private fun LinkWalkIns(state: ClientsState, busy: Boolean, onIntent: (ClientsIn
 }
 
 private const val PHONE_MAX = 20
-
-/** F7-5: minúsculas y sin acentos para buscar ("José" = "jose"). */
-private fun String.fold(): String = java.text.Normalizer.normalize(trim().lowercase(), java.text.Normalizer.Form.NFD)
-    .replace(Regex("\\p{Mn}+"), "")

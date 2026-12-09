@@ -145,6 +145,7 @@
     <string name="clients_search">Buscar por nombre</string>
     <string name="clients_search_empty">Nadie con ese nombre.</string>
     <string name="clients_search_empty_more">Nadie con ese nombre entre los cargados. Toca «Ver más clientes» para buscar en más.</string>
+    <string name="clients_search_all">Buscar «%1$s» en todos los clientes</string>
     <string name="clients_show_more">Ver más clientes</string>
     <string name="clients_title">Clientes</string>
     <string name="clients_empty">Aún no hay clientes atendidos.</string>

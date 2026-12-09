@@ -768,8 +768,10 @@ service cloud.firestore {
       }
 
       function validShape(d) {
-        return d.keys().hasOnly(['name', 'completed', 'noShows', 'rewardsUsed', 'penaltyUntil', 'lastAppointmentId', 'updatedAt'])
+        return d.keys().hasOnly(['name', 'nameKey', 'completed', 'noShows', 'rewardsUsed', 'penaltyUntil', 'lastAppointmentId', 'updatedAt'])
           && isText(d.name, 1, 80)
+          // F7-5: el nombre sin acentos ni mayúsculas, para buscar por el principio (opcional: fichas viejas).
+          && (!('nameKey' in d) || isText(d.nameKey, 0, 80))
           && d.completed is int && d.noShows is int && d.rewardsUsed is int
           && d.lastAppointmentId is string
           && d.updatedAt == request.time;

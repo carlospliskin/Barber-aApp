@@ -315,6 +315,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] LOC-1. Ubicación: el dueño escribe la dirección o toca "Usar mi ubicación" (GPS del teléfono + Geocoder de Android, sin llave de mapas; no pisa lo que escribió). El cliente ve la dirección y "Cómo llegar" (Google Maps con coordenadas o con la dirección). Campo `location` en `tenants/{t}` (reglas: 5–160 letras, lat/lng en rango y las dos o ninguna; tests). Permiso de ubicación solo al tocar el botón.
 - [ ] LOC-2. Play Console → Seguridad de los datos: declarar "Ubicación precisa" (la de la barbería, la da el dueño, se muestra a sus clientes) (P1, S).
 - [x] F7-5. Clientes: buscar por nombre (sin acentos) y «Ver más» de 50 en 50 (hasta 500).
+- [x] F7-5-b. «Buscar «x» en todos los clientes» cuando no están todos cargados: una consulta por el principio del nombre en `nameKey` (sin acentos ni mayúsculas; hasta 20 lecturas, solo si se toca). La ficha guarda `nameKey` en cada escritura (reglas: texto opcional de hasta 80).
+- [ ] F7-5-c. Las fichas escritas antes de F7-5-b no tienen `nameKey`: «Buscar en todos» no las encuentra hasta su siguiente visita o premio (sí aparecen con «Ver más») (P3).
 - [x] N4. «Cambiar hora»: aparta la nueva y cancela la anterior; respeta las 2 h y no cuenta la vieja en el límite.
 - [x] F7-9. Agenda: sin red al marcar aparece «Reintentar».
 - [x] F7-4. Clientes y lealtad recalculan la penalización cada minuto.

@@ -130,6 +130,9 @@ interface BookingRepository {
     // F7-5: los [limit] actualizados más recientemente.
     fun observeClients(tenantId: String, limit: Int = 50): Flow<List<ClientRecord>>
 
+    /** F7-5: fichas cuyo nombre empieza con [prefix] (ya en [com.barberia.feature.booking.domain.model.searchKey]); hasta 20. */
+    suspend fun searchClients(tenantId: String, prefix: String): BookingResult<List<ClientRecord>>
+
     /** Cambia la ficha en una transacción (premios, perdonar). Si [change] falla no se guarda nada. */
     suspend fun updateClient(
         tenantId: String,

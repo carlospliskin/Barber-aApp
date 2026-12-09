@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, deleteField, doc, endAt, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAt, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
 import { TRIAL } from "./licenses.js";
 let env;
@@ -372,5 +372,28 @@ describe("N1-c el dueño une las visitas sin app a la ficha del cliente registra
     await world();
     await walkIn();
     await assertFails(link("ana"));
+  });
+});
+
+describe("F7-5 buscar clientes por nombre (nameKey)", () => {
+  test("la ficha guarda su clave de búsqueda al marcar la cita", async () => {
+    await world();
+    await assertSucceeds(mark("luis", "a1", "COMPLETED", stats({ completed: 1, name: "José Pérez", nameKey: "jose perez" })));
+  });
+
+  test("la clave es texto corto", async () => {
+    await world();
+    await assertFails(mark("luis", "a1", "COMPLETED", stats({ completed: 1, nameKey: 7 })));
+    await assertFails(mark("luis", "a1", "COMPLETED", stats({ completed: 1, nameKey: "x".repeat(81) })));
+  });
+
+  const byPrefix = (uid, p) => getDocs(query(collection(db(uid), "tenants/ana/clients"), orderBy("nameKey"), startAt(p), endAt(p + "\uf8ff"), limit(20)));
+
+  test("el dueño busca por el principio del nombre; nadie más", async () => {
+    await world({ name: "José Pérez", nameKey: "jose perez" });
+    const r = await assertSucceeds(byPrefix("ana", "jos"));
+    if (r.size !== 1) throw new Error(`esperaba 1, llegaron ${r.size}`);
+    await assertFails(byPrefix("luis", "jos"));
+    await assertFails(byPrefix("cli", "jos"));
   });
 });

@@ -41,6 +41,7 @@ import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase
+import com.barberia.feature.booking.domain.usecase.SearchClientsUseCase
 import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
@@ -65,6 +66,7 @@ val bookingPresentationModule = module {
     factoryOf(::GetAvailableSlotsUseCase)
     factoryOf(::BookAppointmentUseCase)
     factoryOf(::SellAtCounterUseCase) // PRD-2
+    factoryOf(::SearchClientsUseCase) // F7-5
     factoryOf(::RescheduleAppointmentUseCase) // N4
     factoryOf(::CancelAppointmentUseCase)
     factoryOf(::ConfirmAttendanceUseCase)

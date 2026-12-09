@@ -98,6 +98,9 @@ internal interface BookingGateway {
     /** Máx. 50, los actualizados más recientemente (orderBy de un solo campo: sin índice compuesto). */
     fun observeClients(tenantId: String, limit: Long): Flow<List<Pair<String, Map<String, Any?>>>>
 
+    /** F7-5: fichas con `nameKey` que empieza con [prefix] (orderBy de un solo campo: sin índice compuesto). */
+    suspend fun searchClients(tenantId: String, prefix: String, limit: Long): List<Pair<String, Map<String, Any?>>>
+
     /** Transacción sobre la ficha; [update] devuelve null para no guardar. */
     suspend fun updateClient(tenantId: String, uid: String, update: (Map<String, Any?>) -> Map<String, Any?>?)
 

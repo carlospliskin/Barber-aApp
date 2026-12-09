@@ -58,6 +58,7 @@ class LoyaltyPresentationTest {
         ForgivePenaltyUseCase(repo),
         com.barberia.feature.booking.domain.usecase.FindWalkInVisitsUseCase(repo),
         com.barberia.feature.booking.domain.usecase.LinkWalkInVisitsUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.SearchClientsUseCase(repo),
         loyalty,
         clock
     )
@@ -282,6 +283,30 @@ class LoyaltyPresentationTest {
         vm.onIntent(ClientsIntent.ShowMore)
         assertEquals(62, vm.state.value.clients.size)
         assertFalse(vm.state.value.hasMore)
+    }
+
+    @Test fun `F7-5 si no estan todos cargados se puede buscar en todos y se juntan sin repetir`() {
+        repeat(60) { repo.clients["x$it"] = ClientRecord("x$it", "Cliente $it", 1, 0, 0, null) }
+        repo.clients["z9"] = ClientRecord("z9", "Zoé Núñez", 4, 0, 0, null)
+        val vm = clientsVm()
+        vm.onIntent(ClientsIntent.QueryChanged("zoe"))
+        assertTrue(vm.state.value.canSearchAll)
+        assertEquals(emptyList<String>(), vm.state.value.visible.map { it.uid })
+        vm.onIntent(ClientsIntent.SearchAll)
+        assertEquals(listOf("zoe"), repo.clientSearches)
+        assertEquals(listOf("z9"), vm.state.value.visible.map { it.uid })
+        assertFalse(vm.state.value.canSearchAll) // ya se buscó esto
+        // Cambiar lo escrito olvida el resultado anterior.
+        vm.onIntent(ClientsIntent.QueryChanged("zo"))
+        assertEquals(emptyList<String>(), vm.state.value.visible.map { it.uid })
+    }
+
+    @Test fun `F7-5 con todos cargados no hace falta buscar en todos`() {
+        val vm = clientsVm()
+        vm.onIntent(ClientsIntent.QueryChanged("jose"))
+        assertFalse(vm.state.value.canSearchAll)
+        vm.onIntent(ClientsIntent.SearchAll)
+        assertEquals(emptyList<String>(), repo.clientSearches)
     }
 
     // ── F7-4: con la pantalla abierta la hora avanza ─────────────────────────

@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 192
+      "unitTests": 195
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 61
+      "unitTests": 63
     },
     {
       "path": ":feature:booking:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 47
+      "unitTests": 49
     },
     {
       "path": ":feature:home:presentation",
@@ -888,6 +888,7 @@
         "LinkPhoneChanged",
         "QueryChanged",
         "Redeem",
+        "SearchAll",
         "ShowMore",
         "StartLink"
       ],
@@ -898,7 +899,8 @@
         "LinkWalkInVisitsUseCase",
         "ObserveClientsUseCase",
         "ObserveSessionUserUseCase",
-        "RedeemRewardUseCase"
+        "RedeemRewardUseCase",
+        "SearchClientsUseCase"
       ]
     },
     {
@@ -1710,6 +1712,13 @@
       ]
     },
     {
+      "name": "SearchClientsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "SelectModeUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
@@ -1997,5 +2006,5 @@
       ]
     }
   ],
-  "rulesTests": 250
+  "rulesTests": 253
 }

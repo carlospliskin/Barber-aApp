@@ -297,6 +297,17 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         awaitClose { registration.remove() }
     }
 
+    override suspend fun searchClients(tenantId: String, prefix: String, limit: Long) = firebaseCall {
+        tenantRef(tenantId).collection("clients")
+            .orderBy("nameKey")
+            .startAt(prefix)
+            .endAt(prefix + "\uf8ff")
+            .limit(limit)
+            .get()
+            .await()
+            .documents.map { it.id to it.data.orEmpty().fromFirestore() }
+    }
+
     override fun observeClients(tenantId: String, limit: Long): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
         val registration = tenantRef(tenantId).collection("clients")
             .orderBy("updatedAt", com.google.firebase.firestore.Query.Direction.DESCENDING)

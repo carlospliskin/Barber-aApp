@@ -84,3 +84,8 @@ fun ClientRecord?.trust(now: Instant): ClientTrust = when {
 
 private const val NO_SHOW_SHARE = 5
 private const val RELIABLE_VISITS = 3
+
+/** F7-5: nombre para buscar: sin acentos, sin mayúsculas y con un solo espacio entre palabras. */
+fun String.searchKey(): String = java.text.Normalizer.normalize(trim().lowercase(), java.text.Normalizer.Form.NFD)
+    .replace(Regex("\\p{Mn}+"), "")
+    .replace(Regex("\\s+"), " ")

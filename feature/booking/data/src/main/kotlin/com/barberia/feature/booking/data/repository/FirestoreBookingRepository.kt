@@ -201,6 +201,10 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
     override fun observeClient(tenantId: String, uid: String): Flow<ClientRecord?> =
         gateway.observeClient(tenantId, uid).map { ClientMapper.fromMap(uid, it) }.asBookingFlow()
 
+    override suspend fun searchClients(tenantId: String, prefix: String) = attempt {
+        gateway.searchClients(tenantId, prefix, SEARCH_LIMIT).mapNotNull { (uid, m) -> ClientMapper.fromMap(uid, m) }
+    }
+
     override fun observeClients(tenantId: String, limit: Int): Flow<List<ClientRecord>> =
         gateway.observeClients(tenantId, limit.toLong()).map { docs ->
             docs.mapNotNull { (uid, m) -> ClientMapper.fromMap(uid, m) }
@@ -355,3 +359,5 @@ internal fun Throwable.toBookingFailure(): BookingFailure = when (this) {
 private fun <T> Flow<T>.asBookingFlow(): Flow<T> = catch { e ->
     throw if (e is BookingException) e else BookingException(e.toBookingFailure())
 }
+
+private const val SEARCH_LIMIT = 20L // F7-5

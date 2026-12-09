@@ -8,6 +8,7 @@ import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.dayId
+import com.barberia.feature.booking.domain.model.searchKey
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
@@ -244,6 +245,14 @@ class FakeBookingRepository : BookingRepository {
     override fun observeClients(tenantId: String, limit: Int): Flow<List<ClientRecord>> {
         publishClients()
         return clientsFlow.map { it.values.toList().take(limit) }
+    }
+
+    /** F7-5: prefijos buscados, en orden. */
+    val clientSearches = mutableListOf<String>()
+
+    override suspend fun searchClients(tenantId: String, prefix: String): BookingResult<List<ClientRecord>> {
+        clientSearches += prefix
+        return AppResult.Success(clients.values.filter { it.name.searchKey().startsWith(prefix) }.take(20))
     }
 
     override suspend fun updateClient(

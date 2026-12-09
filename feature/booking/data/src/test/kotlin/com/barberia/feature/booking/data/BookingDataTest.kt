@@ -214,6 +214,12 @@ class BookingDataTest {
         var sales: Pair<String, Map<String, Any?>>? = null
         var salesDoc: Map<String, Any?>? = null
         var counterSale: Triple<Map<String, Any?>, String, Map<String, Any?>>? = null
+        var clientSearch: String? = null
+        var found: List<Pair<String, Map<String, Any?>>> = emptyList()
+        override suspend fun searchClients(tenantId: String, prefix: String, limit: Long): List<Pair<String, Map<String, Any?>>> {
+            clientSearch = prefix
+            return found
+        }
         override suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>) {
             counterSale = Triple(sale, monthId, increments)
         }
@@ -264,6 +270,7 @@ class BookingDataTest {
         assertEquals(
             mapOf(
                 "name" to "Ana",
+                "nameKey" to "ana",
                 "completed" to 0L,
                 "noShows" to 0L,
                 "rewardsUsed" to 0L,
@@ -345,6 +352,18 @@ class BookingDataTest {
         val s = repo.observeMonthSales("t1", java.time.YearMonth.of(2026, 11)).first()
         assertEquals(1, s.counterSales)
         assertEquals(Money(24_000), s.counter)
+    }
+
+    @Test fun `F7-5 la ficha guarda su nombre para buscar`() = runTest {
+        repo.setStatus(cita, AppointmentStatus.COMPLETED) { ClientRecord.new("cli", "José Pérez").afterCompleted() }
+        assertEquals("jose perez", gw.clientWritten!!["nameKey"])
+    }
+
+    @Test fun `F7-5 buscar clientes pide el prefijo y lee las fichas`() = runTest {
+        gw.found = listOf("c1" to mapOf("name" to "José Pérez", "completed" to 3L))
+        val r = repo.searchClients("t1", "jose")
+        assertEquals("jose", gw.clientSearch)
+        assertEquals(AppResult.Success(listOf(ClientRecord("c1", "José Pérez", 3, 0, 0, null))), r)
     }
 
     @Test fun `VT-1 cancelar no toca el resumen`() = runTest {
@@ -499,6 +518,7 @@ class BookingDataTest {
         assertEquals(
             mapOf(
                 "name" to "Ana",
+                "nameKey" to "ana",
                 "completed" to 1L,
                 "noShows" to 0L,
                 "rewardsUsed" to 0L,
@@ -514,6 +534,7 @@ class BookingDataTest {
         gw.client =
             mapOf(
                 "name" to "Ana",
+                "nameKey" to "ana",
                 "completed" to 3L,
                 "noShows" to 3L,
                 "rewardsUsed" to 0L,
@@ -527,6 +548,7 @@ class BookingDataTest {
         gw.client =
             mapOf(
                 "name" to "Ana",
+                "nameKey" to "ana",
                 "completed" to 10L,
                 "noShows" to 0L,
                 "rewardsUsed" to 0L,

@@ -9,6 +9,7 @@ import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.ClientTrust
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
+import com.barberia.feature.booking.domain.model.searchKey
 import com.barberia.feature.booking.domain.model.trust
 import com.barberia.feature.booking.domain.repository.BookingRepository
 import java.time.Instant
@@ -110,5 +111,21 @@ class LinkWalkInVisitsUseCase(private val bookings: BookingRepository) {
             }
         }
         return AppResult.Success(linked)
+    }
+}
+
+/**
+ * F7-5: buscar a un cliente que aún no está en la lista cargada: por el principio del nombre, sin acentos ni
+ * mayúsculas. Con menos de 2 letras no se busca (no gasta lecturas).
+ */
+class SearchClientsUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, text: String): BookingResult<List<ClientRecord>> {
+        val key = text.searchKey()
+        if (key.length < MIN_LETTERS) return com.barberia.core.common.AppResult.Success(emptyList())
+        return bookings.searchClients(tenantId, key)
+    }
+
+    private companion object {
+        const val MIN_LETTERS = 2
     }
 }
