@@ -280,6 +280,27 @@ class BookingPresentationTest {
         monday.minusDays(daysAgo)
     )
 
+    @Test fun `SUG-1-b a quien nunca ha ido se le sugiere el estilo mas pedido con el nombre del servicio`() = runTest {
+        bookings.barbershops["t1"] = gold.copy(popular = com.barberia.feature.booking.domain.model.PopularStyle("s1", "Mid fade"))
+        store.save("uid-1", "t1")
+        val s = clientHome().state.value
+        assertNull(s.suggestion)
+        assertEquals("Mid fade", s.popular?.style?.style)
+        assertEquals("Corte", s.popular?.serviceName)
+    }
+
+    @Test fun `SUG-1-b no se sugiere si ya fue, si el servicio ya no existe o si no hay mas pedido`() = runTest {
+        store.save("uid-1", "t1")
+        lastVisits.save("uid-1", "t1", lastVisit(20))
+        bookings.barbershops["t1"] = gold.copy(popular = com.barberia.feature.booking.domain.model.PopularStyle("s1", "Mid fade"))
+        assertNull(clientHome().state.value.popular)
+        lastVisits.data.value = emptyMap()
+        bookings.barbershops["t1"] = gold.copy(popular = com.barberia.feature.booking.domain.model.PopularStyle("viejo", "Mid fade"))
+        assertNull(clientHome().state.value.popular)
+        bookings.barbershops["t1"] = gold
+        assertNull(clientHome().state.value.popular)
+    }
+
     @Test fun `SUG-1 sin cita se sugiere su ultimo corte y se programa el recordatorio`() = runTest {
         store.save("uid-1", "t1")
         lastVisits.save("uid-1", "t1", lastVisit(20))

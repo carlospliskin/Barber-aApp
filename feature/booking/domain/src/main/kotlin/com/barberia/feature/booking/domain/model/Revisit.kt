@@ -21,6 +21,9 @@ data class LastVisit(
     }
 }
 
+/** SUG-1-b: el estilo más pedido de la barbería (lo publica el dueño; lo ve quien nunca ha ido). */
+data class PopularStyle(val serviceId: String, val style: String)
+
 /** SUG-1: "¿Ya te toca?" con su último corte y los días que han pasado. */
 data class CutSuggestion(val last: LastVisit, val daysSince: Long)
 
@@ -41,6 +44,10 @@ object Revisit {
         if (last == null || hasUpcoming(appointments) || !last.date.isBefore(today)) return null
         return CutSuggestion(last, ChronoUnit.DAYS.between(last.date, today))
     }
+
+    /** SUG-1-b: a quien nunca ha ido (ya se buscó su último corte y no hay) y no tiene cita. */
+    fun popular(popular: PopularStyle?, last: LastVisit?, visitKnown: Boolean, appointments: List<Appointment>): PopularStyle? =
+        popular?.takeIf { visitKnown && last == null && !hasUpcoming(appointments) }
 
     fun reminderAt(last: LastVisit, zone: ZoneId) = last.date.plusDays(DAYS).atTime(HOUR, 0).atZone(zone).toInstant()
 }

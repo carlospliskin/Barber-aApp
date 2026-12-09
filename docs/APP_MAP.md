@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 94 | 4 | 16 | 893 | 288 |
+| 24 | 16 | 95 | 4 | 16 | 903 | 292 |
 
 ## 1. Módulos y dependencias
 
@@ -142,11 +142,11 @@ graph LR
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 11 | 83 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 19 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 54 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
-| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 226 | `:core:common`, `:feature:catalog:domain` |
-| [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 73 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
-| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 58 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
+| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 230 | `:core:common`, `:feature:catalog:domain` |
+| [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 74 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
+| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 61 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 72 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
-| [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 10 | 55 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
+| [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 10 | 57 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
 | [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 3 | `:core:designsystem`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
 
 ## 2. Navegación
@@ -238,7 +238,7 @@ para escribir una prueba de interfaz.
 
 ## 5. Casos de uso → repositorios
 
-⚠️ **21 casos de uso sin pantalla** (lógica lista que nadie usa todavía): `ChangeShopLocationUseCase`, `ChangeShopRewardsUseCase`, `ChangeShopThemeUseCase`, `ChangeShopZoneUseCase`, `CheckNewBookingsUseCase`, `CheckStaffAccessUseCase`, `EnsureShareCodeUseCase`, `EraseUserDataUseCase`, `GetShopLicenseUseCase`, `LeaveStaffUseCase`, `MoveAppointmentUseCase`, `ObserveDayCounterSalesUseCase`, `ObserveMyLoyaltyUseCase`, `ObserveShopThemeUseCase`, `ReassignDayUseCase`, `RedeemBarberInviteUseCase`, `RefreshSessionUseCase`, `RemoveExtraUseCase`, `RestoreLastVisitUseCase`, `ShiftFollowingUseCase`, `UndoCounterSaleUseCase`
+⚠️ **22 casos de uso sin pantalla** (lógica lista que nadie usa todavía): `ChangeShopLocationUseCase`, `ChangeShopRewardsUseCase`, `ChangeShopThemeUseCase`, `ChangeShopZoneUseCase`, `CheckNewBookingsUseCase`, `CheckStaffAccessUseCase`, `EnsureShareCodeUseCase`, `EraseUserDataUseCase`, `GetShopLicenseUseCase`, `LeaveStaffUseCase`, `MoveAppointmentUseCase`, `ObserveDayCounterSalesUseCase`, `ObserveMyLoyaltyUseCase`, `ObserveShopThemeUseCase`, `PublishPopularStyleUseCase`, `ReassignDayUseCase`, `RedeemBarberInviteUseCase`, `RefreshSessionUseCase`, `RemoveExtraUseCase`, `RestoreLastVisitUseCase`, `ShiftFollowingUseCase`, `UndoCounterSaleUseCase`
 
 | Caso de uso | Usa | Lo usan las pantallas | Archivo |
 |---|---|---|---|
@@ -301,6 +301,7 @@ para escribir una prueba de interfaz.
 | `ObserveSessionDestinationUseCase` | SessionRepository | `OfflineDest`, `SplashDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
 | `ObserveSessionUserUseCase` | — | `AgendaDest`, `BookingDest`, `CatalogBarbersDest`, `CatalogDest`, `ClientsDest`, `HomeDest`, `SalesDest`, `VendorDest`, `WalkInDest` | [Session.kt](../core/session/src/main/kotlin/com/barberia/core/session/Session.kt) |
 | `ObserveShopThemeUseCase` | BookingRepository | ⚠️ ninguna | [AgendaUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt) |
+| `PublishPopularStyleUseCase` | BookingRepository | ⚠️ ninguna | [BookingUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt) |
 | `ReassignDayUseCase` | — | ⚠️ ninguna | [BookingUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt) |
 | `RedeemBarberInviteUseCase` | CatalogRepository, InviteRepository | ⚠️ ninguna | [InviteUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/InviteUseCases.kt) |
 | `RedeemRewardUseCase` | BookingRepository | `ClientsDest` | [LoyaltyUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt) |

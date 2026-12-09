@@ -172,4 +172,7 @@ interface BookingRepository {
 
     /** PROP-1: propina en una cita atendida, sumada al mes en el mismo paso. */
     suspend fun addTip(appointment: Appointment, tip: com.barberia.feature.catalog.domain.model.Money): BookingResult<Unit>
+
+    /** SUG-1-b: publica el estilo más pedido en el documento de la barbería. */
+    suspend fun updatePopular(tenantId: String, popular: com.barberia.feature.booking.domain.model.PopularStyle): BookingResult<Unit>
 }

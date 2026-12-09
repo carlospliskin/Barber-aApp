@@ -33,6 +33,8 @@ internal object SalesMapper {
             put("barbers", mapOf(d.barberId to line(d.barberName, d)))
             put("hours", mapOf("${d.hour.day.name}_${d.hour.hour}" to Increment(d.completed)))
             put("days", mapOf(d.day.toString() to Increment(d.cents)))
+            // SUG-1-b: estilo atendido por servicio
+            d.style?.let { put("styles", mapOf(d.serviceId to mapOf(it to Increment(d.completed)))) }
         }
     }
 
@@ -93,6 +95,12 @@ internal object SalesMapper {
             counterSales = raw.int("counterSales"),
             counter = Money(raw.long("counterCents")),
             tips = Money(raw.long("tipsCents")),
+            styles = (raw["styles"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->
+                val service = k as? String ?: return@mapNotNull null
+                service to (v as? Map<*, *>).orEmpty().entries.mapNotNull { (s, n) ->
+                    (s as? String)?.let { it to ((n as? Number)?.toInt() ?: 0) }
+                }.toMap()
+            }.toMap(),
             tipsByBarber = (raw["tips"] as? Map<*, *>).orEmpty().entries.mapNotNull { (k, v) ->
                 val id = k as? String ?: return@mapNotNull null
                 id to Money((v as? Number)?.toLong() ?: 0)

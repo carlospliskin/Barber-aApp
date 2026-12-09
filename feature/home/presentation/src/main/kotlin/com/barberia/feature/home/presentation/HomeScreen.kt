@@ -80,6 +80,7 @@ fun HomeRoute(
     onBook: () -> Unit,
     onOpenBarbers: () -> Unit = onOpenCatalog,
     onBookAgain: (com.barberia.feature.booking.domain.model.LastVisit) -> Unit,
+    onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
     onReschedule: (com.barberia.feature.booking.domain.model.Appointment) -> Unit = {},
     onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
@@ -107,6 +108,7 @@ fun HomeRoute(
         ClientHomeRoute(
             onBook = onBook,
             onBookAgain = onBookAgain,
+            onBookPopular = onBookPopular,
             onReschedule = onReschedule,
             onSignOut = { viewModel.onIntent(HomeIntent.SignOut) },
             onDeleteAccount = onDeleteAccount,

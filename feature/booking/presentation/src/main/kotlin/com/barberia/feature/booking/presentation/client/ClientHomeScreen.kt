@@ -108,6 +108,7 @@ import org.koin.compose.koinInject
 fun ClientHomeRoute(
     onBook: () -> Unit,
     onBookAgain: (LastVisit) -> Unit = {},
+    onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit = {},
     displayName: String = "",
@@ -154,6 +155,7 @@ fun ClientHomeRoute(
             scanUnavailable = scanUnavailable,
             displayName = displayName,
             onBookAgain = onBookAgain,
+            onBookPopular = onBookPopular,
             extraSettings = extraSettings
         )
     }
@@ -180,6 +182,7 @@ fun ClientHomeScreen(
     scanUnavailable: Boolean = false,
     displayName: String = "",
     onBookAgain: (LastVisit) -> Unit = {},
+    onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
     // VEN-1: lo que otro módulo agrega a Ajustes (la entrada al panel del proveedor); booking no lo conoce.
     extraSettings: @Composable () -> Unit = {}
 ) {
@@ -223,7 +226,7 @@ fun ClientHomeScreen(
         ) {
             state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
             when (tab) {
-                ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook, onBookAgain) {
+                ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook, onBookAgain, onBookPopular) {
                     tab = ClientTab.APPOINTMENTS
                 }
 
@@ -302,6 +305,7 @@ private fun HomeTab(
     onIntent: (ClientHomeIntent) -> Unit,
     onBook: () -> Unit,
     onBookAgain: (LastVisit) -> Unit,
+    onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit,
     onOpenAppointments: () -> Unit
 ) {
     // HOME-4: la barbería, si está abierta (toca para ver el horario) y el saludo según la hora.
@@ -315,7 +319,7 @@ private fun HomeTab(
         onStatusClick = { showHours = true }
     )
     if (showHours) ShopHoursSheet(state.hours ?: WeeklySchedule.EMPTY, local.toLocalDate(), { showHours = false })
-    NextAppointmentCard(state, onIntent, onBookAgain)
+    NextAppointmentCard(state, onIntent, onBookAgain, onBookPopular)
     val loyalty: LoyaltyViewModel = koinViewModel()
     val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
     BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
@@ -334,7 +338,12 @@ private fun HomeTab(
  * falta en una pastilla y el total; cancelar es un botón rojo de ancho completo (antes, texto chico).
  */
 @Composable
-internal fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit, onBookAgain: (LastVisit) -> Unit) {
+internal fun NextAppointmentCard(
+    state: ClientHomeState,
+    onIntent: (ClientHomeIntent) -> Unit,
+    onBookAgain: (LastVisit) -> Unit,
+    onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {}
+) {
     OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             val next = state.next
@@ -351,6 +360,11 @@ internal fun NextAppointmentCard(state: ClientHomeState, onIntent: (ClientHomeIn
             val suggestion = state.suggestion
             if (next == null && suggestion != null) {
                 SuggestionContent(suggestion, onBookAgain)
+                return@Column
+            }
+            val popular = state.popular
+            if (next == null && popular != null) {
+                PopularContent(popular, onBookPopular)
                 return@Column
             }
             if (next == null) {
@@ -667,6 +681,27 @@ private fun SuggestionContent(suggestion: CutSuggestion, onBookAgain: (LastVisit
     }
     OutlinedButton(onClick = { onBookAgain(last) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.client_suggest_book))
+    }
+}
+
+/** SUG-1-b: a quien nunca ha ido, el estilo más pedido de la barbería y un botón que llega a reservar con él. */
+@Composable
+private fun PopularContent(popular: PopularCut, onBook: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit) {
+    val style = popular.style.style
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.client_popular_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.client_popular_text, popular.serviceName, style),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Haircuts.byName(style)?.let { cut ->
+            HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, Modifier.padding(start = 12.dp), size = 64.dp) }
+        }
+    }
+    OutlinedButton(onClick = { onBook(popular.style) }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.client_popular_book))
     }
 }
 

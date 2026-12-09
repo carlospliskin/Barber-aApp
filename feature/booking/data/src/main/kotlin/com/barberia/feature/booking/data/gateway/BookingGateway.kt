@@ -159,6 +159,9 @@ internal interface BookingGateway {
     /** T1: cambia `theme` de la barbería (las reglas validan la lista). */
     suspend fun updateTheme(tenantId: String, theme: String)
 
+    /** SUG-1-b: `popular` = {serviceId, style} en el documento de la barbería. */
+    suspend fun updatePopular(tenantId: String, popular: Map<String, Any?>)
+
     /** Crea `shareCodes/{code}` y lo guarda en la barbería. `false` si el código ya existe. */
     suspend fun claimShareCode(tenantId: String, code: String): Boolean
 }

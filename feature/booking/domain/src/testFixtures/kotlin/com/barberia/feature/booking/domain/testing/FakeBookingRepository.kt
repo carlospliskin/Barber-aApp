@@ -381,6 +381,18 @@ class FakeBookingRepository : BookingRepository {
     var themeWrites = 0
     private val themes = MutableStateFlow<Map<String, com.barberia.feature.booking.domain.model.ShopTheme>>(emptyMap())
 
+    var popularWrites = 0
+
+    override suspend fun updatePopular(
+        tenantId: String,
+        popular: com.barberia.feature.booking.domain.model.PopularStyle
+    ): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        popularWrites++
+        barbershops[tenantId] = barbershops.getValue(tenantId).copy(popular = popular)
+        return AppResult.Success(Unit)
+    }
+
     override suspend fun updateTheme(tenantId: String, theme: com.barberia.feature.booking.domain.model.ShopTheme): BookingResult<Unit> {
         failure?.let { return AppResult.Failure(it) }
         themeWrites++

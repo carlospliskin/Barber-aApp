@@ -27,7 +27,9 @@ data class SalesDelta(
     val hour: WeekHour,
     val day: Int,
     // VT-4: de [cents], lo que vino de extras (cera, masaje…).
-    val extrasCents: Long = 0
+    val extrasCents: Long = 0,
+    // SUG-1-b: estilo de la cita (cuenta en [MonthSales.styles] si se atendió).
+    val style: String? = null
 )
 
 /** null = el cambio no mueve las ventas (p. ej. cancelar). Solo las atendidas suman dinero. */
@@ -47,7 +49,8 @@ fun salesDelta(a: Appointment, to: AppointmentStatus): SalesDelta? {
         barberName = a.barberName,
         hour = WeekHour(a.date.dayOfWeek, a.startMinute / MINUTES_PER_HOUR),
         day = a.date.dayOfMonth,
-        extrasCents = completed * a.extras.sumOf { it.price.cents }
+        extrasCents = completed * a.extras.sumOf { it.price.cents },
+        style = a.style
     )
 }
 
@@ -101,8 +104,17 @@ data class MonthSales(
     /** PROP-1: propinas del mes; no van dentro de [revenue] (son del barbero, no de la barbería). */
     val tips: Money = Money(0),
     /** PROP-1: propinas por id de barbero. */
-    val tipsByBarber: Map<String, Money> = emptyMap()
+    val tipsByBarber: Map<String, Money> = emptyMap(),
+    /** SUG-1-b: atendidas por servicio y estilo (servicio → estilo → cuántas). */
+    val styles: Map<String, Map<String, Int>> = emptyMap()
 ) {
+    /** SUG-1-b: el estilo más atendido del mes; en empate, el primero por nombre. */
+    val topStyle: PopularStyle?
+        get() = styles.flatMap { (service, byStyle) -> byStyle.map { (style, n) -> Triple(service, style, n) } }
+            .filter { it.third > 0 }
+            .sortedWith(compareByDescending<Triple<String, String, Int>> { it.third }.thenBy { it.second }.thenBy { it.first })
+            .firstOrNull()?.let { PopularStyle(it.first, it.second) }
+
     /** VT-4: lo cobrado sin contar extras ni mostrador (cortes y servicios). */
     val servicesOnly: Money get() = Money(revenue.cents - extras.cents - counter.cents)
 
@@ -141,7 +153,11 @@ data class MonthSales(
                 services = if (d.completed != 0) services.bump(d.serviceId, d.serviceName) else services,
                 barbers = if (d.completed != 0) barbers.bump(d.barberId, d.barberName) else barbers,
                 hours = if (d.completed != 0) hours + (d.hour to (hours[d.hour] ?: 0) + d.completed) else hours,
-                days = if (d.completed != 0) days + (d.day to Money((days[d.day]?.cents ?: 0) + d.cents)) else days
+                days = if (d.completed != 0) days + (d.day to Money((days[d.day]?.cents ?: 0) + d.cents)) else days,
+                styles = d.style?.takeIf { d.completed != 0 }?.let { style ->
+                    val byStyle = styles[d.serviceId].orEmpty()
+                    styles + (d.serviceId to byStyle + (style to (byStyle[style] ?: 0) + d.completed))
+                } ?: styles
             )
         }
 

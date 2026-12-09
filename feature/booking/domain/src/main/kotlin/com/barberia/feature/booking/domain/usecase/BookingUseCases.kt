@@ -12,6 +12,7 @@ import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.BookingRequest
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientTrust
+import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.model.OnTheWay
 import com.barberia.feature.booking.domain.model.ShopLocation
 import com.barberia.feature.booking.domain.model.WalkInRequest
@@ -680,5 +681,17 @@ class AddTipUseCase(private val bookings: BookingRepository) {
     companion object {
         const val MIN_CENTS = 100L
         const val MAX_CENTS = 500_000L
+    }
+}
+
+/**
+ * SUG-1-b: el dueño, al ver Ventas, publica el estilo más pedido del mes en su barbería (el cliente nuevo lo lee
+ * con la barbería, sin lecturas extra). Solo escribe si cambió; sin estilos atendidos deja el que había.
+ */
+class PublishPopularStyleUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(shop: Barbershop, sales: MonthSales): BookingResult<Unit> {
+        val top = sales.topStyle ?: return AppResult.Success(Unit)
+        if (top == shop.popular) return AppResult.Success(Unit)
+        return bookings.updatePopular(shop.id, top)
     }
 }

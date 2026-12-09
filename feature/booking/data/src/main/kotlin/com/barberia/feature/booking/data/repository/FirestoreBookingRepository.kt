@@ -333,7 +333,12 @@ internal class FirestoreBookingRepository(
                 theme = ShopTheme.fromKey(t["theme"] as? String),
                 license = licenseOf(t["license"]),
                 rewards = rewardsOf(t["rewards"]),
-                location = locationOf(t["location"])
+                location = locationOf(t["location"]),
+                popular = (t["popular"] as? Map<*, *>)?.let { p ->
+                    val service = p["serviceId"] as? String
+                    val style = p["style"] as? String
+                    if (service != null && style != null) com.barberia.feature.booking.domain.model.PopularStyle(service, style) else null
+                }
             ).also { shop -> themes.update { it + (tenantId to shop.theme) } }
         }
     }
@@ -398,6 +403,11 @@ internal class FirestoreBookingRepository(
             tenantId,
             mapOf("enabled" to rewards.enabled, "visits" to rewards.visits.toLong(), "reward" to rewards.reward)
         )
+    }
+
+    override suspend fun updatePopular(tenantId: String, popular: com.barberia.feature.booking.domain.model.PopularStyle) = attempt {
+        forget(tenantId)
+        gateway.updatePopular(tenantId, mapOf("serviceId" to popular.serviceId, "style" to popular.style))
     }
 
     override suspend fun updateTheme(tenantId: String, theme: ShopTheme) = attempt {

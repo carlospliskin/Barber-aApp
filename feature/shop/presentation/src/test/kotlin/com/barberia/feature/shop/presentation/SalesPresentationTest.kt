@@ -70,8 +70,28 @@ class SalesPresentationTest {
         SellAtCounterUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase(bookings),
-        clock
+        clock,
+        com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase(bookings)
     )
+
+    @Test fun `SUG-1-b el duenio publica el estilo mas pedido del mes actual, una vez y solo si cambio`() {
+        val popular = com.barberia.feature.booking.domain.model.PopularStyle("s1", "Mid fade")
+        bookings.sales.value =
+            bookings.sales.value + (("t1" to nov) to MonthSales.EMPTY.copy(styles = mapOf("s1" to mapOf("Mid fade" to 3))))
+        val vm = vm()
+        assertEquals(popular, bookings.barbershops.getValue("t1").popular)
+        assertEquals(1, bookings.popularWrites)
+        vm.onIntent(SalesIntent.PreviousMonth) // un mes viejo no se publica
+        vm.onIntent(SalesIntent.NextMonth)
+        assertEquals(1, bookings.popularWrites)
+    }
+
+    @Test fun `SUG-1-b un barbero no publica nada`() {
+        bookings.sales.value =
+            bookings.sales.value + (("t1" to nov) to MonthSales.EMPTY.copy(styles = mapOf("s1" to mapOf("Mid fade" to 3))))
+        vm(StaffRole.BARBER)
+        assertEquals(0, bookings.popularWrites)
+    }
 
     @Test fun `abre en el mes actual de la barberia con sus ventas`() {
         val s = vm().state.value

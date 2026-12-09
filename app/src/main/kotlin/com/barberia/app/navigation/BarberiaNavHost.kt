@@ -141,6 +141,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onOpenBarbers = { navController.navigate(CatalogBarbersDest) },
                 onBook = { navController.navigate(BookingDest()) },
                 onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
+                onBookPopular = { p -> navController.navigate(BookingDest(p.serviceId, p.style)) }, // SUG-1-b
                 onReschedule = { a -> navController.navigate(BookingDest(a.serviceId, a.style, a.barberId, a.id)) },
                 onOpenAgenda = { navController.navigate(AgendaDest) },
                 onOpenClients = { navController.navigate(ClientsDest) },

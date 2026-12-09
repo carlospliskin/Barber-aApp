@@ -151,7 +151,8 @@ class SalesViewModel(
     private val sellAtCounter: SellAtCounterUseCase,
     private val undoCounterSale: com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase,
     observeDayCounterSales: com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase,
-    private val clock: Clock
+    private val clock: Clock,
+    private val publishPopular: com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
     private val query = MutableStateFlow<SalesQuery?>(null)
@@ -206,7 +207,10 @@ class SalesViewModel(
                         setState { copy(failure = f, noAccess = f == BookingFailure.NoAccess, loading = false) }
                     }
                 }
-            }.collect { s -> setState { copy(sales = s, loading = false, failure = null) } }
+            }.collect { s ->
+                setState { copy(sales = s, loading = false, failure = null) }
+                publishPopularIfNew(s)
+            }
         }
         // PRD-2-d: las ventas de mostrador de hoy (una lectura por venta).
         launchInScope {
@@ -220,6 +224,20 @@ class SalesViewModel(
                 if (t == null) emptyFlow() else observeCatalog(t).catch { }
             }.collect { c -> setState { copy(products = c.bookableExtras.filter { it.isProduct }) } }
         }
+    }
+
+    /** SUG-1-b: lo último publicado (o leído de la barbería) en esta pantalla, para no releer ni reescribir. */
+    private var published: com.barberia.feature.booking.domain.model.PopularStyle? = null
+
+    /** SUG-1-b: solo el dueño, del mes en curso y si cambió el más pedido. Un error no estorba a Ventas. */
+    private suspend fun publishPopularIfNew(s: MonthSales) {
+        val st = currentState
+        val tenantId = st.tenantId ?: return
+        if (st.sellOnly || st.month == null || st.month != st.currentMonth) return
+        val top = s.topStyle ?: return
+        if (top == published) return
+        val shop = (getBarbershop(tenantId) as? AppResult.Success)?.value ?: return
+        if (publishPopular(shop, s) is AppResult.Success) published = top
     }
 
     override suspend fun handleIntent(intent: SalesIntent) {

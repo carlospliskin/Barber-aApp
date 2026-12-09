@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 226
+      "unitTests": 230
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 73
+      "unitTests": 74
     },
     {
       "path": ":feature:booking:presentation",
@@ -237,7 +237,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 58
+      "unitTests": 61
     },
     {
       "path": ":feature:agenda:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 10,
-      "unitTests": 55
+      "unitTests": 57
     },
     {
       "path": ":feature:home:presentation",
@@ -1628,6 +1628,13 @@
       ]
     },
     {
+      "name": "PublishPopularStyleUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "ReassignDayUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": []
@@ -2052,5 +2059,5 @@
       ]
     }
   ],
-  "rulesTests": 288
+  "rulesTests": 292
 }

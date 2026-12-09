@@ -44,6 +44,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
+/** SUG-1-b: el estilo más pedido con el nombre de su servicio (del catálogo). */
+data class PopularCut(val style: com.barberia.feature.booking.domain.model.PopularStyle, val serviceName: String)
+
 data class ClientHomeState(
     val uid: String? = null,
     val shop: Barbershop? = null,
@@ -66,6 +69,8 @@ data class ClientHomeState(
     val cancelWindow: java.time.Duration = java.time.Duration.ofHours(2),
     /** SUG-1: su último corte en esta barbería (lo guarda el teléfono). */
     val lastVisit: LastVisit? = null,
+    /** SUG-1-b: ya se buscó su último corte (si no hay, nunca ha ido). */
+    val visitKnown: Boolean = false,
     /** HR-1: catálogo de su barbería (un documento en caché) para el horario y si está abierta. */
     val catalog: Catalog? = null
 ) : UiState {
@@ -82,6 +87,14 @@ data class ClientHomeState(
     /** SUG-1: "¿Ya te toca?" cuando no tiene cita reservada. */
     val suggestion: CutSuggestion?
         get() = shop?.let { Revisit.suggest(lastVisit, appointments, LocalDateTime.ofInstant(now, it.zone).toLocalDate()) }
+
+    /** SUG-1-b: el estilo más pedido para quien nunca ha ido, si su servicio sigue en el catálogo. */
+    val popular: PopularCut?
+        get() {
+            val p = Revisit.popular(shop?.popular, lastVisit, visitKnown, appointments) ?: return null
+            val service = catalog?.services?.find { it.id == p.serviceId && it.active } ?: return null
+            return PopularCut(p, service.name)
+        }
 
     /** B7: el cliente cancela hasta 2 h antes; después ya no se le ofrece (antes daba error al tocar). */
     fun canCancel(a: Appointment) = when {
@@ -218,7 +231,7 @@ class ClientHomeViewModel(
         restoreLastVisit(uid, shop.id) // SUG-1-c: teléfono nuevo (una vez)
         rememberLastVisit(uid, shop.id, LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate(), list)
         val last = observeLastVisit(uid, shop.id).first()
-        setState { copy(lastVisit = last) }
+        setState { copy(lastVisit = last, visitKnown = true) }
         syncRevisit(shop.id, shop.zone, last, list)
     }
 

@@ -7,6 +7,7 @@ import com.barberia.feature.booking.data.gateway.MoveWrite
 import com.barberia.feature.booking.data.gateway.SlotTakenException
 import com.barberia.feature.booking.data.mapper.AppointmentMapper
 import com.barberia.feature.booking.data.mapper.Increment
+import com.barberia.feature.booking.data.mapper.SalesMapper
 import com.barberia.feature.booking.data.repository.FirestoreBookingRepository
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
@@ -205,6 +206,10 @@ class BookingDataTest {
         var tenantReads = 0
         override suspend fun updateTheme(tenantId: String, theme: String) {
             themeWritten = theme
+        }
+        var popularWritten: Map<String, Any?>? = null
+        override suspend fun updatePopular(tenantId: String, popular: Map<String, Any?>) {
+            popularWritten = popular
         }
         var dayQuery: Triple<String, String, String?>? = null
         var dayError: GatewayError? = null
@@ -750,6 +755,22 @@ class BookingDataTest {
         assertEquals("POLE_CLASSIC", gw.themeWritten)
         assertEquals(ShopTheme.POLE_CLASSIC, repo.observeTheme("t").first())
         assertEquals(reads, gw.tenantReads)
+    }
+
+    @Test fun `SUG-1-b el estilo mas pedido se cuenta al atender, se publica y se lee de la barberia`() = runTest {
+        val d = com.barberia.feature.booking.domain.model.salesDelta(cita.copy(style = "Mid fade"), AppointmentStatus.COMPLETED)!!
+        assertEquals(mapOf("s1" to mapOf("Mid fade" to Increment(1))), SalesMapper.increments(d)["styles"])
+        assertEquals(false, SalesMapper.increments(d.copy(style = null)).containsKey("styles"))
+        gw.salesDoc = mapOf("styles" to mapOf("s1" to mapOf("Mid fade" to 3L)))
+        assertEquals(mapOf("s1" to mapOf("Mid fade" to 3)), repo.observeMonthSales("t", java.time.YearMonth.of(2026, 11)).first().styles)
+        val popular = com.barberia.feature.booking.domain.model.PopularStyle("s1", "Mid fade")
+        assertEquals(AppResult.Success(Unit), repo.updatePopular("t", popular))
+        assertEquals(mapOf("serviceId" to "s1", "style" to "Mid fade"), gw.popularWritten)
+        gw.tenant =
+            mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "popular" to mapOf("serviceId" to "s1", "style" to "Mid fade"))
+        assertEquals(popular, (repo.barbershop("t") as AppResult.Success).value!!.popular)
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City", "popular" to "raro")
+        assertNull((fresh().barbershop("t") as AppResult.Success).value!!.popular)
     }
 
     @Test fun `RW-1 el programa de lealtad se lee del documento y sin campo es el de siempre`() = runTest {

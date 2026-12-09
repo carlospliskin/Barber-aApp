@@ -207,8 +207,15 @@ service cloud.firestore {
                 && (l.lng is float || l.lng is int) && l.lng >= -180 && l.lng <= 180));
       }
 
+      // SUG-1-b: el estilo más pedido (lo publica el dueño desde Ventas; lo lee el cliente nuevo).
+      function validPopular(p) {
+        return p is map && p.keys().hasOnly(['serviceId', 'style'])
+          && isText(p.serviceId, 1, 64) && isText(p.style, 1, 80);
+      }
+
       function validTenant(data) {
-        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license', 'rewards', 'location'])
+        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license', 'rewards', 'location', 'popular'])
+          && (!('popular' in data) || validPopular(data.popular))
           && isText(data.name, 1, 80)
           && data.ownerUid == tenantId
           && validZone(data.timezone)
@@ -231,7 +238,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['license'])
         && licenciaValida(request.resource.data.license);
       allow update: if isSelf(tenantId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme', 'rewards', 'location'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme', 'rewards', 'location', 'popular'])
         && validTenant(request.resource.data)
         // R7: solo un código que apunte a esta barbería
         && (!('shareCode' in request.resource.data.diff(resource.data).affectedKeys())
@@ -668,9 +675,11 @@ service cloud.firestore {
 
       function knownKeys(d) {
         return d.keys().hasOnly(['completed', 'noShows', 'cents', 'extrasCents', 'services', 'barbers', 'hours', 'days', 'lastOp',
-            'counterSales', 'counterCents', 'lastSale', 'lastUndo', 'tipsCents', 'tips', 'lastTip', 'updatedAt'])
+            'counterSales', 'counterCents', 'lastSale', 'lastUndo', 'tipsCents', 'tips', 'lastTip', 'styles', 'updatedAt'])
           && d.updatedAt == request.time
           && d.get('services', {}) is map && d.get('barbers', {}) is map && d.get('tips', {}) is map
+          // SUG-1-b: estilos atendidos por servicio
+          && d.get('styles', {}) is map
           && d.get('hours', {}) is map && d.get('days', {}) is map;
       }
 

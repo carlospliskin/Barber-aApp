@@ -347,6 +347,10 @@
         <item quantity="other">Tu último: %1$s con %2$s, hace %3$d días.</item>
     </plurals>
     <string name="client_suggest_book">Reservar lo mismo</string>
+    <!-- SUG-1-b -->
+    <string name="client_popular_title">Lo más pedido aquí</string>
+    <string name="client_popular_text">%1$s · %2$s es lo que más piden este mes. ¿Te animas?</string>
+    <string name="client_popular_book">Reservar este corte</string>
     <string name="client_next_none">Aún no tienes cita.</string>
     <string name="client_next_none_hint">Elige servicio, barbero y hora en un minuto.</string>
     <plurals name="client_more_appointments">

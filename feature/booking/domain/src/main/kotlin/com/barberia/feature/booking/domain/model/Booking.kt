@@ -149,7 +149,9 @@ data class Barbershop(
     /** RW-1: programa de lealtad que eligió el dueño. */
     val rewards: ShopRewards = ShopRewards.DEFAULT,
     /** LOC-1: dirección y, si el dueño quiso, coordenadas. null = aún no la escribe. */
-    val location: ShopLocation? = null
+    val location: ShopLocation? = null,
+    /** SUG-1-b: estilo más pedido (lo publica el dueño desde Ventas). */
+    val popular: PopularStyle? = null
 )
 
 data class BookingRequest(
