@@ -9,6 +9,7 @@
 //   - Ana también es la proveedora (vendors/{uid}): VEN-1, el panel desde los Ajustes del cliente
 //   - catálogo: servicio "Corte E2E" (30 min, $150), producto "Cera E2E" ($120), barbero "Luis E2E" que trabaja todo el día, todos los días
 //   - código para unirse: ABC234
+//   - F7-10: «Leo E2E», cliente con 10 visitas atendidas y su premio sin canjear (para 12_dueno_premio)
 // La contraseña de las cuentas está en e2e/config.yaml (solo existe en el emulador).
 //
 // Uso: node e2e/seed.mjs   (con `cd firebase && npm run emulators` encendido)
@@ -98,12 +99,12 @@ await set(`tenants/${owner}/catalog/main`, {
 await set(`shareCodes/${SHARE_CODE}`, { tenantId: owner, createdAt: now });
 
 // Cita de Ana que empezó hace 10 minutos (hora de la Ciudad de México, UTC-6), en bloques de 5 min.
-// Entre las 00:00 y las 00:15 no cabe hoy: se omite y 02_dueno_cobra fallaría (no correr la suite a esa hora).
+// Q2-d: entre las 00:00 y las 00:15 empieza a las 00:00 (ya empezó, así que se puede cobrar igual).
 const mx = new Date(now.getTime() - 6 * 3600 * 1000);
 const date = mx.toISOString().slice(0, 10);
 const nowMinute = mx.getUTCHours() * 60 + mx.getUTCMinutes();
-const start = nowMinute - 10 - (nowMinute % 5);
-if (start >= 0) {
+const start = Math.max(0, nowMinute - 10 - (nowMinute % 5));
+{
   const startsAt = new Date(Date.UTC(mx.getUTCFullYear(), mx.getUTCMonth(), mx.getUTCDate()) + (start + 360) * 60_000);
   const slotKeys = Array.from({ length: 6 }, (_, i) => String(start + i * 5));
   await set(`tenants/${owner}/appointments/hoy1`, {
@@ -115,8 +116,11 @@ if (start >= 0) {
     name: "Ana E2E", nameKey: "ana e2e", completed: 0, noShows: 0, rewardsUsed: 0, penaltyUntil: null,
     lastAppointmentId: "hoy1", updatedAt: now,
   });
-} else {
-  console.warn("Entre las 00:00 y las 00:15 no se siembra la cita de hoy");
 }
+
+// F7-10: un cliente fiel (sin cuenta en el emulador: solo su ficha) con la meta de 10 visitas cumplida.
+await set(`tenants/${owner}/clients/leo-e2e`, {
+  name: "Leo E2E", nameKey: "leo e2e", completed: 10, noShows: 0, rewardsUsed: 0, penaltyUntil: null, updatedAt: now,
+});
 
 console.log(`Semilla lista: dueño ${owner}, cliente ${client}, barbero ${barber}, código ${SHARE_CODE}`);

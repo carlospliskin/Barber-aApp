@@ -4,7 +4,8 @@
 # Ana, que también es la proveedora, abre el panel desde sus Ajustes de cliente (VEN-1) →
 # el dueño vende dos ceras en mostrador y deshace la primera desde «Mostrador hoy» (PRD-2-d) →
 # el dueño agenda en el hueco libre que deja la cita de Pedro, mañana a las 11:30 (AG-5) →
-# el dueño mueve la cita de Pedro de las 11:00 a las 12:00 (MOV-1).
+# el dueño mueve la cita de Pedro de las 11:00 a las 12:00 (MOV-1) →
+# el dueño canjea el premio de Leo, que ya cumplió 10 visitas (F7-10).
 # Correrlas: scripts/e2e.sh
 flows:
   - flows/*
@@ -22,3 +23,4 @@ executionOrder:
     - 09_dueno_mostrador
     - 10_dueno_hueco
     - 11_dueno_mueve
+    - 12_dueno_premio

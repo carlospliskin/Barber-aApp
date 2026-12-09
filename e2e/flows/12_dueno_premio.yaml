@@ -1,0 +1,15 @@
+# F7-10 · Premio: Leo E2E cumplió 10 visitas; el dueño lo ve en Clientes con un premio y lo canjea.
+appId: com.barberiashop.app.qa
+name: 12_dueno_premio
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Clientes"
+- extendedWaitUntil:
+    visible: "Leo E2E"
+    timeout: 20000
+- assertVisible: "Visitas: 10 · Faltas: 0 · Premios: 1"
+- tapOn: "Canjear premio"
+- extendedWaitUntil:
+    visible: "Visitas: 10 · Faltas: 0 · Premios: 0"
+    timeout: 20000
+- assertNotVisible: "Canjear premio"

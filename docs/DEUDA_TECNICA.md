@@ -28,7 +28,7 @@ Encontrados revisando el código ya implementado.
 | F7-3 | ✅ | S | **Penalizado con citas futuras.** La penalización no toca las citas ya reservadas. **Decisión:** ¿se cancelan o se respetan? | Si se cancelan: en el mismo flujo del 3.er no-show, cancelar sus citas BOOKED futuras y liberar bloques. | Dominio + reglas del batch. |
 | F7-6 | ✅ | S | **Clientes sin ficha.** Quien solo ha reservado (sin visita marcada) no aparece en la lista. **Decisión:** ¿deben aparecer? | Crear la ficha al reservar: 1 escritura más por reserva y su regla. | Reglas + dominio. |
 | F7-8 | ✅ | S | **Barberos canjean premios.** La regla usa `isTenantStaff()`. **Decisión:** ¿solo el dueño? | Cambiar a `isSelf(tenantId)` si se decide. | Reglas. |
-| F7-10 | P2 | S | **Canje de premio sin probar en dispositivo.** Necesita 10 visitas. | Sembrar 10 visitas en el emulador y canjear desde la pantalla de clientes. | Prueba de punta a punta (ver sección 4). |
+| F7-10 | ✅ | S | **Canje de premio sin probar en dispositivo.** | Maestro `12_dueno_premio`: Leo E2E (10 visitas sembradas) canjea su premio en Clientes (9 dic). |
 
 ## 2. Seguridad y abuso
 

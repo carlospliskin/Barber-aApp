@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 230
+      "unitTests": 233
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 74
+      "unitTests": 75
     },
     {
       "path": ":feature:booking:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 10,
-      "unitTests": 57
+      "unitTests": 60
     },
     {
       "path": ":feature:home:presentation",
@@ -2048,6 +2048,16 @@
       ]
     },
     {
+      "path": "/tenants/{tenantId}/referrals/{friendUid}",
+      "ops": [
+        "get",
+        "list",
+        "create",
+        "update",
+        "delete"
+      ]
+    },
+    {
       "path": "/staffInvites/{code}",
       "ops": [
         "get",
@@ -2064,5 +2074,5 @@
       ]
     }
   ],
-  "rulesTests": 293
+  "rulesTests": 302
 }

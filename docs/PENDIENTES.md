@@ -59,7 +59,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Esfuerzo | Qué falta |
 |---|---|---|
-| F7-10 | S | Probar en el teléfono el canje de premio (necesita 10 visitas sembradas). |
 | R2 | S | El precio de la cita lo escribe la app del cliente; solo importa si algún día se cobra en la app. |
 
 ## 4. Cuando haya tiempo (P3)

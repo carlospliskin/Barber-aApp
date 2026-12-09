@@ -71,23 +71,23 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | ✓ | ID | Qué | Decisión pendiente tuya |
 |---|---|---|---|
 | [x] | PROD-1 | **Extras personalizados** (cera, gel, masaje…): pestaña "Extras" en el catálogo con nombre, precio, **minutos (0 = no ocupa tiempo)** y **"ocupa al barbero"** (si no, el barbero puede atender a otro mientras). El cliente los agrega al reservar y el total se actualiza. Los que ocupan al barbero alargan la cita; la cita guarda nombre y precio de cada extra | Hecho el diseño con Carlos (7 dic) |
-| [ ] | REM-1 | Recordatorio sin cita: aviso local N días después de la última visita; se cancela si reserva | ¿N por defecto? (propuesta: 21 días, el dueño lo cambia) |
+| [x] | REM-1 | Recordatorio sin cita: aviso local N días después de la última visita; se cancela si reserva | ¿N por defecto? (propuesta: 21 días, el dueño lo cambia) |
 | [x] | LIC-2 | Avisar al cliente **antes** de elegir horario si la barbería no recibe reservas | — |
-| [ ] | N4 | Reagendar en un paso (hoy es cancelar y volver a reservar) | — |
+| [x] | N4 | Reagendar en un paso (hoy es cancelar y volver a reservar) | — |
 | [x] | R-17-c | Dibujo del estilo en "Tu próxima cita" y en la agenda del barbero | — |
-| [ ] | F7-9 | Reintentar claro al marcar atendida/no-show sin red | — |
+| [x] | F7-9 | Reintentar claro al marcar atendida/no-show sin red | — |
 | [ ] | REF-1 | Recomendaciones (segunda versión, solo escrito): dueño→dueño un mes gratis al primer pago, tope 6 al año; cliente→cliente, apagable por el dueño. Detalle en HOJA_DE_RUTA | Aprobado 9 dic |
-| [ ] | RW-2 | Premios recalculados al cambiar la meta, con aviso | — |
+| [x] | RW-2 | Premios recalculados al cambiar la meta, con aviso | — |
 
 ## Ola 3 · Calidad y mantenimiento (P2)
 
 | ✓ | ID | Qué |
 |---|---|---|
 | [x] | BOM-1 | Compose BOM 2026.12.00: descargar la plataforma 37.1 (pide tu permiso) y subir compileSdk |
-| [ ] | Q4 | Tests de pantallas con Compose (login, reserva, galería de estilos) |
-| [ ] | Q5 | Accesibilidad: contraste, tamaños táctiles y TalkBack (los íconos de cortes ya llevan nombre) |
-| [ ] | Q6 | Revisión automática de versiones n/n-1 (Renovate o script) |
-| [ ] | AR2 · AR3 · ~~AR4~~ | Sacar el inicio de `:app`; dividir `feature:booking`; ~~`core:session`~~ (hecho) |
+| [x] | Q4 | Tests de pantallas con Compose (login, reserva, galería de estilos) |
+| [x] | Q5 | Accesibilidad: contraste, tamaños táctiles y TalkBack (los íconos de cortes ya llevan nombre) |
+| [x] | Q6 | Revisión automática de versiones n/n-1 (Renovate o script) |
+| [ ] | ~~AR2~~ · AR3 · ~~AR4~~ | Sacar el inicio de `:app`; dividir `feature:booking`; ~~`core:session`~~ (hecho) |
 
 ## Ola 4 · Crecer sin sustos (cuando haya clientes que pagan)
 
@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-09 | F7-10 · Q2-d | (ver git) | Maestro 12/12: canjear premio (`12_dueno_premio`); la semilla de 00:00 a 00:15 ya no falla. Tabla de tareas al día (8 que ya estaban hechas) |
 | 2026-12-07 | R-13..R-16 | 6f4fc9a | Versión en el login, barra flotante, Ajustes en lista, estilos por servicio |
 | 2026-12-07 | R-17 | 733429a | Estilos con dibujo: 161 cortes, galería por categoría |
 | 2026-12-07 | R-17 (60) + estrategia | a0edb28 | Hasta 60 estilos; el cliente ve 2 filas y "Ver los N estilos" por categoría |
