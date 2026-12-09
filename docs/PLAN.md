@@ -387,7 +387,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] N6-a. Entrar con Google y con correo en el release real (hecho por Carlos en el teléfono, 2026-12-07) (necesita la cuenta de Google del dueño en el teléfono; lo hace Carlos) (P0 al publicar).
 
 - [x] L1-g. Consola (7 dic): plantillas de correo en español (Latinoamérica) y nombre público «The Room». Release instalado en el teléfono físico (SM-A336M). Mapa de R8 subido a Crashlytics con el CLI.
-- [ ] CR-1. La subida automática del mapa a Crashlytics pide el plugin google-services; sin él el `mapping_file_id` sale en ceros y cada subida pisa la anterior. Opción: aplicar google-services solo en release con `missingGoogleServicesStrategy` para debug/qa (P2).
+- [x] CR-1. Mapa de R8 a Crashlytics automático (9 dic): plugin google-services 4.6.0 con `app/src/release/google-services.json` (bajado con `firebase apps:sdkconfig`, fuera de git) y `missingGoogleServicesStrategy = IGNORE` para debug/QA. Release sube el mapa al compilar con un `mapping_file_id` único (antes en ceros: cada subida pisaba la anterior). Los recursos de Firebase de release salen del json (iguales a `firebase.properties`); el release abre sin fallos en el emulador.
 - [x] V3-a. App Check registrado con Play Integrity (7 dic; Carlos autorizó aceptar las condiciones de la API). Firestore y Authentication en «No se aplica» (monitor).
 - [x] V3-b. App Check **aplicado** en Cloud Firestore el 2026-12-09 por decisión de Carlos, antes de publicar en Play (0% verificadas en ese momento). Consecuencia: las apps instaladas a mano (adb) en prod no pueden leer ni escribir Firestore; solo las bajadas de Play pasan Play Integrity. Authentication sigue en Supervisión. Para volver atrás: App Check → APIs → Cloud Firestore → ⋮ → «Quitar la aplicación forzosa».
 - [x] CON-1. Consola de Firebase (8 dic): proyecto marcado como **Producción** (etiqueta «Prod» y avisos antes de cambios); remitente **«The Room»** en las plantillas de verificación, restablecer contraseña y cambio de correo (antes salía solo `noreply@…firebaseapp.com`). Lo que queda en la consola depende de Play: huellas de la llave de Play (L1-e) y App Check en Authentication.
@@ -460,6 +460,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 | Kotlin | 2.4.21 | 2.5.0 | n-1 |
 | Compose BOM | 2026.09.00 (Material3 1.4) | 2026.12.00 (Material3 1.5, pide compileSdk 37.1) | n-1 (BOM-1) |
 | Firebase BOM | 35.2.0 | 35.2.0 | n |
+| Google Services (plugin) | 4.6.0 | 4.6.0 | n |
 | firebase-tools (CLI) | 15.36.0 | 15.36.0 | n |
 | actions/checkout · setup-java · setup-node · setup-gradle · upload-artifact | v7 · v6 · v7 · v6 · v7 | iguales | n |
 | reactivecircus/android-emulator-runner | v2 (2.38.0) | 2.38.0 | n |

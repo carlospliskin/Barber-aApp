@@ -5,7 +5,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.firebase.crashlytics)
+    // CR-1: solo para release (`app/src/release/google-services.json`, fuera de git). El plugin de Crashlytics
+    // saca de aquí el id de la app para subir el mapa de R8 con un mapping_file_id único por build.
+    alias(libs.plugins.google.services)
 }
+
+// CR-1: debug y QA usan el emulador y no tienen google-services.json: que no lo pidan.
+googleServices { missingGoogleServicesStrategy = com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.IGNORE }
 
 // Release: valores reales de Firebase en `firebase.properties` (fuera de git). Ver docs/FIREBASE.md.
 val firebaseProps = Properties().apply {
@@ -62,9 +68,9 @@ android {
         release {
             isMinifyEnabled = true
             signingConfigs.findByName("release")?.let { signingConfig = it }
-            // Subir el mapa de R8 necesita el proyecto real de Firebase (L1). Se activa entonces.
+            // CR-1: el mapa de R8 se sube solo al compilar release (necesita google-services.json, ver docs/FIREBASE.md).
             (this as ExtensionAware).extensions.configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
-                mappingFileUploadEnabled = false
+                mappingFileUploadEnabled = true
             }
             buildConfigField("boolean", "CRASH_REPORTS", "true")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -74,12 +80,8 @@ android {
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
             // N6: ID de cliente web (OAuth) del proyecto real; Google lo pide para dar el idToken.
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", firebase("webClientId"))
-            // AN-1: Analytics lee el id de la app de este recurso (no hay google-services.json).
-            // AN-3: con google_app_id, FirebaseInitProvider crea la app por defecto DESDE RECURSOS antes que
-            // Koin; sin project_id ni google_api_key Firestore truena al abrir. Van los tres juntos.
-            resValue("string", "google_app_id", firebaseProps.getProperty("appId", ""))
-            resValue("string", "project_id", firebaseProps.getProperty("projectId", ""))
-            resValue("string", "google_api_key", firebaseProps.getProperty("apiKey", ""))
+            // AN-1/AN-3: google_app_id, project_id y google_api_key (FirebaseInitProvider crea la app desde recursos
+            // antes que Koin) los genera ahora google-services desde `app/src/release/google-services.json` (CR-1).
         }
         // QA: el mismo build que release (R8 activado) pero contra el emulador de Firebase.
         // Sirve para encontrar problemas de R8 antes de publicar.

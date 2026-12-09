@@ -81,14 +81,14 @@ Así se prueban los problemas de R8 antes de publicar.
 4. **App Check (V3):** en la consola → App Check → registrar la app Android con Play Integrity (huella SHA-256 de la firma de release).
    Dejarlo unos días en **modo monitor** para ver que las peticiones legítimas llegan con token; luego **Enforce** para Firestore.
    El código ya instala Play Integrity en release (`app/src/release/.../AppCheckSetup.kt`); debug y QA no, porque usan el emulador.
-5. **Crashlytics:** la subida automática del mapa de R8 exige el plugin google-services (no lo usamos). Por ahora, después de cada `assembleRelease`/`bundleRelease`:
+5. **Crashlytics (CR-1):** el mapa de R8 se sube solo al compilar release (`uploadCrashlyticsMappingFileRelease`), con un
+   `mapping_file_id` distinto en cada build. Necesita `app/src/release/google-services.json` (fuera de git, como
+   `firebase.properties`), que también da a release `google_app_id`, `project_id` y `google_api_key`. Bajarlo una vez:
    ```bash
-   firebase/node_modules/.bin/firebase crashlytics:mappingfile:upload --project prod --account <cuenta del proyecto> \
-     --app="$(grep '^appId=' firebase.properties | cut -d= -f2)" \
-     --resource-file=app/build/generated/res/injectCrashlyticsMappingFileIdRelease/values/com_google_firebase_crashlytics_mappingfileid.xml \
-     app/build/outputs/mapping/release/mapping.txt
+   firebase/node_modules/.bin/firebase apps:sdkconfig ANDROID "$(grep '^appId=' firebase.properties | cut -d= -f2)" \
+     --project prod --account <cuenta del proyecto> -o app/src/release/google-services.json
    ```
-   Con la subida apagada el `mapping_file_id` sale en ceros: cada subida reemplaza la anterior (ver CR-1).
+   Debug y QA no lo usan (emulador). Sin ese archivo, release compila pero sin la configuración de Firebase: no publicar así.
 6. **Correos de Authentication:** plantillas en español (Latinoamérica); el nombre público del proyecto («The Room») es el `%APP_NAME%` de los correos y de la pantalla de Google.
 
 ## Reglas para no gastar cuota
