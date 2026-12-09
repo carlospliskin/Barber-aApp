@@ -132,6 +132,15 @@ interface BookingRepository {
     /** PRD-2-c: marca la venta como deshecha y la resta del resumen de su mes, en un solo cambio. */
     suspend fun undoCounterSale(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit>
 
+    /**
+     * PRD-2-d: las ventas de mostrador de un día (solo el dueño; las reglas no dejan listar al barbero). Una lectura
+     * por venta del día, sin índice compuesto (solo `date ==`).
+     */
+    fun observeDayCounterSales(
+        tenantId: String,
+        date: java.time.LocalDate
+    ): Flow<List<com.barberia.feature.booking.domain.model.CounterSale>>
+
     suspend fun client(tenantId: String, uid: String): BookingResult<ClientRecord?>
 
     fun observeClient(tenantId: String, uid: String): Flow<ClientRecord?>

@@ -95,4 +95,17 @@ class CounterSaleTest {
         val sale = CounterSale("t1", "p1", "Cera", Money(12_000), 1, LocalDate.of(2026, 11, 30), "ana")
         assertEquals(AppResult.Failure(BookingFailure.UndoExpired), undoAt(0)(sale, byOwner = true))
     }
+
+    @Test fun `PRD-2-d las ventas de mostrador de un dia, la mas reciente primero y marcando las deshechas`() = runTest {
+        val first = (sell("t1", "ana", wax, 1, cdmx) as AppResult.Success).value
+        val later = Clock.offset(clock, java.time.Duration.ofMinutes(30))
+        val second = (SellAtCounterUseCase(bookings, later)("t1", "ana", wax, 2, cdmx) as AppResult.Success).value
+        sell("t2", "ana", wax, 1, cdmx) // otra barbería
+        bookings.undoCounterSale(first)
+        val day = com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase(
+            bookings
+        )("t1", LocalDate.of(2026, 11, 30)).first()
+        assertEquals(listOf(second.id, first.id), day.map { it.id })
+        assertEquals(listOf(false, true), day.map { it.undone })
+    }
 }

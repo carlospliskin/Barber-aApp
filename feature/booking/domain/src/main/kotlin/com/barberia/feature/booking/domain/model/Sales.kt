@@ -65,9 +65,12 @@ data class CounterSale(
     /** PRD-2-c: id del documento (lo da el servidor al vender; vacío antes de guardarla). */
     val id: String = "",
     /** PRD-2-c: cuándo se vendió (para el plazo de deshacer de quien la vendió). */
-    val soldAt: java.time.Instant? = null
+    val soldAt: java.time.Instant? = null,
+    /** PRD-2-d: cuándo se deshizo (null = cuenta en el mes). */
+    val undoneAt: java.time.Instant? = null
 ) {
     val total: Money get() = Money(unitPrice.cents * quantity)
+    val undone: Boolean get() = undoneAt != null
 
     companion object {
         const val MAX_QUANTITY = 99

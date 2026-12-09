@@ -12,6 +12,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** VT-1: ventas y horas pico de un mes (solo el dueño; 1 documento). */
 class ObserveMonthSalesUseCase(private val bookings: BookingRepository) {
@@ -52,4 +53,10 @@ class UndoCounterSaleUseCase(private val bookings: BookingRepository, private va
         if (!byOwner && !inTime) return AppResult.Failure(BookingFailure.UndoExpired)
         return bookings.undoCounterSale(sale)
     }
+}
+
+/** PRD-2-d: las ventas de mostrador de un día, la más reciente primero (las deshechas se quedan, marcadas). */
+class ObserveDayCounterSalesUseCase(private val bookings: BookingRepository) {
+    operator fun invoke(tenantId: String, date: LocalDate): Flow<List<CounterSale>> =
+        bookings.observeDayCounterSales(tenantId, date).map { list -> list.sortedByDescending { it.soldAt } }
 }

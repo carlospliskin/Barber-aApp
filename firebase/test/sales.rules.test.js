@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, increment, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, increment, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
 import { TRIAL } from "./licenses.js";
 let env;
@@ -198,6 +198,15 @@ describe("Borrar la cuenta del dueño con ventas", () => {
     for (const m of months.docs) await assertSucceeds(deleteDoc(m.ref));
     const sales = await assertSucceeds(getDocs(collection(d, "tenants/ana/sales")));
     for (const v of sales.docs) await assertSucceeds(deleteDoc(v.ref));
+  });
+
+  test("PRD-2-d el dueño lista las ventas de mostrador del día; el barbero no", async () => {
+    await world();
+    await assertSucceeds(sell("ana"));
+    const delDia = (uid) => query(collection(db(uid), "tenants/ana/sales"), where("date", "==", today()));
+    const lista = await assertSucceeds(getDocs(delDia("ana")));
+    if (lista.size !== 1) throw new Error(`esperaba 1 venta, hubo ${lista.size}`);
+    await assertFails(getDocs(delDia("luis")));
   });
 
   test("nadie más lista ni borra las ventas", async () => {

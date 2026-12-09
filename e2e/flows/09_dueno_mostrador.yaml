@@ -1,0 +1,29 @@
+# PRD-2-d · El dueño vende dos ceras en mostrador y deshace la PRIMERA (no la del aviso) desde «Mostrador hoy».
+appId: com.barberiashop.app.qa
+name: 09_dueno_mostrador
+---
+- runFlow: ../common/dueno.yaml
+- scrollUntilVisible:
+    element: "Ventas del mes"
+- tapOn: "Ventas del mes"
+- repeat:
+    times: 2
+    commands:
+      - tapOn: "\\+ Venta de mostrador"
+      - tapOn: "Vender"
+      - extendedWaitUntil:
+          visible: "Vendido: 1 × Cera E2E.*"
+          timeout: 15000
+- scrollUntilVisible:
+    element: "Mostrador hoy"
+    centerElement: true
+# Bajo «Mostrador hoy»: 0 = la venta más reciente, 1 = la primera (la que se deshace).
+- tapOn:
+    text: "Deshacer venta"
+    below: "Mostrador hoy"
+    index: 1
+- extendedWaitUntil:
+    visible: "Deshecha"
+    timeout: 15000
+# La segunda sigue en pie: su aviso «Vendido» no se fue.
+- assertVisible: "Vendido: 1 × Cera E2E.*"

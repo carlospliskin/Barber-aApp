@@ -7,7 +7,7 @@
 //     empezó hace 10 minutos (para cobrarla en 02_dueno_cobra)
 //   - barbero barbero@e2e.test (correo verificado), todavía sin invitación
 //   - Ana también es la proveedora (vendors/{uid}): VEN-1, el panel desde los Ajustes del cliente
-//   - catálogo: servicio "Corte E2E" (30 min, $150), barbero "Luis E2E" que trabaja todo el día, todos los días
+//   - catálogo: servicio "Corte E2E" (30 min, $150), producto "Cera E2E" ($120), barbero "Luis E2E" que trabaja todo el día, todos los días
 //   - código para unirse: ABC234
 // La contraseña de las cuentas está en e2e/config.yaml (solo existe en el emulador).
 //
@@ -91,7 +91,8 @@ await set(`tenants/${owner}`, {
 await set(`tenants/${owner}/catalog/main`, {
   version: 1,
   services: [{ id: "s1", name: "Corte E2E", durationMinutes: 30, priceCents: 15000, active: true, styles: [] }],
-  extras: [],
+  // PRD-2-d: un producto (extra de 0 min) para vender en mostrador
+  extras: [{ id: "x1", name: "Cera E2E", priceCents: 12000, minutes: 0, occupiesBarber: false, active: true }],
   barbers: [{ id: "b1", name: "Luis E2E", active: true, schedule: allDay, timeOff: [] }],
 });
 await set(`shareCodes/${SHARE_CODE}`, { tenantId: owner, createdAt: now });

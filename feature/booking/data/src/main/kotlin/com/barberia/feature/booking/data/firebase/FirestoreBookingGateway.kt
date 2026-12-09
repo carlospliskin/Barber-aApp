@@ -296,6 +296,18 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override fun observeDaySales(tenantId: String, date: String): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
+        val registration = tenantRef(tenantId).collection("sales").whereEqualTo("date", date).limit(DAY_SALES_LIMIT)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error.toGatewayError())
+                } else {
+                    trySend(snapshot?.documents.orEmpty().map { it.id to it.data.orEmpty().fromFirestore() })
+                }
+            }
+        awaitClose { registration.remove() }
+    }
+
     override fun observeSales(tenantId: String, monthId: String): Flow<Map<String, Any?>?> = callbackFlow {
         val registration = tenantRef(tenantId).collection("stats").document(monthId).addSnapshotListener { snapshot, error ->
             if (error != null) close(error.toGatewayError()) else trySend(snapshot?.data)
@@ -464,3 +476,4 @@ internal fun Map<String, Any?>.fromFirestore(): Map<String, Any?> = mapValues { 
 }
 
 private const val NEW_LIMIT = 20L
+private const val DAY_SALES_LIMIT = 100L

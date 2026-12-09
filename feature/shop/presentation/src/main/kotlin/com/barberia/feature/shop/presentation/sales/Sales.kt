@@ -105,7 +105,11 @@ data class SalesState(
     val undone: CounterSale? = null,
     val undoing: Boolean = false,
     /** PRD-2-b: el barbero solo vende en mostrador; el resumen del mes es del dueño. */
-    val sellOnly: Boolean = false
+    val sellOnly: Boolean = false,
+    /** PRD-2-d: ventas de mostrador de hoy (solo el dueño), la más reciente primero. */
+    val today: List<CounterSale> = emptyList(),
+    /** Zona de la barbería (para la hora de cada venta). */
+    val zone: ZoneId = ZoneId.of("America/Mexico_City")
 ) : UiState {
     /** No hay ventas en meses que no han llegado. */
     val canGoNext: Boolean get() = month != null && currentMonth != null && month < currentMonth
@@ -129,6 +133,9 @@ sealed interface SalesIntent : UiIntent {
 
     /** PRD-2-c: deshacer la venta del aviso «Vendido» (se hizo por error). */
     data object UndoSold : SalesIntent
+
+    /** PRD-2-d: deshacer una venta de hoy desde la lista (solo el dueño). */
+    data class UndoSale(val id: String) : SalesIntent
 }
 
 sealed interface SalesEffect : UiEffect
@@ -143,6 +150,7 @@ class SalesViewModel(
     observeCatalog: ObserveCatalogUseCase,
     private val sellAtCounter: SellAtCounterUseCase,
     private val undoCounterSale: com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase,
+    observeDayCounterSales: com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase,
     private val clock: Clock
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
@@ -150,6 +158,9 @@ class SalesViewModel(
 
     /** PRD-2-b: la barbería del personal (dueño o barbero), para los productos que se venden. */
     private val shop = MutableStateFlow<String?>(null)
+
+    /** PRD-2-d: barbería y día cuyas ventas de mostrador se listan (solo el dueño). */
+    private val today = MutableStateFlow<Pair<String, java.time.LocalDate>?>(null)
     private var uid: String? = null
     private var zone: ZoneId = DEFAULT_ZONE
 
@@ -163,6 +174,7 @@ class SalesViewModel(
                     if (tenantId == null || role == null) return@collect
                     zone = (getBarbershop(tenantId) as? AppResult.Success)?.value?.zone ?: DEFAULT_ZONE
                     shop.value = tenantId
+                    setState { copy(zone = this@SalesViewModel.zone) }
                     // Las ventas de la barbería son del dueño; el barbero no las ve, pero vende en mostrador (PRD-2-b).
                     if (role != StaffRole.OWNER) {
                         setState {
@@ -181,6 +193,7 @@ class SalesViewModel(
                     val now = YearMonth.now(clock.withZone(zone))
                     setState { copy(tenantId = tenantId, month = now, currentMonth = now, noAccess = false) }
                     query.value = SalesQuery(tenantId, now)
+                    today.value = tenantId to java.time.LocalDate.now(clock.withZone(zone))
                 }
         }
         launchInScope {
@@ -194,6 +207,12 @@ class SalesViewModel(
                     }
                 }
             }.collect { s -> setState { copy(sales = s, loading = false, failure = null) } }
+        }
+        // PRD-2-d: las ventas de mostrador de hoy (una lectura por venta).
+        launchInScope {
+            today.flatMapLatest { q ->
+                if (q == null) emptyFlow() else observeDayCounterSales(q.first, q.second).catch { }
+            }.collect { list -> setState { copy(today = list) } }
         }
         // PRD-2: los productos del catálogo (1 documento, ya en caché).
         launchInScope {
@@ -222,7 +241,9 @@ class SalesViewModel(
 
             SalesIntent.DismissSold -> setState { copy(sold = null, undone = null) }
 
-            SalesIntent.UndoSold -> undo()
+            SalesIntent.UndoSold -> currentState.sold?.let { undo(it) }
+
+            is SalesIntent.UndoSale -> currentState.today.find { it.id == intent.id && !it.undone }?.let { undo(it) }
         }
     }
 
@@ -242,12 +263,13 @@ class SalesViewModel(
     }
 
     /** PRD-2-c: el dueño deshace cuando sea; el barbero, en los primeros 15 min (PRD-2-b). */
-    private suspend fun undo() {
-        val sale = currentState.sold ?: return
+    private suspend fun undo(sale: CounterSale) {
         if (currentState.undoing) return
         setState { copy(undoing = true, failure = null) }
         when (val r = undoCounterSale(sale, byOwner = !currentState.sellOnly)) {
-            is AppResult.Success -> setState { copy(undoing = false, sold = null, undone = sale) }
+            // Si era la del aviso «Vendido», el aviso se va.
+            is AppResult.Success -> setState { copy(undoing = false, sold = sold?.takeIf { it.id != sale.id }, undone = sale) }
+
             is AppResult.Failure -> setState { copy(undoing = false, failure = r.error) }
         }
     }
@@ -319,6 +341,7 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
                 Spacer(Modifier.height(16.dp))
                 return@Column
             }
+            if (state.today.isNotEmpty()) TodayCounterSales(state, viewModel::onIntent)
             val s = state.sales
             Kpis(s)
             if (s.completed == 0 && s.counterSales == 0 && !state.loading) {
@@ -338,6 +361,38 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
         }
     }
     state.counter?.let { CounterSaleDialog(it, state.products, canEditCatalog = !state.sellOnly, onIntent = viewModel::onIntent) }
+}
+
+/** PRD-2-d: las ventas de mostrador de hoy; el dueño deshace la que se hizo por error, aunque no sea la última. */
+@Composable
+private fun TodayCounterSales(state: SalesState, onIntent: (SalesIntent) -> Unit) {
+    val hour = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+    Section(stringResource(R.string.sales_today_title), stringResource(R.string.sales_today_hint)) {
+        state.today.forEach { sale ->
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.sales_today_line, sale.quantity, sale.productName),
+                        color = if (sale.undone) muted else MaterialTheme.colorScheme.onSurface
+                    )
+                    val time = sale.soldAt?.atZone(state.zone)?.format(hour).orEmpty()
+                    Text(
+                        listOf(sale.total.label, time).filter { it.isNotBlank() }.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = muted
+                    )
+                }
+                if (sale.undone) {
+                    Text(stringResource(R.string.sales_today_undone), style = MaterialTheme.typography.labelLarge, color = muted)
+                } else {
+                    TextButton(onClick = { onIntent(SalesIntent.UndoSale(sale.id)) }, enabled = !state.undoing) {
+                        Text(stringResource(R.string.sales_counter_undo))
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** PRD-2: elegir el producto (fichas con precio), la cantidad (− n +) y vender. */

@@ -62,13 +62,14 @@ class SalesPresentationTest {
         )
     )
 
-    private fun vm(role: StaffRole = StaffRole.OWNER) = SalesViewModel(
+    private fun vm(role: StaffRole = StaffRole.OWNER, clock: Clock = this.clock) = SalesViewModel(
         ObserveSessionUserUseCase(FakeUserSession(user(role).copy(staffTenantId = "t1"))),
         GetBarbershopUseCase(bookings),
         ObserveMonthSalesUseCase(bookings),
         ObserveCatalogUseCase(catalog),
         SellAtCounterUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase(bookings),
         clock
     )
 
@@ -190,5 +191,36 @@ class SalesPresentationTest {
         assertEquals("v1", vm.state.value.sold?.id)
         assertEquals(BookingFailure.NoConnection, vm.state.value.failure)
         assertEquals(false, vm.state.value.undoing)
+    }
+
+    /** Avanza un minuto cada vez que se le pregunta la hora: cada venta tiene la suya. */
+    private class TickingClock(private var now: Instant) : Clock() {
+        override fun getZone(): ZoneId = ZoneId.of("UTC")
+        override fun withZone(zone: ZoneId): Clock = Clock.fixed(now, zone)
+        override fun instant(): Instant = now.also { now = now.plusSeconds(60) }
+    }
+
+    @Test fun `PRD-2-d el dueno ve las ventas de mostrador de hoy y deshace una anterior`() {
+        val vm = vm(clock = TickingClock(clock.instant()))
+        repeat(2) {
+            vm.onIntent(SalesIntent.OpenCounterSale)
+            vm.onIntent(SalesIntent.ConfirmCounterSale)
+        }
+        assertEquals(listOf("v2", "v1"), vm.state.value.today.map { it.id })
+        val before = vm.state.value.sales.revenue
+        vm.onIntent(SalesIntent.UndoSale("v1"))
+        assertEquals(listOf("v1"), bookings.undoneSales.map { it.id })
+        assertEquals(listOf(false, true), vm.state.value.today.map { it.undone })
+        assertEquals(Money(before.cents - 12_000), vm.state.value.sales.revenue)
+        // Una deshecha no se vuelve a deshacer.
+        vm.onIntent(SalesIntent.UndoSale("v1"))
+        assertEquals(1, bookings.undoneSales.size)
+    }
+
+    @Test fun `PRD-2-d el barbero no lista las ventas del dia (las reglas solo dejan al dueno)`() {
+        val vm = vm(StaffRole.BARBER)
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        assertEquals(emptyList<CounterSale>(), vm.state.value.today)
     }
 }

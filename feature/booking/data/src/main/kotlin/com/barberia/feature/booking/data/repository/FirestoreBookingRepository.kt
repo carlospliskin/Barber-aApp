@@ -215,6 +215,10 @@ internal class FirestoreBookingRepository(private val gateway: BookingGateway) :
         )
     }
 
+    override fun observeDayCounterSales(tenantId: String, date: java.time.LocalDate) = gateway.observeDaySales(tenantId, date.toString())
+        .map { docs -> docs.map { (id, m) -> SalesMapper.counterSaleFrom(tenantId, id, m) } }
+        .asBookingFlow()
+
     override fun observeMonthSales(tenantId: String, month: java.time.YearMonth): Flow<MonthSales> =
         gateway.observeSales(tenantId, SalesMapper.monthId(month)).map(SalesMapper::fromMap).asBookingFlow()
 

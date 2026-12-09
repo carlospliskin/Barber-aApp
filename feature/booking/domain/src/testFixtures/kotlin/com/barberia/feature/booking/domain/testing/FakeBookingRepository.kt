@@ -240,9 +240,19 @@ class FakeBookingRepository : BookingRepository {
     /** PRD-2-c: ventas deshechas, en orden. */
     val undoneSales = mutableListOf<com.barberia.feature.booking.domain.model.CounterSale>()
 
+    /** PRD-2-d: cambia con cada venta o deshacer, para que la lista del día se actualice. */
+    private val counterTick = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    override fun observeDayCounterSales(tenantId: String, date: java.time.LocalDate) = counterTick.map {
+        counterSales.mapIndexed { i, s -> s.copy(id = "v${i + 1}") }
+            .filter { it.tenantId == tenantId && it.date == date }
+            .map { s -> if (undoneSales.any { it.id == s.id }) s.copy(undoneAt = s.soldAt ?: java.time.Instant.EPOCH) else s }
+    }
+
     override suspend fun undoCounterSale(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit> {
         counterFailure?.let { return AppResult.Failure(it) }
         undoneSales += sale
+        counterTick.value++
         val key = sale.tenantId to java.time.YearMonth.from(sale.date)
         with(com.barberia.feature.booking.domain.model.MonthSales) {
             sales.value =
@@ -254,6 +264,7 @@ class FakeBookingRepository : BookingRepository {
     override suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<String> {
         counterFailure?.let { return AppResult.Failure(it) }
         counterSales += sale
+        counterTick.value++
         val key = sale.tenantId to java.time.YearMonth.from(sale.date)
         with(com.barberia.feature.booking.domain.model.MonthSales) {
             sales.value = sales.value + (key to (sales.value[key] ?: com.barberia.feature.booking.domain.model.MonthSales.EMPTY).plus(sale))

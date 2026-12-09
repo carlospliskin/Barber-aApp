@@ -1,7 +1,8 @@
 # Q2: pruebas de punta a punta con Maestro. Corren en orden y dependen de la semilla (e2e/seed.mjs):
 # el dueño elige estilos → cobra la cita de hoy de Ana → Ana ve su visita, los estilos y reserva →
 # el dueño agenda y ve las dos citas de mañana → Ana cancela → el barbero entra con su invitación → el dueño ve «Tu plan» sin precios (PLN-2) →
-# Ana, que también es la proveedora, abre el panel desde sus Ajustes de cliente (VEN-1).
+# Ana, que también es la proveedora, abre el panel desde sus Ajustes de cliente (VEN-1) →
+# el dueño vende dos ceras en mostrador y deshace la primera desde «Mostrador hoy» (PRD-2-d).
 # Correrlas: scripts/e2e.sh
 flows:
   - flows/*
@@ -16,3 +17,4 @@ executionOrder:
     - 06_barbero_invitacion
     - 07_dueno_plan
     - 08_cliente_proveedor
+    - 09_dueno_mostrador

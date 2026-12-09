@@ -11,6 +11,7 @@ import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.CounterSale
 import com.barberia.feature.booking.domain.model.ShopLocation
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.ShopTheme
@@ -244,6 +245,13 @@ class BookingDataTest {
             undone = Triple(saleId, monthId, decrements)
         }
         override fun observeSales(tenantId: String, monthId: String) = kotlinx.coroutines.flow.flowOf(salesDoc)
+
+        var daySales: List<Pair<String, Map<String, Any?>>> = emptyList()
+        var daySalesQuery: Pair<String, String>? = null
+        override fun observeDaySales(tenantId: String, date: String): kotlinx.coroutines.flow.Flow<List<Pair<String, Map<String, Any?>>>> {
+            daySalesQuery = tenantId to date
+            return kotlinx.coroutines.flow.flowOf(daySales)
+        }
         val appointments = mutableMapOf<String, Map<String, Any?>>()
         override suspend fun getAppointment(tenantId: String, id: String) = appointments[id]
         override fun observeClient(tenantId: String, uid: String) = kotlinx.coroutines.flow.flowOf(client)
@@ -414,6 +422,28 @@ class BookingDataTest {
         val s = repo.observeMonthSales("t1", java.time.YearMonth.of(2026, 11)).first()
         assertEquals(1, s.counterSales)
         assertEquals(Money(24_000), s.counter)
+    }
+
+    @Test fun `PRD-2-d las ventas del dia se leen con su id, hora y si se deshicieron`() = runTest {
+        val at = java.time.Instant.parse("2026-11-30T18:00:00Z")
+        val doc = mapOf(
+            "productId" to "p1",
+            "productName" to "Cera",
+            "unitCents" to 12_000L,
+            "quantity" to 2L,
+            "cents" to 24_000L,
+            "date" to "2026-11-30",
+            "soldBy" to "ana",
+            "createdAt" to at
+        )
+        gw.daySales = listOf("s1" to doc, "s2" to doc + ("undoneAt" to at.plusSeconds(60)))
+        val day = repo.observeDayCounterSales("t1", java.time.LocalDate.of(2026, 11, 30)).first()
+        assertEquals("t1" to "2026-11-30", gw.daySalesQuery)
+        assertEquals(
+            CounterSale("t1", "p1", "Cera", Money(12_000), 2, java.time.LocalDate.of(2026, 11, 30), "ana", id = "s1", soldAt = at),
+            day[0]
+        )
+        assertEquals(listOf(false, true), day.map { it.undone })
     }
 
     @Test fun `F7-5 la ficha guarda su nombre para buscar`() = runTest {

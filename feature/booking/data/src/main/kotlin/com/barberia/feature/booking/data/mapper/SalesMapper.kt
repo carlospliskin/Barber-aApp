@@ -47,6 +47,20 @@ internal object SalesMapper {
         "soldBy" to s.soldBy
     )
 
+    /** PRD-2-d: una venta guardada (con su id y, si se deshizo, cuándo). */
+    fun counterSaleFrom(tenantId: String, id: String, m: Map<String, Any?>): CounterSale = CounterSale(
+        tenantId = tenantId,
+        productId = m["productId"] as String,
+        productName = m["productName"] as String,
+        unitPrice = Money((m["unitCents"] as Number).toLong()),
+        quantity = (m["quantity"] as Number).toInt(),
+        date = java.time.LocalDate.parse(m["date"] as String),
+        soldBy = m["soldBy"] as String,
+        id = id,
+        soldAt = m["createdAt"] as? java.time.Instant,
+        undoneAt = m["undoneAt"] as? java.time.Instant
+    )
+
     /** PRD-2: lo que suma al mes: total, mostrador y su día (no es una cita atendida). */
     fun counterIncrements(s: CounterSale): Map<String, Any?> = mapOf(
         "cents" to Increment(s.total.cents),

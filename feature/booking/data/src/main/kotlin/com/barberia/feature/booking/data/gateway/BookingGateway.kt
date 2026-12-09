@@ -89,6 +89,9 @@ internal interface BookingGateway {
      */
     suspend fun undoCounterSale(tenantId: String, saleId: String, monthId: String, decrements: Map<String, Any?>)
 
+    /** PRD-2-d: ventas de mostrador de un día (`date ==`, máx. 100): (id, datos). */
+    fun observeDaySales(tenantId: String, date: String): Flow<List<Pair<String, Map<String, Any?>>>>
+
     /** VT-1: resumen del mes (null si aún no hay nada). */
     fun observeSales(tenantId: String, monthId: String): Flow<Map<String, Any?>?>
 
