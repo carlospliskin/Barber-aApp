@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 90 | 5 | 16 | 849 | 272 |
+| 24 | 16 | 90 | 5 | 16 | 850 | 272 |
 
 ## 1. Módulos y dependencias
 
@@ -142,7 +142,7 @@ graph LR
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 11 | 83 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 18 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 54 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
-| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 211 | `:core:common`, `:feature:catalog:domain` |
+| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 212 | `:core:common`, `:feature:catalog:domain` |
 | [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 67 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
 | [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 56 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 52 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |

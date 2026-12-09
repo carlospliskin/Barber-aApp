@@ -8,9 +8,13 @@ import org.junit.Test
 /** Q-R: el QR de la barbería lleva un enlace con el código; al escanearlo se recupera el código. */
 class ShareLinkTest {
     @Test fun `el enlace lleva el codigo`() =
-        assertEquals("https://carlospliskin.github.io/Barber-aApp/unirse.html?c=8JPS84", ShareCodes.link("8JPS84"))
+        assertEquals("https://carlospliskin.github.io/medikapp-descargas/barberia/unirse.html?c=8JPS84", ShareCodes.link("8JPS84"))
 
     @Test fun `del enlace del QR sale el codigo`() = assertEquals("8JPS84", ShareCodes.fromScan(ShareCodes.link("8JPS84")))
+
+    // PLAY-1: las páginas viven en el sitio de Ordo; la dirección vieja de Barber-aApp nunca se publicó.
+    @Test fun `la direccion vieja de Barber-aApp ya no es un codigo`() =
+        assertNull(ShareCodes.fromScan("https://carlospliskin.github.io/Barber-aApp/unirse.html?c=8JPS84"))
 
     @Test fun `tambien vale el enlace que abre la app desde la pagina`() =
         assertEquals("8JPS84", ShareCodes.fromScan("barberia://unirse?c=8jps84"))
@@ -20,7 +24,7 @@ class ShareLinkTest {
     @Test fun `un QR de otra cosa no es un codigo`() {
         assertNull(ShareCodes.fromScan("https://example.com/?c=8JPS84"))
         assertNull(ShareCodes.fromScan("WIFI:S:casa;T:WPA;P:12345678;;"))
-        assertNull(ShareCodes.fromScan("https://carlospliskin.github.io/Barber-aApp/unirse.html?c=IIIIII"))
+        assertNull(ShareCodes.fromScan("https://carlospliskin.github.io/medikapp-descargas/barberia/unirse.html?c=IIIIII"))
         assertNull(ShareCodes.fromScan(""))
     }
 

@@ -28,22 +28,25 @@ El build ya lee `keystore.properties` (fuera de git). Sin ese archivo, `assemble
 ## PLAY-1 · Privacidad y borrado de cuenta
 Play pide dos enlaces públicos: el aviso de privacidad y una página para pedir el borrado **sin instalar la app**.
 
-- Páginas: [web/privacidad.html](../web/privacidad.html) y [web/borrar-cuenta.html](../web/borrar-cuenta.html).
-- Antes de publicarlas reemplaza `{{RESPONSABLE}}`, `{{CORREO}}` y `{{FECHA}}` (el workflow se niega si quedan).
-- Publicarlas gratis con GitHub Pages: Settings → Pages → Source: **GitHub Actions**, y luego Actions →
-  «Páginas web» → Run workflow. Quedan en `https://<usuario>.github.io/Barber-aApp/privacidad.html`.
-- Si cambia lo que guarda la app (nuevo dato, Analytics, otro proveedor), actualiza estas páginas y el formulario.
+- **Usamos las páginas del sitio de Ordo** (repo `pos-farmacia`, carpeta `sitio-ordo/`), con un apartado «Ordo Barbería (app The Room)» agregado el 9 dic:
+  - Privacidad: `https://carlospliskin.github.io/medikapp-descargas/legal/privacidad.html` (sección 13, `#barberia`).
+  - Eliminar cuenta: `https://carlospliskin.github.io/medikapp-descargas/legal/eliminar-cuenta.html` (`#barberia`).
+  - QR para unirse: `https://carlospliskin.github.io/medikapp-descargas/barberia/unirse.html?c=CODIGO` (`ShareCodes.WEB_BASE`).
+- Se publican desde el repo `pos-farmacia`: Actions → «Publicar sitio web» → Run workflow.
+- Si cambia lo que guarda la app (nuevo dato, otro proveedor), actualiza la sección 13 de esas páginas (en `pos-farmacia`) y el formulario.
 
 ### Formulario «Seguridad de los datos» (respuestas sugeridas)
 | Pregunta | Respuesta |
 |---|---|
 | ¿Recopila o comparte datos? | Recopila; **no comparte** con terceros (Firebase es proveedor de servicio). |
 | ¿Cifrados en tránsito? | Sí (HTTPS). |
-| ¿El usuario puede pedir el borrado? | Sí: en la app y en `borrar-cuenta.html`. |
+| ¿El usuario puede pedir el borrado? | Sí: en la app (Ajustes › Eliminar mi cuenta) y en la página de Ordo `legal/eliminar-cuenta.html#barberia`. |
 | Información personal | Nombre, correo, teléfono → Funcionalidad de la app, gestión de la cuenta. Obligatorios. |
 | Actividad en la app | Citas e historial (visitas, faltas) → Funcionalidad de la app. |
 | Información y rendimiento de la app | Registros de fallos y diagnóstico (Crashlytics) → Análisis/diagnóstico. No identifican. |
 | Ubicación aproximada | Sí, **opcional** (NS-4 «Voy en camino»): se lee una vez en el teléfono para calcular cuánto le falta; solo se envía la distancia (1 decimal) y los minutos, nunca coordenadas. Funcionalidad de la app. No se comparte. El dueño también guarda la ubicación de su barbería (LOC-1), que es pública para sus clientes. |
+| Ubicación precisa | Sí, **opcional** (LOC-1): solo el dueño, al tocar «Usar mi ubicación» para la dirección de su barbería. Funcionalidad de la app. Se muestra a sus clientes; no se comparte con terceros. |
+| Actividad en la app → Interacciones | Sí: Google Analytics para Firebase (pantallas y eventos, sin ID de publicidad) → Análisis. No se comparte. |
 | Fotos, contactos, pagos, mensajes | No. |
 | Publicidad | No. |
 

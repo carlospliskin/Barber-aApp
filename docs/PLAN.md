@@ -123,7 +123,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] T1-a. El rojo de error del tema oscuro no llegaba a 4.5:1 sobre negro → `ErrorOnDark`; `PaletteTest` revisa todos los temas.
 - [x] T1-b. Personal que reserva como cliente en otra barbería ve los colores de la suya (P3). **Hecho (8 dic):** el tema sigue al modo: en modo cliente, los colores de la barbería donde reserva (`AppThemeViewModel` + `selectedMode`).
 - [x] Q-R. QR del código: el dueño lo ve y lo comparte; el cliente lo escanea (Google Code Scanner) o abre `unirse.html` → `barberia://unirse`.
-- [ ] Q-R-a. Publicar `web/unirse.html` (con PLAY-1) y probar el escáner en un teléfono real.
+- [ ] Q-R-a. ~~Publicar `unirse.html`~~ (sitio de Ordo, `/barberia/unirse.html`, 9 dic) y probar el escáner en un teléfono real.
 - [x] Q7. Tests de reglas con fechas fijas que ya pasaron → fechas relativas.
 - [x] U15. El inicio del dueño no se desplazaba (botones fuera de la pantalla).
 - [x] N6. Registro e inicio con Google (Credential Manager + Firebase Auth), además del correo. Botón con la marca de Google
@@ -249,7 +249,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] E6. Errores inesperados visibles en logcat en debug/QA.
 - [x] Q1-b. Los instrumentados corren en el CI (job `instrumented`).
 - [x] A7-d. Límite diario de Spark: mensaje claro y se reintenta al día siguiente.
-- [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). Páginas en `web/` llenas (Ordo Sistemas, 9 dic, con ubicación y Analytics en el aviso); falta publicarlas.
+- [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). 9 dic: se usan las páginas legales del sitio de Ordo (repo `pos-farmacia`) con apartado «Ordo Barbería»; las de `web/` se borraron. Falta ponerlas en Play Console.
 - [x] L2-a. `release` se firma con `keystore.properties` (ver RELEASE.md).
 - [x] L2. Llave de subida real creada (7 dic) con `scripts/crear-llave.sh` en `~/keys/barberia-upload.jks` (la contraseña se pide en una ventana de la Mac; no pasa por la terminal ni por git). `assembleRelease` y `bundleRelease` salen firmados (verificado con `apksigner`).
 

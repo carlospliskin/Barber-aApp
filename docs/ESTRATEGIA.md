@@ -55,8 +55,8 @@ Meta: un AAB firmado en la **pista de prueba interna** de Play, contra el Fireba
 | [x] | VEN-2 | Claude | (Índices desplegados el 7 dic; falta probar el panel contra prod.) Con L1: desplegar índices y comprobar que el panel del CEO suma ingresos | L1 |
 | [x] | N6-a | Carlos | ~~`webClientId` y huellas SHA-1 (debug y subida) en Firebase~~ ✅; Google real probado en el teléfono ✅ | L1, L2 |
 | [x] | L2 | Carlos | Llave de subida (`keytool`) y `keystore.properties` | — |
-| [ ] | PLAY-1 | Carlos + Claude | ~~Responsable y correo; Claude ajusta las páginas~~ ✅ 9 dic; Carlos activa GitHub Pages y llena «Seguridad de los datos» | — |
-| [ ] | Q-R-a | Claude | Publicar `web/unirse.html` con PLAY-1; probar el QR con un teléfono real | PLAY-1 |
+| [ ] | PLAY-1 | Carlos + Claude | ~~Responsable y correo; Claude ajusta las páginas~~ ✅ 9 dic (páginas del sitio de Ordo con apartado de la barbería); Carlos pone los enlaces y llena «Seguridad de los datos» en Play | — |
+| [ ] | Q-R-a | Claude | ~~Publicar `unirse.html`~~ (sitio de Ordo, 9 dic); probar el QR con un teléfono real | PLAY-1 |
 | [x] | R-12 | Claude | Install Referrer: el cliente que instala desde el QR entra ya unido a la barbería | — |
 | [x] | Q2 | Claude | Pruebas de punta a punta guardadas (Maestro) para reservar, agendar y estilos; corren en CI | — |
 | [ ] | V3 | Carlos | App Check (Play Integrity) en modo monitor una semana, luego exigirlo | L1 |

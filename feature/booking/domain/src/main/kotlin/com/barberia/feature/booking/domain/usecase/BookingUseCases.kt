@@ -433,8 +433,8 @@ object ShareCodes {
     fun generate(random: Random = Random()): String = ShortCodes.generate(random)
     fun normalize(raw: String): String? = ShortCodes.normalize(raw)
 
-    /** Páginas públicas (GitHub Pages, carpeta `web/`). Si cambia el dominio, cambia aquí. */
-    const val WEB_BASE = "https://carlospliskin.github.io/Barber-aApp"
+    /** Páginas públicas: sitio de Ordo (repo pos-farmacia, `sitio-ordo/barberia/`). Si cambia el dominio, cambia aquí. */
+    const val WEB_BASE = "https://carlospliskin.github.io/medikapp-descargas/barberia"
 
     /** Enlace que abre `unirse.html`, que muestra el código y abre la app con `barberia://unirse?c=`. */
     private const val DEEP_LINK = "barberia://unirse"
