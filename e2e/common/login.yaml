@@ -4,11 +4,16 @@ appId: com.barberiashop.app.qa
 env:
   PASSWORD: "Prueba123!"
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Iniciar sesión"
-    timeout: 30000
+# Q2-f: en el CI, Android a veces mata la app recién abierta al terminar de cerrar la tarea anterior
+# («Destroy timeout of remove-task») y queda en negro: se reintenta el arranque.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: "Iniciar sesión"
+          timeout: 30000
 - tapOn: "Email"
 - inputText: ${EMAIL}
 - hideKeyboard # en pantallas chicas el teclado tapa la contraseña
