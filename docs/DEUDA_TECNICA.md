@@ -51,7 +51,7 @@ Encontrados revisando el código ya implementado.
 | SUG-1 | ✅ | S | Al cliente sin cita no se le sugería nada. | "¿Ya te toca?" con su último corte y "Reservar lo mismo". Pendiente P3: SUG-1-b (el más pedido para quien nunca fue). SUG-1-c ✅. |
 | PROD-1-b | ✅ | S | La agenda y "Tu próxima cita" no decían qué extras lleva la cita. | Etiquetas en la agenda y "Con …" en la próxima cita. |
 | PROD-2 | ✅ | M | El barbero no podía agregar productos al cobrar. | "+ Producto" en la agenda; regla `addsExtras` (solo agregar, hasta 10, su barbero o el dueño). PROD-2-b (quitar por error) también hecho. |
-| PROD-1-c | P3 | S | Con la sesión vencida, guardar en el catálogo espera sin aviso. | Tiempo límite o escuchar `INVALID_REFRESH_TOKEN` y mandar al login. |
+| PROD-1-c | ✅ | S | Con la sesión vencida, guardar en el catálogo esperaba sin aviso. | Tope de 30 s en `firebaseCall` (avisa como error de red) y `UNAUTHENTICATED` → sin permiso; `FirebaseCallTest`. |
 | ~~VEN-2~~ ✅ | P1 | S | Desplegado el 7 dic. El panel del CEO consulta `licenseHistory` como grupo; en producción hay que desplegar `firestore.indexes.json`. | `firebase deploy --only firestore:indexes` antes de publicar. |
 | VEN-1 | ✅ | S | La entrada al panel solo está en Ajustes del personal. | Agregarla también en Ajustes del cliente si el proveedor no es dueño. |
 | A7 | ✅ | M | **Eliminar cuenta y datos** (obligatorio en Google Play). | Ver «Resueltos». |
