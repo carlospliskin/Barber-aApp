@@ -26,8 +26,8 @@
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
       ],
-      "kotlinFiles": 12,
-      "unitTests": 25
+      "kotlinFiles": 15,
+      "unitTests": 32
     },
     {
       "path": ":core:common",
@@ -76,8 +76,8 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 22,
-      "unitTests": 15
+      "kotlinFiles": 23,
+      "unitTests": 18
     },
     {
       "path": ":core:ui-testing",

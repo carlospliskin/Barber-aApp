@@ -144,6 +144,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.biometric) // BIO-1: huella, cara o PIN al abrir la app
     implementation(libs.androidx.navigation.compose)
     implementation(libs.serialization.json)
     implementation(libs.koin.android)

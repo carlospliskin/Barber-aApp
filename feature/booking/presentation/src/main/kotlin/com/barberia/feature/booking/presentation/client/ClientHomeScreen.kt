@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.AppLockRow
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberDangerButton
 import com.barberia.core.designsystem.component.BarberDateBadge
@@ -795,6 +796,7 @@ private fun ClientSettings(
         }, stringResource(R.string.client_settings_barber_sub))
     }
     extraSettings()
+    AppLockRow() // BIO-1
     Spacer(Modifier.height(8.dp))
     AccountActions(onSignOut, onDeleteAccount)
     if (invite) BarberSheet(onDismiss = { invite = false }) { RedeemInviteCard() }

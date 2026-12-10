@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">The Room</string>
+    <string name="lock_title">La app está bloqueada</string>
+    <string name="lock_body">Usa tu huella, tu cara o el PIN del teléfono para entrar.</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_prompt_title">Entrar a la app</string>
+    <string name="lock_prompt_enable">Activar el bloqueo con huella</string>
 </resources>

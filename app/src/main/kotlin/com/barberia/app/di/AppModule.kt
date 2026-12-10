@@ -1,6 +1,9 @@
 package com.barberia.app.di
 
 import com.barberia.app.BuildConfig
+import com.barberia.app.lock.AppLock
+import com.barberia.app.lock.AppLockStore
+import com.barberia.app.lock.PrefsAppLockStore
 import com.barberia.app.theme.AppThemeViewModel
 import com.barberia.app.theme.PrefsThemeCache
 import com.barberia.app.theme.ThemeCache
@@ -48,6 +51,8 @@ val appModule = module {
     single<CoroutineScope>(ApplicationScope) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     single<ThemeCache> { PrefsThemeCache(androidContext()) } // T1
     viewModelOf(::AppThemeViewModel)
+    single<AppLockStore> { PrefsAppLockStore(androidContext()) } // BIO-1
+    single { AppLock(get()) }
     factory<ShopCalendar> { barbershopCalendar(get(), get()) } // N2-c
     factory<ShopLicenses> { bookingLicenses(get()) } // Bloque 10
     factory<TimeOffAppointments> { BookingTimeOffAppointments(get(), get()) } // N2-b

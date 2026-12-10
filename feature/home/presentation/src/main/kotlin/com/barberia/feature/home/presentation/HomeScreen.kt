@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.AppLockRow
 import com.barberia.core.designsystem.component.BarberDangerButton
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
@@ -285,6 +286,7 @@ private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, 
     VendorEntryCard(onOpen = onOpenVendor) // bloque 11: solo el proveedor la ve
     if (mode == AppMode.OWNER) ShopSettingsSection(stringResource(R.string.home_section_shop)) // plan, premios, colores, zona
     SectionTitle(stringResource(R.string.home_section_account))
+    AppLockRow() // BIO-1
     AccountActions(viewModel, onDeleteAccount)
 }
 
