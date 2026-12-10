@@ -46,4 +46,5 @@ name: 03_cliente_reserva
 - assertVisible: "MAÑANA"
 - assertVisible: "10:00"
 - assertVisible: "Corte E2E · Low Fade"
-- assertVisible: "Cancelar cita"
+# HC-1: en el inicio, cambiar o cancelar lleva a «Mis citas»
+- assertVisible: "Cambiar o cancelar"

@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -71,6 +70,7 @@ import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.Tone
+import com.barberia.core.designsystem.component.durationLabel
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.CutSuggestion
@@ -85,6 +85,7 @@ import com.barberia.feature.booking.presentation.common.haircut
 import com.barberia.feature.booking.presentation.common.hasLocationPermission
 import com.barberia.feature.booking.presentation.common.headerStatus
 import com.barberia.feature.booking.presentation.common.messageRes
+import com.barberia.feature.booking.presentation.common.openDirections
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.weekdayLabel
 import com.barberia.feature.booking.presentation.invite.RedeemInviteCard
@@ -311,6 +312,7 @@ private fun HomeTab(
     onOpenAppointments: () -> Unit
 ) {
     // HOME-4: la barbería, si está abierta (toca para ver el horario) y el saludo según la hora.
+    val context = LocalContext.current
     val local = LocalDateTime.ofInstant(state.now, zone)
     var showHours by rememberSaveable { mutableStateOf(false) }
     BarberHomeHeader(
@@ -319,15 +321,33 @@ private fun HomeTab(
         date = local.format(DATE).replaceFirstChar { it.uppercase() },
         status = state.openStatus?.headerStatus(local.toLocalDate()),
         onStatusClick = { showHours = true },
-        role = stringResource(R.string.role_client) // OWN-2
+        // HC-1: sin la pastilla «Cliente» (ya lo sabe); la dirección bajo el nombre abre «Cómo llegar».
+        address = state.shop?.location?.address,
+        // Con cita, «Cómo llegar» ya está en su tarjeta: aquí no se repite.
+        addressAction = state.shop?.location?.takeIf { state.next == null }?.let { stringResource(R.string.location_directions) },
+        onAddressClick = state.shop?.location?.let { loc -> { openDirections(context, loc) } }
     )
     if (showHours) ShopHoursSheet(state.hours ?: WeeklySchedule.EMPTY, local.toLocalDate(), { showHours = false })
-    NextAppointmentCard(state, onIntent, onBookAgain, onBookPopular)
+    NextAppointmentCard(state, onIntent, onBookAgain, onBookPopular, onOpenAppointments)
     val loyalty: LoyaltyViewModel = koinViewModel()
     val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
-    BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
+    val last = state.lastVisit
+    if (state.next == null) {
+        BarberButton(stringResource(R.string.booking_book), onBook, enabled = loyaltyState.canBook) // U10
+    } else {
+        // HC-1: con cita, reservar pasa a segundo plano: otra cita o lo mismo de la última vez.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onBook, enabled = loyaltyState.canBook, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.client_book_another), maxLines = 1)
+            }
+            if (last != null) {
+                OutlinedButton(onClick = { onBookAgain(last) }, enabled = loyaltyState.canBook, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.client_book_same), maxLines = 1)
+                }
+            }
+        }
+    }
     LoyaltyCard(viewModel = loyalty)
-    state.shop?.location?.let { DirectionsCard(it) } // LOC-1
     val more = state.others.count { it.status == AppointmentStatus.BOOKED && !state.hasStarted(it) }
     if (more > 0) {
         TextButton(onClick = onOpenAppointments) {
@@ -345,7 +365,8 @@ internal fun NextAppointmentCard(
     state: ClientHomeState,
     onIntent: (ClientHomeIntent) -> Unit,
     onBookAgain: (LastVisit) -> Unit,
-    onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {}
+    onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
+    onOpenAppointments: () -> Unit = {}
 ) {
     OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -375,8 +396,72 @@ internal fun NextAppointmentCard(
                 Text(stringResource(R.string.client_next_none_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 return@Column
             }
-            AppointmentDetails(next, state, onIntent)
+            HomeAppointmentDetails(next, state, onIntent, onOpenAppointments)
         }
+    }
+}
+
+/**
+ * HC-1: la próxima cita en el inicio, compacta: día, hora, servicio y precio en una línea; lo urgente (confirmar o
+ * «voy en camino») es el botón principal; «Cómo llegar» y «Cambiar o cancelar» (lleva a «Mis citas») van abajo.
+ */
+@Composable
+private fun HomeAppointmentDetails(
+    a: Appointment,
+    state: ClientHomeState,
+    onIntent: (ClientHomeIntent) -> Unit,
+    onOpenAppointments: () -> Unit
+) {
+    val context = LocalContext.current
+    val today = state.shop?.let { LocalDate.ofInstant(state.now, it.zone) } ?: a.date
+    val parts = a.date.dayParts(today)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BarberDateBadge(parts.weekdayLabel(), parts.day, parts.month)
+        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            Text(TimeRange.label(a.startMinute), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text(a.serviceLabel, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.client_next_with_price, a.barberName, durationLabel(a.endMinute - a.startMinute), a.price.label),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (a.extras.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.booking_extras_line, a.extras.joinToString { it.name }),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        a.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
+    }
+    if (a.movedFrom != null) MovedNote()
+    AttendanceConfirmation(a, state, onIntent)
+    OnTheWayButton(a, state, onIntent)
+    val location = state.shop?.location
+    val canChange = state.canCancel(a)
+    if (location != null || canChange) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+            if (location != null) {
+                OutlinedButton(onClick = { openDirections(context, location) }, contentPadding = pad, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.location_directions), maxLines = 1)
+                }
+            }
+            if (canChange) {
+                OutlinedButton(onClick = onOpenAppointments, contentPadding = pad, modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(if (a.isPending) R.string.client_pending_withdraw else R.string.client_change_or_cancel),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+    if (!canChange && a.status == AppointmentStatus.BOOKED) {
+        Text(
+            stringResource(if (state.hasStarted(a)) R.string.booking_appt_started else R.string.booking_cancel_closed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -760,34 +845,5 @@ private fun PopularContent(popular: PopularCut, onBook: (com.barberia.feature.bo
     }
     OutlinedButton(onClick = { onBook(popular.style) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.client_popular_book))
-    }
-}
-
-/** LOC-1: dónde está la barbería y «Cómo llegar» (abre Google Maps; sin llave de mapas). */
-@Composable
-private fun DirectionsCard(location: com.barberia.feature.booking.domain.model.ShopLocation) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    androidx.compose.material3.Card(
-        Modifier.fillMaxWidth(),
-        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        androidx.compose.foundation.layout.Row(
-            Modifier.padding(16.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            androidx.compose.material3.Icon(
-                Icons.Filled.LocationOn,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                location.address,
-                Modifier.weight(1f).padding(horizontal = 12.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            OutlinedButton(onClick = { com.barberia.feature.booking.presentation.common.openDirections(context, location) }) {
-                Text(stringResource(R.string.location_directions))
-            }
-        }
     }
 }

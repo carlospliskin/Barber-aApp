@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-09 | HC-1 | (ver git) | Inicio del cliente compacto: la cita primero, confirmar como acción principal |
 | 2026-12-09 | MC-1 | (ver git) | «Mis citas» del cliente con tarjetas, estado y cuándo confirmar |
 | 2026-12-09 | COM-1 | (ver git) | Hora de comida por barbero (turno partido) |
 | 2026-12-09 | OWN-1, CB-1 (prod) | — | Reglas de Firestore publicadas en barberiashop-5c9da |

@@ -1,0 +1,56 @@
+package com.barberia.feature.booking.presentation.client
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.barberia.core.designsystem.theme.BarberTheme
+import com.barberia.core.uitesting.assertAccessible
+import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.AppointmentStatus
+import com.barberia.feature.booking.domain.model.Barbershop
+import com.barberia.feature.catalog.domain.model.Money
+import java.time.LocalDate
+import java.time.ZoneId
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * HC-1: en el inicio la próxima cita es compacta: lo urgente (confirmar) es el botón principal y cambiar o
+ * cancelar se hace en «Mis citas» (ya no salen ahí dos botones grandes ni la fila del total).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xxhdpi")
+class HomeNextCardTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val zone = ZoneId.of("America/Mexico_City")
+    private val date = LocalDate.of(2026, 12, 10)
+
+    @Test fun `a menos de 24 h confirmar es lo principal y cambiar o cancelar lleva a Mis citas`() {
+        var opened = false
+        val a = Appointment(
+            "a1", "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), date, 720, 750,
+            AppointmentStatus.BOOKED, date.atStartOfDay(zone).plusMinutes(720).toInstant()
+        )
+        val state = ClientHomeState(
+            uid = "cli",
+            shop = Barbershop(id = "t1", name = "Gold", zone = zone, shareCode = "ABC234"),
+            loading = false,
+            appointments = listOf(a),
+            now = date.atStartOfDay(zone).toInstant() // 12 h antes
+        )
+        compose.setContent { BarberTheme { NextAppointmentCard(state, {}, {}, onOpenAppointments = { opened = true }) } }
+        compose.onNodeWithText("Confirmo que voy").assertIsDisplayed()
+        compose.onNodeWithText("con Luis · 30 min · $150").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar cita").assertDoesNotExist()
+        compose.onNodeWithText("Total").assertDoesNotExist()
+        compose.onNodeWithText("Cambiar o cancelar").performClick()
+        assertTrue(opened)
+        compose.assertAccessible()
+    }
+}

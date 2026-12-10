@@ -136,6 +136,10 @@
     <string name="client_status_booked">Reservada</string>
     <string name="client_past_title">Ya pasaron</string>
     <string name="client_past_note">con %1$s · %2$s · la barbería aún no la marca</string>
+    <string name="client_next_with_price">con %1$s · %2$s · %3$s</string>
+    <string name="client_change_or_cancel">Cambiar o cancelar</string>
+    <string name="client_book_another">Reservar otra</string>
+    <string name="client_book_same">Lo de siempre</string>
     <string name="client_confirmed">✓ Confirmaste que vas</string>
     <string name="agenda_confirmed">✓ Confirmó</string>
     <string name="agenda_unconfirmed">Sin confirmar</string>

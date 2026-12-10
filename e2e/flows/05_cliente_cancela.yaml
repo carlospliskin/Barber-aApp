@@ -17,17 +17,19 @@ name: 05_cliente_cancela
     visible: "TU PRÓXIMA CITA"
     timeout: 20000
 - assertVisible: "Corte E2E · Low Fade"
-# A menos de 24 h la tarjeta suma «Confirmo que voy» y empuja las visitas hacia abajo
-- scrollUntilVisible:
-    element: "Visitas: 1 de 10 para corte gratis"
+# HC-1: desde el inicio, «Cambiar o cancelar» abre «Mis citas», donde está el botón rojo
+- tapOn: "Cambiar o cancelar"
 - scrollUntilVisible:
     element: "Cancelar cita"
-    direction: UP
 - tapOn: "Cancelar cita"
 - assertVisible: "¿Cancelar tu cita?"
 - tapOn:
     text: "Cancelar cita"
     below: "El horario se libera.*"
+- extendedWaitUntil:
+    visible: "No tienes citas próximas."
+    timeout: 15000
+- tapOn: "Inicio"
 - extendedWaitUntil:
     visible: "Aún no tienes cita."
     timeout: 15000

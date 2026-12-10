@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -183,7 +184,9 @@ private fun Stamps(done: Int, total: Int) {
     if (total > MAX_STAMPS) {
         LinearProgressIndicator(
             progress = { done / total.toFloat() },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).height(8.dp),
+            trackColor = cs.surface, // HC-1: en 0 la barra también se ve
+            gapSize = 0.dp,
             drawStopIndicator = {}
         )
         return
@@ -206,4 +209,4 @@ private fun Stamps(done: Int, total: Int) {
     }
 }
 
-private const val MAX_STAMPS = 15
+private const val MAX_STAMPS = 8 // HC-1: más que eso ya no cabe en un renglón: barra
