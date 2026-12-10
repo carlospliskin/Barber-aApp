@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -28,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -284,7 +286,7 @@ private const val HISTORY_PREVIEW = 3
 
 /** HOME-3: la siguiente cita en una franja: hora en un bloque dorado, quién y qué a la derecha. */
 @Composable
-private fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
+internal fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Card(
         onClick = onOpenAgenda,
@@ -335,8 +337,33 @@ private fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
             }
             Text(next.price.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
+        // PROX-1: las que siguen, en filas de una línea; el resto, en la agenda.
+        val after = s.overview?.upcoming.orEmpty().filter { it.id != next.id }
+        if (after.isNotEmpty()) {
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outlineVariant)
+            Text(
+                stringResource(R.string.today_upcoming_title),
+                Modifier.padding(start = 16.dp, top = 10.dp, bottom = 2.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = cs.onSurfaceVariant
+            )
+            after.take(UPCOMING_PREVIEW).forEach { HistoryRow(it, s.isOwner) }
+            val rest = after.size - UPCOMING_PREVIEW
+            if (rest > 0) {
+                Text(
+                    pluralStringResource(R.plurals.today_upcoming_more, rest, rest),
+                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp, top = 4.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = cs.primary
+                )
+            } else {
+                Spacer(Modifier.height(8.dp))
+            }
+        }
     }
 }
+
+private const val UPCOMING_PREVIEW = 4
 
 /** HOME-2: los últimos cortes atendidos hoy, en filas de una línea. */
 @Composable

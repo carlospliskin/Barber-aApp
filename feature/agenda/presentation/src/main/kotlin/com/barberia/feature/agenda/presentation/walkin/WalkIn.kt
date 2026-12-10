@@ -273,8 +273,25 @@ class WalkInViewModel(
 
     private fun WalkInState.firstWorkingDate(): WalkInState {
         val date = selectedDate
-        if (date != null && isSelectable(date)) return this
-        return copy(selectedDate = dates.firstOrNull { isSelectable(it) } ?: date)
+        if (date != null && isSelectable(date) && hasTimeOn(date)) return this
+        return copy(
+            selectedDate = dates.firstOrNull {
+                isSelectable(it) && hasTimeOn(it)
+            } ?: dates.firstOrNull { isSelectable(it) } ?: date
+        )
+    }
+
+    /**
+     * NOC-1: hoy solo vale como día que se elige solo si todavía cabe el servicio (el elegido o el más corto) en el
+     * turno de alguien; a las 11:30 de la noche abre en el siguiente día. Se puede volver a «Hoy» tocándolo.
+     */
+    private fun WalkInState.hasTimeOn(date: LocalDate): Boolean {
+        val now = LocalDateTime.ofInstant(clock.instant(), zone ?: DEFAULT_ZONE)
+        if (date != now.toLocalDate()) return true
+        val minutes =
+            services.find { it.id == selectedServiceId }?.durationMinutes ?: services.minOfOrNull { it.durationMinutes } ?: return true
+        val who = barbers.filter { selectedBarberId == null || it.id == selectedBarberId }
+        return who.any { it.hasTimeLeft(date, now.hour * 60 + now.minute, minutes) }
     }
 
     private suspend fun select(change: WalkInState.() -> WalkInState) {

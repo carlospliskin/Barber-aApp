@@ -118,6 +118,10 @@ data class Barber(
     /** U2 + N2: tiene horario ese día de la semana y no lo tiene libre completo. */
     fun worksOn(date: LocalDate): Boolean =
         !schedule.days[date.dayOfWeek].isNullOrEmpty() && timeOff.none { it.wholeDay && it.date == date }
+
+    /** NOC-1: ¿ese día, después de [fromMinute], le quedan al menos [minutes] seguidos en algún turno? */
+    fun hasTimeLeft(date: LocalDate, fromMinute: Int, minutes: Int): Boolean =
+        worksOn(date) && schedule.days[date.dayOfWeek].orEmpty().any { it.endMinute - maxOf(it.startMinute, fromMinute) >= minutes }
 }
 
 /** OWN-1: barberos activos que cuentan para el plan (el dueño que atiende, si va primero, no; igual que las reglas). */

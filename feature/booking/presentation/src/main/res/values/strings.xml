@@ -315,6 +315,7 @@
     <string name="license_plan_trial">Prueba</string>
     <string name="license_contact_message">Hola, necesito ayuda con mi cuenta de The Room.</string>
     <string name="license_support">Hablar con soporte</string>
+    <string name="license_support_missing">Soporte todavía no tiene un WhatsApp publicado. Intenta más tarde.</string>
     <string name="license_support_failed">No pudimos abrir soporte. Revisa tu conexión e inténtalo otra vez.</string>
     <string name="license_renew_soon">Cuando termine, tus clientes ya no podrán reservar en la app. Si tienes dudas, habla con soporte.</string>
     <string name="license_blocked">Tus clientes ya no pueden reservar en la app. Lo que ya estaba agendado sí se atiende.</string>
@@ -536,4 +537,9 @@
     <string name="booking_done_moved_body">La anterior se canceló y esta ya está apartada.</string>
     <string name="booking_done_with">con %1$s · %2$s</string>
     <string name="booking_done_ok">Listo</string>
+    <string name="today_upcoming_title">Después</string>
+    <plurals name="today_upcoming_more">
+        <item quantity="one">+ %d más en la agenda</item>
+        <item quantity="other">+ %d más en la agenda</item>
+    </plurals>
 </resources>

@@ -48,6 +48,18 @@ class TodayOverviewTest {
         assertEquals(2, todayOverview(list, at("10:31")).waiting)
     }
 
+    @Test fun `PROX-1 por atender en orden, sin las que ya terminaron ni las canceladas`() {
+        val list = listOf(
+            appt("e", 13),
+            appt("a", 9, AppointmentStatus.COMPLETED),
+            appt("b", 10),
+            appt("c", 12, AppointmentStatus.PENDING),
+            appt("d", 11, AppointmentStatus.CANCELLED),
+            appt("f", 8)
+        )
+        assertEquals(listOf("b", "c", "e"), todayOverview(list, at("10:10")).upcoming.map { it.id })
+    }
+
     @Test fun `HOME-2 historial de hoy, lo ultimo atendido primero`() {
         val list = listOf(
             appt("a", 9, AppointmentStatus.COMPLETED),

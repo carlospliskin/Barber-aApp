@@ -65,17 +65,18 @@ class WalkInPresentationTest {
     private val bookings = FakeBookingRepository().apply { barbershops["t1"] = Barbershop("t1", "Gold", zone, null) }
     private var n = 0
 
-    private fun vm(role: StaffRole, barberId: String? = null, repo: FakeCatalogRepository = catalog) = WalkInViewModel(
-        ObserveSessionUserUseCase(
-            FakeUserSession(user(role).copy(staffTenantId = "t1", staffBarberId = barberId))
-        ),
-        GetBarbershopUseCase(bookings),
-        ObserveCatalogUseCase(repo),
-        GetAvailableSlotsUseCase(repo, bookings, policy, clock),
-        BookWalkInUseCase(repo, bookings, policy, clock) { "w-${++n}" },
-        clock,
-        com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(repo, bookings, policy, clock) { "m-${++n}" }
-    )
+    private fun vm(role: StaffRole, barberId: String? = null, repo: FakeCatalogRepository = catalog, clock: Clock = this.clock) =
+        WalkInViewModel(
+            ObserveSessionUserUseCase(
+                FakeUserSession(user(role).copy(staffTenantId = "t1", staffBarberId = barberId))
+            ),
+            GetBarbershopUseCase(bookings),
+            ObserveCatalogUseCase(repo),
+            GetAvailableSlotsUseCase(repo, bookings, policy, clock),
+            BookWalkInUseCase(repo, bookings, policy, clock) { "w-${++n}" },
+            clock,
+            com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(repo, bookings, policy, clock) { "m-${++n}" }
+        )
 
     @Test fun `N1 el barbero agenda solo en su agenda y empieza en hoy`() {
         val vm = vm(StaffRole.BARBER, barberId = "b1")
@@ -209,6 +210,19 @@ class WalkInPresentationTest {
         val vm = vm(StaffRole.OWNER, repo = oneBarber()) // hoy lunes trabaja
         vm.onIntent(WalkInIntent.SelectDate(monday.plusDays(1))) // martes no trabaja: no se elige
         assertEquals(monday, vm.state.value.selectedDate)
+    }
+
+    @Test fun `NOC-1 si ya no alcanza el tiempo hoy, abre en el siguiente dia que trabaja`() {
+        val twoDays = WeeklySchedule(
+            mapOf(DayOfWeek.MONDAY to listOf(TimeRange.of("10:00", "12:00")), DayOfWeek.TUESDAY to listOf(TimeRange.of("10:00", "12:00")))
+        )
+        val repo = FakeCatalogRepository(
+            Catalog(listOf(Service("s1", "Corte", 30, Money(15_000))), listOf(Barber("b1", "Luis", schedule = twoDays)), 1)
+        )
+        val late = Clock.fixed(Instant.parse("2026-11-16T17:50:00Z"), ZoneId.of("UTC")) // lunes 11:50: quedan 10 min
+        assertEquals(monday.plusDays(1), vm(StaffRole.OWNER, repo = repo, clock = late).state.value.selectedDate)
+        val early = Clock.fixed(Instant.parse("2026-11-16T17:20:00Z"), ZoneId.of("UTC")) // 11:20: aún cabe un corte
+        assertEquals(monday, vm(StaffRole.OWNER, repo = repo, clock = early).state.value.selectedDate)
     }
 
     @Test fun `AG-5 desde un hueco de la agenda llega con dia, barbero y hora ya elegidos`() {

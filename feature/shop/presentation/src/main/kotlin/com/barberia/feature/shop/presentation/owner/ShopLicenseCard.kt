@@ -52,7 +52,9 @@ data class ShopLicenseState(
     /** LIC-3: WhatsApp del CEO; se pide con el aviso urgente o al tocar "Hablar con soporte". */
     val contact: VendorContact? = null,
     /** PLN-2: no se pudo leer (sin red) o el proveedor aún no publica su contacto. */
-    val contactFailed: Boolean = false
+    val contactFailed: Boolean = false,
+    /** SOP-1: el CEO todavía no publica su WhatsApp (`config/vendor`): no es la conexión. */
+    val contactMissing: Boolean = false
 ) : UiState
 
 sealed interface ShopLicenseIntent : UiIntent {
@@ -99,9 +101,11 @@ class ShopLicenseViewModel(
         when (intent) {
             ShopLicenseIntent.ContactSupport -> {
                 // 1 lectura, solo si no vino ya con el aviso urgente.
-                val contact = currentState.contact ?: (getContact() as? AppResult.Success)?.value
-                if (contact == null) return setState { copy(contactFailed = true) }
-                setState { copy(contact = contact, contactFailed = false) }
+                val contact = currentState.contact ?: when (val r = getContact()) {
+                    is AppResult.Success -> r.value ?: return setState { copy(contactMissing = true, contactFailed = false) }
+                    is AppResult.Failure -> return setState { copy(contactFailed = true, contactMissing = false) }
+                }
+                setState { copy(contact = contact, contactFailed = false, contactMissing = false) }
                 sendEffect(ShopLicenseEffect.OpenSupport(contact))
             }
         }
@@ -170,9 +174,9 @@ fun ShopLicenseCard(
                     Text(stringResource(R.string.license_support))
                 }
             }
-            if (state.contactFailed) {
+            if (state.contactFailed || state.contactMissing) {
                 Text(
-                    stringResource(R.string.license_support_failed),
+                    stringResource(if (state.contactMissing) R.string.license_support_missing else R.string.license_support_failed),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp)
                 )

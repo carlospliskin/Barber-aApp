@@ -93,11 +93,12 @@ class ShopLicensePresentationTest {
         assertEquals(1, repo.vendorContactReads)
     }
 
-    @Test fun `PLN-2 sin red o sin contacto publicado lo dice y no abre nada`() {
+    @Test fun `SOP-1 sin contacto publicado dice eso (no culpa a la conexion) y no abre nada`() {
         repo.licenses["uid-1"] = ShopLicense(LicenseStatus.ACTIVE, LicensePlan.PRO, null)
         repo.vendorContact = null
         val vm = vm()
         vm.onIntent(ShopLicenseIntent.ContactSupport)
-        assertTrue(vm.state.value.contactFailed)
+        assertTrue(vm.state.value.contactMissing)
+        assertEquals(false, vm.state.value.contactFailed)
     }
 }
