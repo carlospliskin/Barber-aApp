@@ -1,5 +1,6 @@
 package com.barberia.feature.catalog.presentation
 
+import com.barberia.core.mvi.RepeatableIntent
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
@@ -148,7 +149,7 @@ sealed interface CatalogIntent : UiIntent {
     data class ServiceDurationChanged(val value: String) : CatalogIntent
     data class ServicePriceChanged(val value: String) : CatalogIntent
     data class ServiceStyleInputChanged(val value: String) : CatalogIntent
-    data object AddServiceStyle : CatalogIntent
+    data object AddServiceStyle : CatalogIntent, RepeatableIntent
 
     /** Sugerencia o chip: lo agrega si no está y lo quita si ya está. */
     data class ToggleServiceStyle(val style: String) : CatalogIntent

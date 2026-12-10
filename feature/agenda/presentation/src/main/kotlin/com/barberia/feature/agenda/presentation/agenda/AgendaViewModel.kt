@@ -4,6 +4,7 @@ import com.barberia.core.common.AppResult
 import com.barberia.core.common.TrackEvent
 import com.barberia.core.common.Tracking
 import com.barberia.core.mvi.MviViewModel
+import com.barberia.core.mvi.RepeatableIntent
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
@@ -218,8 +219,8 @@ sealed interface AgendaIntent : UiIntent {
     data class TipPesos(val pesos: Int) : AgendaIntent
     data object DismissTip : AgendaIntent
 
-    data object PreviousDay : AgendaIntent
-    data object NextDay : AgendaIntent
+    data object PreviousDay : AgendaIntent, RepeatableIntent
+    data object NextDay : AgendaIntent, RepeatableIntent
     data object Today : AgendaIntent
     data class SelectDate(val date: LocalDate) : AgendaIntent
 

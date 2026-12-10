@@ -23,6 +23,7 @@ App Android nativa (Kotlin + Compose) para barberías, con Firebase en plan **Sp
 - **Librerías en versión n o n-1** (última estable o la anterior). Tabla en `docs/PLAN.md`.
 - `domain` es Kotlin puro; `presentation` no conoce `data`; `app` es el único que conecta todo (Koin).
 - Textos en `strings.xml`; el ViewModel guarda tipos de dominio, no textos.
+- Un toque = una acción (TAP-1): los botones se importan de `com.barberia.core.designsystem.tap`, no de `material3`; un intent que sí se repite seguido (+/−, día siguiente) implementa `RepeatableIntent`.
 
 ## Comandos
 ```bash

@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +39,7 @@ import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberHomeHeader
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.BarberTileRow
+import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent

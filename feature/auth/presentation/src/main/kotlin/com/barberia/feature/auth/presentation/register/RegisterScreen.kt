@@ -16,7 +16,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
+import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.feature.auth.domain.model.FieldError

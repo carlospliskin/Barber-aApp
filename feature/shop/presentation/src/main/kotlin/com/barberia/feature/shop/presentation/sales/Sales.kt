@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -52,7 +51,9 @@ import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.Tone
+import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.mvi.MviViewModel
+import com.barberia.core.mvi.RepeatableIntent
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
@@ -125,14 +126,16 @@ data class SalesState(
 data class CounterForm(val productId: String?, val quantity: Int = 1, val saving: Boolean = false, val failure: BookingFailure? = null)
 
 sealed interface SalesIntent : UiIntent {
-    data object PreviousMonth : SalesIntent
-    data object NextMonth : SalesIntent
+    data object PreviousMonth : SalesIntent, RepeatableIntent
+    data object NextMonth : SalesIntent, RepeatableIntent
 
     data object OpenCounterSale : SalesIntent
     data class CounterProductSelected(val productId: String) : SalesIntent
 
     /** +1 o -1 (de 1 a 99). */
-    data class CounterQuantityChanged(val delta: Int) : SalesIntent
+    data class CounterQuantityChanged(val delta: Int) :
+        SalesIntent,
+        RepeatableIntent
     data object ConfirmCounterSale : SalesIntent
     data object DismissCounterSale : SalesIntent
     data object DismissSold : SalesIntent

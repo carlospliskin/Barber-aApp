@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +54,7 @@ import com.barberia.core.designsystem.component.BarberTileGrid
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HairConfetti
 import com.barberia.core.designsystem.component.HaircutIcons
+import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.mvi.CollectEffects
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.StepHeader

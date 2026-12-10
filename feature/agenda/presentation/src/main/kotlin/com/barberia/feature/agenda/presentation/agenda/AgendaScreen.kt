@@ -39,7 +39,6 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +66,7 @@ import com.barberia.core.designsystem.component.BarberReceipt
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.ReceiptLine
+import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.ClientTrust

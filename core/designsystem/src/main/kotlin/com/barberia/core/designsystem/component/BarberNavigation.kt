@@ -40,11 +40,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.barberia.core.designsystem.R
+import com.barberia.core.designsystem.tap.rememberOneTap
 
 /** Flecha de volver (antes era el texto "Volver"). */
 @Composable
 fun BarberBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onBack, modifier = modifier) {
+    IconButton(onClick = rememberOneTap(onBack), modifier = modifier) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ds_back))
     }
 }

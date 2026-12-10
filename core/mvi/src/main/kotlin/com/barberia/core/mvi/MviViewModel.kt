@@ -18,6 +18,12 @@ interface UiState
 /** Acción del usuario o del sistema que entra al ViewModel. */
 interface UiIntent
 
+/**
+ * TAP-1: intent que sí se puede repetir aunque el anterior siga corriendo (día siguiente, mes anterior…).
+ * Los demás se ignoran si llega uno igual mientras el anterior sigue en cola o corriendo.
+ */
+interface RepeatableIntent
+
 /** Evento de una sola vez (navegar, mostrar un mensaje); no forma parte del estado. */
 interface UiEffect
 
@@ -41,16 +47,32 @@ abstract class MviViewModel<S : UiState, I : UiIntent, E : UiEffect>(initialStat
 
     private val intents = Channel<I>(Channel.UNLIMITED)
 
+    // TAP-1: lo que está en cola o corriendo (los toques llegan en el hilo principal).
+    private val inFlight = mutableListOf<I>()
+
     protected val currentState: S get() = _state.value
 
     init {
         viewModelScope.launch {
             // Una falla en un intent no debe cerrar la app ni dejar la pantalla sin responder.
-            for (intent in intents) guarded { handleIntent(intent) }
+            for (intent in intents) {
+                try {
+                    guarded { handleIntent(intent) }
+                } finally {
+                    inFlight.remove(intent)
+                }
+            }
         }
     }
 
+    /**
+     * TAP-1: un toque = una acción. Si llega un intent igual al que sigue en cola o corriendo (p. ej. el
+     * segundo toque de «Olvidé mi contraseña» mientras se envía el correo), se ignora. Escribir no se
+     * filtra: cada letra es un intent distinto. El doble toque rápido lo frena además el botón (`rememberOneTap`).
+     */
     fun onIntent(intent: I) {
+        if (intent !is RepeatableIntent && intent in inFlight) return
+        inFlight += intent
         intents.trySend(intent)
     }
 

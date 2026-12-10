@@ -29,11 +29,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +70,8 @@ import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.core.designsystem.component.durationLabel
+import com.barberia.core.designsystem.tap.OutlinedButton
+import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.CutSuggestion

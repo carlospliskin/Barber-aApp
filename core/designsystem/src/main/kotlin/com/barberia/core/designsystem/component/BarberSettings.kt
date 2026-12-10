@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.barberia.core.designsystem.tap.rememberOneTap
 
 /**
  * R-9: Ajustes como en el teléfono: grupos con título chico y renglones (ícono, título, valor actual y flecha).
@@ -71,7 +72,7 @@ fun BarberSettingsRow(
     showChevron: Boolean = true
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().clickable(onClick = rememberOneTap(onClick)).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(

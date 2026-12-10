@@ -23,6 +23,7 @@ import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.mvi.MviViewModel
+import com.barberia.core.mvi.RepeatableIntent
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
@@ -55,7 +56,9 @@ data class ShopRewardsState(
 
 sealed interface ShopRewardsIntent : UiIntent {
     data class EnabledChanged(val enabled: Boolean) : ShopRewardsIntent
-    data class VisitsChanged(val delta: Int) : ShopRewardsIntent
+    data class VisitsChanged(val delta: Int) :
+        ShopRewardsIntent,
+        RepeatableIntent
     data class RewardChanged(val text: String) : ShopRewardsIntent
 
     /** REM-1-b: días para el aviso «¿Ya te toca?» (una de [ShopRewards.REVISIT_OPTIONS]). */

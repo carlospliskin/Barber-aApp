@@ -51,7 +51,7 @@
       "layer": "Android + Compose",
       "dependsOn": [],
       "kotlinFiles": 2,
-      "unitTests": 4
+      "unitTests": 7
     },
     {
       "path": ":core:firebase",
@@ -76,8 +76,8 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 23,
-      "unitTests": 18
+      "kotlinFiles": 24,
+      "unitTests": 20
     },
     {
       "path": ":core:ui-testing",

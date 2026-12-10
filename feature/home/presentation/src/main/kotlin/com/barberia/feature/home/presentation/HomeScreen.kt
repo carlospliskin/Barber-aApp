@@ -24,10 +24,8 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,6 +49,8 @@ import com.barberia.core.designsystem.component.BarberPill
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.BarberTileRow
 import com.barberia.core.designsystem.component.Tone
+import com.barberia.core.designsystem.tap.OutlinedButton
+import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.feature.agenda.presentation.today.TodayPanel
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.presentation.account.StaffAccessCard

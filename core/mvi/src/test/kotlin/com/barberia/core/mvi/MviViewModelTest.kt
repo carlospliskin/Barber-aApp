@@ -22,10 +22,12 @@ class MviViewModelTest {
         data class Fast(val id: String) : I
         data object Ping : I
         data object Boom : I
+        data object Next : I, RepeatableIntent
     }
     data object Pong : UiEffect
 
     class TestViewModel : MviViewModel<S, I, Pong>(S()) {
+
         override suspend fun handleIntent(intent: I) {
             when (intent) {
                 is I.Slow -> {
@@ -38,6 +40,8 @@ class MviViewModelTest {
                 I.Ping -> sendEffect(Pong)
 
                 I.Boom -> error("falla inesperada")
+
+                I.Next -> setState { copy(log = log + "next") }
             }
         }
 
@@ -72,6 +76,35 @@ class MviViewModelTest {
             assertEquals(Pong, awaitItem())
             expectNoEvents()
         }
+    }
+
+    // ── TAP-1: un toque = una acción ──────────────────────────────────────────
+    @Test fun `mientras la accion sigue corriendo no se encola otra igual`() = runTest {
+        val vm = TestViewModel()
+        val gate = CompletableDeferred<Unit>()
+        vm.onIntent(I.Slow("enviar", gate))
+        vm.onIntent(I.Slow("enviar", gate))
+        gate.complete(Unit)
+        assertEquals(listOf("enviar"), vm.state.value.log)
+    }
+
+    @Test fun `terminada la accion el mismo boton vuelve a funcionar`() = runTest {
+        val vm = TestViewModel()
+        vm.onIntent(I.Fast("olvide"))
+        vm.onIntent(I.Fast("olvide"))
+        assertEquals(listOf("olvide", "olvide"), vm.state.value.log)
+    }
+
+    @Test fun `botones distintos y los repetibles (dia siguiente) no se filtran aunque haya algo corriendo`() = runTest {
+        val vm = TestViewModel()
+        val gate = CompletableDeferred<Unit>()
+        vm.onIntent(I.Slow("cargando", gate))
+        vm.onIntent(I.Fast("a"))
+        vm.onIntent(I.Fast("b"))
+        vm.onIntent(I.Next)
+        vm.onIntent(I.Next)
+        gate.complete(Unit)
+        assertEquals(listOf("cargando", "a", "b", "next", "next"), vm.state.value.log)
     }
 
     // ── Errores inesperados: no tumban la app ni la pantalla ─────────────────
