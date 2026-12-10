@@ -11,6 +11,7 @@ import com.barberia.feature.catalog.domain.model.Service
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
+import com.barberia.feature.catalog.domain.model.scheduleForNewBarber
 import java.time.LocalDate
 
 typealias CatalogResult<T> = AppResult<CatalogFailure, T>
@@ -89,7 +90,7 @@ class CatalogEditor(private val ids: IdGenerator) {
         val name = rawName.cleanName()
         val errors = nameErrors(name) + duplicate(name, catalog.activeBarberNames(except = null))
         if (errors.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(errors))
-        return ok(catalog.copy(barbers = catalog.barbers + Barber(ids.next(), name)))
+        return ok(catalog.copy(barbers = catalog.barbers + Barber(ids.next(), name, schedule = catalog.scheduleForNewBarber))) // CFG-1
     }
 
     fun renameBarber(catalog: Catalog, id: String, rawName: String): CatalogResult<Catalog> {
@@ -115,7 +116,7 @@ class CatalogEditor(private val ids: IdGenerator) {
         val errors = nameErrors(name) + duplicate(name, catalog.activeBarberNames(except = mine?.id))
         if (errors.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(errors))
         if (mine == null && catalog.barbers.size >= MAX_BARBERS) return invalid(CatalogError.TOO_MANY_ITEMS)
-        val me = mine?.copy(active = true) ?: Barber(ids.next(), name, owner = true)
+        val me = mine?.copy(active = true) ?: Barber(ids.next(), name, owner = true, schedule = catalog.scheduleForNewBarber) // CFG-1
         return ok(catalog.copy(barbers = listOf(me) + catalog.barbers.filter { it.id != me.id }))
     }
 

@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-09 | MAP-1, CFG-1 | (ver git) | «Ver en el mapa» en el inicio del dueño; barbero nuevo con horario y chips de duración en servicios |
 | 2026-12-09 | B5-b | (ver git) | La cita de hoy que ya terminó no cuenta para el máximo de 2; el aviso va junto al botón y no borra la hora |
 | 2026-12-09 | OWN-1 · OWN-2 | (ver git) | El dueño también atiende (no cuenta en el plan; reglas `counted()`); rol arriba a la derecha, dirección en el inicio, «Mis servicios» y «Mis barberos» con conteos. Reglas 305/305; falta Maestro (OWN-3) y publicar reglas |
 | 2026-12-09 | MOV-1-c · LIC-4 | (ver git) | `npm run cost`: base de costo de reglas de las 5 escrituras más pesadas (falla si crecen >15%); barbería sin licencia se activa desde el panel (probado) |

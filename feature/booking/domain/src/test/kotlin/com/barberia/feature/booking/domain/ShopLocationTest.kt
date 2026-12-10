@@ -42,6 +42,17 @@ class ShopLocationTest {
         )
     }
 
+    @Test fun `MAP-1 ver el local en el mapa (no como llegar)`() {
+        assertEquals(
+            "https://www.google.com/maps/search/?api=1&query=19.43,-99.13",
+            ShopLocation("Av. Juárez 12", 19.43, -99.13).mapUrl()
+        )
+        assertEquals(
+            "https://www.google.com/maps/search/?api=1&query=Av.+Ju%C3%A1rez+12%2C+Centro",
+            ShopLocation("Av. Juárez 12, Centro").mapUrl()
+        )
+    }
+
     @Test fun `LOC-1 el dueno guarda la direccion limpia`() = runTest {
         assertEquals(AppResult.Success(Unit), change("t1", ShopLocation("  Av. Juárez 12  ")))
         assertEquals(ShopLocation("Av. Juárez 12"), repo.barbershops["t1"]!!.location)

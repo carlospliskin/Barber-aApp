@@ -734,6 +734,10 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
     }
 }
 
+/** CFG-1: duraciones comunes a un toque (también se puede escribir otra). */
+private val QUICK_MINUTES = listOf(15, 20, 30, 45, 60)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
     FormDialog(stringResource(R.string.catalog_service), isSaving, onIntent, Icons.Filled.Build) {
@@ -756,6 +760,15 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
                 keyboardType = KeyboardType.Number,
                 error = form.errors.textFor(CatalogError.DURATION_INVALID)
             )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                QUICK_MINUTES.forEach { m ->
+                    BarberChip(
+                        stringResource(R.string.catalog_minutes_chip, m),
+                        form.duration.trim() == m.toString(),
+                        { onIntent(CatalogIntent.ServiceDurationChanged(m.toString())) }
+                    )
+                }
+            }
             BarberTextField(
                 form.price,
                 { onIntent(CatalogIntent.ServicePriceChanged(it)) },

@@ -175,7 +175,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 88
+      "unitTests": 89
     },
     {
       "path": ":feature:catalog:data",
@@ -200,7 +200,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 55
+      "unitTests": 56
     },
     {
       "path": ":feature:booking:domain",
@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 239
+      "unitTests": 240
     },
     {
       "path": ":feature:booking:data",

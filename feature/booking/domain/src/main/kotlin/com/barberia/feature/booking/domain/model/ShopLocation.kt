@@ -19,7 +19,12 @@ data class ShopLocation(val address: String, val lat: Double? = null, val lng: D
 
     fun normalized(): ShopLocation = copy(address = address.trim())
 
-    fun directionsUrl(): String {
+    fun directionsUrl(): String = "https://www.google.com/maps/dir/?api=1&destination=" + place()
+
+    /** MAP-1: el local en el mapa (el dueño revisa que esté bien puesto). */
+    fun mapUrl(): String = "https://www.google.com/maps/search/?api=1&query=" + place()
+
+    private fun place(): String {
         val destination = if (lat != null && lng != null) {
             String.format(
                 Locale.ROOT,
@@ -30,7 +35,7 @@ data class ShopLocation(val address: String, val lat: Double? = null, val lng: D
         } else {
             URLEncoder.encode(address.trim(), Charsets.UTF_8)
         }
-        return "https://www.google.com/maps/dir/?api=1&destination=$destination"
+        return destination
     }
 
     companion object {

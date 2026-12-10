@@ -51,6 +51,7 @@
     <string name="catalog_service">Servicio</string>
     <string name="catalog_service_name">Nombre</string>
     <string name="catalog_duration">Duración (minutos)</string>
+    <string name="catalog_minutes_chip">%1$d min</string>
     <string name="catalog_price">Precio (MXN)</string>
     <string name="catalog_service_line">%1$d min · %2$s</string>
     <string name="catalog_barber">Barbero</string>

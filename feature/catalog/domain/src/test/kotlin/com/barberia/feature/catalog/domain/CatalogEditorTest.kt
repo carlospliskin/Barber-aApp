@@ -119,10 +119,23 @@ class CatalogEditorTest {
     }
 
     // ── Barberos ──────────────────────────────────────────────────────────────
-    @Test fun `agregar barbero sin horario todavia no es reservable`() {
+    @Test fun `CFG-1 el primer barbero ya trae horario (lunes a sabado 10 a 20) y es reservable`() {
         val c = editor.addBarber(empty, " Luis ").ok()
-        assertEquals(Barber("id-1", "Luis", active = true, schedule = WeeklySchedule.EMPTY), c.barbers.single())
-        assertTrue(c.bookableBarbers.isEmpty())
+        assertEquals(Barber("id-1", "Luis", active = true, schedule = WeeklySchedule.DEFAULT), c.barbers.single())
+        assertEquals(6, WeeklySchedule.DEFAULT.days.count { it.value.isNotEmpty() })
+        assertEquals(listOf(TimeRange.of("10:00", "20:00")), WeeklySchedule.DEFAULT.days[DayOfWeek.MONDAY])
+        assertTrue(WeeklySchedule.DEFAULT.days[DayOfWeek.SUNDAY].isNullOrEmpty())
+        assertEquals(1, c.bookableBarbers.size)
+    }
+
+    @Test fun `CFG-1 el siguiente copia el horario del primero activo que ya tiene (el de la barberia)`() {
+        val tarde = WeeklySchedule(mapOf(DayOfWeek.TUESDAY to listOf(TimeRange.of("14:00", "22:00"))))
+        var c = editor.addBarber(empty, "Luis").ok()
+        c = editor.setSchedule(c, "id-1", tarde).ok()
+        c = editor.addBarber(c, "Beto").ok()
+        assertEquals(tarde, c.barbers.last().schedule)
+        val conDuenio = editor.setOwnerWorks(c, true, "Carlos").ok()
+        assertEquals(tarde, conDuenio.barbers.first().schedule)
     }
 
     @Test fun `C6 barbero con nombre repetido`() {

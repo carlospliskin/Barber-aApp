@@ -72,8 +72,17 @@ data class WeeklySchedule(val days: Map<DayOfWeek, List<TimeRange>>) {
 
     companion object {
         val EMPTY = WeeklySchedule(emptyMap())
+
+        /** CFG-1: horario con el que llega el primer barbero (lunes a sábado, 10:00 a 20:00); se cambia en «Horario». */
+        val DEFAULT = WeeklySchedule(
+            DayOfWeek.entries.filter { it != DayOfWeek.SUNDAY }.associateWith { listOf(TimeRange(10 * 60, 20 * 60)) }
+        )
     }
 }
+
+/** CFG-1: horario para un barbero nuevo: el del primer activo que ya tiene uno (el de la barbería); si no, [WeeklySchedule.DEFAULT]. */
+val Catalog.scheduleForNewBarber: WeeklySchedule
+    get() = barbers.firstOrNull { it.active && !it.schedule.isEmpty }?.schedule ?: WeeklySchedule.DEFAULT
 
 /** A1: invitación de un solo uso para ligar un barbero del catálogo con una cuenta. */
 data class StaffInvite(

@@ -52,6 +52,8 @@ fun BarberHomeHeader(
     /** OWN-2: dirección del local bajo el nombre. Sin dirección, [addressHint] (tocable) invita a escribirla. */
     address: String? = null,
     addressHint: String? = null,
+    /** MAP-1: texto del enlace junto a la dirección («Ver en el mapa»). */
+    addressAction: String? = null,
     onAddressClick: (() -> Unit)? = null,
     action: @Composable () -> Unit = {}
 ) {
@@ -103,6 +105,15 @@ fun BarberHomeHeader(
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(start = 4.dp)
+                            )
+                        }
+                        if (address != null && addressAction != null && onAddressClick != null) {
+                            Text(
+                                addressAction,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.clickable(onClick = onAddressClick).padding(start = 18.dp, top = 2.dp)
                             )
                         }
                     }

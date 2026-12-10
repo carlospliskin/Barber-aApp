@@ -88,11 +88,13 @@ data class TodayState(
     val zone: ZoneId = ZoneId.of("America/Mexico_City"),
     /** HR-1: el catálogo (ya en caché) da el horario de atención; null = aún no carga. */
     val catalog: Catalog? = null,
-    /** OWN-2: dirección del local (LOC-1); null = el dueño aún no la escribe. */
-    val address: String? = null,
+    /** OWN-2: ubicación del local (LOC-1); null = el dueño aún no la escribe. MAP-1: se abre en el mapa. */
+    val location: com.barberia.feature.booking.domain.model.ShopLocation? = null,
     /** OWN-2: tope de barberos del plan (null = aún no carga). */
     val maxBarbers: Int? = null
 ) : UiState {
+    val address: String? get() = location?.address?.takeIf { it.isNotBlank() }
+
     /** OWN-2: servicios que hoy se pueden reservar. */
     val activeServices: Int get() = catalog?.services?.count { it.active } ?: 0
 
@@ -150,7 +152,7 @@ class TodayViewModel(
                             date = today,
                             isOwner = isOwner,
                             zone = zone,
-                            address = shop?.location?.address?.takeIf { it.isNotBlank() },
+                            location = shop?.location,
                             maxBarbers = com.barberia.feature.license.domain.LicensePolicy.maxBarbers(shop?.license)
                         )
                     }
@@ -223,6 +225,7 @@ fun TodayPanel(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // HOME-4: la barbería con su estado (abierta/cerrada) y el saludo según la hora.
         val local = java.time.LocalDateTime.ofInstant(s.now, s.zone)
+        val context = androidx.compose.ui.platform.LocalContext.current
         BarberHomeHeader(
             shopName = s.shopName,
             greeting = greeting(local, displayName),
@@ -232,7 +235,10 @@ fun TodayPanel(
             role = stringResource(if (s.isOwner) R.string.role_owner else R.string.role_barber), // OWN-2
             address = s.address,
             addressHint = if (s.isOwner && onAddAddress != null) stringResource(R.string.home_add_address) else null,
-            onAddressClick = if (s.address == null) onAddAddress else null,
+            addressAction = s.location?.let { stringResource(R.string.home_open_map) },
+            onAddressClick = s.location?.takeIf { s.address != null }?.let { loc ->
+                { com.barberia.feature.booking.presentation.common.openMap(context, loc) } // MAP-1
+            } ?: onAddAddress,
             action = headerAction
         )
         afterHeader()

@@ -49,7 +49,10 @@ class BarberLimitTest {
         val repo = FakeCatalogRepository(Catalog(emptyList(), barbers(3), 1))
         val r = SetOwnerWorksUseCase(repo, editor, basic)("t1", true, "Carlos Paredes")
         val saved = (r as AppResult.Success).value
-        assertEquals(Barber("nuevo", "Carlos Paredes", owner = true), saved.barbers.first())
+        assertEquals(
+            Barber("nuevo", "Carlos Paredes", owner = true, schedule = com.barberia.feature.catalog.domain.model.WeeklySchedule.DEFAULT),
+            saved.barbers.first()
+        )
         assertEquals(3, saved.countedBarbers)
         assertTrue(AddBarberUseCase(repo, editor, basic)("t1", "Luis") is AppResult.Failure) // sigue el tope de 3
     }

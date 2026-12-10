@@ -94,6 +94,17 @@ class CatalogViewModelTest {
         onIntent(CatalogIntent.SaveDialog)
     }
 
+    // ── CFG-1: menos toques ──────────────────────────────────────────────────
+    @Test fun `CFG-1 un servicio nuevo ya trae 30 minutos y basta nombre y precio`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewService)
+        assertEquals("30", (vm.state.value.dialog as CatalogDialog.ServiceForm).duration)
+        vm.onIntent(CatalogIntent.ServiceNameChanged("Corte"))
+        vm.onIntent(CatalogIntent.ServicePriceChanged("150"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(30, catalogRepo.stored.value.services.single().durationMinutes)
+    }
+
     // ── OWN-1: el dueño también atiende ──────────────────────────────────────
     @Test fun `OWN-1 prender «Yo tambien atiendo» agrega al duenio con su nombre, primero`() {
         val vm = vm()
@@ -313,9 +324,9 @@ class CatalogViewModelTest {
 
     @Test fun `guardar horario solo con los dias activos`() {
         val vm = vm()
-        vm.onIntent(CatalogIntent.OpenNewBarber)
-        vm.onIntent(CatalogIntent.BarberNameChanged("Luis"))
-        vm.onIntent(CatalogIntent.SaveDialog)
+        catalogRepo.stored.value = catalogRepo.stored.value.copy(
+            barbers = listOf(com.barberia.feature.catalog.domain.model.Barber("id-1", "Luis")) // sin horario (CFG-1 pone uno al crear)
+        )
         vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
         vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.TUESDAY, true))
         vm.onIntent(CatalogIntent.DayStartChanged(DayOfWeek.TUESDAY, "09:00"))
@@ -330,9 +341,9 @@ class CatalogViewModelTest {
 
     @Test fun `HOR-1 un solo horario cambia todos los dias que trabaja y no los de descanso`() {
         val vm = vm()
-        vm.onIntent(CatalogIntent.OpenNewBarber)
-        vm.onIntent(CatalogIntent.BarberNameChanged("Luis"))
-        vm.onIntent(CatalogIntent.SaveDialog)
+        catalogRepo.stored.value = catalogRepo.stored.value.copy(
+            barbers = listOf(com.barberia.feature.catalog.domain.model.Barber("id-1", "Luis")) // sin horario (CFG-1 pone uno al crear)
+        )
         vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
         vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.MONDAY, true))
         vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.FRIDAY, true))
@@ -348,9 +359,9 @@ class CatalogViewModelTest {
 
     @Test fun `HOR-1 un dia nuevo toma el horario que ya usan los demas`() {
         val vm = vm()
-        vm.onIntent(CatalogIntent.OpenNewBarber)
-        vm.onIntent(CatalogIntent.BarberNameChanged("Luis"))
-        vm.onIntent(CatalogIntent.SaveDialog)
+        catalogRepo.stored.value = catalogRepo.stored.value.copy(
+            barbers = listOf(com.barberia.feature.catalog.domain.model.Barber("id-1", "Luis")) // sin horario (CFG-1 pone uno al crear)
+        )
         vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
         vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.MONDAY, true))
         vm.onIntent(CatalogIntent.AllDaysStartChanged("11:00"))
