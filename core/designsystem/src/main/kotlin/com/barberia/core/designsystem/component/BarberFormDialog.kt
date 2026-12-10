@@ -1,8 +1,12 @@
 package com.barberia.core.designsystem.component
 
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -31,16 +36,29 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * Diálogo con formulario que **no queda bajo el teclado**: ocupa la ventana (sin ajustar a las barras), se
@@ -90,6 +108,40 @@ private fun DialogBody(
     onConfirm: () -> Unit,
     dismissText: String?
 ) {
+    // SWP-1: se cierra deslizándolo hacia abajo (como las hojas). El contenido se desplaza primero; ya arriba del
+    // todo, lo que sobra del gesto baja el diálogo. Pasando ~120 dp (o con un jalón rápido) se cierra; si no, regresa.
+    val scope = rememberCoroutineScope()
+    var dragY by remember { mutableFloatStateOf(0f) }
+    val dismissAt = with(LocalDensity.current) { 120.dp.toPx() }
+    fun settle(velocity: Float) {
+        if (dragY > dismissAt || (dragY > 0f && velocity > 1800f)) {
+            onDismiss()
+        } else if (dragY > 0f) {
+            scope.launch { animate(dragY, 0f) { v, _ -> dragY = v } }
+        }
+    }
+    val swipe = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y >= 0f || dragY <= 0f) return Offset.Zero
+                val used = maxOf(available.y, -dragY)
+                dragY += used
+                return Offset(0f, used)
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (available.y <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
+                dragY += available.y
+                return Offset(0f, available.y)
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (dragY <= 0f) return Velocity.Zero
+                settle(available.y)
+                return available
+            }
+        }
+    }
     run {
         Box(
             Modifier
@@ -102,6 +154,13 @@ private fun DialogBody(
         ) {
             Surface(
                 modifier = modifier
+                    .offset { IntOffset(0, dragY.roundToInt()) }
+                    .nestedScroll(swipe)
+                    .draggable(
+                        rememberDraggableState { d -> dragY = (dragY + d).coerceAtLeast(0f) },
+                        Orientation.Vertical,
+                        onDragStopped = { v -> settle(v) }
+                    )
                     .widthIn(max = 520.dp)
                     .fillMaxWidth()
                     // Tocar dentro no cierra.
@@ -130,6 +189,11 @@ private fun DialogBody(
                             )
                     )
                     Column(Modifier.padding(top = 20.dp, start = 22.dp, end = 22.dp, bottom = 18.dp)) {
+                        // SWP-1: la manija avisa que se puede bajar.
+                        Box(
+                            Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp).size(width = 36.dp, height = 4.dp)
+                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), RoundedCornerShape(2.dp))
+                        )
                         DialogHeader(title, subtitle, icon, confirmTone == Tone.DANGER)
                         Spacer(Modifier.height(16.dp))
                         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }

@@ -23,6 +23,7 @@ import com.barberia.feature.booking.domain.repository.JoinedBarbershopStore
 import com.barberia.feature.catalog.domain.editor.IdGenerator
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogException
+import com.barberia.feature.catalog.domain.model.ComboStyle
 import com.barberia.feature.catalog.domain.model.Money
 import com.barberia.feature.catalog.domain.repository.CatalogRepository
 import com.barberia.feature.license.domain.LicensePolicy
@@ -139,7 +140,9 @@ class BookAppointmentUseCase(
         if (extras.size > MAX_EXTRAS_PER_BOOKING) return AppResult.Failure(BookingFailure.ExtraUnavailable)
         val service = baseService.copy(durationMinutes = baseService.durationMinutes + extras.sumOf { it.blockingMinutes })
         // R-14: el estilo debe seguir en el catálogo
-        if (req.style != null && req.style !in service.styles) return AppResult.Failure(BookingFailure.StyleUnavailable)
+        if (req.style != null && !ComboStyle.isOffered(req.style, service.styles)) { // CB-1: corte + barba
+            return AppResult.Failure(BookingFailure.StyleUnavailable)
+        }
         val barber = c.bookableBarbers.find { it.id == req.barberId }
             ?: return AppResult.Failure(BookingFailure.BarberUnavailable)
         val now = clock.nowIn(req.zone)

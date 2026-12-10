@@ -6,8 +6,8 @@ package com.barberia.feature.catalog.domain.model
  */
 object ServiceSuggestions {
     val ALL: List<ServiceDraft> = listOf(
-        ServiceDraft("Corte clásico", 30, Money.pesos(150)),
-        ServiceDraft("Degradado (fade)", 40, Money.pesos(180)),
+        // SVC-1: un solo «Corte»; el fade, taper, clásico… son sus estilos (antes «Degradado» era otro servicio).
+        ServiceDraft("Corte", 30, Money.pesos(150)),
         ServiceDraft("Barba", 20, Money.pesos(100)),
         ServiceDraft("Corte y barba", 50, Money.pesos(230)),
         ServiceDraft("Afeitado con toalla caliente", 30, Money.pesos(150)),

@@ -378,7 +378,7 @@ service cloud.firestore {
             'serviceName', 'priceCents', 'date', 'startMinute', 'endMinute', 'startsAt', 'status',
             'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras', 'movedFrom'])
           && isText(data.clientName, 1, 80)
-          && (!('style' in data) || isText(data.style, 1, 24)) // R-14: estilo elegido (Mid fade…)
+          && (!('style' in data) || isText(data.style, 1, 51)) // R-14 + CB-1: estilo (Mid fade…) o corte + barba (24 + « + » + 24)
           && (!('extras' in data) || (data.extras is list && data.extras.size() <= 10)) // PROD-1
           && ((data.status == 'BOOKED' && (isStaffMove(data) || isWalkIn(data) || (isClientBooking(data) && !mustAsk())))
             || (data.status == 'PENDING' && isClientBooking(data))) // NS-3

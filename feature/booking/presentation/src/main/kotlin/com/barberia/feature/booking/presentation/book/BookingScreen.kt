@@ -62,6 +62,7 @@ import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.messageRes
 import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.booking.presentation.common.weekdayLabel
+import com.barberia.feature.catalog.domain.model.ComboStyle
 import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.TimeRange
 import org.koin.androidx.compose.koinViewModel
@@ -261,7 +262,7 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
                     onIntent(BookingIntent.SelectService(s.id))
                 }
             )
-            if (selected && s.styles.isNotEmpty()) StylePicker(s.styles, state.selectedStyle, onIntent)
+            if (selected && s.styles.isNotEmpty()) ServiceStylePicker(s.styles, state.selectedStyle, onIntent)
         }
         if (collapsed && state.services.size > 1) {
             androidx.compose.material3.TextButton(onClick = { showAll = true }) {
@@ -316,25 +317,40 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
     }
 }
 
+/** CB-1: en un combo (cortes y barbas) primero el corte y, ya elegido, la barba; si no, un solo selector. */
+@Composable
+private fun ServiceStylePicker(styles: List<String>, selected: String?, onIntent: (BookingIntent) -> Unit) {
+    val (hair, beard) = remember(styles) { ComboStyle.split(styles) }
+    if (hair.isEmpty() || beard.isEmpty()) {
+        StylePicker(styles, selected, R.string.booking_ask_style) { onIntent(BookingIntent.SelectStyle(it)) }
+        return
+    }
+    val (hairPick, beardPick) = ComboStyle.parts(selected, styles)
+    StylePicker(hair, hairPick, R.string.booking_ask_cut) { onIntent(BookingIntent.SelectStyle(ComboStyle.join(it, beardPick))) }
+    if (hairPick != null) {
+        StylePicker(beard, beardPick, R.string.booking_ask_beard) { onIntent(BookingIntent.SelectStyle(ComboStyle.join(hairPick, it))) }
+    }
+}
+
 /**
- * R-14/R-17: estilos del servicio con su dibujo. Se ven dos filas de cuatro; si hay más, "Ver los N estilos"
- * abre una hoja por categoría (sin scroll infinito). "Lo platico con el barbero" = sin preferencia.
+ * R-14/R-17: estilos con su dibujo. Se ven dos filas de cuatro; si hay más, "Ver los N estilos" abre una hoja por
+ * categoría (sin scroll infinito). "Lo platico con el barbero" = sin preferencia.
  */
 @Composable
-private fun StylePicker(styles: List<String>, selected: String?, onIntent: (BookingIntent) -> Unit) {
+private fun StylePicker(styles: List<String>, selected: String?, label: Int, onPick: (String?) -> Unit) {
     var all by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            stringResource(R.string.booking_ask_style),
+            stringResource(label),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        StyleGrid(StyleBrowse.preview(styles, selected), selected) { onIntent(BookingIntent.SelectStyle(it)) }
+        StyleGrid(StyleBrowse.preview(styles, selected), selected) { onPick(it) }
         selected?.let(Haircuts::byName)?.let {
             Text(it.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            BarberChip(stringResource(R.string.booking_style_any), selected == null, { onIntent(BookingIntent.SelectStyle(null)) })
+            BarberChip(stringResource(R.string.booking_style_any), selected == null, { onPick(null) })
             if (styles.size > StyleBrowse.PREVIEW) {
                 TextButton({ all = true }) { Text(stringResource(R.string.booking_style_all, styles.size)) }
             }
@@ -342,7 +358,7 @@ private fun StylePicker(styles: List<String>, selected: String?, onIntent: (Book
     }
     if (all) {
         AllStylesSheet(styles, selected, onClose = { all = false }) {
-            onIntent(BookingIntent.SelectStyle(it))
+            onPick(it)
             all = false
         }
     }

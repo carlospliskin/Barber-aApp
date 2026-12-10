@@ -71,6 +71,13 @@ class BookingUseCasesTest {
         assertEquals(AppResult.Failure(BookingFailure.StyleUnavailable), book(request().copy(style = "Mid fade")))
     }
 
+    @Test fun `CB-1 en corte y barba se reserva corte mas barba si los dos se ofrecen`() = runTest {
+        catalogRepo.stored.value = Catalog(listOf(corte.copy(styles = listOf("Mid Fade", "Full Beard"))), listOf(luis), 2)
+        val a = (book(request().copy(style = "Mid Fade + Full Beard")) as AppResult.Success).value
+        assertEquals("Corte · Mid Fade + Full Beard", a.serviceLabel)
+        assertEquals(AppResult.Failure(BookingFailure.StyleUnavailable), book(request("11:00").copy(style = "Mid Fade + Garibaldi")))
+    }
+
     // ── PROD-1: extras ────────────────────────────────────────────────────────
     private val cera = com.barberia.feature.catalog.domain.model.Extra("x1", "Cera", Money(18_000))
     private val masaje = com.barberia.feature.catalog.domain.model.Extra("x2", "Masaje", Money(8_000), 15, occupiesBarber = true)

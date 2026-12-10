@@ -20,6 +20,12 @@ class ServiceSuggestionsTest {
     private var n = 0
     private val editor = CatalogEditor { "s${++n}" }
 
+    @Test fun `SVC-1 un solo corte en la lista (el fade, taper, etc son sus estilos, no otro servicio)`() {
+        val names = ServiceSuggestions.ALL.map { it.name }
+        assertEquals("Corte", names.first())
+        assertTrue(names.none { "fade" in it.lowercase() || "degradado" in it.lowercase() || it == "Corte clásico" })
+    }
+
     @Test fun `todas las sugerencias pasan las reglas del editor y no se repiten`() {
         assertTrue(ServiceSuggestions.ALL.size >= 8)
         assertEquals(ServiceSuggestions.ALL.size, ServiceSuggestions.ALL.map { it.name.lowercase() }.toSet().size)

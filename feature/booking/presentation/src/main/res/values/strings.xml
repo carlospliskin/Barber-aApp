@@ -25,6 +25,8 @@
     <string name="booking_ask_day">¿Qué día?</string>
     <string name="booking_ask_time">¿A qué hora?</string>
     <string name="booking_ask_style">¿Qué estilo?</string>
+    <string name="booking_ask_cut">¿Qué corte?</string>
+    <string name="booking_ask_beard">¿Y la barba?</string>
     <string name="booking_style_any">Lo platico con el barbero</string>
     <string name="booking_ask_extras">¿Algo más?</string>
     <string name="booking_extra">+ %1$s · %2$s</string>

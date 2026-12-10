@@ -287,7 +287,12 @@ describe("R-14: el estilo del servicio en la cita", () => {
   test("un estilo vacío o muy largo no pasa", async () => {
     await world(ACTIVE_LIFETIME("PRO"));
     await assertFails(book("eva", "c1", { style: "" }));
-    await assertFails(book("eva", "c2", { style: "x".repeat(25) }));
+    await assertFails(book("eva", "c2", { style: "x".repeat(52) }));
+  });
+
+  test("CB-1: corte + barba (dos estilos de hasta 24 con « + ») sí cabe", async () => {
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertSucceeds(book("eva", "c1", { style: "x".repeat(24) + " + " + "y".repeat(24) }));
   });
 });
 
