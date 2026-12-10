@@ -34,7 +34,7 @@ Encontrados revisando el código ya implementado.
 
 | ID | Prioridad | Esfuerzo | Hueco | Cómo resolverlo |
 |---|---|---|---|---|
-| V3 | **P0 · parcial** | M | **Abusos saltándose la app.** Las reglas no pueden recorrer listas: alguien con un script puede reservar fuera del horario del barbero o en un día libre (N2), saltarse el límite de 2 citas (B5) o crear muchas citas. | **App Check con Play Integrity** (gratis en Spark) y exigirlo en Firestore. Probar primero en modo "monitor". |
+| V3 | ✅ (falta V3-c) | M | **Abusos saltándose la app.** Las reglas no pueden recorrer listas: alguien con un script puede reservar fuera del horario del barbero o en un día libre (N2), saltarse el límite de 2 citas (B5) o crear muchas citas. | **App Check con Play Integrity** (gratis en Spark) y exigirlo en Firestore. Probar primero en modo "monitor". |
 | A14 | ✅ | S | **Verificación de email.** Se envía el correo pero no se exige. **Decisión:** ¿el dueño debe verificar antes de operar? | Si sí: bloquear catálogo y código hasta `emailVerified`, con botón "ya verifiqué" que recargue el usuario. |
 | R2 | P2 | S | **Precio escrito por el cliente.** La regla solo pide entero ≥ 0; podría guardar $0. Hoy se cobra en el local con el precio real. | Si algún día se cobra en la app: guardar los servicios como mapa por id en el catálogo para que la regla compare el precio. |
 
@@ -133,7 +133,7 @@ Encontrados revisando el código ya implementado.
 | X2 | (nuevo) | Si fallaba cancelar alguna cita futura del penalizado, el aviso lo callaba. Ahora dice cuántas faltan. |
 | N3 | Fase 8 | Recordatorio local 3 h antes (todavía se puede cancelar). Revisa que la cita siga vigente y no haya empezado (R2, R6); se sincroniza al abrir el home (R3, otro teléfono o reinstalación); se pide permiso en Android 13+ (R4); se borra al cancelar (R5). |
 | L4 | Fase 8 | Crashlytics: solo envía en release (debug/QA apagado). El mapa de R8 se sube solo al compilar release (CR-1). Declarar en Play (PLAY-1). |
-| V3 (parcial) | Fase 8 | App Check con Play Integrity instalado en release. **Falta:** registrar la app en App Check y activar "Enforce" en la consola (primero modo monitor), cuando exista el proyecto real. |
+| V3 | Fase 8 | Play Integrity en release y aplicado en Firestore (9 dic). **Falta (V3-c):** aplicarlo en Authentication cuando se baje de Play. |
 | N1 | Huecos de negocio | **"+ Agendar cliente"** en la agenda: nombre, teléfono opcional (solo dígitos), servicio, barbero (el barbero solo en su agenda), día y hora. Se acepta el turno que empezó hace hasta 14 min (cliente que ya está en el local). La cita queda con `clientUid = null`: sin ficha, sin visitas, sin penalización ni límite de citas. Reglas: solo el personal la crea (un cliente no puede esquivar su penalización así), teléfono ≤ 20, inicio hasta 20 min atrás; atender o no-show sin ficha. En la agenda se ve "Sin app · teléfono". |
 | N2 | Huecos de negocio | **Días libres** por barbero (todo el día o un rango: "hoy salgo temprano") y **"Cerrar la barbería un día"** (todos los barberos). Viven en el documento del catálogo: 0 lecturas extra. Los pasados se borran al guardar y hay máx. 30 por barbero. La disponibilidad los respeta y los días libres completos salen deshabilitados al reservar. |
 | N1-a | (nuevo) | Las reglas no validaban el nombre del cliente en las reservas; ahora `clientName` es texto de 1 a 80. Una cita de cliente no puede llevar `clientPhone`. |

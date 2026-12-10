@@ -174,7 +174,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 ### Fase 6 (agenda e invitaciones)
 - [x] V1. Salir de la barbería con citas activas las ocultaba → no se permite.
 - [x] V2. La ventana de 30 días solo estaba en la app → las reglas limitan a 31 días.
-- [ ] V3. Saltándose la app se puede reservar fuera de horario o crear muchas citas (las reglas no recorren listas) → App Check (fase 8).
+- [x] V3. Saltándose la app se puede reservar fuera de horario o crear muchas citas (las reglas no recorren listas) → App Check: Play Integrity en release (`app/src/release/.../AppCheckSetup.kt`), aplicado en Firestore el 9 dic (V3-a, V3-b). Queda V3-c.
+- [ ] V3-c. Aplicar App Check también en Authentication cuando la app ya se baje de Play y la consola muestre que las peticiones verificadas son casi todas (Carlos, consola).
 - [x] A1. Invitación de un solo uso (6 caracteres, vence en 7 días) para ligar barbero del catálogo ↔ cuenta.
 - [x] A2. El barbero solo lee su agenda (las reglas exigen el filtro por `barberId`); el dueño ve a todos y filtra.
 - [x] A3. La agenda se lee por día (sin índice compuesto: solo igualdades).
