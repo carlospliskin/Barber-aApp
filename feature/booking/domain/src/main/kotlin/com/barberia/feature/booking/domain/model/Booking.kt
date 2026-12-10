@@ -65,6 +65,9 @@ data class Appointment(
     /** PROP-1: propina que dejó al pagar (se pone después de «Atendida», una vez). */
     val tip: Money? = null
 ) {
+    /** B5-b: cuándo termina (inicio + duración). */
+    val endsAt: Instant get() = startsAt.plusSeconds((endMinute - startMinute) * 60L)
+
     /** NS-4: «Voy en camino» una vez, de 90 min antes a 15 min después del inicio, si sigue reservada. */
     fun canAnnounce(now: Instant): Boolean = status == AppointmentStatus.BOOKED && onTheWay == null &&
         !now.isBefore(startsAt.minus(OnTheWay.BEFORE)) && now.isBefore(startsAt.plus(OnTheWay.AFTER))

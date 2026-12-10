@@ -55,10 +55,10 @@ internal class FirestoreBookingRepository(
         AppointmentMapper.bookedMinutes(gateway.getDay(tenantId, dayId(barberId, date)))
     }
 
-    override suspend fun countActive(tenantId: String, clientUid: String, from: LocalDate) = attempt {
+    override suspend fun countActive(tenantId: String, clientUid: String, from: LocalDate, now: java.time.Instant?) = attempt {
         gateway.activeAppointments(tenantId, clientUid)
             .mapNotNull { (id, m) -> AppointmentMapper.fromMap(id, tenantId, m) }
-            .count { !it.date.isBefore(from) }
+            .count { !it.date.isBefore(from) && (now == null || it.endsAt.isAfter(now)) } // B5-b
     }
 
     override suspend fun createdSince(tenantId: String, barberId: String?, since: java.time.Instant) = attempt {

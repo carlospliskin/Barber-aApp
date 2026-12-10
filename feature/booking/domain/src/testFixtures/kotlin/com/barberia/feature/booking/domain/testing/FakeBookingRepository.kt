@@ -40,12 +40,12 @@ class FakeBookingRepository : BookingRepository {
     override suspend fun activeAppointments(tenantId: String, clientUid: String): BookingResult<List<Appointment>> =
         AppResult.Success(all.value.filter { it.clientUid == clientUid && it.isActive })
 
-    override suspend fun countActive(tenantId: String, clientUid: String, from: LocalDate): BookingResult<Int> =
+    override suspend fun countActive(tenantId: String, clientUid: String, from: LocalDate, now: java.time.Instant?): BookingResult<Int> =
         activeOverride?.let { AppResult.Success(it) }
             ?: AppResult.Success(
                 all.value.count {
                     it.clientUid == clientUid && it.isActive &&
-                        !it.date.isBefore(from)
+                        !it.date.isBefore(from) && (now == null || it.endsAt.isAfter(now))
                 }
             )
 

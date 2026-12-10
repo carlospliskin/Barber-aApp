@@ -166,7 +166,7 @@ class BookAppointmentUseCase(
             }
         }
         // B5
-        when (val active = bookings.countActive(req.tenantId, req.clientUid, now.toLocalDate())) {
+        when (val active = bookings.countActive(req.tenantId, req.clientUid, now.toLocalDate(), clock.instant())) {
             is AppResult.Failure -> return active
 
             is AppResult.Success -> if (active.value - (if (replacing != null) 1 else 0) >= policy.maxActivePerClient) {

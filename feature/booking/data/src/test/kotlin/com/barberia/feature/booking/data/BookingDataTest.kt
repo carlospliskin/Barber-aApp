@@ -355,6 +355,13 @@ class BookingDataTest {
         assertEquals(AppResult.Success(1), repo.countActive("t", "cli", LocalDate.of(2026, 11, 16)))
     }
 
+    @Test fun `B5-b con la hora, la cita de hoy que ya termino no cuenta`() = runTest {
+        gw.active += "a1" to AppointmentMapper.toMap(cita)
+        val after = cita.startsAt.plusSeconds((cita.endMinute - cita.startMinute) * 60L)
+        assertEquals(AppResult.Success(1), repo.countActive("t", "cli", cita.date, after.minusSeconds(60)))
+        assertEquals(AppResult.Success(0), repo.countActive("t", "cli", cita.date, after))
+    }
+
     @Test fun `F7-6 al reservar se manda la ficha nueva en ceros ligada a la cita`() = runTest {
         repo.book(cita)
         assertEquals(

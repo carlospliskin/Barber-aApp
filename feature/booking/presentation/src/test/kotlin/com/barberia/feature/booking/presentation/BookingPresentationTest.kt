@@ -398,6 +398,21 @@ class BookingPresentationTest {
         assertEquals(listOf("Cera"), bookings.created.single().extras.map { it.name })
     }
 
+    @Test fun `B5-b con el maximo de citas avisa y no borra la hora elegida`() = runTest {
+        catalog.stored.value = Catalog(listOf(corte, barba), listOf(luis), 2)
+        store.save("uid-1", "t1")
+        bookings.activeOverride = 2
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        assertEquals(BookingFailure.TooManyActive, b.state.value.failure)
+        assertEquals(600, b.state.value.selectedSlot)
+        assertTrue(bookings.created.isEmpty())
+    }
+
     @Test fun `PROD-1 un extra que ocupa al barbero recalcula horarios y quita la hora elegida`() = runTest {
         catalog.stored.value = Catalog(listOf(corte, barba), listOf(luis), 2, extras = listOf(cera, masaje))
         store.save("uid-1", "t1")

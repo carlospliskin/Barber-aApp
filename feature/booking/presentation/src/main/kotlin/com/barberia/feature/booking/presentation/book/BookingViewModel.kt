@@ -273,8 +273,10 @@ class BookingViewModel(
             }
 
             is AppResult.Failure -> {
-                setState { copy(isBooking = false, failure = r.error, selectedSlot = null) }
-                if (r.error == BookingFailure.SlotTaken || r.error == BookingFailure.SlotUnavailable) loadSlots() // B15
+                // B5-b: la hora solo se quita si ya no está libre; con otro error (máximo de citas, red) se queda.
+                val gone = r.error == BookingFailure.SlotTaken || r.error == BookingFailure.SlotUnavailable
+                setState { copy(isBooking = false, failure = r.error, selectedSlot = if (gone) null else selectedSlot) }
+                if (gone) loadSlots() // B15
             }
         }
     }

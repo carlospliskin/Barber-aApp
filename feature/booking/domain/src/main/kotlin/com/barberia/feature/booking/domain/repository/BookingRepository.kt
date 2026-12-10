@@ -20,8 +20,11 @@ interface BookingRepository {
     /** F7-3: citas BOOKED del cliente en la barbería (pasadas y futuras). */
     suspend fun activeAppointments(tenantId: String, clientUid: String): BookingResult<List<Appointment>>
 
-    /** Citas BOOKED del cliente desde [from] (para el límite de citas activas). */
-    suspend fun countActive(tenantId: String, clientUid: String, from: LocalDate): BookingResult<Int>
+    /**
+     * Citas BOOKED del cliente desde [from] (para el límite de citas activas). B5-b: con [now], las que ya terminaron
+     * no cuentan aunque nadie las haya marcado.
+     */
+    suspend fun countActive(tenantId: String, clientUid: String, from: LocalDate, now: java.time.Instant? = null): BookingResult<Int>
 
     /**
      * Guarda la cita y ocupa sus bloques de forma atómica.

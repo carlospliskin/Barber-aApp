@@ -151,6 +151,19 @@ class BookingUseCasesTest {
         assertEquals(AppResult.Failure(BookingFailure.TooManyActive), book(request("12:00")))
     }
 
+    @Test fun `B5-b una cita de hoy que ya termino (sin marcar) no cuenta para el maximo`() = runTest {
+        // 07:00–07:30 CDMX de hoy; el reloj marca las 08:00 CDMX y nadie la marcó como atendida.
+        bookings.book(
+            com.barberia.feature.booking.domain.model.Appointment(
+                "vieja", "t1", "cliente-1", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), monday, 420, 450,
+                com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED, Instant.parse("2026-11-16T13:00:00Z")
+            )
+        )
+        assertTrue(book(request("10:00")) is AppResult.Success)
+        assertTrue(book(request("11:00")) is AppResult.Success)
+        assertEquals(AppResult.Failure(BookingFailure.TooManyActive), book(request("12:00")))
+    }
+
     @Test fun `B7 cancelar libera el horario`() = runTest {
         val cita = (book(request("10:00")) as AppResult.Success).value
         val r = CancelAppointmentUseCase(bookings, policy, clock)(cita, zone, byUid = "cliente-1")

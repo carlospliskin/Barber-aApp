@@ -140,6 +140,10 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // B5-b: el aviso va junto al botón (abajo de todos los horarios no se veía).
+            state.failure?.let {
+                Text(stringResource(it.messageRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
             state.rescheduling?.let { old ->
                 Text(
                     stringResource(R.string.booking_rescheduling, "${old.date.shortLabel()} ${TimeRange.label(old.startMinute)}"),
@@ -276,7 +280,10 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
                 }
             }
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+        // Sin servicio elegido no hay barra de abajo: el aviso (p. ej. el catálogo no cargó) se queda aquí.
+        if (state.selectedService == null) {
+            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+        }
     }
 }
 
