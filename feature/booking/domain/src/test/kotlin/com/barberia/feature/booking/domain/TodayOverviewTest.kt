@@ -36,6 +36,18 @@ class TodayOverviewTest {
         assertNull(todayOverview(emptyList(), at("11:00")).next)
     }
 
+    @Test fun `NAV-1 por atender hoy cuenta las reservadas y por aprobar que no han terminado`() {
+        val list = listOf(
+            appt("a", 9, AppointmentStatus.COMPLETED),
+            appt("b", 10),
+            appt("c", 12, AppointmentStatus.PENDING),
+            appt("d", 11, AppointmentStatus.CANCELLED),
+            appt("e", 13)
+        )
+        assertEquals(3, todayOverview(list, at("10:10")).waiting)
+        assertEquals(2, todayOverview(list, at("10:31")).waiting)
+    }
+
     @Test fun `HOME-2 historial de hoy, lo ultimo atendido primero`() {
         val list = listOf(
             appt("a", 9, AppointmentStatus.COMPLETED),

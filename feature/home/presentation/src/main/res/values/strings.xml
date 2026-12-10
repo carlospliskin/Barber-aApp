@@ -1,6 +1,5 @@
 <resources>
     <string name="home_check_email">Revisa tu correo para verificar la cuenta.</string>
-    <string name="home_clients">Clientes</string>
     <string name="home_sign_out">Cerrar sesión</string>
     <string name="home_delete_account">Eliminar mi cuenta</string>
     <string name="home_section_shop">Tu barbería</string>
@@ -16,9 +15,10 @@
     <string name="home_counter_sale_sub">cera, gel… sin cita</string>
     <string name="home_clients_sub">fichas, visitas y premios</string>
     <string name="home_services">Mis servicios</string>
-    <plurals name="home_services_sub">
-        <item quantity="one">activo para reservar</item>
-        <item quantity="other">activos para reservar</item>
+    <string name="home_my_clients">Mis clientes</string>
+    <plurals name="home_clients_waiting">
+        <item quantity="one">%1$d por atender hoy</item>
+        <item quantity="other">%1$d por atender hoy</item>
     </plurals>
     <string name="home_barbers">Mis barberos</string>
     <string name="home_barbers_value">%1$d de %2$d</string>

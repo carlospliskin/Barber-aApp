@@ -170,7 +170,10 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
                 Column(Modifier.weight(1f)) {
                     val name = listOfNotNull(service.name, state.selectedStyle).joinToString(" · ")
                     val minutes = service.durationMinutes + state.selectedExtras.sumOf { it.blockingMinutes }
-                    Text("$name · $minutes min", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "$name · ${com.barberia.core.designsystem.component.durationLabel(minutes)}",
+                        style = MaterialTheme.typography.titleSmall
+                    )
                     if (state.selectedExtras.isNotEmpty()) {
                         Text(
                             stringResource(R.string.booking_extras_line, state.selectedExtras.joinToString(", ") { it.name }),
@@ -248,7 +251,7 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
             BarberOptionCard(
                 title = s.name,
                 subtitle = listOfNotNull(
-                    stringResource(R.string.booking_minutes, s.durationMinutes),
+                    com.barberia.core.designsystem.component.durationLabel(s.durationMinutes),
                     s.styles.takeIf { it.isNotEmpty() && !selected }?.joinToString(", ")
                 ).joinToString(" · "),
                 trailing = s.price.label,

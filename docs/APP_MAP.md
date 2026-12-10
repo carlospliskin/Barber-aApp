@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 100 | 4 | 17 | 954 | 305 |
+| 24 | 16 | 100 | 4 | 17 | 955 | 305 |
 
 ## 1. Módulos y dependencias
 
@@ -130,7 +130,7 @@ graph LR
 | [`:core:mvi`](../core/mvi) | Android + Compose | 2 | 4 | — |
 | [`:core:firebase`](../core/firebase) | Android | 4 | 4 | — |
 | [`:core:firebase-testing`](../core/firebase-testing) | Android | 2 | 0 | `:core:firebase` |
-| [`:core:designsystem`](../core/designsystem) | Android + Compose | 20 | 15 | — |
+| [`:core:designsystem`](../core/designsystem) | Android + Compose | 22 | 15 | — |
 | [`:core:ui-testing`](../core/ui-testing) | Android | 1 | 0 | — |
 | [`:feature:license:domain`](../feature/license/domain) | Kotlin puro | 3 | 29 | — |
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 22 | `:core:common`, `:feature:license:domain` |
@@ -142,7 +142,7 @@ graph LR
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 11 | 89 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 20 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 56 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
-| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 240 | `:core:common`, `:feature:catalog:domain` |
+| [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 25 | 241 | `:core:common`, `:feature:catalog:domain` |
 | [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 78 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
 | [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 67 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 73 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |

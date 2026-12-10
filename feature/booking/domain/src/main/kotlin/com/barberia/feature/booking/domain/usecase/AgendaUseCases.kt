@@ -227,7 +227,13 @@ fun agendaSections(appointments: List<Appointment>, now: java.time.Instant): Age
  * Inicio: el resumen del día y la siguiente cita por atender (la que está en curso cuenta hasta que termina).
  * [done]: HOME-2, los cortes atendidos hoy, lo último primero (historial del inicio).
  */
-data class TodayOverview(val summary: DaySummary, val next: Appointment?, val done: List<Appointment> = emptyList())
+data class TodayOverview(
+    val summary: DaySummary,
+    val next: Appointment?,
+    val done: List<Appointment> = emptyList(),
+    /** NAV-1: clientes por atender hoy (reservadas o por aprobar que no han terminado); el badge de «Clientes». */
+    val waiting: Int = 0
+)
 
 fun todayOverview(appointments: List<Appointment>, now: java.time.Instant): TodayOverview = TodayOverview(
     summary = summarize(appointments),
@@ -235,7 +241,8 @@ fun todayOverview(appointments: List<Appointment>, now: java.time.Instant): Toda
         .filter { it.status == AppointmentStatus.BOOKED }
         .filter { now.isBefore(it.startsAt.plusSeconds((it.endMinute - it.startMinute) * 60L)) }
         .minByOrNull { it.startsAt },
-    done = appointments.filter { it.status == AppointmentStatus.COMPLETED }.sortedByDescending { it.startsAt }
+    done = appointments.filter { it.status == AppointmentStatus.COMPLETED }.sortedByDescending { it.startsAt },
+    waiting = appointments.count { it.isActive && now.isBefore(it.endsAt) }
 )
 
 /** F7-2-b: cuántas citas volvieron y cuántas no porque alguien más tomó su horario. */

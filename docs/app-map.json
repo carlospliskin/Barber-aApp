@@ -76,7 +76,7 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 20,
+      "kotlinFiles": 22,
       "unitTests": 15
     },
     {
@@ -211,7 +211,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 25,
-      "unitTests": 240
+      "unitTests": 241
     },
     {
       "path": ":feature:booking:data",

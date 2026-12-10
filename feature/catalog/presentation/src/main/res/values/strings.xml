@@ -50,10 +50,11 @@
     <string name="catalog_read_only">Solo el dueño puede editar el catálogo.</string>
     <string name="catalog_service">Servicio</string>
     <string name="catalog_service_name">Nombre</string>
-    <string name="catalog_duration">Duración (minutos)</string>
-    <string name="catalog_minutes_chip">%1$d min</string>
+    <string name="catalog_duration">Minutos</string>
     <string name="catalog_price">Precio (MXN)</string>
-    <string name="catalog_service_line">%1$d min · %2$s</string>
+    <string name="catalog_category_picked">%1$s · %2$d</string>
+    <string name="catalog_duration_title">¿Cuánto dura?</string>
+    <string name="catalog_service_line">%1$s · %2$s</string>
     <string name="catalog_barber">Barbero</string>
     <string name="catalog_barber_name">Nombre del barbero</string>
     <string name="catalog_schedule">Horario</string>
@@ -88,11 +89,6 @@
     <string name="catalog_error_styles">Hasta 60 estilos de máximo 24 letras</string>
     <string name="catalog_styles_title">Cortes que ofreces · %1$d de %2$d</string>
     <string name="catalog_styles_hint">El cliente elige uno al reservar. Los que eliges primero salen primero: empieza por tus mejores. Toca uno para quitarlo.</string>
-    <string name="catalog_styles_gallery">Ver todos los cortes</string>
-    <string name="catalog_styles_featured">Más pedidos</string>
-    <string name="catalog_styles_gallery_title">Estilos de %1$s</string>
-    <string name="catalog_styles_count">%1$d de %2$d elegidos · toca para agregar o quitar</string>
-    <string name="catalog_styles_done">Listo</string>
     <string name="catalog_style_other">Otro estilo</string>
     <string name="catalog_style_add">Agregar</string>
     <string name="catalog_error_date">Escribe la fecha como 24/12/2026</string>

@@ -91,6 +91,7 @@ import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDateField
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutTile
+import com.barberia.core.designsystem.component.BarberIcons
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTextField
@@ -99,6 +100,7 @@ import com.barberia.core.designsystem.component.BarberTimeField
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.core.designsystem.component.color
+import com.barberia.core.designsystem.component.durationLabel
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
@@ -332,7 +334,9 @@ private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (C
         items(services, key = { it.id }) { s ->
             ListItem(
                 headlineContent = { Text(s.name) },
-                supportingContent = { Text(stringResource(R.string.catalog_service_line, s.durationMinutes, s.price.label)) },
+                supportingContent = {
+                    Text(stringResource(R.string.catalog_service_line, durationLabel(s.durationMinutes), s.price.label))
+                },
                 trailingContent = {
                     Switch(s.active, { onIntent(CatalogIntent.SetServiceActive(s.id, it)) }, enabled = canEdit)
                 },
@@ -723,7 +727,7 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
                 Column(Modifier.weight(1f)) {
                     Text(o.name)
                     Text(
-                        stringResource(R.string.catalog_service_line, o.durationMinutes, o.price.label),
+                        stringResource(R.string.catalog_service_line, durationLabel(o.durationMinutes), o.price.label),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -734,13 +738,13 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
     }
 }
 
-/** CFG-1: duraciones comunes a un toque (también se puede escribir otra). */
-private val QUICK_MINUTES = listOf(15, 20, 30, 45, 60)
+/** CFG-1/DUR-1: duraciones comunes a un toque, también en horas (y se puede escribir otra en minutos). */
+private val QUICK_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    FormDialog(stringResource(R.string.catalog_service), isSaving, onIntent, Icons.Filled.Build) {
+    FormDialog(stringResource(R.string.catalog_service), isSaving, onIntent, BarberIcons.Scissors) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BarberTextField(
                 form.name,
@@ -753,29 +757,39 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
                     CatalogError.TOO_MANY_ITEMS
                 )
             )
-            BarberTextField(
-                form.duration,
-                { onIntent(CatalogIntent.ServiceDurationChanged(it)) },
-                stringResource(R.string.catalog_duration),
-                keyboardType = KeyboardType.Number,
-                error = form.errors.textFor(CatalogError.DURATION_INVALID)
+            // DUR-1: duración y precio en una fila (campos cortos); abajo la duración a un toque, también en horas.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BarberTextField(
+                    form.duration,
+                    { onIntent(CatalogIntent.ServiceDurationChanged(it)) },
+                    stringResource(R.string.catalog_duration),
+                    modifier = Modifier.weight(1f),
+                    keyboardType = KeyboardType.Number,
+                    error = form.errors.textFor(CatalogError.DURATION_INVALID)
+                )
+                BarberTextField(
+                    form.price,
+                    { onIntent(CatalogIntent.ServicePriceChanged(it)) },
+                    stringResource(R.string.catalog_price),
+                    modifier = Modifier.weight(1f),
+                    keyboardType = KeyboardType.Decimal,
+                    error = form.errors.textFor(CatalogError.PRICE_INVALID)
+                )
+            }
+            Text(
+                stringResource(R.string.catalog_duration_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 QUICK_MINUTES.forEach { m ->
                     BarberChip(
-                        stringResource(R.string.catalog_minutes_chip, m),
+                        durationLabel(m),
                         form.duration.trim() == m.toString(),
                         { onIntent(CatalogIntent.ServiceDurationChanged(m.toString())) }
                     )
                 }
             }
-            BarberTextField(
-                form.price,
-                { onIntent(CatalogIntent.ServicePriceChanged(it)) },
-                stringResource(R.string.catalog_price),
-                keyboardType = KeyboardType.Decimal,
-                error = form.errors.textFor(CatalogError.PRICE_INVALID)
-            )
             ServiceStyles(form, onIntent)
         }
     }
@@ -789,7 +803,6 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) {
-    var gallery by rememberSaveable { mutableStateOf(false) }
     Text(
         stringResource(R.string.catalog_styles_title, form.styles.size, ServiceDraft.MAX_STYLES),
         style = MaterialTheme.typography.titleSmall,
@@ -810,25 +823,33 @@ private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) 
     form.errors.textFor(CatalogError.STYLES_INVALID)?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
-    // ST-1: los más pedidos ya a la vista (un toque los agrega o quita); el resto en "Ver todos".
-    val featured = remember(form.name) { Haircuts.featuredFor(form.name) }
-    Text(
-        stringResource(R.string.catalog_styles_featured),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 4.dp)
-    )
-    BarberTileGrid(featured) { cut, modifier ->
-        BarberHaircutTile(
-            cut.name,
-            HaircutIcons.small(cut.id),
-            form.styles.any { it.equals(cut.name, ignoreCase = true) },
-            { onIntent(CatalogIntent.ToggleServiceStyle(cut.name)) },
-            modifier
-        )
+    // ST-2: las categorías del servicio (Fade, Taper, Clásicos… o las de barba) en fichas y abajo TODOS sus cortes
+    // con dibujo. Antes «Más pedidos» + una galería aparte: el resto de los cortes no se encontraba.
+    val categories = remember(form.name) { Haircuts.categoriesFor(form.name) }
+    var category by rememberSaveable(form.name) { mutableIntStateOf(0) }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        categories.forEachIndexed { i, cat ->
+            val picked = Haircuts.cutsOf(cat).count { cut -> form.styles.any { it.equals(cut.name, ignoreCase = true) } }
+            BarberChip(
+                if (picked > 0) stringResource(R.string.catalog_category_picked, cat.name, picked) else cat.name,
+                i == category,
+                { category = i }
+            )
+        }
     }
-    OutlinedButton({ gallery = true }, Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.catalog_styles_gallery))
+    categories.getOrNull(category)?.let { cat ->
+        BarberTileGrid(Haircuts.cutsOf(cat)) { cut, modifier ->
+            BarberHaircutTile(
+                cut.name,
+                HaircutIcons.small(cut.id),
+                form.styles.any { it.equals(cut.name, ignoreCase = true) },
+                { onIntent(CatalogIntent.ToggleServiceStyle(cut.name)) },
+                modifier
+            )
+        }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         BarberTextField(
@@ -840,52 +861,6 @@ private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) 
         TextButton({ onIntent(CatalogIntent.AddServiceStyle) }, enabled = form.styleInput.isNotBlank()) {
             Text(stringResource(R.string.catalog_style_add))
         }
-    }
-    if (gallery) HaircutGallery(form, onIntent, onClose = { gallery = false })
-}
-
-/** Galería de cortes: una categoría a la vez (chips arriba) y su grid de 4 columnas. */
-@Composable
-private fun HaircutGallery(form: ServiceForm, onIntent: (CatalogIntent) -> Unit, onClose: () -> Unit) {
-    var category by rememberSaveable { mutableIntStateOf(0) }
-    // R-18: un servicio de barba abre en las categorías de barba.
-    val categories = remember(form.name) { Haircuts.categoriesFor(form.name) }
-    // ST-1: la primera pestaña es "Más pedidos".
-    val featured = remember(form.name) { Haircuts.featuredFor(form.name) }
-    val featuredName = stringResource(R.string.catalog_styles_featured)
-    BarberSheet(onClose) {
-        Text(
-            stringResource(R.string.catalog_styles_gallery_title, form.name.ifBlank { stringResource(R.string.catalog_service) }),
-            style = MaterialTheme.typography.titleLarge
-        )
-        Text(
-            stringResource(R.string.catalog_styles_count, form.styles.size, ServiceDraft.MAX_STYLES),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            BarberChip(featuredName, category == 0, { category = 0 })
-            categories.forEachIndexed { i, cat ->
-                BarberChip(cat.name, i + 1 == category, { category = i + 1 })
-            }
-        }
-        val cuts = if (category == 0) featured else Haircuts.cutsOf(categories[category - 1])
-        BarberTileGrid(cuts) { cut, modifier ->
-            BarberHaircutTile(
-                cut.name,
-                HaircutIcons.small(cut.id),
-                form.styles.any { it.equals(cut.name, ignoreCase = true) },
-                { onIntent(CatalogIntent.ToggleServiceStyle(cut.name)) },
-                modifier
-            )
-        }
-        form.errors.textFor(CatalogError.STYLES_INVALID)?.let {
-            Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        }
-        BarberButton(stringResource(R.string.catalog_styles_done), onClose, Modifier.fillMaxWidth().padding(top = 16.dp))
     }
 }
 

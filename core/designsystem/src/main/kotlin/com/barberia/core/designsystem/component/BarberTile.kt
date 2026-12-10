@@ -44,7 +44,9 @@ fun BarberTile(
     value: String? = null,
     subtitle: String? = null,
     accent: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** NAV-1: número en una pastilla arriba a la derecha (p. ej. clientes por atender); null o 0 = sin badge. */
+    badge: Int? = null
 ) {
     OutlinedCard(
         onClick = onClick,
@@ -61,6 +63,16 @@ fun BarberTile(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 8.dp).size(22.dp)
+                )
+            }
+            if (badge != null && badge > 0) {
+                Text(
+                    if (badge > 99) "99+" else badge.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 34.dp)
+                        .clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                 )
             }
             Column(Modifier.fillMaxWidth().fillMaxHeight().padding(start = 14.dp, end = 30.dp, top = 12.dp, bottom = 14.dp)) {

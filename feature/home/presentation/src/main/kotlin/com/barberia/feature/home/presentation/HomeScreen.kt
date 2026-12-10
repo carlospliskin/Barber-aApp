@@ -65,7 +65,8 @@ import com.barberia.feature.shop.presentation.owner.ShopSettingsSection
 import com.barberia.feature.vendor.presentation.VendorEntryCard
 import org.koin.androidx.compose.koinViewModel
 
-private enum class HomeTab { TODAY, CLIENTS, SETTINGS }
+/** NAV-1: el dueño tiene «Mis servicios» en la barra; «Clientes» pasó al inicio con badge. */
+private enum class HomeTab { TODAY, SERVICES, SETTINGS }
 
 /**
  * Inicio del personal (bloque 12): pestañas **solo con texto** abajo.
@@ -128,7 +129,7 @@ fun HomeRoute(
         stringResource(
             when (it) {
                 HomeTab.TODAY -> R.string.home_tab_today
-                HomeTab.CLIENTS -> R.string.home_clients
+                HomeTab.SERVICES -> R.string.home_services
                 HomeTab.SETTINGS -> R.string.home_tab_settings
             }
         )
@@ -142,14 +143,14 @@ fun HomeRoute(
                             labels[i],
                             when (t) {
                                 HomeTab.TODAY -> Icons.Filled.Home
-                                HomeTab.CLIENTS -> Icons.Filled.Person
+                                HomeTab.SERVICES -> com.barberia.core.designsystem.component.BarberIcons.Scissors
                                 HomeTab.SETTINGS -> Icons.Filled.Settings
                             }
                         )
                     },
                     selected = tab,
                     // Clientes abre su pantalla; no es una pestaña de aquí.
-                    onSelect = { i -> if (tabs[i] == HomeTab.CLIENTS) onOpenClients() else tab = i }
+                    onSelect = { i -> if (tabs[i] == HomeTab.SERVICES) onOpenCatalog() else tab = i }
                 )
             }
         },
@@ -224,13 +225,18 @@ private fun Today(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
             if (isOwner) {
-                // OWN-2: «Mis servicios» con cuántos se pueden reservar (antes «Catálogo»).
+                // NAV-1: «Mis clientes» con badge de los que faltan por atender hoy («Mis servicios» va en la barra).
+                val waiting = today.overview?.waiting ?: 0
                 BarberTile(
-                    title = stringResource(R.string.home_services),
-                    value = today.activeServices.toString(),
-                    subtitle = pluralStringResource(R.plurals.home_services_sub, today.activeServices),
-                    onClick = onOpenCatalog,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    title = stringResource(R.string.home_my_clients),
+                    subtitle = if (waiting > 0) {
+                        pluralStringResource(R.plurals.home_clients_waiting, waiting, waiting)
+                    } else {
+                        stringResource(R.string.home_clients_sub)
+                    },
+                    onClick = onOpenClients,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    badge = waiting
                 )
             } else {
                 // PRD-2-b: el barbero vende en mostrador (Ventas en modo «solo vender»).
@@ -264,16 +270,6 @@ private fun Today(
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
-            }
-        }
-        if (isOwner && !needsSetup) {
-            BarberTileRow {
-                BarberTile(
-                    title = stringResource(R.string.home_clients),
-                    subtitle = stringResource(R.string.home_clients_sub),
-                    onClick = onOpenClients,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
             }
         }
     }
