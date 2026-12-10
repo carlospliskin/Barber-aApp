@@ -316,9 +316,15 @@ service cloud.firestore {
           (n > 19 && b[19].get('active', false) == true ? 1 : 0);
       }
 
+      // OWN-1: el dueño que también atiende va primero con `owner: true` y no cuenta para el plan.
+      // Solo en el primero: la marca en otro lugar no descuenta nada.
+      function counted(b) {
+        return activeCount(b) - (b.size() > 0 && b[0].get('owner', false) == true && b[0].get('active', false) == true ? 1 : 0);
+      }
+
       // Crecer de activos solo hasta el plan; quedarse igual o bajar siempre (si el plan bajó, no se traba).
       function withinPlan(after, before) {
-        let now = activeCount(after.barbers);
+        let now = counted(after.barbers);
         return now <= before
           || now <= getAfter(/databases/$(database)/documents/tenants/$(tenantId)).data.license.maxBarbers;
       }
@@ -332,7 +338,7 @@ service cloud.firestore {
       // C9: solo se guarda sobre la versión que se leyó (versión + 1).
       allow update: if isSelf(tenantId) && emailVerified()
         && validCatalog(request.resource.data)
-        && withinPlan(request.resource.data, activeCount(resource.data.get('barbers', [])))
+        && withinPlan(request.resource.data, counted(resource.data.get('barbers', [])))
         && request.resource.data.version == resource.data.version + 1;
       allow delete: if isSelf(tenantId); // A7
     }

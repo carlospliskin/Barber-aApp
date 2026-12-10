@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -176,7 +177,8 @@ fun HomeRoute(
                     onOpenCatalog,
                     onOpenSales,
                     onOpenClients,
-                    onOpenBarbers
+                    onOpenBarbers,
+                    onAddAddress = { tab = tabs.indexOf(HomeTab.SETTINGS) } // OWN-2: la dirección se escribe en Ajustes
                 )
             }
         }
@@ -192,7 +194,8 @@ private fun Today(
     onOpenCatalog: () -> Unit,
     onOpenSales: () -> Unit,
     onOpenClients: () -> Unit,
-    onOpenBarbers: () -> Unit
+    onOpenBarbers: () -> Unit,
+    onAddAddress: () -> Unit
 ) {
     // NT-1: el personal también recibe avisos (citas nuevas); se pide el permiso una vez.
     com.barberia.feature.booking.presentation.client.AskNotificationPermissionOnce()
@@ -209,9 +212,10 @@ private fun Today(
             if (needsSetup) FirstStepsCard(onOpenCatalog = onOpenCatalog, viewModel = steps, onOpenBarbers = onOpenBarbers)
         },
         onOpenSales = onOpenSales,
-        onEditHours = if (isOwner) onOpenBarbers else null
-    ) {
-        // HOME-1: acciones en cuadrícula de 2 × 2, todas del mismo alto en cualquier pantalla.
+        onEditHours = if (isOwner) onOpenBarbers else null,
+        onAddAddress = if (isOwner) onAddAddress else null
+    ) { today ->
+        // HOME-1: acciones en cuadrícula de 2 columnas, todas del mismo alto en cualquier pantalla.
         BarberTileRow {
             BarberTile(
                 title = stringResource(R.string.home_walkin),
@@ -220,9 +224,11 @@ private fun Today(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
             if (isOwner) {
+                // OWN-2: «Mis servicios» con cuántos se pueden reservar (antes «Catálogo»).
                 BarberTile(
-                    title = stringResource(R.string.home_catalog),
-                    subtitle = stringResource(R.string.home_catalog_sub),
+                    title = stringResource(R.string.home_services),
+                    value = today.activeServices.toString(),
+                    subtitle = pluralStringResource(R.plurals.home_services_sub, today.activeServices),
                     onClick = onOpenCatalog,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
@@ -236,15 +242,32 @@ private fun Today(
                 )
             }
         }
-        if (isOwner && !needsSetup) {
+        if (isOwner) {
             BarberTileRow {
-                // VT-1: cuánto se cobró en el mes y a qué horas llega más gente.
+                // OWN-2: «Mis barberos»: cuántos ocupan lugar del plan; el dueño que atiende va aparte.
                 BarberTile(
-                    title = stringResource(R.string.home_sales),
-                    subtitle = stringResource(R.string.home_sales_sub),
-                    onClick = onOpenSales,
+                    title = stringResource(R.string.home_barbers),
+                    value = today.maxBarbers?.let { stringResource(R.string.home_barbers_value, today.countedBarbers, it) }
+                        ?: today.countedBarbers.toString(),
+                    subtitle = stringResource(if (today.ownerWorks) R.string.home_barbers_sub_owner else R.string.home_barbers_sub),
+                    onClick = onOpenBarbers,
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
+                if (needsSetup) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                } else {
+                    // VT-1: cuánto se cobró en el mes y a qué horas llega más gente.
+                    BarberTile(
+                        title = stringResource(R.string.home_sales),
+                        subtitle = stringResource(R.string.home_sales_sub),
+                        onClick = onOpenSales,
+                        modifier = Modifier.weight(1f).fillMaxHeight()
+                    )
+                }
+            }
+        }
+        if (isOwner && !needsSetup) {
+            BarberTileRow {
                 BarberTile(
                     title = stringResource(R.string.home_clients),
                     subtitle = stringResource(R.string.home_clients_sub),

@@ -1,7 +1,10 @@
 <resources>
-    <string name="catalog_title">Catálogo</string>
+    <string name="catalog_title">Servicios y barberos</string>
     <string name="catalog_tab_services">Servicios</string>
     <string name="catalog_tab_barbers">Barberos</string>
+    <string name="catalog_owner_works">Yo también atiendo</string>
+    <string name="catalog_owner_works_hint">Apareces como barbero para que te reserven. No cuentas en los barberos de tu plan.</string>
+    <string name="catalog_owner_name">%1$s (tú)</string>
     <string name="catalog_tab_extras">Productos</string>
     <string name="catalog_add_extra">Agregar producto o extra</string>
     <string name="catalog_extra">Extra</string>

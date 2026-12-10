@@ -14,6 +14,7 @@ import com.barberia.feature.catalog.domain.usecase.RenameBarberUseCase
 import com.barberia.feature.catalog.domain.usecase.RevokeBarberAccessUseCase
 import com.barberia.feature.catalog.domain.usecase.SetBarberActiveUseCase
 import com.barberia.feature.catalog.domain.usecase.SetBarberScheduleUseCase
+import com.barberia.feature.catalog.domain.usecase.SetOwnerWorksUseCase
 import com.barberia.feature.catalog.domain.usecase.SetServiceActiveUseCase
 import com.barberia.feature.catalog.domain.usecase.UpdateServiceUseCase
 import java.util.UUID
@@ -34,6 +35,7 @@ val catalogPresentationModule = module {
     factoryOf(::AddBarberUseCase)
     factoryOf(::RenameBarberUseCase)
     factoryOf(::SetBarberActiveUseCase)
+    factoryOf(::SetOwnerWorksUseCase) // OWN-1
     factoryOf(::SetBarberScheduleUseCase)
     factoryOf(::CreateBarberInviteUseCase)
     factoryOf(::AddTimeOffUseCase)

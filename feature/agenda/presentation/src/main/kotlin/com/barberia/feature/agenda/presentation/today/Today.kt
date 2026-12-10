@@ -57,6 +57,7 @@ import com.barberia.feature.booking.presentation.common.headerStatus
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.OpenStatus
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
+import com.barberia.feature.catalog.domain.model.countedBarbers
 import com.barberia.feature.catalog.domain.model.openStatus
 import com.barberia.feature.catalog.domain.model.shopHours
 import com.barberia.feature.catalog.domain.usecase.ObserveCatalogUseCase
@@ -86,8 +87,21 @@ data class TodayState(
     val now: Instant = Instant.EPOCH,
     val zone: ZoneId = ZoneId.of("America/Mexico_City"),
     /** HR-1: el catálogo (ya en caché) da el horario de atención; null = aún no carga. */
-    val catalog: Catalog? = null
+    val catalog: Catalog? = null,
+    /** OWN-2: dirección del local (LOC-1); null = el dueño aún no la escribe. */
+    val address: String? = null,
+    /** OWN-2: tope de barberos del plan (null = aún no carga). */
+    val maxBarbers: Int? = null
 ) : UiState {
+    /** OWN-2: servicios que hoy se pueden reservar. */
+    val activeServices: Int get() = catalog?.services?.count { it.active } ?: 0
+
+    /** OWN-2: barberos que cuentan para el plan (el dueño que atiende no). */
+    val countedBarbers: Int get() = catalog?.countedBarbers ?: 0
+
+    /** OWN-1: el dueño también atiende. */
+    val ownerWorks: Boolean get() = catalog?.barbers?.firstOrNull { it.owner }?.active == true
+
     /** HR-1: abierta o cerrada ahora (avanza con [now]). */
     val openStatus: OpenStatus?
         get() = catalog?.let {
@@ -130,7 +144,16 @@ class TodayViewModel(
                     val zone = shop?.zone ?: ZoneId.of("America/Mexico_City")
                     val today = LocalDate.now(clock.withZone(zone))
                     val isOwner = role == StaffRole.OWNER
-                    setState { copy(shopName = shop?.name, date = today, isOwner = isOwner, zone = zone) }
+                    setState {
+                        copy(
+                            shopName = shop?.name,
+                            date = today,
+                            isOwner = isOwner,
+                            zone = zone,
+                            address = shop?.location?.address?.takeIf { it.isNotBlank() },
+                            maxBarbers = com.barberia.feature.license.domain.LicensePolicy.maxBarbers(shop?.license)
+                        )
+                    }
                     who.value = Who(tenantId, if (isOwner) null else barberId) to today
                 }
         }
@@ -179,7 +202,9 @@ fun TodayPanel(
     onOpenSales: (() -> Unit)? = null,
     /** HR-1: desde el horario el dueño va a cambiarlo (horario de cada barbero en el catálogo). */
     onEditHours: (() -> Unit)? = null,
-    extraTiles: @Composable () -> Unit = {}
+    /** OWN-2: el dueño sin dirección la escribe desde el encabezado (Ajustes). */
+    onAddAddress: (() -> Unit)? = null,
+    extraTiles: @Composable (TodayState) -> Unit = {}
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
     var showHistory by rememberSaveable { mutableStateOf(false) }
@@ -204,6 +229,10 @@ fun TodayPanel(
             date = s.date?.format(DATE)?.replaceFirstChar(Char::uppercase),
             status = s.openStatus?.headerStatus(local.toLocalDate()),
             onStatusClick = { showHours = true },
+            role = stringResource(if (s.isOwner) R.string.role_owner else R.string.role_barber), // OWN-2
+            address = s.address,
+            addressHint = if (s.isOwner && onAddAddress != null) stringResource(R.string.home_add_address) else null,
+            onAddressClick = if (s.address == null) onAddAddress else null,
             action = headerAction
         )
         afterHeader()
@@ -232,7 +261,7 @@ fun TodayPanel(
         if (done.isNotEmpty()) {
             HistoryCard(done.take(HISTORY_PREVIEW), done.size, s.isOwner, onSeeAll = { showHistory = true })
         }
-        extraTiles()
+        extraTiles(s)
     }
     if (showHistory) {
         HistorySheet(

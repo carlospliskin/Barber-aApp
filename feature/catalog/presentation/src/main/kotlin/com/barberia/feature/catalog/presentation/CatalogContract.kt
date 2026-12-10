@@ -127,8 +127,13 @@ data class CatalogState(
     val tab: CatalogTab = CatalogTab.SERVICES,
     val dialog: CatalogDialog? = null,
     val isSaving: Boolean = false,
-    val failure: CatalogFailure? = null
-) : UiState
+    val failure: CatalogFailure? = null,
+    /** OWN-1: nombre del dueño para su lugar en la lista si también atiende. */
+    val ownerName: String = ""
+) : UiState {
+    /** OWN-1: el dueño también atiende (su barbero está activo). */
+    val ownerWorks: Boolean get() = catalog.barbers.firstOrNull { it.owner }?.active == true
+}
 
 sealed interface CatalogIntent : UiIntent {
     data class TabSelected(val tab: CatalogTab) : CatalogIntent
@@ -161,6 +166,9 @@ sealed interface CatalogIntent : UiIntent {
     data class OpenEditBarber(val id: String) : CatalogIntent
     data class BarberNameChanged(val value: String) : CatalogIntent
     data class SetBarberActive(val id: String, val active: Boolean) : CatalogIntent
+
+    /** OWN-1: «Yo también atiendo». */
+    data class SetOwnerWorks(val works: Boolean) : CatalogIntent
 
     data class OpenSchedule(val barberId: String) : CatalogIntent
     data class InviteBarber(val barberId: String) : CatalogIntent

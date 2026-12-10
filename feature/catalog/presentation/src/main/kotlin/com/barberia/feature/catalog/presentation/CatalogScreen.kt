@@ -198,7 +198,7 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             when (state.tab) {
                 CatalogTab.SERVICES -> ServicesList(state.catalog.services, state.canEdit, onIntent)
                 CatalogTab.EXTRAS -> ExtrasList(state.catalog.extras, state.canEdit, onIntent)
-                CatalogTab.BARBERS -> BarbersList(state.catalog.barbers, state.canEdit, onIntent)
+                CatalogTab.BARBERS -> BarbersList(state.catalog.barbers, state.canEdit, onIntent, state.ownerWorks)
             }
         }
     }
@@ -476,9 +476,15 @@ private fun ExtraDialog(form: CatalogDialog.ExtraForm, isSaving: Boolean, onInte
 }
 
 @Composable
-private fun BarbersList(barbers: List<Barber>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    if (barbers.isEmpty()) return EmptyText(R.string.catalog_empty_barbers)
+private fun BarbersList(barbers: List<Barber>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit, ownerWorks: Boolean = false) {
     LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+        if (canEdit) {
+            item(key = "owner-works") { OwnerWorksCard(ownerWorks, onIntent) } // OWN-1
+        }
+        if (barbers.isEmpty()) {
+            item(key = "empty") { EmptyText(R.string.catalog_empty_barbers) }
+            return@LazyColumn
+        }
         if (canEdit) {
             item(key = "close-shop") {
                 TextButton(onClick = { onIntent(CatalogIntent.OpenTimeOff(null)) }, modifier = Modifier.padding(horizontal = 8.dp)) {
@@ -488,6 +494,30 @@ private fun BarbersList(barbers: List<Barber>, canEdit: Boolean, onIntent: (Cata
         }
         items(barbers, key = { it.id }) { b ->
             BarberCard(b, canEdit, onIntent, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+        }
+    }
+}
+
+/** OWN-1: el dueño también corta. Su lugar va primero y no cuenta en los barberos del plan. */
+@Composable
+private fun OwnerWorksCard(works: Boolean, onIntent: (CatalogIntent) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.primary.copy(alpha = 0.10f))
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.catalog_owner_works), style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
+                Text(
+                    stringResource(R.string.catalog_owner_works_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant
+                )
+            }
+            val label = stringResource(R.string.catalog_owner_works)
+            Switch(works, { onIntent(CatalogIntent.SetOwnerWorks(it)) }, modifier = Modifier.semantics { contentDescription = label })
         }
     }
 }
@@ -518,7 +548,7 @@ internal fun BarberCard(b: Barber, canEdit: Boolean, onIntent: (CatalogIntent) -
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        b.name,
+                        if (b.owner) stringResource(R.string.catalog_owner_name, b.name) else b.name,
                         style = MaterialTheme.typography.titleMedium,
                         color = cs.onSurface,
                         maxLines = 1,
@@ -586,11 +616,14 @@ internal fun BarberCard(b: Barber, canEdit: Boolean, onIntent: (CatalogIntent) -
                         CardAction(onClick = { onIntent(CatalogIntent.OpenTimeOff(b.id)) }) {
                             Text("+ " + stringResource(R.string.catalog_time_off))
                         }
-                        CardAction(onClick = { onIntent(CatalogIntent.InviteBarber(b.id)) }) {
-                            Text(stringResource(R.string.catalog_invite))
+                        if (!b.owner) { // OWN-1: el dueño ya tiene la app
+                            CardAction(onClick = { onIntent(CatalogIntent.InviteBarber(b.id)) }) {
+                                Text(stringResource(R.string.catalog_invite))
+                            }
                         }
                     }
                 }
+                if (b.owner) return@Column
                 if (b.active) {
                     // TXT-1: para qué sirve «Darle la app» (si no la usa, no hace falta).
                     Text(

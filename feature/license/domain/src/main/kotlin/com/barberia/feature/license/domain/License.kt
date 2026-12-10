@@ -103,8 +103,10 @@ object LicensePolicy {
     }
 
     /** Agregar o reactivar un barbero cabe en el plan. Sin licencia (barberías anteriores) vale el límite de la prueba. */
-    fun canAddBarber(license: ShopLicense?, activeBarbers: Int): Boolean =
-        activeBarbers < (license?.maxBarbers ?: LicensePlan.TRIAL.maxBarbers)
+    fun canAddBarber(license: ShopLicense?, activeBarbers: Int): Boolean = activeBarbers < maxBarbers(license)
+
+    /** Tope de barberos activos; sin licencia, el de la prueba. */
+    fun maxBarbers(license: ShopLicense?): Int = license?.maxBarbers ?: LicensePlan.TRIAL.maxBarbers
 
     /** Días que quedan contando el día empezado: 1 minuto antes de vencer todavía es "1 día". */
     private fun daysLeft(now: Instant, expires: Instant): Int {

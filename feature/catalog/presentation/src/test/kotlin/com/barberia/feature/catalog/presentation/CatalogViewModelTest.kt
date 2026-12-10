@@ -81,7 +81,8 @@ class CatalogViewModelTest {
             com.barberia.feature.catalog.domain.usecase.RevokeBarberAccessUseCase(invites),
             calendar,
             conflicts,
-            com.barberia.feature.catalog.domain.usecase.ManageExtrasUseCase(catalogRepo, editor)
+            com.barberia.feature.catalog.domain.usecase.ManageExtrasUseCase(catalogRepo, editor),
+            com.barberia.feature.catalog.domain.usecase.SetOwnerWorksUseCase(catalogRepo, editor) { null }
         )
     }
 
@@ -91,6 +92,19 @@ class CatalogViewModelTest {
         onIntent(CatalogIntent.ServiceDurationChanged(minutes))
         onIntent(CatalogIntent.ServicePriceChanged(price))
         onIntent(CatalogIntent.SaveDialog)
+    }
+
+    // ── OWN-1: el dueño también atiende ──────────────────────────────────────
+    @Test fun `OWN-1 prender «Yo tambien atiendo» agrega al duenio con su nombre, primero`() {
+        val vm = vm()
+        assertFalse(vm.state.value.ownerWorks)
+        vm.onIntent(CatalogIntent.SetOwnerWorks(true))
+        val me = catalogRepo.stored.value.barbers.first()
+        assertTrue(me.owner)
+        assertEquals(vm.state.value.ownerName, me.name)
+        assertTrue(vm.state.value.ownerWorks)
+        vm.onIntent(CatalogIntent.SetOwnerWorks(false))
+        assertFalse(vm.state.value.ownerWorks)
     }
 
     // ── PROD-1: extras ────────────────────────────────────────────────────────

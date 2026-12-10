@@ -87,6 +87,7 @@ await set(`tenants/${owner}`, {
   timezone: "America/Mexico_City",
   createdAt: now,
   shareCode: SHARE_CODE,
+  location: { address: "Av. Juárez 10, Centro, CDMX" }, // OWN-2: se ve bajo el nombre en el inicio
   license: { status: "TRIAL", plan: "TRIAL", maxBarbers: 5, expiresAt: new Date(now.getTime() + 15 * DAY_MS - 60_000) },
 });
 await set(`tenants/${owner}/catalog/main`, {

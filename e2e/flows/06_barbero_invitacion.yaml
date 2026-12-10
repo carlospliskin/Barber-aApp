@@ -4,8 +4,7 @@ appId: com.barberiashop.app.qa
 name: 06_barbero_invitacion
 ---
 - runFlow: ../common/dueno.yaml
-- tapOn: "Catálogo"
-- tapOn: "Barberos"
+- tapOn: "Mis barberos" # OWN-2: abre directo en la pestaña Barberos
 - tapOn: "Darle la app"
 - extendedWaitUntil:
     visible: "Invitación para Luis E2E"
@@ -29,4 +28,5 @@ name: 06_barbero_invitacion
 - assertNotVisible: "¿Cómo quieres entrar?"
 - assertVisible: "Ana E2E"
 - assertVisible: "Venta de mostrador"
-- assertNotVisible: "Catálogo"
+- assertNotVisible: "Mis servicios"
+- assertVisible: "BARBERO" # OWN-2: la etiqueta de rol

@@ -96,4 +96,34 @@ class TodayTest {
         assertEquals(1, s.overview?.summary?.total)
         assertNull(s.overview?.next)
     }
+
+    @Test fun `OWN-2 el inicio del duenio trae la direccion, servicios activos y barberos del plan`() {
+        bookings.barbershops["t1"] = Barbershop(
+            "t1",
+            "Gold",
+            zone,
+            null,
+            license = com.barberia.feature.license.domain.ShopLicense(
+                com.barberia.feature.license.domain.LicenseStatus.ACTIVE,
+                com.barberia.feature.license.domain.LicensePlan.BASIC,
+                null
+            ),
+            location = com.barberia.feature.booking.domain.model.ShopLocation("Av. Juárez 10, Centro")
+        )
+        catalog.stored.value = Catalog(
+            listOf(
+                com.barberia.feature.catalog.domain.model.Service("s1", "Corte", 30, Money(15_000)),
+                com.barberia.feature.catalog.domain.model.Service("s2", "Barba", 20, Money(9_000)),
+                com.barberia.feature.catalog.domain.model.Service("s3", "Viejo", 20, Money(9_000), active = false)
+            ),
+            listOf(Barber("yo", "Carlos", owner = true), Barber("b1", "Luis"), Barber("b2", "Beto", active = false)),
+            2
+        )
+        val s = vm(StaffRole.OWNER).state.value
+        assertEquals("Av. Juárez 10, Centro", s.address)
+        assertEquals(2, s.activeServices)
+        assertEquals(1, s.countedBarbers)
+        assertEquals(3, s.maxBarbers)
+        assertEquals(true, s.ownerWorks)
+    }
 }

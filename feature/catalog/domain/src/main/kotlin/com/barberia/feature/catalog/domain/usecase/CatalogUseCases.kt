@@ -9,6 +9,7 @@ import com.barberia.feature.catalog.domain.model.ExtraDraft
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.TimeOff
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
+import com.barberia.feature.catalog.domain.model.countedBarbers
 import com.barberia.feature.catalog.domain.repository.CatalogRepository
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicensePolicy
@@ -75,8 +76,8 @@ private suspend fun CatalogRepository.editWithinPlan(
             is AppResult.Failure -> r
 
             is AppResult.Success -> {
-                val before = catalog.barbers.count { it.active }
-                val after = r.value.barbers.count { it.active }
+                val before = catalog.countedBarbers // OWN-1: el dueño que atiende no cuenta
+                val after = r.value.countedBarbers
                 if (after > before && !LicensePolicy.canAddBarber(license, before)) {
                     AppResult.Failure(CatalogFailure.BarberLimit(license?.maxBarbers ?: LicensePlan.TRIAL.maxBarbers))
                 } else {
@@ -111,6 +112,12 @@ class RenameBarberUseCase(private val repo: CatalogRepository, private val edito
 class SetBarberActiveUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor, private val licenses: ShopLicenses) {
     suspend operator fun invoke(tenantId: String, barberId: String, active: Boolean): CatalogResult<Catalog> =
         repo.editWithinPlan(tenantId, licenses) { editor.setBarberActive(it, barberId, active) }
+}
+
+/** OWN-1: «Yo también atiendo». El dueño no cuenta para el plan; aun así pasa por el límite (nunca crece). */
+class SetOwnerWorksUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor, private val licenses: ShopLicenses) {
+    suspend operator fun invoke(tenantId: String, works: Boolean, ownerName: String): CatalogResult<Catalog> =
+        repo.editWithinPlan(tenantId, licenses) { editor.setOwnerWorks(it, works, ownerName) }
 }
 
 class SetBarberScheduleUseCase(private val repo: CatalogRepository, private val editor: CatalogEditor) {

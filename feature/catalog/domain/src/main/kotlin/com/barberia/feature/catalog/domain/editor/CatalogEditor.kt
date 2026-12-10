@@ -101,6 +101,24 @@ class CatalogEditor(private val ids: IdGenerator) {
         return ok(catalog.copy(barbers = catalog.barbers.replace(id) { it.copy(name = name) }))
     }
 
+    /**
+     * OWN-1: el dueño también atiende. Prendido: su barbero (con [rawName]) queda activo y primero; si ya existía se reusa,
+     * así sus citas siguen siendo suyas. Apagado: se desactiva (no se borra).
+     */
+    fun setOwnerWorks(catalog: Catalog, works: Boolean, rawName: String): CatalogResult<Catalog> {
+        val mine = catalog.barbers.firstOrNull { it.owner }
+        if (!works) {
+            return mine?.let { ok(catalog.copy(barbers = catalog.barbers.replace(it.id) { b -> b.copy(active = false) })) }
+                ?: ok(catalog)
+        }
+        val name = mine?.name ?: rawName.cleanName()
+        val errors = nameErrors(name) + duplicate(name, catalog.activeBarberNames(except = mine?.id))
+        if (errors.isNotEmpty()) return AppResult.Failure(CatalogFailure.Validation(errors))
+        if (mine == null && catalog.barbers.size >= MAX_BARBERS) return invalid(CatalogError.TOO_MANY_ITEMS)
+        val me = mine?.copy(active = true) ?: Barber(ids.next(), name, owner = true)
+        return ok(catalog.copy(barbers = listOf(me) + catalog.barbers.filter { it.id != me.id }))
+    }
+
     /** C4: se desactiva, no se borra. */
     fun setBarberActive(catalog: Catalog, id: String, active: Boolean): CatalogResult<Catalog> {
         val current = catalog.barbers.find { it.id == id } ?: return AppResult.Failure(CatalogFailure.NotFound)

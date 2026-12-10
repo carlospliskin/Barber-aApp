@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CatalogViewModel(
@@ -62,12 +63,14 @@ class CatalogViewModel(
     private val revokeAccess: RevokeBarberAccessUseCase,
     private val calendar: ShopCalendar,
     private val conflicts: TimeOffAppointments,
-    private val extras: ManageExtrasUseCase
+    private val extras: ManageExtrasUseCase,
+    private val setOwnerWorks: com.barberia.feature.catalog.domain.usecase.SetOwnerWorksUseCase
 ) : MviViewModel<CatalogState, CatalogIntent, CatalogEffect>(CatalogState()) {
 
     init {
         launchInScope {
             observeUser()
+                .onEach { u -> setState { copy(ownerName = u?.displayName.orEmpty()) } }
                 .map { u -> u?.staffTenantId to (u?.staffRole == StaffRole.OWNER) }
                 .distinctUntilChanged()
                 .flatMapLatest { (tenantId, isOwner) ->
@@ -189,6 +192,8 @@ class CatalogViewModel(
             is CatalogIntent.BarberNameChanged -> editBarber { copy(name = intent.value, errors = errors - NAME_ERRORS) }
 
             is CatalogIntent.SetBarberActive -> save { t -> setBarberActive(t, intent.id, intent.active) }
+
+            is CatalogIntent.SetOwnerWorks -> save { t -> setOwnerWorks(t, intent.works, currentState.ownerName) }
 
             is CatalogIntent.OpenSchedule -> currentState.catalog.barbers.find { it.id == intent.barberId }?.let { b ->
                 val days = DayOfWeek.entries.associateWith { day ->

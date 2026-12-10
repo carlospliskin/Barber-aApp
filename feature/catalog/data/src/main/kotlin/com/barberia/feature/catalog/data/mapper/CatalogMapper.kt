@@ -43,6 +43,7 @@ internal object CatalogMapper {
         "barbers" to c.barbers.map { b ->
             mapOf(
                 "id" to b.id,
+                "owner" to b.owner,
                 "name" to b.name,
                 "active" to b.active,
                 "schedule" to b.schedule.days.entries.associate { (day, ranges) ->
@@ -58,7 +59,7 @@ internal object CatalogMapper {
                         }
                     }
                 }
-            )
+            ).filterNot { (k, v) -> k == "owner" && v == false } // OWN-1: solo el dueño lleva el campo
         }
     )
 
@@ -103,7 +104,8 @@ internal object CatalogMapper {
             name = m["name"] as? String ?: return null,
             active = m["active"] as? Boolean ?: true,
             schedule = schedule(m["schedule"]),
-            timeOff = (m["timeOff"] as? List<*>).orEmpty().mapNotNull(::timeOff)
+            timeOff = (m["timeOff"] as? List<*>).orEmpty().mapNotNull(::timeOff),
+            owner = m["owner"] as? Boolean ?: false
         )
     }
 

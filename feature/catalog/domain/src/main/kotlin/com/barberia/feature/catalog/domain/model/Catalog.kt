@@ -102,12 +102,18 @@ data class Barber(
     val name: String,
     val active: Boolean = true,
     val schedule: WeeklySchedule = WeeklySchedule.EMPTY,
-    val timeOff: List<TimeOff> = emptyList()
+    val timeOff: List<TimeOff> = emptyList(),
+    /** OWN-1: es el dueño, que también atiende. Va primero y no cuenta para el plan. */
+    val owner: Boolean = false
 ) {
     /** U2 + N2: tiene horario ese día de la semana y no lo tiene libre completo. */
     fun worksOn(date: LocalDate): Boolean =
         !schedule.days[date.dayOfWeek].isNullOrEmpty() && timeOff.none { it.wholeDay && it.date == date }
 }
+
+/** OWN-1: barberos activos que cuentan para el plan (el dueño que atiende, si va primero, no; igual que las reglas). */
+val Catalog.countedBarbers: Int
+    get() = barbers.withIndex().count { (i, b) -> b.active && !(i == 0 && b.owner) }
 
 /**
  * PROD-1: extra que el cliente agrega a su cita (cera, gel, masaje…). Lo define cada dueño.

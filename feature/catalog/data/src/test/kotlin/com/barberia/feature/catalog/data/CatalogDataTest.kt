@@ -58,6 +58,14 @@ class CatalogDataTest {
         assertEquals(emptyList<Any>(), CatalogMapper.fromMap(mapOf("services" to emptyList<Any>()))!!.extras)
     }
 
+    @Test fun `OWN-1 el duenio que atiende va y vuelve, y los demas no llevan el campo`() {
+        val c = catalog.copy(barbers = listOf(Barber("yo", "Carlos", owner = true)) + catalog.barbers)
+        assertEquals(c, CatalogMapper.fromMap(CatalogMapper.toMap(c)))
+        val raw = CatalogMapper.toMap(c)["barbers"] as List<*>
+        assertEquals(true, (raw[0] as Map<*, *>)["owner"])
+        assertEquals(false, (raw[1] as Map<*, *>).containsKey("owner"))
+    }
+
     @Test fun `ida y vuelta sin perder datos`() = assertEquals(catalog, CatalogMapper.fromMap(CatalogMapper.toMap(catalog)))
 
     @Test fun `Firestore devuelve numeros como Long y puede faltar algun campo`() {

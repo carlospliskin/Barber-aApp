@@ -175,7 +175,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 85
+      "unitTests": 88
     },
     {
       "path": ":feature:catalog:data",
@@ -187,7 +187,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 8,
-      "unitTests": 19
+      "unitTests": 20
     },
     {
       "path": ":feature:catalog:presentation",
@@ -200,7 +200,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 54
+      "unitTests": 55
     },
     {
       "path": ":feature:booking:domain",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 72
+      "unitTests": 73
     },
     {
       "path": ":feature:shop:presentation",
@@ -1110,6 +1110,7 @@
         "ServiceStyleInputChanged",
         "SetBarberActive",
         "SetExtraActive",
+        "SetOwnerWorks",
         "SetServiceActive",
         "SuggestionToggled",
         "TabSelected",
@@ -1179,6 +1180,7 @@
         "ServiceStyleInputChanged",
         "SetBarberActive",
         "SetExtraActive",
+        "SetOwnerWorks",
         "SetServiceActive",
         "SuggestionToggled",
         "TabSelected",
@@ -1833,6 +1835,14 @@
       ]
     },
     {
+      "name": "SetOwnerWorksUseCase",
+      "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
+      "uses": [
+        "CatalogEditor",
+        "CatalogRepository"
+      ]
+    },
+    {
       "name": "SetServiceActiveUseCase",
       "file": "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/CatalogUseCases.kt",
       "uses": [
@@ -2099,5 +2109,5 @@
       ]
     }
   ],
-  "rulesTests": 303
+  "rulesTests": 305
 }

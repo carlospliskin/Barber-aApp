@@ -1,6 +1,5 @@
 <resources>
     <string name="home_check_email">Revisa tu correo para verificar la cuenta.</string>
-    <string name="home_catalog">Catálogo</string>
     <string name="home_clients">Clientes</string>
     <string name="home_sign_out">Cerrar sesión</string>
     <string name="home_delete_account">Eliminar mi cuenta</string>
@@ -16,5 +15,13 @@
     <string name="home_counter_sale">Venta de mostrador</string>
     <string name="home_counter_sale_sub">cera, gel… sin cita</string>
     <string name="home_clients_sub">fichas, visitas y premios</string>
-    <string name="home_catalog_sub">servicios y barberos</string>
+    <string name="home_services">Mis servicios</string>
+    <plurals name="home_services_sub">
+        <item quantity="one">activo para reservar</item>
+        <item quantity="other">activos para reservar</item>
+    </plurals>
+    <string name="home_barbers">Mis barberos</string>
+    <string name="home_barbers_value">%1$d de %2$d</string>
+    <string name="home_barbers_sub">lugares de tu plan</string>
+    <string name="home_barbers_sub_owner">de tu plan · tú también atiendes</string>
 </resources>

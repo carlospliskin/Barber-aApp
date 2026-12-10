@@ -3,7 +3,7 @@ appId: com.barberiashop.app.qa
 name: 01_dueno_estilos
 ---
 - runFlow: ../common/dueno.yaml
-- tapOn: "Catálogo"
+- tapOn: "Mis servicios"
 - tapOn: "Corte E2E"
 - extendedWaitUntil:
     visible: "Cortes que ofreces · 0 de 60"

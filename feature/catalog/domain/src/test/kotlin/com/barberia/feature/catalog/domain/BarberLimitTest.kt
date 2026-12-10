@@ -5,9 +5,11 @@ import com.barberia.feature.catalog.domain.editor.CatalogEditor
 import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogFailure
+import com.barberia.feature.catalog.domain.model.countedBarbers
 import com.barberia.feature.catalog.domain.testing.FakeCatalogRepository
 import com.barberia.feature.catalog.domain.usecase.AddBarberUseCase
 import com.barberia.feature.catalog.domain.usecase.SetBarberActiveUseCase
+import com.barberia.feature.catalog.domain.usecase.SetOwnerWorksUseCase
 import com.barberia.feature.catalog.domain.usecase.ShopLicenses
 import com.barberia.feature.license.domain.LicensePlan
 import com.barberia.feature.license.domain.LicenseStatus
@@ -41,6 +43,30 @@ class BarberLimitTest {
         assertEquals(AppResult.Failure(CatalogFailure.BarberLimit(3)), set("t1", "i1", true))
         assertTrue(set("t1", "a1", false) is AppResult.Success)
         assertTrue(set("t1", "i1", true) is AppResult.Success) // ya hay lugar
+    }
+
+    @Test fun `OWN-1 el duenio que atiende va primero y no cuenta para el plan`() = runTest {
+        val repo = FakeCatalogRepository(Catalog(emptyList(), barbers(3), 1))
+        val r = SetOwnerWorksUseCase(repo, editor, basic)("t1", true, "Carlos Paredes")
+        val saved = (r as AppResult.Success).value
+        assertEquals(Barber("nuevo", "Carlos Paredes", owner = true), saved.barbers.first())
+        assertEquals(3, saved.countedBarbers)
+        assertTrue(AddBarberUseCase(repo, editor, basic)("t1", "Luis") is AppResult.Failure) // sigue el tope de 3
+    }
+
+    @Test fun `OWN-1 apagarlo lo desactiva y prenderlo de nuevo reusa el mismo (sus citas siguen)`() = runTest {
+        val repo = FakeCatalogRepository(Catalog(emptyList(), listOf(Barber("yo", "Carlos", owner = true)) + barbers(1), 1))
+        val set = SetOwnerWorksUseCase(repo, editor, basic)
+        val off = (set("t1", false, "Carlos") as AppResult.Success).value
+        assertEquals(false, off.barbers.first { it.id == "yo" }.active)
+        val on = (set("t1", true, "Carlos") as AppResult.Success).value
+        assertEquals(listOf("yo", "a1"), on.barbers.map { it.id })
+        assertTrue(on.barbers.first().active)
+    }
+
+    @Test fun `OWN-1 la marca solo cuenta en el primero (como las reglas)`() {
+        val c = Catalog(emptyList(), barbers(2) + Barber("z", "Z", owner = true), 1)
+        assertEquals(3, c.countedBarbers)
     }
 
     @Test fun `pro y la prueba permiten 5`() = runTest {

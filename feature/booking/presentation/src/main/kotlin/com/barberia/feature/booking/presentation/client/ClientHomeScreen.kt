@@ -317,7 +317,8 @@ private fun HomeTab(
         greeting = greeting(local, displayName),
         date = local.format(DATE).replaceFirstChar { it.uppercase() },
         status = state.openStatus?.headerStatus(local.toLocalDate()),
-        onStatusClick = { showHours = true }
+        onStatusClick = { showHours = true },
+        role = stringResource(R.string.role_client) // OWN-2
     )
     if (showHours) ShopHoursSheet(state.hours ?: WeeklySchedule.EMPTY, local.toLocalDate(), { showHours = false })
     NextAppointmentCard(state, onIntent, onBookAgain, onBookPopular)

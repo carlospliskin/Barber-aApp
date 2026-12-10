@@ -312,6 +312,19 @@ describe("LIC-1: límite de barberos activos según el plan", () => {
     await assertFails(save(2, barbers(4)));
   });
 
+  test("OWN-1 el dueño que también atiende (el primero, owner) no cuenta: Básico = 3 barberos + el dueño", async () => {
+    await world(ACTIVE_LIFETIME("BASIC"));
+    const dueno = { id: "yo", name: "Carlos", active: true, owner: true };
+    await assertSucceeds(save(1, [dueno, ...barbers(3)]));
+    await assertFails(save(1, [dueno, ...barbers(4)]));
+  });
+
+  test("OWN-1 la marca de dueño solo vale en el primero (no sirve para colar más barberos)", async () => {
+    await world(ACTIVE_LIFETIME("BASIC"));
+    const colado = { id: "z", name: "Z", active: true, owner: true };
+    await assertFails(save(1, [...barbers(3), colado]));
+  });
+
   test("los inactivos no cuentan", async () => {
     await world(ACTIVE_LIFETIME("BASIC"));
     await assertSucceeds(save(1, barbers(3, 10)));
