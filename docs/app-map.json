@@ -174,8 +174,8 @@
         ":core:common",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 12,
-      "unitTests": 93
+      "kotlinFiles": 13,
+      "unitTests": 98
     },
     {
       "path": ":feature:catalog:data",
@@ -200,7 +200,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 56
+      "unitTests": 58
     },
     {
       "path": ":feature:booking:domain",
@@ -1092,6 +1092,9 @@
         "ExtraOccupiesChanged",
         "ExtraPriceChanged",
         "InviteBarber",
+        "LunchEndChanged",
+        "LunchStartChanged",
+        "LunchToggled",
         "OpenEditBarber",
         "OpenEditExtra",
         "OpenEditService",
@@ -1162,6 +1165,9 @@
         "ExtraOccupiesChanged",
         "ExtraPriceChanged",
         "InviteBarber",
+        "LunchEndChanged",
+        "LunchStartChanged",
+        "LunchToggled",
         "OpenEditBarber",
         "OpenEditExtra",
         "OpenEditService",

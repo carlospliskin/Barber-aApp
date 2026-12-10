@@ -108,6 +108,10 @@
     <string name="catalog_schedule_none">Elige al menos un día para que los clientes puedan reservar con él.</string>
     <string name="catalog_schedule_per_day">Horario distinto por día</string>
     <string name="catalog_schedule_same">Mismo horario todos los días</string>
+    <string name="catalog_lunch">Hora de comida</string>
+    <string name="catalog_lunch_from">Sale a comer</string>
+    <string name="catalog_lunch_to">Regresa</string>
+    <string name="catalog_lunch_hint">En ese horario no se agendan citas, todos los días que trabaja.</string>
     <!-- TXT-1 -->
     <string name="catalog_time_off_title">Días libres (toca la ✕ para quitar uno)</string>
     <string name="catalog_time_off_chip">Libre %1$s</string>

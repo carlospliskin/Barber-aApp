@@ -115,7 +115,11 @@ sealed interface CatalogDialog {
         val barberId: String,
         val barberName: String,
         val days: Map<DayOfWeek, DayDraft>,
-        override val errors: Set<CatalogError> = emptySet()
+        override val errors: Set<CatalogError> = emptySet(),
+        /** COM-1: hora de comida para todos los días que trabaja (parte cada turno en dos). */
+        val lunch: Boolean = false,
+        val lunchStart: String = "14:00",
+        val lunchEnd: String = "15:00"
     ) : CatalogDialog
 }
 
@@ -181,6 +185,9 @@ sealed interface CatalogIntent : UiIntent {
     data class CopyDayToAll(val day: DayOfWeek) : CatalogIntent
 
     /** HOR-1: un solo horario para todos los días que trabaja. */
+    data class LunchToggled(val on: Boolean) : CatalogIntent
+    data class LunchStartChanged(val value: String) : CatalogIntent
+    data class LunchEndChanged(val value: String) : CatalogIntent
     data class AllDaysStartChanged(val value: String) : CatalogIntent
 
     data class AllDaysEndChanged(val value: String) : CatalogIntent

@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-09 | COM-1 | (ver git) | Hora de comida por barbero (turno partido) |
 | 2026-12-09 | OWN-1, CB-1 (prod) | — | Reglas de Firestore publicadas en barberiashop-5c9da |
 | 2026-12-09 | SVC-1, CB-1, SWP-1 | (ver git) | Un solo «Corte» en sugerencias, corte y luego barba al reservar, diálogos que se bajan con el dedo |
 | 2026-12-09 | NAV-1, DUR-1, ST-2 | (ver git) | Mis servicios en la barra, Mis clientes con badge, duración en horas y cortes por categoría en el formulario |

@@ -339,6 +339,47 @@ class CatalogViewModelTest {
         assertNull(vm.state.value.dialog)
     }
 
+    @Test fun `COM-1 la hora de comida parte el turno de cada dia y al reabrir se ve prendida`() {
+        val vm = vm()
+        catalogRepo.stored.value = catalogRepo.stored.value.copy(
+            barbers = listOf(com.barberia.feature.catalog.domain.model.Barber("id-1", "Luis"))
+        )
+        vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.MONDAY, true))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.FRIDAY, true))
+        vm.onIntent(CatalogIntent.AllDaysStartChanged("10:00"))
+        vm.onIntent(CatalogIntent.AllDaysEndChanged("20:00"))
+        vm.onIntent(CatalogIntent.LunchToggled(true))
+        vm.onIntent(CatalogIntent.LunchStartChanged("14:00"))
+        vm.onIntent(CatalogIntent.LunchEndChanged("15:00"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        val partido = listOf(TimeRange.of("10:00", "14:00"), TimeRange.of("15:00", "20:00"))
+        assertEquals(
+            mapOf(DayOfWeek.MONDAY to partido, DayOfWeek.FRIDAY to partido),
+            catalogRepo.stored.value.barbers.single().schedule.days
+        )
+
+        vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
+        val form = vm.state.value.dialog as CatalogDialog.Schedule
+        assertTrue(form.lunch)
+        assertEquals("14:00" to "15:00", form.lunchStart to form.lunchEnd)
+        assertEquals("10:00" to "20:00", form.days.getValue(DayOfWeek.MONDAY).let { it.start to it.end })
+    }
+
+    @Test fun `COM-1 una comida al reves no se guarda`() {
+        val vm = vm()
+        catalogRepo.stored.value = catalogRepo.stored.value.copy(
+            barbers = listOf(com.barberia.feature.catalog.domain.model.Barber("id-1", "Luis"))
+        )
+        vm.onIntent(CatalogIntent.OpenSchedule("id-1"))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.MONDAY, true))
+        vm.onIntent(CatalogIntent.LunchToggled(true))
+        vm.onIntent(CatalogIntent.LunchStartChanged("15:00"))
+        vm.onIntent(CatalogIntent.LunchEndChanged("14:00"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(setOf(CatalogError.SCHEDULE_RANGE_INVALID), vm.state.value.dialog?.errors)
+    }
+
     @Test fun `HOR-1 un solo horario cambia todos los dias que trabaja y no los de descanso`() {
         val vm = vm()
         catalogRepo.stored.value = catalogRepo.stored.value.copy(

@@ -10,6 +10,7 @@ import com.barberia.feature.catalog.domain.model.CatalogError
 import com.barberia.feature.catalog.domain.model.CatalogException
 import com.barberia.feature.catalog.domain.model.CatalogFailure
 import com.barberia.feature.catalog.domain.model.ExtraDraft
+import com.barberia.feature.catalog.domain.model.LunchBreak
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.ServiceSuggestions
 import com.barberia.feature.catalog.domain.model.TimeOff
@@ -196,12 +197,25 @@ class CatalogViewModel(
             is CatalogIntent.SetOwnerWorks -> save { t -> setOwnerWorks(t, intent.works, currentState.ownerName) }
 
             is CatalogIntent.OpenSchedule -> currentState.catalog.barbers.find { it.id == intent.barberId }?.let { b ->
+                // COM-1: si todos los días tienen el mismo hueco, es la hora de comida: se edita como un solo turno.
+                val lunch = LunchBreak.detect(b.schedule)
                 val days = DayOfWeek.entries.associateWith { day ->
                     val ranges = b.schedule.days[day].orEmpty()
-                    ranges.firstOrNull()?.let { DayDraft(true, it.startLabel, it.endLabel, extra = ranges.drop(1)) } ?: DayDraft()
+                    when {
+                        ranges.isEmpty() -> DayDraft()
+                        lunch != null -> DayDraft(true, ranges.first().startLabel, ranges.last().endLabel)
+                        else -> DayDraft(true, ranges.first().startLabel, ranges.first().endLabel, extra = ranges.drop(1))
+                    }
                 }
-                openIfEditable(Schedule(b.id, b.name, days))
+                val form = Schedule(b.id, b.name, days)
+                openIfEditable(lunch?.let { form.copy(lunch = true, lunchStart = it.startLabel, lunchEnd = it.endLabel) } ?: form)
             }
+
+            is CatalogIntent.LunchToggled -> editSchedule { copy(lunch = intent.on) }
+
+            is CatalogIntent.LunchStartChanged -> editSchedule { copy(lunchStart = intent.value) }
+
+            is CatalogIntent.LunchEndChanged -> editSchedule { copy(lunchEnd = intent.value) }
 
             // HOR-1: un día que se prende toma el horario que ya usan los demás.
             is CatalogIntent.DayToggled -> {
@@ -428,11 +442,24 @@ class CatalogViewModel(
         } ?: this
     }
 
+    private fun editSchedule(change: Schedule.() -> Schedule) = setState {
+        (dialog as? Schedule)?.let { copy(dialog = it.change().copy(errors = emptySet())) } ?: this
+    }
+
     private fun Schedule.toSchedule(): WeeklySchedule? {
+        // COM-1: la comida debe ir de menos a más; parte el turno de cada día que trabaja.
+        val lunchRange = if (lunch) {
+            val s = parseHour(lunchStart) ?: return null
+            val e = parseHour(lunchEnd) ?: return null
+            TimeRange(s, e).takeIf { it.isValid } ?: return null
+        } else {
+            null
+        }
         val ranges = days.filterValues { it.enabled }.mapValues { (_, d) ->
             val start = parseHour(d.start) ?: return null
             val end = parseHour(d.end) ?: return null
-            listOf(TimeRange(start, end)) + d.extra
+            val day = TimeRange(start, end)
+            (lunchRange?.let { LunchBreak.apply(day, it) } ?: listOf(day)) + d.extra
         }
         return WeeklySchedule(ranges)
     }

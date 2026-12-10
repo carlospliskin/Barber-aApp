@@ -969,6 +969,42 @@ private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (Catalog
                 perDay = false
             }) { Text(stringResource(R.string.catalog_schedule_same)) }
         }
+        LunchRow(form, onIntent)
+    }
+}
+
+/** COM-1: «Hora de comida»: un interruptor y su rango; en ese hueco no se ofrecen citas (todos los días que trabaja). */
+@Composable
+private fun LunchRow(form: Schedule, onIntent: (CatalogIntent) -> Unit) {
+    Spacer(Modifier.height(12.dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.catalog_lunch), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.catalog_lunch_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(form.lunch, { onIntent(CatalogIntent.LunchToggled(it)) })
+    }
+    if (form.lunch) {
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.fillMaxWidth()) {
+            BarberTimeField(
+                stringResource(R.string.catalog_lunch_from),
+                form.lunchStart,
+                { onIntent(CatalogIntent.LunchStartChanged(it)) },
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(8.dp))
+            BarberTimeField(
+                stringResource(R.string.catalog_lunch_to),
+                form.lunchEnd,
+                { onIntent(CatalogIntent.LunchEndChanged(it)) },
+                modifier = Modifier.weight(1f)
+            )
+        }
     }
 }
 
