@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.core.mvi.CollectEffects
@@ -137,7 +138,7 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
         )
         state.failure?.let {
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
+            BarberNotice(stringResource(it.messageRes()))
         }
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_register), { onIntent(RegisterIntent.Submit) }, isLoading = state.isLoading)

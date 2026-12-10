@@ -487,6 +487,7 @@
     <string name="role_client">Cliente</string>
     <string name="home_add_address">Agrega la dirección de tu local</string>
     <string name="home_open_map">Ver en el mapa</string>
+    <string name="booking_change_service">Cambiar servicio (ver %1$d más)</string>
     <string name="greet_morning_plain">Buenos días</string>
     <string name="greet_afternoon_plain">Buenas tardes</string>
     <string name="greet_night_plain">Buenas noches</string>

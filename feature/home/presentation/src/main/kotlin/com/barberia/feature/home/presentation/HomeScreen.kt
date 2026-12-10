@@ -335,5 +335,9 @@ private fun ProfileHeader(mode: AppMode, state: HomeState) {
         // U8: etiqueta en español (antes mostraba el nombre interno: "barber").
         BarberPill(stringResource(mode.labelRes()))
     }
-    if (!state.emailVerified && mode == AppMode.BARBER) BarberNotice(stringResource(R.string.home_check_email), tone = Tone.WARNING)
+    if (!state.emailVerified &&
+        mode == AppMode.BARBER
+    ) {
+        BarberNotice(stringResource(R.string.home_check_email), tone = Tone.WARNING, focus = false)
+    }
 }

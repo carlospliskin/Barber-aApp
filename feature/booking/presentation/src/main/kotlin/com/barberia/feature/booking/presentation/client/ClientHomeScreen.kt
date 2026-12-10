@@ -62,6 +62,7 @@ import com.barberia.core.designsystem.component.BarberHaircutBadge
 import com.barberia.core.designsystem.component.BarberHomeHeader
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberPill
 import com.barberia.core.designsystem.component.BarberSettingsDivider
 import com.barberia.core.designsystem.component.BarberSettingsGroup
@@ -225,7 +226,7 @@ fun ClientHomeScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
             when (tab) {
                 ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook, onBookAgain, onBookPopular) {
                     tab = ClientTab.APPOINTMENTS

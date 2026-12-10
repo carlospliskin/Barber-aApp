@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
@@ -110,7 +111,7 @@ private fun ModeOptions(state: ModeSelectorState, onIntent: (ModeSelectorIntent)
             BarberButton(stringResource(mode.labelRes()), { onIntent(ModeSelectorIntent.Select(mode)) }, enabled = !state.isSaving)
             Spacer(Modifier.height(12.dp))
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+        state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
     }
 }
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberBackButton
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
@@ -287,7 +288,7 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
             BarberBackButton(onBack)
             Text(stringResource(R.string.clients_title), style = MaterialTheme.typography.titleLarge)
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+        state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
         state.linkedCount?.let { n ->
             Text(pluralStringResource(R.plurals.clients_linked, n, n), color = MaterialTheme.colorScheme.primary)
         }

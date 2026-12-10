@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBrandMark
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.core.mvi.CollectEffects
@@ -107,7 +108,7 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
             modifier = Modifier.align(Alignment.End)
         ) { Text(stringResource(R.string.auth_forgot_password)) }
         state.failure?.let {
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
+            BarberNotice(stringResource(it.messageRes()))
             Spacer(Modifier.height(12.dp))
         }
         Spacer(Modifier.height(12.dp))

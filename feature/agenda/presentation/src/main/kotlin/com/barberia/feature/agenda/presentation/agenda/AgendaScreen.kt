@@ -62,6 +62,7 @@ import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberReceipt
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HaircutIcons
@@ -284,7 +285,7 @@ private fun AgendaContent(
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+        state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
         // F7-9: sin red, el mismo botón vuelve a intentar lo que falló.
         if (state.retry != null) {
             androidx.compose.material3.OutlinedButton(onClick = { onIntent(AgendaIntent.Retry) }) {

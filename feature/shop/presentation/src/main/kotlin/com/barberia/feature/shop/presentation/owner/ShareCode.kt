@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -220,7 +221,7 @@ private fun ShareOptions(state: ShareCodeState, qr: android.graphics.Bitmap?, mo
                 ) { Text(stringResource(R.string.booking_share_poster), style = MaterialTheme.typography.titleMedium) }
                 TextButton(onClick = { copyLink(context, link) }) { Text(stringResource(R.string.booking_share_copy)) }
             }
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
         }
     }
 }

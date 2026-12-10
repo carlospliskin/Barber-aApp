@@ -72,7 +72,7 @@ fun BarberTextField(
             null
         },
         keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else keyboardType),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().noticeFocus(error) // AV-1: el campo con error se trae a la vista
     )
 }
 

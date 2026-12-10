@@ -47,6 +47,7 @@ import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberHaircutTile
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberOptionCard
 import com.barberia.core.designsystem.component.BarberSheet
@@ -142,7 +143,7 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
         ) {
             // B5-b: el aviso va junto al botón (abajo de todos los horarios no se veía).
             state.failure?.let {
-                Text(stringResource(it.messageRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                com.barberia.core.designsystem.component.BarberNotice(stringResource(it.messageRes()))
             }
             state.rescheduling?.let { old ->
                 Text(
@@ -225,7 +226,10 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
             }
         }
         StepHeader(1, stringResource(R.string.booking_ask_service), done = state.selectedServiceId != null)
-        state.services.forEach { s ->
+        // SRV-1: con un servicio elegido se ocultan los demás (la lista larga confundía); «Cambiar» los vuelve a mostrar.
+        var showAll by rememberSaveable { mutableStateOf(false) }
+        val collapsed = state.selectedServiceId != null && !showAll
+        state.services.filter { !collapsed || it.id == state.selectedServiceId }.forEach { s ->
             val selected = s.id == state.selectedServiceId
             BarberOptionCard(
                 title = s.name,
@@ -235,9 +239,17 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
                 ).joinToString(" · "),
                 trailing = s.price.label,
                 selected = selected,
-                onClick = { onIntent(BookingIntent.SelectService(s.id)) }
+                onClick = {
+                    showAll = false
+                    onIntent(BookingIntent.SelectService(s.id))
+                }
             )
             if (selected && s.styles.isNotEmpty()) StylePicker(s.styles, state.selectedStyle, onIntent)
+        }
+        if (collapsed && state.services.size > 1) {
+            androidx.compose.material3.TextButton(onClick = { showAll = true }) {
+                Text(stringResource(R.string.booking_change_service, state.services.size - 1))
+            }
         }
         if (state.selectedServiceId != null && state.extras.isNotEmpty()) ExtrasPicker(state, onIntent)
         StepHeader(2, stringResource(R.string.booking_ask_barber), done = state.selectedBarberId != null)
@@ -282,7 +294,7 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
         }
         // Sin servicio elegido no hay barra de abajo: el aviso (p. ej. el catálogo no cargó) se queda aquí.
         if (state.selectedService == null) {
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary) }
+            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
         }
     }
 }

@@ -713,7 +713,7 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
     ) {
         Text(stringResource(R.string.catalog_suggestions_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
-        if (form.options.isEmpty()) BarberNotice(stringResource(R.string.catalog_suggestions_none), tone = Tone.INFO)
+        if (form.options.isEmpty()) BarberNotice(stringResource(R.string.catalog_suggestions_none), tone = Tone.INFO, focus = false)
         form.options.forEachIndexed { i, o ->
             Row(
                 Modifier.fillMaxWidth().clickable { onIntent(CatalogIntent.SuggestionToggled(i)) }.padding(vertical = 4.dp),

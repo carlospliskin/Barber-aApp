@@ -35,6 +35,7 @@ import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.BarberTopBar
@@ -455,7 +456,7 @@ fun WalkInScreen(state: WalkInState, onIntent: (WalkInIntent) -> Unit, onBack: (
                     }
                 }
             }
-            state.failure?.let { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) }
+            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
         }
     }
 }

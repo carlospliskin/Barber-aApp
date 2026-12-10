@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -115,7 +116,7 @@ fun ShopZoneCard(modifier: Modifier = Modifier, viewModel: ShopZoneViewModel = k
             }
             state.failure?.let {
                 val msg = if (it == BookingFailure.HasActiveAppointments) R.string.shop_zone_has_upcoming else it.messageRes()
-                Text(stringResource(msg), color = MaterialTheme.colorScheme.tertiary)
+                BarberNotice(stringResource(msg))
             }
         }
     }

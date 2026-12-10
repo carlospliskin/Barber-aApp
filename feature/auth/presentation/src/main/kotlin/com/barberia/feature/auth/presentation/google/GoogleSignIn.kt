@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
@@ -108,7 +109,7 @@ fun GoogleSignInSection(modifier: Modifier = Modifier, enabled: Boolean = true, 
         )
         state.failure?.let {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
+            BarberNotice(stringResource(it.messageRes()))
         }
     }
 }

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
@@ -199,7 +200,7 @@ fun CompleteProfileScreen(state: CompleteProfileState, onIntent: (CompleteProfil
         )
         state.failure?.let {
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.tertiary)
+            BarberNotice(stringResource(it.messageRes()))
         }
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_complete_submit), { onIntent(CompleteProfileIntent.Submit) }, isLoading = state.saving)
