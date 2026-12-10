@@ -61,9 +61,36 @@ fun BarberFormDialog(
     subtitle: String? = null,
     /** UI-3: ícono en un medallón junto al título (dorado; rojo si [confirmTone] es [Tone.DANGER]). */
     icon: ImageVector? = null,
+    /** CONF-3: algo encima de todo el diálogo (p. ej. el confeti); el diálogo es otra ventana y lo de atrás queda tapado. */
+    overlay: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Box(Modifier.fillMaxSize()) {
+            DialogBody(
+                modifier, onDismiss, confirmTone, title, subtitle, icon, content,
+                confirmText, confirmEnabled, onConfirm, dismissText
+            )
+            overlay?.invoke()
+        }
+    }
+}
+
+@Composable
+private fun DialogBody(
+    modifier: Modifier,
+    onDismiss: () -> Unit,
+    confirmTone: Tone,
+    title: String,
+    subtitle: String?,
+    icon: ImageVector?,
+    content: @Composable () -> Unit,
+    confirmText: String?,
+    confirmEnabled: Boolean,
+    onConfirm: () -> Unit,
+    dismissText: String?
+) {
+    run {
         Box(
             Modifier
                 .fillMaxSize()

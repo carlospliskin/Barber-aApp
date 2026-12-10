@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-09 | CONF-3 | (ver git) | Diálogo de cita y confeti al mismo tiempo |
 | 2026-12-09 | SRV-1, AV-1 | (ver git) | Servicio elegido oculta los demás; los avisos se traen a la vista solos en todas las pantallas |
 | 2026-12-09 | MAP-1, CFG-1 | (ver git) | «Ver en el mapa» en el inicio del dueño; barbero nuevo con horario y chips de duración en servicios |
 | 2026-12-09 | B5-b | (ver git) | La cita de hoy que ya terminó no cuenta para el máximo de 2; el aviso va junto al botón y no borra la hora |

@@ -73,23 +73,26 @@ fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill
     LaunchedEffect(prefill) {
         prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId, it.rescheduleId)) }
     }
-    // CONF-1: al confirmar, una ráfaga de pelillos sobre la pantalla. CONF-2: al terminar, qué cita quedó;
-    // se sale con «Listo» (antes se salía solo y el cliente no veía la confirmación).
+    // CONF-1/2/3: al confirmar sale de una vez qué cita quedó, con la ráfaga de pelillos encima del diálogo
+    // (antes primero el confeti y luego el diálogo). Se sale con «Listo».
     var celebrating by rememberSaveable { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    CollectEffects(viewModel.effects) { if (it == BookingEffect.Booked) celebrating = true }
+    CollectEffects(viewModel.effects) {
+        if (it == BookingEffect.Booked) {
+            celebrating = true
+            confirming = true
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         BookingScreen(state, viewModel::onIntent, onBack)
-        if (celebrating) {
-            HairConfetti(onFinished = {
-                celebrating = false
-                confirming = true
-            })
-        }
     }
     if (confirming) {
         val booked = state.booked
-        if (booked != null) BookedDialog(booked, state.bookedWasReschedule, onDone) else LaunchedEffect(Unit) { onDone() }
+        if (booked != null) {
+            BookedDialog(booked, state.bookedWasReschedule, onDone, celebrating) { celebrating = false }
+        } else {
+            LaunchedEffect(Unit) { onDone() }
+        }
     }
 }
 
@@ -97,7 +100,13 @@ private val WEEKDAY_SHORT = java.time.format.DateTimeFormatter.ofPattern("EEE", 
 
 /** CONF-2: la cita que quedó (o la solicitud enviada): día, hora, corte, barbero y total. */
 @Composable
-internal fun BookedDialog(a: com.barberia.feature.booking.domain.model.Appointment, rescheduled: Boolean, onDone: () -> Unit) {
+internal fun BookedDialog(
+    a: com.barberia.feature.booking.domain.model.Appointment,
+    rescheduled: Boolean,
+    onDone: () -> Unit,
+    celebrate: Boolean = false,
+    onCelebrated: () -> Unit = {}
+) {
     val (title, body) = when {
         a.isPending -> R.string.booking_done_pending_title to R.string.booking_done_pending_body
         rescheduled -> R.string.booking_done_moved_title to R.string.booking_done_moved_body
@@ -108,7 +117,12 @@ internal fun BookedDialog(a: com.barberia.feature.booking.domain.model.Appointme
         onDismiss = onDone,
         confirmText = stringResource(R.string.booking_done_ok),
         onConfirm = onDone,
-        icon = Icons.Filled.Check
+        icon = Icons.Filled.Check,
+        overlay = if (celebrate) {
+            { HairConfetti(onFinished = onCelebrated) }
+        } else {
+            null
+        }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             com.barberia.core.designsystem.component.BarberDialogContext(
