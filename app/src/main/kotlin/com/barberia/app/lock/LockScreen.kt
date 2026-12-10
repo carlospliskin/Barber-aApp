@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.barberia.app.R
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.tap.TextButton
 
 /** BIO-1: tapa toda la app (opaca) hasta que el dueño del teléfono se identifica. */
 @Composable
@@ -53,4 +55,17 @@ fun LockScreen(onUnlock: () -> Unit) {
             BarberButton(stringResource(R.string.lock_unlock), onUnlock, Modifier.fillMaxWidth())
         }
     }
+}
+
+/** BIO-1b: al entrar, la app ofrece la huella una vez por perfil. */
+@Composable
+fun LockOfferDialog(onAccept: () -> Unit, onLater: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onLater,
+        icon = { Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary) },
+        title = { Text(stringResource(R.string.lock_offer_title), textAlign = TextAlign.Center) },
+        text = { Text(stringResource(R.string.lock_offer_body)) },
+        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.lock_offer_yes)) } },
+        dismissButton = { TextButton(onClick = onLater) { Text(stringResource(R.string.lock_offer_no)) } }
+    )
 }

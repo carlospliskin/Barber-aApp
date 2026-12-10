@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.barberia.app.lock.AppLock
 import com.barberia.app.lock.Biometrics
+import com.barberia.app.lock.LockOfferDialog
 import com.barberia.app.lock.LockScreen
 import com.barberia.app.navigation.BarberiaNavHost
 import com.barberia.app.theme.AppThemeViewModel
@@ -95,6 +96,7 @@ class MainActivity : FragmentActivity() {
     private fun LockedApp(content: @Composable () -> Unit) {
         val locked by appLock.locked.collectAsStateWithLifecycle()
         val enabled by appLock.enabled.collectAsStateWithLifecycle()
+        val offer by appLock.offer.collectAsStateWithLifecycle()
         val available = Biometrics.available(this)
         val toggle = if (available) {
             AppLockToggle(enabled) { on ->
@@ -114,6 +116,14 @@ class MainActivity : FragmentActivity() {
             // Bloqueada, lo de abajo tampoco se lee con TalkBack.
             Box(if (locked) Modifier.clearAndSetSemantics {} else Modifier) {
                 CompositionLocalProvider(LocalAppLock provides toggle) { content() }
+            }
+            if (offer && available && !locked) {
+                LockOfferDialog(
+                    onAccept = {
+                        Biometrics.authenticate(this@MainActivity, getString(R.string.lock_prompt_enable)) { appLock.setEnabled(true) }
+                    },
+                    onLater = appLock::declineOffer
+                )
             }
             if (locked) {
                 LaunchedEffect(starts.intValue) { if (available) unlock() else appLock.deviceCannotAuthenticate() }

@@ -9,12 +9,22 @@ import kotlinx.coroutines.flow.asStateFlow
 interface AppLockStore {
     fun isEnabled(uid: String): Boolean
     fun setEnabled(uid: String, enabled: Boolean)
+
+    /** BIO-1b: ya se le ofreció la huella a este perfil (dijo que sí, que ahora no, o la cambió en Ajustes). */
+    fun wasAsked(uid: String): Boolean
+    fun markAsked(uid: String)
 }
 
 class PrefsAppLockStore(context: Context) : AppLockStore {
     private val prefs = context.getSharedPreferences("app_lock", Context.MODE_PRIVATE)
     override fun isEnabled(uid: String) = prefs.getBoolean(uid, false)
     override fun setEnabled(uid: String, enabled: Boolean) = prefs.edit().putBoolean(uid, enabled).apply()
+    override fun wasAsked(uid: String) = prefs.getBoolean(ASKED + uid, false)
+    override fun markAsked(uid: String) = prefs.edit().putBoolean(ASKED + uid, true).apply()
+
+    private companion object {
+        const val ASKED = "asked_"
+    }
 }
 
 /**
@@ -23,6 +33,7 @@ class PrefsAppLockStore(context: Context) : AppLockStore {
  * - Se bloquea al abrir la app con la sesión guardada y al volver tras [graceMillis] en segundo plano.
  * - Quien acaba de iniciar sesión (escribió su contraseña) no se bloquea.
  * - Cada perfil decide lo suyo; al cerrar sesión se quita.
+ * - BIO-1b: al entrar, si el perfil no ha decidido, la app le ofrece activarla ([offer]) una sola vez.
  */
 class AppLock(
     private val store: AppLockStore,
@@ -39,6 +50,11 @@ class AppLock(
     private val _locked = MutableStateFlow(false)
     val locked: StateFlow<Boolean> = _locked.asStateFlow()
 
+    private val _offer = MutableStateFlow(false)
+
+    /** BIO-1b: preguntarle «¿Proteger la app con tu huella?». */
+    val offer: StateFlow<Boolean> = _offer.asStateFlow()
+
     /** Quién tiene sesión: `null` = nadie. La primera vez es el arranque de la app. */
     fun onUser(uid: String?) {
         val coldStart = !started
@@ -47,7 +63,14 @@ class AppLock(
         this.uid = uid
         _enabled.value = uid != null && store.isEnabled(uid)
         _locked.value = coldStart && _enabled.value
+        _offer.value = uid != null && !_enabled.value && !store.wasAsked(uid)
         backgroundAt = null
+    }
+
+    /** «Ahora no»: no se vuelve a preguntar; queda el interruptor en Ajustes. */
+    fun declineOffer() {
+        uid?.let(store::markAsked)
+        _offer.value = false
     }
 
     fun onBackground() {
@@ -68,6 +91,8 @@ class AppLock(
     fun setEnabled(enabled: Boolean) {
         val u = uid ?: return
         store.setEnabled(u, enabled)
+        store.markAsked(u)
+        _offer.value = false
         _enabled.value = enabled
         if (!enabled) _locked.value = false
     }

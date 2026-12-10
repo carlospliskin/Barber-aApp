@@ -8,9 +8,14 @@ import org.junit.Test
 class AppLockTest {
     private class MemStore : AppLockStore {
         val on = mutableSetOf<String>()
+        val asked = mutableSetOf<String>()
         override fun isEnabled(uid: String) = uid in on
         override fun setEnabled(uid: String, enabled: Boolean) {
             if (enabled) on += uid else on -= uid
+        }
+        override fun wasAsked(uid: String) = uid in asked
+        override fun markAsked(uid: String) {
+            asked += uid
         }
     }
 
@@ -94,5 +99,47 @@ class AppLockTest {
         l.deviceCannotAuthenticate()
         assertFalse(l.locked.value)
         assertFalse(l.enabled.value)
+    }
+
+    // ── BIO-1b: la app ofrece la huella al entrar (una vez por perfil) ─────────
+    @Test fun `al entrar le ofrece activar la huella una sola vez`() {
+        val l = lock()
+        l.onUser(null)
+        l.onUser("ana")
+        assertTrue(l.offer.value)
+        l.declineOffer()
+        assertFalse(l.offer.value)
+        l.onUser(null)
+        l.onUser("ana")
+        assertFalse("ya dijo que ahora no", l.offer.value)
+    }
+
+    @Test fun `aceptar la oferta la activa y no vuelve a preguntar`() {
+        val l = lock()
+        l.onUser("ana")
+        assertTrue(l.offer.value)
+        l.setEnabled(true)
+        assertFalse(l.offer.value)
+        assertTrue(store.isEnabled("ana"))
+        assertTrue(store.wasAsked("ana"))
+    }
+
+    @Test fun `quien ya la tiene o la apago en Ajustes no ve la oferta y cada perfil tiene la suya`() {
+        store.on += "ana"
+        val l = lock()
+        l.onUser("ana")
+        assertFalse(l.offer.value)
+        l.setEnabled(false)
+        assertFalse(l.offer.value)
+        l.onUser(null)
+        l.onUser("beto")
+        assertTrue(l.offer.value)
+    }
+
+    @Test fun `sin huella ni PIN en el telefono no se ofrece`() {
+        val l = lock()
+        l.onUser("ana")
+        l.deviceCannotAuthenticate()
+        assertFalse(l.offer.value)
     }
 }

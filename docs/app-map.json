@@ -27,7 +27,7 @@
         ":feature:vendor:presentation"
       ],
       "kotlinFiles": 15,
-      "unitTests": 32
+      "unitTests": 36
     },
     {
       "path": ":core:common",

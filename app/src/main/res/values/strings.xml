@@ -5,4 +5,8 @@
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_prompt_title">Entrar a la app</string>
     <string name="lock_prompt_enable">Activar el bloqueo con huella</string>
+    <string name="lock_offer_title">¿Proteger la app con tu huella?</string>
+    <string name="lock_offer_body">Al abrir la app te pediremos tu huella, cara o el PIN del teléfono. Puedes cambiarlo cuando quieras en Ajustes.</string>
+    <string name="lock_offer_yes">Activar</string>
+    <string name="lock_offer_no">Ahora no</string>
 </resources>

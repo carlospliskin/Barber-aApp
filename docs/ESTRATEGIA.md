@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-10 | BIO-1b | (ver git) | La app ofrece activar la huella al entrar, una vez por perfil |
 | 2026-12-10 | TAP-1 | (ver git) | Un toque = una acción: MVI ignora intents repetidos en curso y los botones el doble toque |
 | 2026-12-10 | BIO-1 | (ver git) | Bloquear la app con huella, cara o PIN; interruptor en Ajustes de cada perfil |
 | 2026-12-10 | PROX-1, NOC-1, SOP-1 | (ver git) | Citas por atender en el inicio, día siguiente de noche y aviso claro de soporte |
