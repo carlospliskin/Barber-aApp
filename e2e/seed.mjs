@@ -2,6 +2,7 @@
 // Q2: siembra el Emulator Suite para las pruebas de punta a punta (Maestro).
 //
 // Borra TODO lo del proyecto demo-barberia en los emuladores y crea:
+//   (las tres cuentas entran con la misma contraseña: la constante PASSWORD de abajo; solo existen en el emulador)
 //   - dueño   dueno@e2e.test   (correo verificado) con la barbería "E2E Barber" en prueba de 15 días
 //   - cliente cliente@e2e.test (correo verificado), todavía sin unirse a la barbería, con una cita de HOY que
 //     empezó hace 10 minutos (para cobrarla en 02_dueno_cobra)
