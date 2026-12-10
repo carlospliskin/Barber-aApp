@@ -128,9 +128,27 @@ data class ClientHomeState(
     val others: List<Appointment> get() = next.let { n -> appointments.filter { it.id != n?.id } }
 
     /** R-1: minutos que faltan para la próxima (redondeado hacia arriba); 0 si ya empezó. */
-    fun minutesToNext(): Long? = next?.let { a ->
+    fun minutesToNext(): Long? = next?.let(::minutesTo)
+
+    /** MC-1: minutos que faltan para [a] (redondeado hacia arriba); 0 si ya empezó. */
+    fun minutesTo(a: Appointment): Long {
         val secs = java.time.Duration.between(now, a.startsAt).seconds
-        if (secs <= 0) 0 else (secs + 59) / 60
+        return if (secs <= 0) 0 else (secs + 59) / 60
+    }
+
+    /** MC-1: «Mis citas»: las que todavía no terminan, de la más cercana a la más lejana. */
+    val upcoming: List<Appointment>
+        get() = appointments.filter { now.isBefore(it.endsAt) }.sortedBy { it.startsAt }
+
+    /** MC-1: las que ya terminaron y la barbería aún no marca (se ven aparte, en gris). */
+    val past: List<Appointment>
+        get() = appointments.filter { !now.isBefore(it.endsAt) }.sortedByDescending { it.startsAt }
+
+    /** MC-1: reservada sin confirmar y todavía fuera de las 24 h: desde cuándo podrá confirmar. */
+    fun confirmOpensAt(a: Appointment): java.time.Instant? {
+        if (a.status != com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED || a.confirmedAt != null) return null
+        val opens = a.startsAt.minus(Appointment.CONFIRM_WINDOW)
+        return opens.takeIf { now.isBefore(it) }
     }
 }
 

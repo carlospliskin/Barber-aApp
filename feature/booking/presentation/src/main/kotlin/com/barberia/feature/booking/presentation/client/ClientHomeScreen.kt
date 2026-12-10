@@ -375,51 +375,57 @@ internal fun NextAppointmentCard(
                 Text(stringResource(R.string.client_next_none_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 return@Column
             }
-            val today = state.shop?.let { LocalDate.ofInstant(state.now, it.zone) } ?: next.date
-            val parts = next.date.dayParts(today)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BarberDateBadge(parts.weekdayLabel(), parts.day, parts.month)
-                Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                    Text(
-                        TimeRange.label(next.startMinute),
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(next.serviceLabel, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.client_next_with, next.barberName, next.endMinute - next.startMinute),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    // PROD-1-b: los extras que pidió.
-                    if (next.extras.isNotEmpty()) {
-                        Text(
-                            stringResource(R.string.booking_extras_line, next.extras.joinToString { it.name }),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                next.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
-            }
-            if (next.movedFrom != null) MovedNote()
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.booking_total),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    next.price.label,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            AttendanceConfirmation(next, state, onIntent)
-            OnTheWayButton(next, state, onIntent)
-            CancelOrNote(next, state.cancellingId == next.id, state.canCancel(next), state.hasStarted(next), onIntent)
+            AppointmentDetails(next, state, onIntent)
         }
     }
+}
+
+/** MC-1: lo de una cita (día, hora, servicio, barbero, total, confirmar, en camino, cambiar/cancelar). Inicio y «Mis citas». */
+@Composable
+private fun AppointmentDetails(a: Appointment, state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+    val today = state.shop?.let { LocalDate.ofInstant(state.now, it.zone) } ?: a.date
+    val parts = a.date.dayParts(today)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BarberDateBadge(parts.weekdayLabel(), parts.day, parts.month)
+        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            Text(
+                TimeRange.label(a.startMinute),
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(a.serviceLabel, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.client_next_with, a.barberName, a.endMinute - a.startMinute),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            // PROD-1-b: los extras que pidió.
+            if (a.extras.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.booking_extras_line, a.extras.joinToString { it.name }),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        a.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
+    }
+    if (a.movedFrom != null) MovedNote()
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.booking_total),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            a.price.label,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+    AttendanceConfirmation(a, state, onIntent)
+    OnTheWayButton(a, state, onIntent)
+    CancelOrNote(a, state.cancellingId == a.id, state.canCancel(a), state.hasStarted(a), onIntent)
 }
 
 /**
@@ -513,6 +519,17 @@ private fun AttendanceConfirmation(a: Appointment, state: ClientHomeState, onInt
             )
         }
 
+        // MC-1: antes de las 24 h se dice desde cuándo podrá confirmar (para que no se le pase).
+        state.confirmOpensAt(a) != null -> {
+            val zone = state.shop?.zone ?: java.time.ZoneId.systemDefault()
+            val at = java.time.LocalDateTime.ofInstant(state.confirmOpensAt(a), zone)
+            Text(
+                stringResource(R.string.client_confirm_from, at.toLocalDate().shortLabel(), TimeRange.label(at.hour * 60 + at.minute)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
         a.confirmedAt != null && a.status == AppointmentStatus.BOOKED -> Text(
             stringResource(R.string.client_confirmed),
             style = MaterialTheme.typography.titleSmall,
@@ -529,39 +546,77 @@ private fun untilLabel(mins: Long): String = when (val u = Until.of(mins)) {
     is Until.Days -> pluralStringResource(R.plurals.client_next_in_days, u.n, u.n)
 }
 
+/**
+ * MC-1: «Mis citas». Cada cita que viene es una tarjeta como la del inicio (estado, cuánto falta, confirmar, cambiar
+ * o cancelar); las que ya pasaron y la barbería no ha marcado van abajo, en gris. Antes era una lista plana donde
+ * las pasadas se mezclaban con las próximas.
+ */
 @Composable
 private fun AppointmentsTab(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
     Text(stringResource(R.string.booking_my_appointments), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-    if (state.appointments.isEmpty()) {
+    val upcoming = state.upcoming
+    val past = state.past
+    if (upcoming.isEmpty()) {
         Text(stringResource(R.string.booking_no_appointments), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    state.appointments.forEachIndexed { i, a ->
-        if (i > 0) HorizontalDivider()
-        AppointmentRow(a, state.cancellingId == a.id, state.canCancel(a), state.hasStarted(a), onIntent)
+    upcoming.forEach { a ->
+        OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StatusLabel(a, state, Modifier.weight(1f))
+                    BarberPill(untilLabel(state.minutesTo(a)))
+                }
+                AppointmentDetails(a, state, onIntent)
+            }
+        }
+    }
+    if (past.isNotEmpty()) {
+        Text(
+            stringResource(R.string.client_past_title).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            letterSpacing = 1.5.sp,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        past.forEach { PastRow(it) }
     }
 }
 
+/** MC-1: en qué va la cita: por aprobar, confirmada, «confirma que vas» (ya se puede) o reservada. */
 @Composable
-private fun AppointmentRow(
-    a: Appointment,
-    cancelling: Boolean,
-    canCancel: Boolean,
-    started: Boolean,
-    onIntent: (ClientHomeIntent) -> Unit
-) {
+private fun StatusLabel(a: Appointment, state: ClientHomeState, modifier: Modifier = Modifier) {
+    val (text, color) = when {
+        a.isPending -> R.string.client_status_pending to MaterialTheme.colorScheme.tertiary
+        a.confirmedAt != null -> R.string.client_status_confirmed to MaterialTheme.colorScheme.primary
+        state.canConfirm(a) -> R.string.client_status_to_confirm to MaterialTheme.colorScheme.tertiary
+        else -> R.string.client_status_booked to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Text(
+        stringResource(text).uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = color,
+        letterSpacing = 1.5.sp,
+        modifier = modifier
+    )
+}
+
+/** MC-1: una cita que ya pasó y la barbería aún no marca: en gris, sin botones. */
+@Composable
+private fun PastRow(a: Appointment) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(
             stringResource(R.string.booking_appt_line, a.serviceLabel, a.date.shortLabel(), TimeRange.label(a.startMinute)),
-            style = MaterialTheme.typography.titleSmall
-        )
-        Text(
-            stringResource(R.string.booking_with, a.barberName, a.price.label),
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (a.isPending) PendingNote()
-        if (a.movedFrom != null) MovedNote()
-        CancelOrNote(a, cancelling, canCancel, started, onIntent)
+        Text(
+            stringResource(R.string.client_past_note, a.barberName, a.price.label),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 /** Cancelar es lo único en rojo (no se deshace); si ya no se puede, se explica en gris. */

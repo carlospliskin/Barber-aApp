@@ -7,7 +7,7 @@
     <string name="booking_join">Entrar</string>
     <string name="booking_change_shop">Cambiar de barbería</string>
     <string name="booking_book">Reservar cita</string>
-    <string name="booking_my_appointments">Mis próximas citas</string>
+    <string name="booking_my_appointments">Mis citas</string>
     <string name="booking_no_appointments">No tienes citas próximas.</string>
     <string name="booking_cancel">Cancelar cita</string>
     <string name="booking_cancelled">Cancelada</string>
@@ -129,6 +129,13 @@
     <string name="agenda_on_the_way_arriving">🚗 Llegando</string>
     <string name="client_confirm_attendance">Confirmo que voy</string>
     <string name="client_confirm_hint">Si ya no puedes, cancela para que alguien más tome tu horario.</string>
+    <string name="client_confirm_from">Podrás confirmar que vas desde el %1$s a las %2$s (24 h antes).</string>
+    <string name="client_status_pending">Por aprobar</string>
+    <string name="client_status_confirmed">✓ Confirmada</string>
+    <string name="client_status_to_confirm">Confirma que vas</string>
+    <string name="client_status_booked">Reservada</string>
+    <string name="client_past_title">Ya pasaron</string>
+    <string name="client_past_note">con %1$s · %2$s · la barbería aún no la marca</string>
     <string name="client_confirmed">✓ Confirmaste que vas</string>
     <string name="agenda_confirmed">✓ Confirmó</string>
     <string name="agenda_unconfirmed">Sin confirmar</string>
@@ -253,7 +260,7 @@
     <string name="booking_error_undo_expired">Pasaron los 15 minutos para deshacer.</string>
     <string name="booking_error_reward_used">No se puede deshacer: ya canjeó un premio contando esa visita.</string>
     <string name="booking_cancel_closed">Ya no se puede cancelar (faltan menos de 2 horas). Si no puedes ir, avisa a la barbería.</string>
-    <string name="booking_appt_started">Ya pasó la hora de esta cita.</string>
+    <string name="booking_appt_started">Tu cita ya empezó: ya no se puede cancelar ni cambiar.</string>
     <!-- T1: colores de la barbería -->
     <!-- Q-R: QR de la barbería -->
     <string name="booking_error_not_share_qr">Ese QR no es el de una barbería. Pide a tu barbero su código.</string>
