@@ -120,6 +120,13 @@ class SelectModeUseCase(private val session: SessionRepository) {
     }
 }
 
+/** MODE-1: volver a elegir modo (dueño, barbero o cliente) sin cerrar sesión; solo si tiene más de uno. */
+class ChangeModeUseCase(private val session: SessionRepository) {
+    suspend operator fun invoke() {
+        if ((session.currentUser()?.availableModes?.size ?: 0) > 1) session.saveMode(null)
+    }
+}
+
 class SignOutUseCase(private val auth: AuthRepository, private val session: SessionRepository) {
     suspend operator fun invoke() {
         session.saveMode(null) // A5: el siguiente usuario no hereda el modo

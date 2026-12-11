@@ -256,7 +256,8 @@
     </plurals>
     <string name="agenda_penalty_pending">No se pudieron cancelar %1$d citas futuras (¿sin conexión?). Cancélalas desde la agenda de su día.</string>
     <string name="booking_delete_account">Eliminar mi cuenta</string>
-    <!-- DEL-1 / SOP-2 -->
+    <!-- DEL-1 / SOP-2 / MODE-1 -->
+    <string name="booking_switch_mode">Cambiar de modo (dueño / cliente)</string>
     <string name="booking_section_danger">Zona de peligro</string>
     <string name="booking_delete_account_hint">Borra tu cuenta y tus datos para siempre. No se puede deshacer.</string>
     <string name="support_title">Hablar con soporte</string>

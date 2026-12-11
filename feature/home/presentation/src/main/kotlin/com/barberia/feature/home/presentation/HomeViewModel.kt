@@ -11,18 +11,26 @@ data class HomeState(
     val loaded: Boolean = false,
     val displayName: String = "",
     val email: String = "",
-    val emailVerified: Boolean = false
+    val emailVerified: Boolean = false,
+    /** MODE-1: tiene más de un modo (dueño y cliente): puede cambiar sin cerrar sesión. */
+    val canSwitchMode: Boolean = false
 ) : UiState
 
 sealed interface HomeIntent : UiIntent {
     data object SignOut : HomeIntent
+
+    /** MODE-1: regresar a «¿Cómo quieres entrar?». */
+    data object SwitchMode : HomeIntent
 }
 
 sealed interface HomeEffect : UiEffect
 
 /** AR2: datos del encabezado del home. Cerrar sesión navega solo (por la sesión). */
-class HomeViewModel(observeUser: ObserveCurrentUserUseCase, private val signOut: SignOutUseCase) :
-    MviViewModel<HomeState, HomeIntent, HomeEffect>(HomeState()) {
+class HomeViewModel(
+    observeUser: ObserveCurrentUserUseCase,
+    private val signOut: SignOutUseCase,
+    private val changeMode: com.barberia.feature.auth.domain.usecase.ChangeModeUseCase
+) : MviViewModel<HomeState, HomeIntent, HomeEffect>(HomeState()) {
 
     init {
         launchInScope {
@@ -30,7 +38,15 @@ class HomeViewModel(observeUser: ObserveCurrentUserUseCase, private val signOut:
                 if (u !=
                     null
                 ) {
-                    setState { copy(loaded = true, displayName = u.displayName, email = u.email, emailVerified = u.emailVerified) }
+                    setState {
+                        copy(
+                            loaded = true,
+                            displayName = u.displayName,
+                            email = u.email,
+                            emailVerified = u.emailVerified,
+                            canSwitchMode = u.availableModes.size > 1
+                        )
+                    }
                 }
             }
         }
@@ -38,5 +54,6 @@ class HomeViewModel(observeUser: ObserveCurrentUserUseCase, private val signOut:
 
     override suspend fun handleIntent(intent: HomeIntent) = when (intent) {
         HomeIntent.SignOut -> signOut()
+        HomeIntent.SwitchMode -> changeMode()
     }
 }

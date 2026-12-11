@@ -121,6 +121,7 @@ fun HomeRoute(
             onReschedule = onReschedule,
             onSignOut = { viewModel.onIntent(HomeIntent.SignOut) },
             onDeleteAccount = onDeleteAccount,
+            onSwitchMode = if (state.canSwitchMode) ({ viewModel.onIntent(HomeIntent.SwitchMode) }) else null,
             displayName = state.displayName,
             extraSettings = { VendorEntryCard(onOpen = onOpenVendor) } // VEN-1: proveedor que solo es cliente
         )
@@ -321,6 +322,16 @@ private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, 
 
 @Composable
 private fun AccountActions(viewModel: HomeViewModel, onDeleteAccount: () -> Unit) {
+    // MODE-1: dueño (o barbero) que también es cliente: cambia sin cerrar sesión.
+    if (viewModel.state.collectAsStateWithLifecycle().value.canSwitchMode) {
+        OutlinedButton(
+            onClick = { viewModel.onIntent(HomeIntent.SwitchMode) },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().height(50.dp)
+        ) {
+            Text(stringResource(R.string.home_switch_mode), style = MaterialTheme.typography.titleMedium)
+        }
+    }
     OutlinedButton(
         onClick = { viewModel.onIntent(HomeIntent.SignOut) },
         shape = RoundedCornerShape(14.dp),

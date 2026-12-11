@@ -25,7 +25,11 @@ import org.junit.Test
 class HomeViewModelTest {
     private val session = FakeSessionRepository(mode = AppMode.CLIENT)
     private val auth = FakeAuthRepository()
-    private fun vm() = HomeViewModel(ObserveCurrentUserUseCase(session), SignOutUseCase(auth, session))
+    private fun vm() = HomeViewModel(
+        ObserveCurrentUserUseCase(session),
+        SignOutUseCase(auth, session),
+        com.barberia.feature.auth.domain.usecase.ChangeModeUseCase(session)
+    )
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -48,5 +52,28 @@ class HomeViewModelTest {
         vm().onIntent(HomeIntent.SignOut)
         assertEquals(listOf("signOut"), auth.calls)
         assertEquals(null, session.modeFlow.value)
+    }
+
+    @Test fun `MODE-1 el duenio que entro como cliente puede volver a elegir modo sin cerrar sesion`() = runTest {
+        session.sessionFlow.value = SessionState.SignedIn(
+            AuthUser(
+                "u1",
+                "ana@mail.com",
+                "Ana",
+                emailVerified = true,
+                staffTenantId = "u1",
+                staffRole = com.barberia.core.session.StaffRole.OWNER
+            )
+        )
+        val vm = vm()
+        assertTrue(vm.state.value.canSwitchMode)
+        vm.onIntent(HomeIntent.SwitchMode)
+        assertEquals(null, session.modeFlow.value)
+        assertTrue(auth.calls.isEmpty())
+    }
+
+    @Test fun `MODE-1 un cliente sin otro modo no ve cambiar de modo`() {
+        session.sessionFlow.value = SessionState.SignedIn(AuthUser("u1", "ana@mail.com", "Ana", emailVerified = true))
+        assertFalse(vm().state.value.canSwitchMode)
     }
 }

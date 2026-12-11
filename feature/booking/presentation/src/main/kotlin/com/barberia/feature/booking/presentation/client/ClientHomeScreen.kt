@@ -117,6 +117,8 @@ fun ClientHomeRoute(
     onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit = {},
+    /** MODE-1: dueño o barbero que entró como cliente: regresa a elegir modo. null si solo es cliente. */
+    onSwitchMode: (() -> Unit)? = null,
     displayName: String = "",
     onReschedule: (Appointment) -> Unit = {},
     extraSettings: @Composable () -> Unit = {},
@@ -163,7 +165,8 @@ fun ClientHomeRoute(
             displayName = displayName,
             onBookAgain = onBookAgain,
             onBookPopular = onBookPopular,
-            extraSettings = extraSettings
+            extraSettings = extraSettings,
+            onSwitchMode = onSwitchMode
         )
     }
 }
@@ -191,14 +194,18 @@ fun ClientHomeScreen(
     onBookAgain: (LastVisit) -> Unit = {},
     onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
     // VEN-1: lo que otro módulo agrega a Ajustes (la entrada al panel del proveedor); booking no lo conoce.
-    extraSettings: @Composable () -> Unit = {}
+    extraSettings: @Composable () -> Unit = {},
+    onSwitchMode: (() -> Unit)? = null
 ) {
     val shop = state.shop
     if (shop == null) {
+        // MODE-1: el dueño que entró como cliente regresa con la flecha (o atrás) a elegir modo.
+        if (onSwitchMode != null) androidx.activity.compose.BackHandler(onBack = onSwitchMode)
         Column(
             Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            onSwitchMode?.let { com.barberia.core.designsystem.component.BarberBackButton(it) }
             JoinContent(state, onIntent, onScan, scanUnavailable)
             Spacer(Modifier.height(24.dp))
             extraSettings()
@@ -240,7 +247,7 @@ fun ClientHomeScreen(
 
                 ClientTab.APPOINTMENTS -> AppointmentsTab(state, onIntent)
 
-                ClientTab.SETTINGS -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount, extraSettings)
+                ClientTab.SETTINGS -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount, extraSettings, onSwitchMode)
             }
         }
     }
@@ -790,7 +797,8 @@ private fun ClientSettings(
     onIntent: (ClientHomeIntent) -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
-    extraSettings: @Composable () -> Unit
+    extraSettings: @Composable () -> Unit,
+    onSwitchMode: (() -> Unit)? = null
 ) {
     var invite by rememberSaveable { mutableStateOf(false) }
     BarberSettingsGroup(stringResource(R.string.client_shop)) {
@@ -808,6 +816,12 @@ private fun ClientSettings(
     extraSettings()
     AppLockRow() // BIO-1
     Spacer(Modifier.height(8.dp))
+    // MODE-1: dueño o barbero que también reserva: vuelve a su modo sin cerrar sesión.
+    onSwitchMode?.let {
+        OutlinedButton(onClick = it, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
+            Text(stringResource(R.string.booking_switch_mode), style = MaterialTheme.typography.titleMedium)
+        }
+    }
     AccountActions(onSignOut, onDeleteAccount)
     if (invite) BarberSheet(onDismiss = { invite = false }) { RedeemInviteCard() }
 }

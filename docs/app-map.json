@@ -287,7 +287,7 @@
         ":feature:vendor:presentation"
       ],
       "kotlinFiles": 3,
-      "unitTests": 3
+      "unitTests": 5
     }
   ],
   "navigation": {
@@ -863,6 +863,7 @@
         "SignOut",
         "StartAnnounce",
         "SuggestionToggled",
+        "SwitchMode",
         "TabSelected",
         "Tick",
         "TimeOffDateChanged",
@@ -1382,6 +1383,13 @@
       "name": "CancelReminderUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/ReminderUseCases.kt",
       "uses": []
+    },
+    {
+      "name": "ChangeModeUseCase",
+      "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
+      "uses": [
+        "SessionRepository"
+      ]
     },
     {
       "name": "ChangeShopLocationUseCase",
