@@ -11,6 +11,8 @@ data class LoginState(
     val email: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
+    /** NET-1: enviando el correo de «Olvidé mi contraseña». */
+    val isSendingReset: Boolean = false,
     val fieldErrors: Set<FieldError> = emptySet(),
     val failure: AuthFailure? = null
 ) : UiState
@@ -34,6 +36,8 @@ sealed interface LoginMutation {
     data class EmailChanged(val value: String) : LoginMutation
     data class PasswordChanged(val value: String) : LoginMutation
     data object Started : LoginMutation
+    data object ResetStarted : LoginMutation
+    data object ResetSent : LoginMutation
     data object Succeeded : LoginMutation
     data class Failed(val failure: AuthFailure) : LoginMutation
     data object FailureDismissed : LoginMutation
@@ -51,9 +55,13 @@ fun LoginState.reduce(m: LoginMutation): LoginState = when (m) {
 
     LoginMutation.Succeeded -> copy(isLoading = false, password = "")
 
+    LoginMutation.ResetStarted -> copy(isSendingReset = true, fieldErrors = emptySet(), failure = null)
+
+    LoginMutation.ResetSent -> copy(isSendingReset = false)
+
     is LoginMutation.Failed -> {
         val (fields, general) = m.failure.splitValidation()
-        copy(isLoading = false, fieldErrors = fields, failure = general)
+        copy(isLoading = false, isSendingReset = false, fieldErrors = fields, failure = general)
     }
 
     LoginMutation.FailureDismissed -> copy(failure = null)

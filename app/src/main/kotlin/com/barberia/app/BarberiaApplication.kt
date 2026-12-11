@@ -1,12 +1,15 @@
 package com.barberia.app
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import com.barberia.app.alerts.staffAlertTarget
 import com.barberia.app.di.appModule
 import com.barberia.app.di.authDomainModule
 import com.barberia.app.telemetry.Telemetry
 import com.barberia.core.firebase.FirebaseConfig
+import com.barberia.core.firebase.NetworkStatus
 import com.barberia.core.firebase.firebaseModule
 import com.barberia.core.mvi.MviErrors
 import com.barberia.feature.agenda.presentation.agendaPresentationModule
@@ -42,6 +45,7 @@ class BarberiaApplication : Application() {
             crashReports = BuildConfig.CRASH_REPORTS,
             appCheckInstaller = appCheckInstaller() // por build type: src/release, src/debug, src/qa
         )
+        watchNetwork()
         installReadMeter() // ESC-1: debug y QA, solo si se pide (src/debug/ReadMeter.kt); release no
         // Errores inesperados de pantallas: no cierran la app; en release se reportan como no fatales.
         MviErrors.reporter = if (BuildConfig.CRASH_REPORTS) {
@@ -81,6 +85,18 @@ class BarberiaApplication : Application() {
             koin.get<ObserveCurrentUserUseCase>()().map(::staffAlertTarget).distinctUntilChanged().collect { t ->
                 if (t == null) alerts.stop() else alerts.start(t.tenantId, t.barberId)
             }
+        }
+    }
+
+    /**
+     * NET-1: sin red, entrar o reservar falla al instante con «Sin conexión» en vez de esperar. No aplica
+     * contra el emulador por `adb reverse` (localhost): ahí el teléfono llega a Firebase aunque no tenga internet.
+     */
+    private fun watchNetwork() {
+        if (BuildConfig.FIREBASE_EMULATOR_HOST == "localhost") return
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        NetworkStatus.isOnline = {
+            cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
         }
     }
 }

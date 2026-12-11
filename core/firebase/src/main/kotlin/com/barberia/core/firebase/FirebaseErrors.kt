@@ -28,12 +28,25 @@ sealed class GatewayError(cause: Throwable? = null) : Exception(cause) {
 /** PROD-1-c: tope para una llamada; sin él, una transacción con la sesión vencida esperaba para siempre. */
 const val FIREBASE_CALL_TIMEOUT_MS = 30_000L
 
+/** NET-1: tope para lo que solo puede hacer el servidor (entrar, correos de Auth, transacciones). */
+const val SERVER_CALL_TIMEOUT_MS = 12_000L
+
+/**
+ * NET-1: si el teléfono tiene red. `app` lo conecta al ConnectivityManager (solo en producción: contra el
+ * emulador por `adb reverse` el teléfono puede no tener internet y aun así llegar a Firebase).
+ */
+object NetworkStatus {
+    @Volatile var isOnline: () -> Boolean = { true }
+}
+
 /**
  * Ejecuta una llamada al SDK y traduce sus excepciones. El orden importa: WeakPassword hereda de InvalidCredentials.
  * Si no contesta en [timeoutMs] es un error de red (la pantalla avisa en vez de quedarse esperando).
+ * NET-1: [requiresServer] = no sirve la caché (Auth, transacciones): sin red falla al instante y el tope es más corto.
  */
-suspend fun <T> firebaseCall(timeoutMs: Long = FIREBASE_CALL_TIMEOUT_MS, block: suspend () -> T): T = try {
-    withTimeout(timeoutMs) { block() }
+suspend fun <T> firebaseCall(timeoutMs: Long = FIREBASE_CALL_TIMEOUT_MS, requiresServer: Boolean = false, block: suspend () -> T): T = try {
+    if (requiresServer && !NetworkStatus.isOnline()) throw GatewayError.Network()
+    withTimeout(if (requiresServer) minOf(timeoutMs, SERVER_CALL_TIMEOUT_MS) else timeoutMs) { block() }
 } catch (e: TimeoutCancellationException) {
     throw GatewayError.Network(e)
 } catch (e: CancellationException) {

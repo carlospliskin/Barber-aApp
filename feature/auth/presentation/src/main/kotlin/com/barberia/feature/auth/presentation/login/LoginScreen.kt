@@ -9,9 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -30,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBrandMark
 import com.barberia.core.designsystem.component.BarberButton
-import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.designsystem.theme.BarberTheme
@@ -105,11 +108,26 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
         )
         TextButton(
             onClick = { onIntent(LoginIntent.ForgotPassword) },
+            enabled = !state.isSendingReset && !state.isLoading,
             modifier = Modifier.align(Alignment.End)
-        ) { Text(stringResource(R.string.auth_forgot_password)) }
+        ) {
+            // NET-1: mientras se envía el correo se ve que está trabajando.
+            if (state.isSendingReset) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(stringResource(if (state.isSendingReset) R.string.auth_reset_sending else R.string.auth_forgot_password))
+        }
+        // NET-1: el error sale en un modal en cuanto llega (antes era un aviso chico que pasaba desapercibido).
         state.failure?.let {
-            BarberNotice(stringResource(it.messageRes()))
-            Spacer(Modifier.height(12.dp))
+            AlertDialog(
+                onDismissRequest = { onIntent(LoginIntent.DismissFailure) },
+                title = { Text(stringResource(R.string.auth_error_title)) },
+                text = { Text(stringResource(it.messageRes())) },
+                confirmButton = {
+                    TextButton(onClick = { onIntent(LoginIntent.DismissFailure) }) { Text(stringResource(R.string.auth_error_ok)) }
+                }
+            )
         }
         Spacer(Modifier.height(12.dp))
         BarberButton(

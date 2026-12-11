@@ -22,4 +22,31 @@ class FirebaseCallTest {
             }
         )
     }
+
+    @Test fun `NET-1 sin red lo que necesita servidor falla al instante, sin esperar`() = runTest {
+        NetworkStatus.isOnline = { false }
+        try {
+            var called = false
+            val e = runCatching {
+                firebaseCall(requiresServer = true) {
+                    called = true
+                    delay(60_000)
+                }
+            }.exceptionOrNull()
+            assertTrue(e is GatewayError.Network)
+            assertEquals("no debe ni intentarlo", false, called)
+            assertEquals("no espera el tope", 0L, testScheduler.currentTime)
+        } finally {
+            NetworkStatus.isOnline = { true }
+        }
+    }
+
+    @Test fun `NET-1 lo que puede leerse de la cache no se corta sin red`() = runTest {
+        NetworkStatus.isOnline = { false }
+        try {
+            assertEquals(7, firebaseCall { 7 })
+        } finally {
+            NetworkStatus.isOnline = { true }
+        }
+    }
 }

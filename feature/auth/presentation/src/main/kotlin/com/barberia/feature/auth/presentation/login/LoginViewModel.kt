@@ -30,8 +30,14 @@ class LoginViewModel(private val signIn: SignInUseCase, private val sendPassword
     }
 
     private suspend fun forgotPassword() {
+        if (currentState.isSendingReset || currentState.isLoading) return
+        mutate(LoginMutation.ResetStarted)
         when (val r = sendPasswordReset(currentState.email)) {
-            is AppResult.Success -> sendEffect(LoginEffect.PasswordResetSent)
+            is AppResult.Success -> {
+                mutate(LoginMutation.ResetSent)
+                sendEffect(LoginEffect.PasswordResetSent)
+            }
+
             is AppResult.Failure -> mutate(LoginMutation.Failed(r.error))
         }
     }

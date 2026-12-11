@@ -29,7 +29,7 @@ internal class FirestoreCatalogGateway(private val db: FirebaseFirestore) : Cata
     }
 
     override suspend fun transact(tenantId: String, update: (Map<String, Any?>?) -> Map<String, Any?>?) {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             val ref = doc(tenantId)
             db.runTransaction { tx ->
                 val current = tx.read(ref).data

@@ -72,6 +72,17 @@ class LoginScreenTest {
         compose.onNodeWithText(text(R.string.auth_error_credentials)).assertIsDisplayed()
     }
 
+    @Test fun `NET-1 sin conexion el error sale en un modal que se cierra con Entendido`() {
+        auth.result = AppResult.Failure(AuthFailure.NoConnection)
+        show()
+        compose.onNodeWithText(text(R.string.auth_email)).performTextInput("ana@mail.com")
+        compose.onNodeWithText(text(R.string.auth_password)).performTextInput("secreto1")
+        compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.auth_error_no_connection)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.auth_error_ok)).performClick()
+        compose.onNodeWithText(text(R.string.auth_error_no_connection)).assertDoesNotExist()
+    }
+
     @Test fun `Q5 todo lo que se toca tiene nombre y tamano suficiente`() {
         show()
         compose.assertAccessible()

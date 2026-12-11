@@ -50,6 +50,16 @@ class LoginTest {
         assertFalse(r.isLoading)
     }
 
+    @Test fun `NET-1 olvide mi contrasena muestra que esta enviando y al fallar lo quita`() {
+        val sending = LoginState(email = "a@b.co").reduce(LoginMutation.ResetStarted)
+        assertTrue(sending.isSendingReset)
+        assertEquals(null, sending.failure)
+        val failed = sending.reduce(LoginMutation.Failed(AuthFailure.NoConnection))
+        assertFalse(failed.isSendingReset)
+        assertEquals(AuthFailure.NoConnection, failed.failure)
+        assertFalse(sending.reduce(LoginMutation.ResetSent).isSendingReset)
+    }
+
     // ── ViewModel ─────────────────────────────────────────────────────────────
     @Test fun `enviar llama al caso de uso y la navegacion la decide la sesion, no el login`() = runTest {
         val vm = vm()

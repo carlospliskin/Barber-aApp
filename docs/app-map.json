@@ -59,7 +59,7 @@
       "layer": "Android",
       "dependsOn": [],
       "kotlinFiles": 4,
-      "unitTests": 4
+      "unitTests": 6
     },
     {
       "path": ":core:firebase-testing",
@@ -164,7 +164,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 49
+      "unitTests": 51
     },
     {
       "path": ":feature:catalog:domain",

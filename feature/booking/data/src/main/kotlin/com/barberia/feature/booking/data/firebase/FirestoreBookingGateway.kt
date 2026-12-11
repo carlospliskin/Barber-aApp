@@ -49,7 +49,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         newClient: Map<String, Any?>?
     ) {
         unwrapSlotTaken {
-            firebaseCall {
+            firebaseCall(requiresServer = true) {
                 val dayRef = tenantRef(tenantId).collection("days").document(dayId)
                 val apptRef = tenantRef(tenantId).collection("appointments").document(apptId)
                 db.runTransaction { tx ->
@@ -80,7 +80,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
 
     override suspend fun move(tenantId: String, write: com.barberia.feature.booking.data.gateway.MoveWrite) {
         unwrapSlotTaken {
-            firebaseCall {
+            firebaseCall(requiresServer = true) {
                 val days = tenantRef(tenantId).collection("days")
                 val appts = tenantRef(tenantId).collection("appointments")
                 val newDay = days.document(write.newDayId)
@@ -149,7 +149,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         clientUid: String,
         updateClient: (Map<String, Any?>?) -> Map<String, Any?>
     ) {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             val apptRef = tenantRef(tenantId).collection("appointments").document(apptId)
             val clientRef = tenantRef(tenantId).collection("clients").document(clientUid)
             db.runTransaction { tx ->
@@ -301,7 +301,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?,
         sales: Pair<String, Map<String, Any?>>?
     ) {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             val apptRef = tenantRef(tenantId).collection("appointments").document(apptId)
             val salesRef = sales?.let { tenantRef(tenantId).collection("stats").document(it.first) }
             val clientRef = clientUid?.let { tenantRef(tenantId).collection("clients").document(it) }
@@ -450,7 +450,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     }
 
     override suspend fun updateClient(tenantId: String, uid: String, update: (Map<String, Any?>) -> Map<String, Any?>?) {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             val ref = clientRef(tenantId, uid)
             db.runTransaction { tx ->
                 val current = tx.read(ref).data?.fromFirestore() ?: return@runTransaction

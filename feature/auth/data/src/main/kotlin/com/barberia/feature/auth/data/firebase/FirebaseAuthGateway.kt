@@ -34,34 +34,34 @@ internal class FirebaseAuthGateway(private val auth: FirebaseAuth, private val p
     }
 
     override suspend fun signIn(email: String, password: String) {
-        firebaseCall { auth.signInWithEmailAndPassword(email, password).await() }
+        firebaseCall(requiresServer = true) { auth.signInWithEmailAndPassword(email, password).await() }
     }
 
     override suspend fun signInWithGoogle(idToken: String) {
-        firebaseCall { auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await() }
+        firebaseCall(requiresServer = true) { auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await() }
     }
 
     override suspend fun reauthenticateWithGoogle(idToken: String) {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             val user = auth.currentUser ?: throw GatewayError.InvalidCredentials()
             user.reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).await()
         }
     }
 
-    override suspend fun createUser(email: String, password: String): String = firebaseCall {
+    override suspend fun createUser(email: String, password: String): String = firebaseCall(requiresServer = true) {
         val user = auth.createUserWithEmailAndPassword(email, password).await().user
         user?.uid ?: throw GatewayError.Other(IllegalStateException("Firebase no devolvió el usuario"))
     }
 
     override suspend fun sendEmailVerification() {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             // El correo de verificación (y el de contraseña) sale en español aunque la plantilla esté en inglés.
             auth.setLanguageCode("es")
             auth.currentUser?.sendEmailVerification()?.await()
         }
     }
 
-    override suspend fun reload(): Boolean = firebaseCall {
+    override suspend fun reload(): Boolean = firebaseCall(requiresServer = true) {
         val user = auth.currentUser ?: return@firebaseCall false
         user.reload().await()
         // A15: sin forzar un token nuevo, las reglas ven email_verified=false hasta 1 hora.
@@ -70,19 +70,19 @@ internal class FirebaseAuthGateway(private val auth: FirebaseAuth, private val p
     }
 
     override suspend fun sendPasswordReset(email: String) {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             auth.setLanguageCode("es")
             auth.sendPasswordResetEmail(email).await()
         }
     }
 
     override suspend fun deleteCurrentUser() {
-        firebaseCall { auth.currentUser?.delete()?.await() }
+        firebaseCall(requiresServer = true) { auth.currentUser?.delete()?.await() }
         purge.request() // A16-f
     }
 
     override suspend fun reauthenticate(password: String) {
-        firebaseCall {
+        firebaseCall(requiresServer = true) {
             val user = auth.currentUser ?: throw GatewayError.InvalidCredentials()
             val email = user.email ?: throw GatewayError.InvalidCredentials()
             user.reauthenticate(EmailAuthProvider.getCredential(email, password)).await()
