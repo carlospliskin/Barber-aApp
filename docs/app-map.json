@@ -138,8 +138,8 @@
         ":core:common",
         ":core:session"
       ],
-      "kotlinFiles": 8,
-      "unitTests": 64
+      "kotlinFiles": 9,
+      "unitTests": 65
     },
     {
       "path": ":feature:auth:data",
@@ -151,7 +151,7 @@
         ":feature:auth:domain",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 7,
+      "kotlinFiles": 8,
       "unitTests": 29
     },
     {
@@ -163,8 +163,8 @@
         ":core:mvi",
         ":feature:auth:domain"
       ],
-      "kotlinFiles": 18,
-      "unitTests": 52
+      "kotlinFiles": 19,
+      "unitTests": 56
     },
     {
       "path": ":feature:catalog:domain",
@@ -697,6 +697,7 @@
         }
       ],
       "intents": [
+        "CredentialPicked",
         "DismissFailure",
         "DismissSessionExpired",
         "EmailChanged",

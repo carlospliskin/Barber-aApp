@@ -30,7 +30,8 @@ class LoginTest {
     private val auth = FakeAuthRepository()
     private var validity = SessionValidity.VALID
     private val expiry = SessionExpiry({ validity }, SignOutUseCase(auth, FakeSessionRepository()))
-    private fun vm() = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth), expiry)
+    private val lastEmail = com.barberia.feature.auth.domain.testing.FakeLastEmailStore()
+    private fun vm() = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth), expiry, lastEmail)
 
     // ── Reducer puro (hueco 5) ────────────────────────────────────────────────
     @Test fun `escribir limpia el error de ese campo y el mensaje general`() {
@@ -73,6 +74,38 @@ class LoginTest {
         vm.onIntent(LoginIntent.PasswordChanged("secreto"))
         vm.effects.test {
             vm.onIntent(LoginIntent.Submit)
+            // REM-2: lo único que pide es guardar la contraseña en Google; navegar lo decide la sesión.
+            assertEquals(LoginEffect.OfferSavePassword("ana@mail.com", "secreto"), awaitItem())
+        }
+        assertEquals(listOf("signIn:ana@mail.com"), auth.calls)
+    }
+
+    @Test fun `REM-2 al volver a entrar el correo de la ultima vez ya esta escrito`() = runTest {
+        lastEmail.saved = "ana@mail.com"
+        assertEquals("ana@mail.com", vm().state.value.email)
+    }
+
+    @Test fun `REM-2 entrar bien guarda el correo, nunca la contrasena`() = runTest {
+        val vm = vm()
+        vm.onIntent(LoginIntent.EmailChanged(" Ana@Mail.com "))
+        vm.onIntent(LoginIntent.PasswordChanged("secreto"))
+        vm.onIntent(LoginIntent.Submit)
+        assertEquals("ana@mail.com", lastEmail.saved)
+    }
+
+    @Test fun `REM-2 si falla no se guarda el correo`() = runTest {
+        auth.result = AppResult.Failure(AuthFailure.InvalidCredentials)
+        val vm = vm()
+        vm.onIntent(LoginIntent.EmailChanged("ana@mail.com"))
+        vm.onIntent(LoginIntent.PasswordChanged("x"))
+        vm.onIntent(LoginIntent.Submit)
+        assertEquals(null, lastEmail.saved)
+    }
+
+    @Test fun `REM-2 con la contrasena guardada en Google entra solo y no vuelve a ofrecer guardarla`() = runTest {
+        val vm = vm()
+        vm.effects.test {
+            vm.onIntent(LoginIntent.CredentialPicked("ana@mail.com", "secreto"))
             expectNoEvents()
         }
         assertEquals(listOf("signIn:ana@mail.com"), auth.calls)

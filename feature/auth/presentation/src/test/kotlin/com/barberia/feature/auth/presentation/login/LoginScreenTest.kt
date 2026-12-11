@@ -40,7 +40,13 @@ class LoginScreenTest {
     private val auth = FakeAuthRepository()
     private var validity = SessionValidity.VALID
     private val expiry = SessionExpiry({ validity }, SignOutUseCase(auth, FakeSessionRepository()))
-    private val vm = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth), expiry)
+    private val vm =
+        LoginViewModel(
+            SignInUseCase(auth),
+            SendPasswordResetUseCase(auth),
+            expiry,
+            com.barberia.feature.auth.domain.testing.FakeLastEmailStore()
+        )
 
     private fun text(id: Int) = RuntimeEnvironment.getApplication().getString(id)
 

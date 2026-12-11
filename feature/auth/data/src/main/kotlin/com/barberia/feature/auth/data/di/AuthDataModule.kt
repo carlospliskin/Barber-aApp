@@ -26,6 +26,9 @@ val authDataModule = module {
     single<ProfileGateway> { FirestoreProfileGateway(get(), get()) }
     single<SessionValidityCheck> { FirebaseSessionValidity(get()) } // SES-1
     single<ModeStore> { DataStoreModeStore(androidContext()) }
+    single<com.barberia.feature.auth.domain.session.LastEmailStore> {
+        com.barberia.feature.auth.data.repository.PrefsLastEmailStore(androidContext())
+    } // REM-2
     single {
         FirebaseAccountRepository(get(), get(), get(), get<CoroutineScope>(ApplicationScope))
     } binds arrayOf(AuthRepository::class, SessionRepository::class)

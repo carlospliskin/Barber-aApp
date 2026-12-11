@@ -27,11 +27,17 @@ sealed interface LoginIntent : UiIntent {
     data object GoToRegister : LoginIntent
     data object DismissFailure : LoginIntent
     data object DismissSessionExpired : LoginIntent
+
+    /** REM-2: el administrador de contraseñas de Google dio correo y contraseña (ya pidió la huella): entra solo. */
+    data class CredentialPicked(val email: String, val password: String) : LoginIntent
 }
 
 sealed interface LoginEffect : UiEffect {
     data object PasswordResetSent : LoginEffect
     data object OpenRegister : LoginEffect
+
+    /** REM-2: entró con correo y contraseña escritos: Android pregunta si los guarda en Google. */
+    data class OfferSavePassword(val email: String, val password: String) : LoginEffect
 }
 
 /** Resultado interno que alimenta al reducer. */

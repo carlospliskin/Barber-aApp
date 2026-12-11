@@ -124,3 +124,16 @@ class FakeSessionRepository(initial: SessionState = SessionState.SignedOut, mode
         calls += "refresh"
     }
 }
+
+/** REM-2: el correo de la última vez, en memoria. */
+class FakeLastEmailStore(var saved: String? = null) : com.barberia.feature.auth.domain.session.LastEmailStore {
+    override fun get() = saved
+
+    override fun save(email: String) {
+        saved = email
+    }
+
+    override fun clear() {
+        saved = null
+    }
+}

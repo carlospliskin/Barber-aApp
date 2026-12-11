@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 16 | 100 | 4 | 17 | 1026 | 306 |
+| 24 | 16 | 100 | 4 | 17 | 1031 | 306 |
 
 ## 1. Módulos y dependencias
 
@@ -136,9 +136,9 @@ graph LR
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 22 | `:core:common`, `:feature:license:domain` |
 | [`:feature:vendor:data`](../feature/vendor/data) | Android | 1 | 10 | `:core:firebase`, `:feature:vendor:domain` |
 | [`:feature:vendor:presentation`](../feature/vendor/presentation) | Android + Compose | 4 | 13 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:vendor:domain` |
-| [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 8 | 64 | `:core:common`, `:core:session` |
-| [`:feature:auth:data`](../feature/auth/data) | Android | 7 | 29 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
-| [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 18 | 52 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain` |
+| [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 9 | 65 | `:core:common`, `:core:session` |
+| [`:feature:auth:data`](../feature/auth/data) | Android | 8 | 29 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
+| [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 19 | 56 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain` |
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 13 | 100 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 20 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 67 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
@@ -199,7 +199,7 @@ graph TD
 |---|---|---|---|---|
 | `SplashDest` | [`SplashScreen`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/session/SplashScreen.kt) | [`SessionViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/session/SessionViewModel.kt) | Retry, SignOut | ObserveSessionDestinationUseCase, RetrySessionUseCase, SignOutUseCase |
 | `OfflineDest` | [`SplashScreen`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/session/SplashScreen.kt) | [`SessionViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/session/SessionViewModel.kt) | Retry, SignOut | ObserveSessionDestinationUseCase, RetrySessionUseCase, SignOutUseCase |
-| `LoginDest` | [`LoginRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/login/LoginScreen.kt) | [`LoginViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/login/LoginViewModel.kt)<br/>+ `GoogleSignInSection` (GoogleSignInViewModel) | DismissFailure, DismissSessionExpired, EmailChanged, ForgotPassword, GoToRegister, PasswordChanged, Result, Started, Submit | SendPasswordResetUseCase, SignInUseCase, SignInWithGoogleUseCase |
+| `LoginDest` | [`LoginRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/login/LoginScreen.kt) | [`LoginViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/login/LoginViewModel.kt)<br/>+ `GoogleSignInSection` (GoogleSignInViewModel) | CredentialPicked, DismissFailure, DismissSessionExpired, EmailChanged, ForgotPassword, GoToRegister, PasswordChanged, Result, Started, Submit | SendPasswordResetUseCase, SignInUseCase, SignInWithGoogleUseCase |
 | `RegisterDest` | [`RegisterRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/register/RegisterScreen.kt) | [`RegisterViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/register/RegisterViewModel.kt)<br/>+ `GoogleSignInSection` (GoogleSignInViewModel) | Back, BusinessNameChanged, EmailChanged, NameChanged, PasswordChanged, PhoneChanged, ReferralCodeChanged, Result, Started, Submit, TypeChanged | RegisterClientUseCase, RegisterOwnerUseCase, SignInWithGoogleUseCase |
 | `ModeSelectionDest` | [`ModeSelectorRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/mode/ModeSelector.kt) | [`ModeSelectorViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/mode/ModeSelector.kt) | Back, Select | ObserveCurrentUserUseCase, SelectModeUseCase, SignOutUseCase |
 | `CompleteProfileDest` | [`CompleteProfileRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt) | [`CompleteProfileViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt) | BusinessNameChanged, Cancel, NameChanged, OwnerSelected, PhoneChanged, ReferralCodeChanged, Submit | CompleteProfileUseCase, ObservePendingProfileUseCase, SignOutUseCase |

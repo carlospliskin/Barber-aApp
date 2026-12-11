@@ -14,8 +14,11 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val authPresentationModule = module {
+    single<com.barberia.feature.auth.presentation.login.PasswordVault> {
+        com.barberia.feature.auth.presentation.login.CredentialManagerPasswordVault()
+    } // REM-2
     viewModelOf(::SessionViewModel)
-    viewModel { LoginViewModel(get(), get(), get()) } // SES-1
+    viewModel { LoginViewModel(get(), get(), get(), get()) } // SES-1
     viewModelOf(::RegisterViewModel)
     viewModelOf(::ModeSelectorViewModel)
     viewModelOf(::VerifyEmailViewModel)

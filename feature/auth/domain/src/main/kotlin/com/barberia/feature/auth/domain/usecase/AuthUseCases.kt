@@ -146,7 +146,13 @@ sealed interface ReauthProof {
  * A7: eliminar cuenta. Orden: confirmar identidad → borrar datos → borrar cuenta.
  * Si algo falla antes del último paso la cuenta sigue y se puede reintentar (los datos se borran por partes).
  */
-class DeleteAccountUseCase(private val auth: AuthRepository, private val session: SessionRepository, private val eraser: UserDataEraser) {
+class DeleteAccountUseCase(
+    private val auth: AuthRepository,
+    private val session: SessionRepository,
+    private val eraser: UserDataEraser,
+    /** REM-2: la cuenta ya no existe: no se vuelve a escribir su correo al iniciar sesión. */
+    private val lastEmail: com.barberia.feature.auth.domain.session.LastEmailStore? = null
+) {
     suspend operator fun invoke(password: String): AuthResult<Unit> = invoke(ReauthProof.Password(password))
 
     suspend operator fun invoke(proof: ReauthProof): AuthResult<Unit> {
@@ -168,7 +174,12 @@ class DeleteAccountUseCase(private val auth: AuthRepository, private val session
         val owned = user.staffTenantId.takeIf { user.staffRole == StaffRole.OWNER }
         eraser.erase(user.uid, owned).let { if (it is AppResult.Failure) return it }
         // El modo se borra AL FINAL: borrarlo antes navega, destruye la pantalla y cancela esta corrutina a medias.
-        return auth.deleteAccount().also { if (it is AppResult.Success) session.saveMode(null) }
+        return auth.deleteAccount().also {
+            if (it is AppResult.Success) {
+                lastEmail?.clear()
+                session.saveMode(null)
+            }
+        }
     }
 }
 

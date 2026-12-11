@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.barberia.core.designsystem.component.BarberBrandMark
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberErrorDialog
@@ -47,17 +48,34 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun LoginRoute(onOpenRegister: () -> Unit, buildLabel: String = "", viewModel: LoginViewModel = koinViewModel()) {
+fun LoginRoute(
+    onOpenRegister: () -> Unit,
+    buildLabel: String = "",
+    viewModel: LoginViewModel = koinViewModel(),
+    vault: PasswordVault = org.koin.compose.koinInject()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // REM-2: al llegar, si hay una contraseña guardada en Google, Android la ofrece (con huella) y entra solo.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (state.password.isEmpty()) {
+            vault.pick(context)?.let { (email, password) ->
+                viewModel.onIntent(LoginIntent.CredentialPicked(email, password))
+            }
+        }
+    }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             LoginEffect.OpenRegister -> onOpenRegister()
 
             LoginEffect.PasswordResetSent ->
                 scope.launch { snackbar.showSnackbar(context.getString(R.string.auth_reset_sent)) }
+
+            // La sesión ya cambió y esta pantalla se va: la hoja de Android va en la Activity, no aquí.
+            is LoginEffect.OfferSavePassword -> (context.findActivity() as? androidx.lifecycle.LifecycleOwner)
+                ?.lifecycleScope?.launch { vault.save(context, effect.email, effect.password) }
         }
     }
     Box(Modifier.fillMaxSize()) {
@@ -158,4 +176,10 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
 @Composable
 private fun LoginPreview() = BarberTheme {
     LoginScreen(LoginState(email = "ana@", fieldErrors = setOf(FieldError.EMAIL_INVALID)), onIntent = {})
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

@@ -87,7 +87,7 @@ val authDomainModule = module {
     factoryOf(::ResendVerificationEmailUseCase)
     factoryOf(::CheckEmailVerifiedUseCase)
     // A7: eliminar cuenta (el borrado de datos lo hace booking)
-    factoryOf(::DeleteAccountUseCase)
+    factory { DeleteAccountUseCase(get(), get(), get(), get()) } // REM-2: también olvida el correo
     // A7-b/A16: acceso del barbero
     factoryOf(::CheckStaffAccessUseCase)
     factoryOf(::LeaveStaffUseCase)

@@ -78,4 +78,10 @@ class DeleteAccountTest {
         assertEquals(AppResult.Failure(AuthFailure.NotSignedIn), r)
         assertTrue(auth.calls.isEmpty())
     }
+
+    @Test fun `REM-2 al borrar la cuenta tambien se olvida el correo recordado`() = runTest {
+        val email = com.barberia.feature.auth.domain.testing.FakeLastEmailStore("ana@mail.com")
+        DeleteAccountUseCase(FakeAuthRepository(), signedIn(), FakeUserDataEraser(), email)("secreto1")
+        assertEquals(null, email.saved)
+    }
 }
