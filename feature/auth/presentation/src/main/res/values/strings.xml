@@ -84,7 +84,5 @@
     <string name="delete_account_owner_title">También se borra tu barbería</string>
     <string name="delete_account_owner_body">Catálogo, citas, clientes e invitaciones. Tus barberos y clientes dejarán de verla.</string>
     <string name="delete_account_confirm_google">Confirmar con Google y eliminar</string>
-    <string name="auth_error_title">No se pudo completar</string>
-    <string name="auth_error_ok">Entendido</string>
     <string name="auth_reset_sending">Enviando correo…</string>
 </resources>

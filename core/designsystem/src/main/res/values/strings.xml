@@ -12,4 +12,8 @@
     <string name="duration_h_min">%1$d h %2$d min</string>
     <string name="ds_app_lock">Bloquear con huella</string>
     <string name="ds_app_lock_sub">Pide tu huella, cara o PIN al abrir la app</string>
+    <string name="ds_loading">Cargando</string>
+    <string name="ds_saving">Guardando…</string>
+    <string name="ds_error_title">No se pudo completar</string>
+    <string name="ds_error_ok">Entendido</string>
 </resources>

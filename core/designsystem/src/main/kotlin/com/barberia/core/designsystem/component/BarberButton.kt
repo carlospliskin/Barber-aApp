@@ -3,10 +3,8 @@ package com.barberia.core.designsystem.component
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,11 +34,8 @@ fun BarberButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
         modifier = modifier.fillMaxWidth().height(54.dp).semantics { if (isLoading) contentDescription = text }
     ) {
         if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(22.dp),
-                strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
+            // LOAD-1: el poste de la marca en vez de la ruedita.
+            BarberLoader(height = 30.dp, color = MaterialTheme.colorScheme.onPrimary, stripeColor = MaterialTheme.colorScheme.primary)
         } else {
             Text(text, style = MaterialTheme.typography.titleMedium)
         }

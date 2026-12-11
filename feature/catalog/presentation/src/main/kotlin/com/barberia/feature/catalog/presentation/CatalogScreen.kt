@@ -47,8 +47,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
@@ -68,7 +66,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -87,6 +84,7 @@ import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDateField
+import com.barberia.core.designsystem.component.BarberErrorDialog
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutTile
 import com.barberia.core.designsystem.component.BarberIcons
@@ -128,13 +126,9 @@ fun CatalogRoute(onBack: () -> Unit, viewModel: CatalogViewModel = koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack: () -> Unit) {
-    val snackbar = remember { SnackbarHostState() }
-    val context = LocalContext.current
-    LaunchedEffect(state.failure) {
-        state.failure?.let {
-            snackbar.showSnackbar(context.getString(it.messageRes(), *it.messageArgs()))
-            onIntent(CatalogIntent.DismissFailure)
-        }
+    // LOAD-1: el error va en un modal encima de todo (el aviso de abajo quedaba tapado por el formulario).
+    state.failure?.let {
+        BarberErrorDialog(stringResource(it.messageRes(), *it.messageArgs()), { onIntent(CatalogIntent.DismissFailure) })
     }
     Scaffold(
         topBar = {
@@ -144,7 +138,6 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (state.canEdit) {
                 val label = stringResource(
@@ -225,6 +218,7 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             onConfirm = { onIntent(CatalogIntent.SaveDialog) },
             dismissText = stringResource(R.string.catalog_cancel),
             confirmEnabled = !state.isSaving,
+            saving = state.isSaving,
             confirmTone = Tone.INFO,
             icon = Icons.Filled.Lock
         ) {
@@ -239,6 +233,7 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             onConfirm = { onIntent(CatalogIntent.SaveDialog) },
             dismissText = if (d.revoked == null) stringResource(R.string.catalog_cancel) else null,
             confirmEnabled = !state.isSaving,
+            saving = state.isSaving,
             confirmTone = if (d.revoked == null) Tone.DANGER else Tone.INFO,
             icon = if (d.revoked == null) Icons.Filled.Lock else Icons.Filled.Check
         ) {
@@ -267,6 +262,7 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
             onConfirm = { onIntent(CatalogIntent.SaveDialog) },
             dismissText = if (d.cancelled == null) stringResource(R.string.catalog_timeoff_conflicts_keep) else null,
             confirmEnabled = !state.isSaving,
+            saving = state.isSaving,
             // Cancelar citas no se deshace: rojo.
             confirmTone = if (d.cancelled == null) Tone.DANGER else Tone.INFO,
             icon = if (d.cancelled == null) Icons.Filled.Warning else Icons.Filled.Check
@@ -700,6 +696,7 @@ private fun FormDialog(
         onConfirm = { onIntent(CatalogIntent.SaveDialog) },
         dismissText = stringResource(R.string.catalog_cancel),
         confirmEnabled = !isSaving,
+        saving = isSaving,
         content = content
     )
 }
@@ -713,6 +710,7 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
         onConfirm = { onIntent(CatalogIntent.SaveDialog) },
         dismissText = stringResource(R.string.catalog_cancel),
         confirmEnabled = !isSaving && form.selected.isNotEmpty(),
+        saving = isSaving,
         icon = Icons.Filled.Add
     ) {
         Text(stringResource(R.string.catalog_suggestions_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)

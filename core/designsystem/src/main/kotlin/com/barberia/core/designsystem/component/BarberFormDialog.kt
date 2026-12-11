@@ -81,15 +81,18 @@ fun BarberFormDialog(
     icon: ImageVector? = null,
     /** CONF-3: algo encima de todo el diálogo (p. ej. el confeti); el diálogo es otra ventana y lo de atrás queda tapado. */
     overlay: (@Composable () -> Unit)? = null,
+    /** LOAD-1: guardando: el loader de la marca tapa el diálogo y no deja confirmar otra vez. */
+    saving: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize()) {
             DialogBody(
                 modifier, onDismiss, confirmTone, title, subtitle, icon, content,
-                confirmText, confirmEnabled, onConfirm, dismissText
+                confirmText, confirmEnabled && !saving, onConfirm, dismissText
             )
             overlay?.invoke()
+            BarberLoadingOverlay(saving)
         }
     }
 }
@@ -188,7 +191,8 @@ private fun DialogBody(
                                 }
                             )
                     )
-                    Column(Modifier.padding(top = 20.dp, start = 22.dp, end = 22.dp, bottom = 18.dp)) {
+                    // KB-1: tocar dentro fuera de un campo oculta el teclado.
+                    Column(Modifier.hideKeyboardOnTapOutside().padding(top = 20.dp, start = 22.dp, end = 22.dp, bottom = 18.dp)) {
                         // SWP-1: la manija avisa que se puede bajar.
                         Box(
                             Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp).size(width = 36.dp, height = 4.dp)

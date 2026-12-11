@@ -29,6 +29,7 @@ import com.barberia.app.navigation.BarberiaNavHost
 import com.barberia.app.theme.AppThemeViewModel
 import com.barberia.core.designsystem.component.AppLockToggle
 import com.barberia.core.designsystem.component.LocalAppLock
+import com.barberia.core.designsystem.component.hideKeyboardOnTapOutside
 import com.barberia.core.designsystem.theme.BarberPalette
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.feature.auth.domain.model.SessionState
@@ -57,7 +58,7 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(palette) { systemBars(palette) }
             BarberTheme(palette) {
                 // Surface raíz: fija el color de texto por defecto (onBackground) para todas las pantallas.
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Surface(modifier = Modifier.fillMaxSize().hideKeyboardOnTapOutside(), color = MaterialTheme.colorScheme.background) {
                     LockedApp { BarberiaNavHost() }
                 }
             }

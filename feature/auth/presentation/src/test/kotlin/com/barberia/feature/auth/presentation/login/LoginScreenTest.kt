@@ -79,7 +79,7 @@ class LoginScreenTest {
         compose.onNodeWithText(text(R.string.auth_password)).performTextInput("secreto1")
         compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.auth_error_no_connection)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.auth_error_ok)).performClick()
+        compose.onNodeWithText(text(com.barberia.core.designsystem.R.string.ds_error_ok)).performClick()
         compose.onNodeWithText(text(R.string.auth_error_no_connection)).assertDoesNotExist()
     }
 

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberBrandMark
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberErrorDialog
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.designsystem.theme.BarberTheme
@@ -120,14 +120,7 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
         }
         // NET-1: el error sale en un modal en cuanto llega (antes era un aviso chico que pasaba desapercibido).
         state.failure?.let {
-            AlertDialog(
-                onDismissRequest = { onIntent(LoginIntent.DismissFailure) },
-                title = { Text(stringResource(R.string.auth_error_title)) },
-                text = { Text(stringResource(it.messageRes())) },
-                confirmButton = {
-                    TextButton(onClick = { onIntent(LoginIntent.DismissFailure) }) { Text(stringResource(R.string.auth_error_ok)) }
-                }
-            )
+            BarberErrorDialog(stringResource(it.messageRes()), { onIntent(LoginIntent.DismissFailure) })
         }
         Spacer(Modifier.height(12.dp))
         BarberButton(
