@@ -14,7 +14,9 @@ data class LoginState(
     /** NET-1: enviando el correo de «Olvidé mi contraseña». */
     val isSendingReset: Boolean = false,
     val fieldErrors: Set<FieldError> = emptySet(),
-    val failure: AuthFailure? = null
+    val failure: AuthFailure? = null,
+    /** SES-1: la sesión anterior ya no servía (cuenta borrada o deshabilitada, contraseña cambiada). */
+    val sessionExpired: Boolean = false
 ) : UiState
 
 sealed interface LoginIntent : UiIntent {
@@ -24,6 +26,7 @@ sealed interface LoginIntent : UiIntent {
     data object ForgotPassword : LoginIntent
     data object GoToRegister : LoginIntent
     data object DismissFailure : LoginIntent
+    data object DismissSessionExpired : LoginIntent
 }
 
 sealed interface LoginEffect : UiEffect {

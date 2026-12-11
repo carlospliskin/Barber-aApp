@@ -85,4 +85,6 @@
     <string name="delete_account_owner_body">Catálogo, citas, clientes e invitaciones. Tus barberos y clientes dejarán de verla.</string>
     <string name="delete_account_confirm_google">Confirmar con Google y eliminar</string>
     <string name="auth_reset_sending">Enviando correo…</string>
+    <string name="auth_session_expired_title">Tu sesión expiró</string>
+    <string name="auth_session_expired_body">Vuelve a entrar con tu correo y contraseña. Tus datos siguen guardados.</string>
 </resources>

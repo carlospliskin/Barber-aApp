@@ -66,7 +66,7 @@ suspend fun <T> firebaseCall(timeoutMs: Long = FIREBASE_CALL_TIMEOUT_MS, require
 } catch (e: FirebaseTooManyRequestsException) {
     throw GatewayError.TooManyRequests(e)
 } catch (e: FirebaseFirestoreException) {
-    throw e.toGatewayError()
+    throw e.toGatewayError().also(::reportIfSuspect) // SES-1
 } catch (e: Exception) {
     throw GatewayError.Other(e)
 }

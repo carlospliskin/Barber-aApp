@@ -14,6 +14,7 @@ import com.barberia.core.session.UserSession
 import com.barberia.feature.auth.data.di.ApplicationScope
 import com.barberia.feature.auth.domain.repository.UserDataEraser
 import com.barberia.feature.auth.domain.session.AuthUserSession
+import com.barberia.feature.auth.domain.session.SessionExpiry
 import com.barberia.feature.auth.domain.usecase.CheckEmailVerifiedUseCase
 import com.barberia.feature.auth.domain.usecase.CheckStaffAccessUseCase
 import com.barberia.feature.auth.domain.usecase.CompleteProfileUseCase
@@ -74,6 +75,7 @@ val authDomainModule = module {
     factoryOf(::SendPasswordResetUseCase)
     factoryOf(::SelectModeUseCase)
     factoryOf(::SignOutUseCase)
+    single { SessionExpiry(get(), get()) } // SES-1
     factoryOf(::ObserveSessionDestinationUseCase)
     factoryOf(::ObserveCurrentUserUseCase)
     factoryOf(::RetrySessionUseCase)

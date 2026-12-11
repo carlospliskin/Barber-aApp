@@ -2,17 +2,27 @@ package com.barberia.feature.auth.presentation.login
 
 import com.barberia.core.common.AppResult
 import com.barberia.core.mvi.MviViewModel
+import com.barberia.feature.auth.domain.session.SessionExpiry
 import com.barberia.feature.auth.domain.usecase.SendPasswordResetUseCase
 import com.barberia.feature.auth.domain.usecase.SignInUseCase
 
-class LoginViewModel(private val signIn: SignInUseCase, private val sendPasswordReset: SendPasswordResetUseCase) :
-    MviViewModel<LoginState, LoginIntent, LoginEffect>(LoginState()) {
+class LoginViewModel(
+    private val signIn: SignInUseCase,
+    private val sendPasswordReset: SendPasswordResetUseCase,
+    private val expiry: SessionExpiry
+) : MviViewModel<LoginState, LoginIntent, LoginEffect>(LoginState()) {
+
+    init {
+        // SES-1: llegamos aquí porque la sesión murió: se avisa «Tu sesión expiró».
+        launchInScope { expiry.expired.collect { e -> setState { copy(sessionExpired = e) } } }
+    }
 
     override suspend fun handleIntent(intent: LoginIntent) {
         when (intent) {
             is LoginIntent.EmailChanged -> mutate(LoginMutation.EmailChanged(intent.value))
             is LoginIntent.PasswordChanged -> mutate(LoginMutation.PasswordChanged(intent.value))
             LoginIntent.DismissFailure -> mutate(LoginMutation.FailureDismissed)
+            LoginIntent.DismissSessionExpired -> expiry.acknowledge()
             LoginIntent.GoToRegister -> sendEffect(LoginEffect.OpenRegister)
             LoginIntent.Submit -> submit()
             LoginIntent.ForgotPassword -> forgotPassword()

@@ -12,9 +12,13 @@ import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.core.uitesting.assertAccessible
 import com.barberia.feature.auth.domain.model.AuthFailure
+import com.barberia.feature.auth.domain.session.SessionExpiry
+import com.barberia.feature.auth.domain.session.SessionValidity
 import com.barberia.feature.auth.domain.testing.FakeAuthRepository
+import com.barberia.feature.auth.domain.testing.FakeSessionRepository
 import com.barberia.feature.auth.domain.usecase.SendPasswordResetUseCase
 import com.barberia.feature.auth.domain.usecase.SignInUseCase
+import com.barberia.feature.auth.domain.usecase.SignOutUseCase
 import com.barberia.feature.auth.presentation.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -34,7 +38,9 @@ class LoginScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val auth = FakeAuthRepository()
-    private val vm = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth))
+    private var validity = SessionValidity.VALID
+    private val expiry = SessionExpiry({ validity }, SignOutUseCase(auth, FakeSessionRepository()))
+    private val vm = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth), expiry)
 
     private fun text(id: Int) = RuntimeEnvironment.getApplication().getString(id)
 
@@ -43,6 +49,18 @@ class LoginScreenTest {
             val state by vm.state.collectAsState()
             LoginScreen(state, vm::onIntent)
         }
+    }
+
+    @Test fun `SES-1 si la sesión murió, el inicio de sesión lo dice y Entendido lo cierra`() {
+        validity = SessionValidity.DEAD
+        kotlinx.coroutines.runBlocking { expiry.verify() }
+        show()
+        compose.onNodeWithText(text(R.string.auth_session_expired_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.auth_session_expired_body)).assertIsDisplayed()
+        compose.onNodeWithText(text(com.barberia.core.designsystem.R.string.ds_error_ok)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.auth_session_expired_title)).assertDoesNotExist()
+        assertEquals(false, expiry.expired.value)
     }
 
     @Test fun `escribir y tocar entrar manda el correo a Auth`() {

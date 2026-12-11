@@ -58,8 +58,8 @@
       "folder": "core/firebase",
       "layer": "Android",
       "dependsOn": [],
-      "kotlinFiles": 4,
-      "unitTests": 6
+      "kotlinFiles": 5,
+      "unitTests": 11
     },
     {
       "path": ":core:firebase-testing",
@@ -138,8 +138,8 @@
         ":core:common",
         ":core:session"
       ],
-      "kotlinFiles": 7,
-      "unitTests": 62
+      "kotlinFiles": 8,
+      "unitTests": 64
     },
     {
       "path": ":feature:auth:data",
@@ -151,7 +151,7 @@
         ":feature:auth:domain",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 6,
+      "kotlinFiles": 7,
       "unitTests": 29
     },
     {
@@ -164,7 +164,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 18,
-      "unitTests": 51
+      "unitTests": 52
     },
     {
       "path": ":feature:catalog:domain",
@@ -698,6 +698,7 @@
       ],
       "intents": [
         "DismissFailure",
+        "DismissSessionExpired",
         "EmailChanged",
         "ForgotPassword",
         "GoToRegister",

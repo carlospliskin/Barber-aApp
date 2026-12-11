@@ -10,10 +10,12 @@ import com.barberia.app.di.authDomainModule
 import com.barberia.app.telemetry.Telemetry
 import com.barberia.core.firebase.FirebaseConfig
 import com.barberia.core.firebase.NetworkStatus
+import com.barberia.core.firebase.SessionCheck
 import com.barberia.core.firebase.firebaseModule
 import com.barberia.core.mvi.MviErrors
 import com.barberia.feature.agenda.presentation.agendaPresentationModule
 import com.barberia.feature.auth.data.di.authDataModule
+import com.barberia.feature.auth.domain.session.SessionExpiry
 import com.barberia.feature.auth.domain.usecase.ObserveCurrentUserUseCase
 import com.barberia.feature.auth.presentation.di.authPresentationModule
 import com.barberia.feature.booking.data.di.bookingDataModule
@@ -79,6 +81,10 @@ class BarberiaApplication : Application() {
         MainScope().launch {
             koin.get<ObserveCurrentUserUseCase>()().collect { telemetry.user(it) }
         }
+        // SES-1: si la sesión ya no sirve (al abrir la app o cuando Firestore niega algo), a iniciar sesión.
+        val expiry = koin.get<SessionExpiry>()
+        SessionCheck.onSuspect = { MainScope().launch { expiry.verify() } }
+        MainScope().launch { expiry.verify() }
         // NT-1: el personal revisa cada 15 min si un cliente reservó (sin servidor push en Spark).
         MainScope().launch {
             val alerts = koin.get<StaffAlertScheduler>()

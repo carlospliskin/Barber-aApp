@@ -4,9 +4,13 @@ import app.cash.turbine.test
 import com.barberia.core.common.AppResult
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.model.FieldError
+import com.barberia.feature.auth.domain.session.SessionExpiry
+import com.barberia.feature.auth.domain.session.SessionValidity
 import com.barberia.feature.auth.domain.testing.FakeAuthRepository
+import com.barberia.feature.auth.domain.testing.FakeSessionRepository
 import com.barberia.feature.auth.domain.usecase.SendPasswordResetUseCase
 import com.barberia.feature.auth.domain.usecase.SignInUseCase
+import com.barberia.feature.auth.domain.usecase.SignOutUseCase
 import com.barberia.feature.auth.presentation.login.LoginEffect
 import com.barberia.feature.auth.presentation.login.LoginIntent
 import com.barberia.feature.auth.presentation.login.LoginMutation
@@ -24,7 +28,9 @@ class LoginTest {
     @get:Rule val main = MainDispatcherRule()
 
     private val auth = FakeAuthRepository()
-    private fun vm() = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth))
+    private var validity = SessionValidity.VALID
+    private val expiry = SessionExpiry({ validity }, SignOutUseCase(auth, FakeSessionRepository()))
+    private fun vm() = LoginViewModel(SignInUseCase(auth), SendPasswordResetUseCase(auth), expiry)
 
     // ── Reducer puro (hueco 5) ────────────────────────────────────────────────
     @Test fun `escribir limpia el error de ese campo y el mensaje general`() {

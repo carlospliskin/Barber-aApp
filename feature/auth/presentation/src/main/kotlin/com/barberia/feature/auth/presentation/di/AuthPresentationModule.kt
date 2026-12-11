@@ -9,12 +9,13 @@ import com.barberia.feature.auth.presentation.mode.ModeSelectorViewModel
 import com.barberia.feature.auth.presentation.register.RegisterViewModel
 import com.barberia.feature.auth.presentation.session.SessionViewModel
 import com.barberia.feature.auth.presentation.verify.VerifyEmailViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val authPresentationModule = module {
     viewModelOf(::SessionViewModel)
-    viewModelOf(::LoginViewModel)
+    viewModel { LoginViewModel(get(), get(), get()) } // SES-1
     viewModelOf(::RegisterViewModel)
     viewModelOf(::ModeSelectorViewModel)
     viewModelOf(::VerifyEmailViewModel)

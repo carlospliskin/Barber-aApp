@@ -122,6 +122,14 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
         state.failure?.let {
             BarberErrorDialog(stringResource(it.messageRes()), { onIntent(LoginIntent.DismissFailure) })
         }
+        // SES-1
+        if (state.sessionExpired) {
+            BarberErrorDialog(
+                stringResource(R.string.auth_session_expired_body),
+                { onIntent(LoginIntent.DismissSessionExpired) },
+                title = stringResource(R.string.auth_session_expired_title)
+            )
+        }
         Spacer(Modifier.height(12.dp))
         BarberButton(
             text = stringResource(R.string.auth_sign_in),
