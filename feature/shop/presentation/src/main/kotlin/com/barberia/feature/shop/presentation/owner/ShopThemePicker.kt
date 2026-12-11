@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.theme.BarberPalette
 import com.barberia.core.mvi.MviViewModel
@@ -143,7 +144,7 @@ fun ShopThemeCard(modifier: Modifier = Modifier, viewModel: ShopThemeViewModel =
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
         }
     }
 }

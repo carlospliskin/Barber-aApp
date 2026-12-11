@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberTextField
@@ -263,7 +264,7 @@ fun DeleteAccountScreen(
                     error = state.fieldErrors.firstOrNull()?.let { stringResource(it.messageRes()) }
                 )
             }
-            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
 
             Spacer(Modifier.height(4.dp))
             // Botón final en rojo lleno: es la única acción que no se puede deshacer.

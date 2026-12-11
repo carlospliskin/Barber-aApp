@@ -55,9 +55,11 @@ import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberDangerButton
 import com.barberia.core.designsystem.component.BarberDateBadge
 import com.barberia.core.designsystem.component.BarberDialogContext
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
 import com.barberia.core.designsystem.component.BarberHomeHeader
+import com.barberia.core.designsystem.component.BarberLoadingDialog
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberNotice
@@ -205,6 +207,7 @@ fun ClientHomeScreen(
     }
     var tab by rememberSaveable { mutableStateOf(ClientTab.HOME) }
     state.confirmCancel?.let { ConfirmCancelDialog(it, onIntent) }
+    BarberLoadingDialog(state.cancellingId != null, stringResource(R.string.client_cancelling)) // NET-2
     val labels = listOf(
         stringResource(R.string.client_tab_home),
         stringResource(R.string.client_tab_appointments),
@@ -228,7 +231,7 @@ fun ClientHomeScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(state.failure, { onIntent(ClientHomeIntent.DismissFailure) }) { stringResource(it.messageRes()) } // NET-2
             when (tab) {
                 ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook, onBookAgain, onBookPopular) {
                     tab = ClientTab.APPOINTMENTS

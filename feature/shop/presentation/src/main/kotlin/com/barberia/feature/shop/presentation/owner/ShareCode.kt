@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.tap.OutlinedButton
 import com.barberia.core.designsystem.tap.TextButton
@@ -221,7 +222,7 @@ private fun ShareOptions(state: ShareCodeState, qr: android.graphics.Bitmap?, mo
                 ) { Text(stringResource(R.string.booking_share_poster), style = MaterialTheme.typography.titleMedium) }
                 TextButton(onClick = { copyLink(context, link) }) { Text(stringResource(R.string.booking_share_copy)) }
             }
-            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
         }
     }
 }

@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
 import com.barberia.core.designsystem.component.BarberNotice
@@ -262,7 +263,7 @@ private fun AgendaContent(
         }
         // MOV-2: barbero enfermo: sus citas del día pasan a otro en un paso.
         if (state.reassignTargets.isNotEmpty()) {
-            androidx.compose.material3.OutlinedButton(onClick = { onIntent(AgendaIntent.OpenReassign) }) {
+            com.barberia.core.designsystem.tap.OutlinedButton(onClick = { onIntent(AgendaIntent.OpenReassign) }) {
                 Text(stringResource(R.string.agenda_reassign))
             }
         }
@@ -285,10 +286,10 @@ private fun AgendaContent(
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+        BarberFailureDialog(state.failure, { onIntent(AgendaIntent.DismissFailure) }) { stringResource(it.messageRes()) } // NET-2
         // F7-9: sin red, el mismo botón vuelve a intentar lo que falló.
         if (state.retry != null) {
-            androidx.compose.material3.OutlinedButton(onClick = { onIntent(AgendaIntent.Retry) }) {
+            com.barberia.core.designsystem.tap.OutlinedButton(onClick = { onIntent(AgendaIntent.Retry) }) {
                 Text(stringResource(R.string.agenda_retry))
             }
         }
@@ -725,6 +726,7 @@ private fun DelayDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit) {
         onConfirm = { onIntent(AgendaIntent.DelayBy(minutes)) },
         dismissText = stringResource(R.string.agenda_add_extra_cancel),
         confirmEnabled = plan.isNotEmpty() && !state.shifting,
+        saving = state.shifting,
         subtitle = stringResource(R.string.agenda_delay_hint)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -820,7 +822,7 @@ private fun ReassignDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit)
                 Text(stringResource(R.string.agenda_reassign_busy), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             state.reassignTargets.forEach { b ->
-                androidx.compose.material3.OutlinedButton(
+                com.barberia.core.designsystem.tap.OutlinedButton(
                     onClick = { onIntent(AgendaIntent.ReassignTo(b.id)) },
                     enabled = !state.reassigning,
                     modifier = Modifier.fillMaxWidth()

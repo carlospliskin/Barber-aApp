@@ -125,6 +125,7 @@ fun VendorScreen(state: VendorState, onIntent: (VendorIntent) -> Unit, onBack: (
             onConfirm = { onIntent(VendorIntent.ConfirmSuspend) },
             dismissText = stringResource(R.string.vendor_cancel),
             confirmEnabled = !state.busy,
+            saving = state.busy,
             confirmTone = Tone.DANGER,
             icon = Icons.Filled.Warning
         ) { Text(stringResource(R.string.vendor_suspend_body), color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -239,6 +240,7 @@ private fun ActivateDialog(d: VendorDialog.Activate, state: VendorState, onInten
         onConfirm = { onIntent(VendorIntent.ConfirmActivate) },
         dismissText = stringResource(R.string.vendor_cancel),
         confirmEnabled = !state.busy,
+        saving = state.busy,
         icon = Icons.Filled.CheckCircle
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

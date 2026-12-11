@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-11 | NET-2 | (ver git) | Error en modal en todas las pantallas y loader del poste en el resto de los guardados |
 | 2026-12-11 | LOAD-1, KB-1 | (ver git) | Loader del poste al guardar, error en modal en el catálogo y teclado que se oculta al tocar fuera |
 | 2026-12-11 | NET-1 | (ver git) | Sin red el error sale al instante y en modal; loader en «Olvidé mi contraseña» |
 | 2026-12-10 | BIO-1b | (ver git) | La app ofrece activar la huella al entrar, una vez por perfil |

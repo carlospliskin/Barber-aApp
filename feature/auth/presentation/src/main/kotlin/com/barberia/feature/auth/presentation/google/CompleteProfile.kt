@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.tap.TextButton
@@ -198,10 +199,7 @@ fun CompleteProfileScreen(state: CompleteProfileState, onIntent: (CompleteProfil
             enabled = enabled,
             error = state.fieldErrors.textFor(FieldError.PHONE_INVALID)
         )
-        state.failure?.let {
-            Spacer(Modifier.height(12.dp))
-            BarberNotice(stringResource(it.messageRes()))
-        }
+        BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_complete_submit), { onIntent(CompleteProfileIntent.Submit) }, isLoading = state.saving)
         TextButton(onClick = { onIntent(CompleteProfileIntent.Cancel) }, enabled = enabled) {

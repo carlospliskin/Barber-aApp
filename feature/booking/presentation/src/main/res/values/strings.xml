@@ -542,4 +542,5 @@
         <item quantity="one">+ %d más en la agenda</item>
         <item quantity="other">+ %d más en la agenda</item>
     </plurals>
+    <string name="client_cancelling">Cancelando tu cita…</string>
 </resources>

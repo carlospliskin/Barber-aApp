@@ -45,6 +45,7 @@ import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberHaircutTile
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
@@ -156,10 +157,8 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // B5-b: el aviso va junto al botón (abajo de todos los horarios no se veía).
-            state.failure?.let {
-                com.barberia.core.designsystem.component.BarberNotice(stringResource(it.messageRes()))
-            }
+            // NET-2: el error va en un modal (antes, un aviso junto al botón).
+            BarberFailureDialog(state.failure, { onIntent(BookingIntent.DismissFailure) }) { stringResource(it.messageRes()) }
             state.rescheduling?.let { old ->
                 Text(
                     stringResource(R.string.booking_rescheduling, "${old.date.shortLabel()} ${TimeRange.label(old.startMinute)}"),
@@ -265,7 +264,7 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
             if (selected && s.styles.isNotEmpty()) ServiceStylePicker(s.styles, state.selectedStyle, onIntent)
         }
         if (collapsed && state.services.size > 1) {
-            androidx.compose.material3.TextButton(onClick = { showAll = true }) {
+            com.barberia.core.designsystem.tap.TextButton(onClick = { showAll = true }) {
                 Text(stringResource(R.string.booking_change_service, state.services.size - 1))
             }
         }
@@ -312,7 +311,6 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
         }
         // Sin servicio elegido no hay barra de abajo: el aviso (p. ej. el catálogo no cargó) se queda aquí.
         if (state.selectedService == null) {
-            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
         }
     }
 }

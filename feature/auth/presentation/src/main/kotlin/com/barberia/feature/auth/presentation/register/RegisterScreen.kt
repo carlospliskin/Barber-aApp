@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.tap.TextButton
@@ -114,7 +115,7 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
         )
         // EM-3: "¿Quisiste decir ana@gmail.com?" con un toque lo corrige (evita cuentas que nunca reciben el correo).
         com.barberia.feature.auth.domain.validation.AuthValidator.suggestEmail(state.email)?.let { fix ->
-            androidx.compose.material3.TextButton(onClick = { onIntent(RegisterIntent.EmailChanged(fix)) }) {
+            com.barberia.core.designsystem.tap.TextButton(onClick = { onIntent(RegisterIntent.EmailChanged(fix)) }) {
                 Text(stringResource(R.string.auth_email_suggest, fix))
             }
         }
@@ -136,10 +137,7 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
             enabled = enabled,
             error = state.fieldErrors.textFor(FieldError.PASSWORD_TOO_SHORT)
         )
-        state.failure?.let {
-            Spacer(Modifier.height(12.dp))
-            BarberNotice(stringResource(it.messageRes()))
-        }
+        BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_register), { onIntent(RegisterIntent.Submit) }, isLoading = state.isLoading)
         google()

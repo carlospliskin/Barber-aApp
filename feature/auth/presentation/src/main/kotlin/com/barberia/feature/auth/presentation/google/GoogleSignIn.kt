@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.tap.OutlinedButton
 import com.barberia.core.mvi.MviViewModel
@@ -107,10 +108,7 @@ fun GoogleSignInSection(modifier: Modifier = Modifier, enabled: Boolean = true, 
                 scope.launch { viewModel.onIntent(GoogleSignInIntent.Result(source.request(context))) }
             }
         )
-        state.failure?.let {
-            Spacer(Modifier.height(8.dp))
-            BarberNotice(stringResource(it.messageRes()))
-        }
+        BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
     }
 }
 

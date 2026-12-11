@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.barberia.core.designsystem.R
 
 /**
@@ -122,6 +124,27 @@ fun BarberLoadingOverlay(visible: Boolean, message: String = stringResource(R.st
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
+                BarberLoader(height = 64.dp)
+                Spacer(Modifier.height(16.dp))
+                Text(message, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+/**
+ * NET-2: el loader encima de TODO (es otra ventana), para acciones de la pantalla sin formulario abierto
+ * (cancelar una cita, activar una licencia). No se cierra con atrás ni tocando fuera.
+ */
+@Composable
+fun BarberLoadingDialog(visible: Boolean, message: String = stringResource(R.string.ds_saving)) {
+    if (!visible) return
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+    ) {
+        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 6.dp) {
+            Column(Modifier.padding(horizontal = 36.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 BarberLoader(height = 64.dp)
                 Spacer(Modifier.height(16.dp))
                 Text(message, style = MaterialTheme.typography.titleMedium)

@@ -35,6 +35,7 @@ import com.barberia.core.designsystem.component.BarberAvatarOption
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
 import com.barberia.core.designsystem.component.BarberTextField
@@ -473,7 +474,7 @@ fun WalkInScreen(state: WalkInState, onIntent: (WalkInIntent) -> Unit, onBack: (
                     }
                 }
             }
-            state.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
         }
     }
 }

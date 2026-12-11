@@ -165,7 +165,7 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
             s.inviteLink?.let { link ->
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val message = stringResource(R.string.loyalty_invite_message, link)
-                androidx.compose.material3.TextButton(onClick = {
+                com.barberia.core.designsystem.tap.TextButton(onClick = {
                     com.barberia.feature.booking.presentation.common.shareWhatsApp(context, message)
                 }) { Text(stringResource(R.string.loyalty_invite)) }
             }

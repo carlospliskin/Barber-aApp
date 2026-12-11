@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.mvi.MviViewModel
@@ -110,7 +111,7 @@ fun VerifyEmailCard(modifier: Modifier = Modifier, viewModel: VerifyEmailViewMod
             )
             if (s.sent) Text(stringResource(R.string.verify_sent), color = MaterialTheme.colorScheme.primary)
             if (s.notYet) Text(stringResource(R.string.verify_not_yet), color = MaterialTheme.colorScheme.tertiary)
-            s.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(s.failure) { stringResource(it.messageRes()) } // NET-2
             BarberButton(stringResource(R.string.verify_check), { viewModel.onIntent(VerifyEmailIntent.Check) }, isLoading = s.checking)
             Row { TextButton(onClick = { viewModel.onIntent(VerifyEmailIntent.Resend) }) { Text(stringResource(R.string.verify_resend)) } }
         }

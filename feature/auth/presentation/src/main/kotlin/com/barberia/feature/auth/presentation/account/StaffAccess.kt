@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
@@ -72,7 +73,7 @@ fun StaffAccessCard(modifier: Modifier = Modifier, viewModel: StaffAccessViewMod
     Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(message), color = MaterialTheme.colorScheme.onTertiaryContainer)
-            s.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(s.failure) { stringResource(it.messageRes()) } // NET-2
             BarberButton(stringResource(R.string.staff_access_leave), {
                 viewModel.onIntent(StaffAccessIntent.Leave)
             }, isLoading = s.leaving)

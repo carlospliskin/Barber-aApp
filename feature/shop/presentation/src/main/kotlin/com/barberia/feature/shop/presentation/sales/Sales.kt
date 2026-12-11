@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
+import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberNoticeCard
@@ -443,6 +444,7 @@ internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, canEdit
         confirmText = stringResource(R.string.sales_counter_confirm).takeIf { product != null },
         onConfirm = { onIntent(SalesIntent.ConfirmCounterSale) },
         confirmEnabled = product != null && !form.saving,
+        saving = form.saving,
         icon = Icons.Filled.ShoppingCart
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -494,7 +496,7 @@ internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, canEdit
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            form.failure?.let { BarberNotice(stringResource(it.messageRes())) }
+            BarberFailureDialog(form.failure) { stringResource(it.messageRes()) } // NET-2
         }
     }
 }

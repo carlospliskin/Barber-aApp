@@ -300,7 +300,7 @@ private fun NotifyWalkIns(d: CatalogDialog.TimeOffConflicts) {
         val time = "%d:%02d".format(c.startMinute / 60, c.startMinute % 60)
         val message = stringResource(R.string.catalog_timeoff_notify_message, c.name, date, time)
         // Dorado y con borde visible: dentro del diálogo el botón por defecto se veía gris, como apagado.
-        androidx.compose.material3.OutlinedButton(
+        com.barberia.core.designsystem.tap.OutlinedButton(
             onClick = { runCatching { uri.openUri(whatsAppLink(c.whatsApp, message)) } },
             modifier = Modifier.fillMaxWidth(),
             colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
