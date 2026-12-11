@@ -1,11 +1,13 @@
 package com.barberia.feature.home.presentation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +59,7 @@ import com.barberia.feature.auth.presentation.account.StaffAccessCard
 import com.barberia.feature.auth.presentation.common.labelRes
 import com.barberia.feature.auth.presentation.verify.VerifyEmailCard
 import com.barberia.feature.booking.presentation.client.ClientHomeRoute
+import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.catalog.presentation.FirstStepsCard
 import com.barberia.feature.catalog.presentation.FirstStepsViewModel
 import com.barberia.feature.home.presentation.R
@@ -126,6 +129,8 @@ fun HomeRoute(
     val ownerLocked = isOwner && !state.emailVerified
     val tabs = if (isOwner) HomeTab.entries else listOf(HomeTab.TODAY, HomeTab.SETTINGS)
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // NAV-2: «atrás» en otra pestaña regresa a Hoy en vez de salir de la app.
+    BackHandler(enabled = tab != 0) { tab = 0 }
     val labels = tabs.map {
         stringResource(
             when (it) {
@@ -150,13 +155,18 @@ fun HomeRoute(
                         )
                     },
                     selected = tab,
-                    // Clientes abre su pantalla; no es una pestaña de aquí.
-                    onSelect = { i -> if (tabs[i] == HomeTab.SERVICES) onOpenCatalog() else tab = i }
+                    // NAV-2: «Mis servicios» se abre aquí mismo, con la barra visible.
+                    onSelect = { i -> tab = i }
                 )
             }
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
+        if (!ownerLocked && tabs[tab] == HomeTab.SERVICES) {
+            // NAV-2: el catálogo como pestaña; su propia barra de arriba, sin flecha.
+            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { CatalogRoute(onBack = null) }
+            return@Scaffold
+        }
         Column(
             Modifier.fillMaxSize().padding(padding).statusBarsPadding().imePadding().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),

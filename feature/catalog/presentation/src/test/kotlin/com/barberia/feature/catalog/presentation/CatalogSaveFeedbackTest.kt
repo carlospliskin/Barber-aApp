@@ -2,6 +2,7 @@ package com.barberia.feature.catalog.presentation
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.barberia.core.designsystem.theme.BarberTheme
@@ -43,5 +44,16 @@ class CatalogSaveFeedbackTest {
         compose.onNodeWithText(text(R.string.catalog_failure_connection)).assertIsDisplayed()
         compose.onNodeWithText(text(com.barberia.core.designsystem.R.string.ds_error_ok)).performClick()
         assertTrue(CatalogIntent.DismissFailure in intents)
+    }
+
+    @Test fun `NAV-2 como pestaña del inicio no lleva flecha de regreso (la barra de abajo se queda)`() {
+        compose.setContent { BarberTheme { CatalogScreen(CatalogState(canEdit = true), { intents += it }, onBack = null) } }
+        compose.onNodeWithContentDescription(text(com.barberia.core.designsystem.R.string.ds_back)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.catalog_title)).assertIsDisplayed()
+    }
+
+    @Test fun `abierta desde una tarjeta sí lleva flecha`() {
+        compose.setContent { BarberTheme { CatalogScreen(CatalogState(canEdit = true), { intents += it }, onBack = {}) } }
+        compose.onNodeWithContentDescription(text(com.barberia.core.designsystem.R.string.ds_back)).assertIsDisplayed()
     }
 }

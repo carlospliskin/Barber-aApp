@@ -115,8 +115,9 @@ import com.barberia.feature.catalog.presentation.CatalogDialog.ServiceForm
 import java.time.DayOfWeek
 import org.koin.androidx.compose.koinViewModel
 
+/** NAV-2: [onBack] null = es la pestaña «Mis servicios» del inicio (sin flecha; la barra de abajo se queda). */
 @Composable
-fun CatalogRoute(onBack: () -> Unit, viewModel: CatalogViewModel = koinViewModel(), initialTab: CatalogTab? = null) {
+fun CatalogRoute(onBack: (() -> Unit)?, viewModel: CatalogViewModel = koinViewModel(), initialTab: CatalogTab? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // HR-1: "Cambiar horarios" y los primeros pasos abren directo en Barberos.
     LaunchedEffect(Unit) { initialTab?.let { viewModel.onIntent(CatalogIntent.TabSelected(it)) } }
@@ -125,7 +126,7 @@ fun CatalogRoute(onBack: () -> Unit, viewModel: CatalogViewModel = koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack: () -> Unit) {
+fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack: (() -> Unit)?) {
     // LOAD-1: el error va en un modal encima de todo (el aviso de abajo quedaba tapado por el formulario).
     state.failure?.let {
         BarberErrorDialog(stringResource(it.messageRes(), *it.messageArgs()), { onIntent(CatalogIntent.DismissFailure) })
@@ -134,7 +135,7 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.catalog_title)) },
-                navigationIcon = { BarberBackButton(onBack) },
+                navigationIcon = { onBack?.let { BarberBackButton(it) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
