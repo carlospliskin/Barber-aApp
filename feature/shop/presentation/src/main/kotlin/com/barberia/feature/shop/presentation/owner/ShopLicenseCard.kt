@@ -101,9 +101,10 @@ class ShopLicenseViewModel(
         when (intent) {
             ShopLicenseIntent.ContactSupport -> {
                 // 1 lectura, solo si no vino ya con el aviso urgente.
+                // SOP-2: sin contacto publicado (o sin poder leerlo) va al WhatsApp de soporte de siempre.
                 val contact = currentState.contact ?: when (val r = getContact()) {
-                    is AppResult.Success -> r.value ?: return setState { copy(contactMissing = true, contactFailed = false) }
-                    is AppResult.Failure -> return setState { copy(contactFailed = true, contactMissing = false) }
+                    is AppResult.Success -> r.value?.takeIf { it.isValid } ?: VendorContact.SUPPORT
+                    is AppResult.Failure -> VendorContact.SUPPORT
                 }
                 setState { copy(contact = contact, contactFailed = false, contactMissing = false) }
                 sendEffect(ShopLicenseEffect.OpenSupport(contact))
@@ -128,14 +129,7 @@ fun ShopLicenseCard(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val message = stringResource(R.string.license_contact_message)
-    CollectEffects(viewModel.effects) { effect ->
-        when (effect) {
-            is ShopLicenseEffect.OpenSupport -> {
-                val open = Intent(Intent.ACTION_VIEW, effect.contact.whatsappLink(message).toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(open) }
-            }
-        }
-    }
+    CollectEffects(viewModel.effects) { effect -> openSupport(context, effect, message) }
     val status = state.status ?: return
     if (!always && urgentSlot != status.needsAttention) return
     val urgent = status.needsAttention
@@ -217,4 +211,14 @@ private fun LicensePlan?.nameRes(): Int = when (this) {
     LicensePlan.PRO -> R.string.license_plan_pro
     LicensePlan.TEAM -> R.string.license_plan_team
     LicensePlan.TRIAL, null -> R.string.license_plan_trial
+}
+
+/** LIC-3 / SOP-2: abre el chat de WhatsApp de soporte (la app de WhatsApp si está instalada). */
+internal fun openSupport(context: android.content.Context, effect: ShopLicenseEffect, message: String) {
+    when (effect) {
+        is ShopLicenseEffect.OpenSupport -> {
+            val open = Intent(Intent.ACTION_VIEW, effect.contact.whatsappLink(message).toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(open) }
+        }
+    }
 }

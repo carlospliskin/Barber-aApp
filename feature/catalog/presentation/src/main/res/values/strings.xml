@@ -160,7 +160,12 @@
     <string name="catalog_failure_barber_limit">Tu plan permite hasta %1$d barberos activos. Desactiva uno o pide a tu proveedor un plan mayor.</string>
     <string name="catalog_pick_suggestions">Elegir de la lista lo que ofreces</string>
     <string name="catalog_suggestions_title">¿Qué ofreces?</string>
-    <string name="catalog_suggestions_hint">Marca lo que haces en tu barbería. Después puedes cambiar el precio y la duración de cada uno.</string>
+    <string name="catalog_suggestions_hint">Marca lo que haces en tu barbería. Los precios son sugeridos: al agregar se abre cada servicio para que pongas tu precio, la duración y los cortes.</string>
+    <!-- SVC-2 / CB-2 -->
+    <string name="catalog_suggestion_line">%1$s · %2$s sugerido</string>
+    <string name="catalog_service_progress">Servicio %1$d de %2$d</string>
+    <string name="catalog_price_suggested">Este precio es sugerido. Cámbialo si cobras distinto.</string>
+    <string name="catalog_combo_cuts_hint">Los cortes ya son los de tus otros servicios. Aquí elige las barbas que haces.</string>
     <string name="catalog_suggestions_none">Ya tienes todos los de la lista. Agrega otros con «Agregar servicio».</string>
     <plurals name="catalog_suggestions_add">
         <item quantity="one">Agregar %d</item>

@@ -256,6 +256,11 @@
     </plurals>
     <string name="agenda_penalty_pending">No se pudieron cancelar %1$d citas futuras (¿sin conexión?). Cancélalas desde la agenda de su día.</string>
     <string name="booking_delete_account">Eliminar mi cuenta</string>
+    <!-- DEL-1 / SOP-2 -->
+    <string name="booking_section_danger">Zona de peligro</string>
+    <string name="booking_delete_account_hint">Borra tu cuenta y tus datos para siempre. No se puede deshacer.</string>
+    <string name="support_title">Hablar con soporte</string>
+    <string name="support_summary">Por WhatsApp</string>
     <string name="agenda_deleted_account">Cliente que eliminó su cuenta</string>
     <string name="booking_error_no_access">Ya no tienes acceso a esta barbería.</string>
     <string name="booking_error_shop_gone">Tu barbería ya no está en la app. Pide el código de otra.</string>
@@ -406,6 +411,18 @@
     <string name="rewards_reward_label">Premio (ej. corte gratis, 20% de descuento)</string>
     <string name="rewards_preview">Tus clientes verán: «%1$d visitas para %2$s».</string>
     <string name="rewards_save">Guardar premios</string>
+    <!-- RW-3 -->
+    <string name="rewards_preview_title">Así lo ve tu cliente</string>
+    <string name="rewards_preview_progress">Visitas: 2 de %1$d para %2$s</string>
+    <string name="rewards_section_goal">La meta</string>
+    <string name="rewards_section_reward">El premio</string>
+    <string name="rewards_section_more">Más para tus clientes</string>
+    <string name="rewards_quick_cut">Corte gratis</string>
+    <string name="rewards_quick_beard">Barba gratis</string>
+    <string name="rewards_quick_half">50% en tu corte</string>
+    <string name="rewards_quick_drink">Bebida de cortesía</string>
+    <string name="rewards_less">Menos visitas</string>
+    <string name="rewards_more">Más visitas</string>
     <string name="rewards_saved">Guardado.</string>
     <string name="rewards_goal_changed">Ojo: de %1$d a %2$d visitas. Los premios de tus clientes se recalculan con la nueva meta (a nadie le quedan negativos).</string>
     <string name="agenda_retry">Reintentar</string>

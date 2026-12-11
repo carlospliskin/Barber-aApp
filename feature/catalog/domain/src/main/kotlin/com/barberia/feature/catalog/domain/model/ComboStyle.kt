@@ -28,4 +28,18 @@ object ComboStyle {
     /** R-14 + CB-1: el estilo (o cada parte del combo) debe seguir en el servicio. */
     fun isOffered(style: String, offered: List<String>): Boolean =
         style in offered || (SEP in style && style.split(SEP).all { it in offered })
+
+    /** CB-2: el servicio lleva corte y barba en el nombre («Corte y barba»). */
+    fun isComboService(name: String): Boolean = Haircuts.categoriesFor(name).let { c ->
+        c.any { it.id in Haircuts.beardCategoryIds } && c.any { it.id !in Haircuts.beardCategoryIds }
+    }
+
+    private fun isHairOnly(name: String) = Haircuts.categoriesFor(name).none { it.id in Haircuts.beardCategoryIds }
+
+    /** CB-2: los cortes que la barbería ya ofrece (servicios activos de solo corte), sin repetir; el combo los reusa. */
+    fun cutsOffered(services: List<Service>): List<String> = services
+        .filter { it.active && isHairOnly(it.name) }
+        .flatMap { it.styles }
+        .filterNot(::isBeard)
+        .distinctBy { it.trim().lowercase() }
 }

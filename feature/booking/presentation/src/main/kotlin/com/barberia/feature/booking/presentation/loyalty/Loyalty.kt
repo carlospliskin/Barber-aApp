@@ -154,7 +154,7 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
                 stringResource(R.string.loyalty_progress, s.visitsTowardNext, s.visitsPerReward, s.rewardLabel()),
                 style = MaterialTheme.typography.titleSmall
             )
-            Stamps(s.visitsTowardNext, s.visitsPerReward)
+            LoyaltyStamps(s.visitsTowardNext, s.visitsPerReward)
             if (s.rewardsAvailable > 0) {
                 Text(
                     stringResource(R.string.loyalty_reward, s.rewardsAvailable, s.rewardLabel()),
@@ -176,10 +176,10 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
 @Composable
 private fun LoyaltyState.rewardLabel(): String = reward.ifBlank { stringResource(R.string.loyalty_default_reward) }
 
-/** R-8: una tarjeta de sellos (un círculo por visita); con metas largas, barra. */
+/** R-8: una tarjeta de sellos (un círculo por visita); con metas largas, barra. RW-3: también en la vista previa del dueño. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Stamps(done: Int, total: Int) {
+fun LoyaltyStamps(done: Int, total: Int) {
     val cs = MaterialTheme.colorScheme
     if (total > MAX_STAMPS) {
         LinearProgressIndicator(

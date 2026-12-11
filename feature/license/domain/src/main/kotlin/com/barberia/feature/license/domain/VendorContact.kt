@@ -24,6 +24,12 @@ data class VendorContact(val name: String, val whatsapp: String) {
     fun toMap(): Map<String, Any> = mapOf("name" to name, "whatsapp" to whatsapp)
 
     companion object {
+        /**
+         * SOP-2: soporte de la app cuando `config/vendor` todavía no tiene WhatsApp (o no se pudo leer). Solo un
+         * chat de WhatsApp (`wa.me`): sin precios ni datos de pago, así Google Play no exige su cobro (PLN-2).
+         */
+        val SUPPORT = VendorContact("Soporte", "525654538199")
+
         const val MAX_NAME = 40
         const val MIN_DIGITS = 12
         const val MAX_DIGITS = 15

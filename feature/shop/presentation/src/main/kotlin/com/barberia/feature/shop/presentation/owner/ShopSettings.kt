@@ -1,6 +1,7 @@
 package com.barberia.feature.shop.presentation.owner
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
@@ -46,6 +47,12 @@ fun ShopSettingsSection(
     val zone by zoneVm.state.collectAsStateWithLifecycle()
     val location by locationVm.state.collectAsStateWithLifecycle()
     val share by shareVm.state.collectAsStateWithLifecycle()
+    // SOP-2: «Hablar con soporte» desde la lista abre WhatsApp aunque «Tu plan» no esté abierto.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val supportMessage = stringResource(R.string.license_contact_message)
+    if (open != ShopSetting.PLAN) {
+        com.barberia.core.mvi.CollectEffects(licenseVm.effects) { effect -> openSupport(context, effect, supportMessage) }
+    }
 
     BarberSettingsGroup(title) {
         license.status?.let { status ->
@@ -83,6 +90,13 @@ fun ShopSettingsSection(
         BarberSettingsRow(Icons.Filled.DateRange, stringResource(R.string.shop_settings_zone), {
             open = ShopSetting.ZONE
         }, zone.zone?.label())
+        // SOP-2: soporte por WhatsApp a la mano (antes solo dentro de «Tu plan»).
+        if (license.status != null) {
+            BarberSettingsDivider()
+            BarberSettingsRow(Icons.Filled.Call, stringResource(R.string.support_title), {
+                licenseVm.onIntent(ShopLicenseIntent.ContactSupport)
+            }, stringResource(R.string.support_summary))
+        }
         // REF-1: recomendar la app a otro dueño con el mismo código de la barbería
         share.code?.let { code ->
             BarberSettingsDivider()

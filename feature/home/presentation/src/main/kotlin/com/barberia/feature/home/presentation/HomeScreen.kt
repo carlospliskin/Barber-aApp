@@ -1,6 +1,6 @@
 package com.barberia.feature.home.presentation
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,12 +30,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -43,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.AppLockRow
-import com.barberia.core.designsystem.component.BarberDangerButton
+import com.barberia.core.designsystem.component.BarberDangerZone
 import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberNotice
@@ -130,7 +133,23 @@ fun HomeRoute(
     val tabs = if (isOwner) HomeTab.entries else listOf(HomeTab.TODAY, HomeTab.SETTINGS)
     var tab by rememberSaveable { mutableIntStateOf(0) }
     // NAV-2: «atrás» en otra pestaña regresa a Hoy en vez de salir de la app.
-    BackHandler(enabled = tab != 0) { tab = 0 }
+    // BACK-1: con el gesto de deslizar la pestaña se va hacia atrás siguiendo el dedo (predictive back).
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    PredictiveBackHandler(enabled = tab != 0) { events ->
+        try {
+            events.collect { backProgress = it.progress }
+            tab = 0
+        } finally {
+            backProgress = 0f
+        }
+    }
+    val backDrag = Modifier.graphicsLayer {
+        val p = backProgress
+        translationX = size.width * BACK_SHIFT * p
+        scaleX = 1f - BACK_SHRINK * p
+        scaleY = 1f - BACK_SHRINK * p
+        alpha = 1f - BACK_FADE * p
+    }
     val labels = tabs.map {
         stringResource(
             when (it) {
@@ -164,11 +183,11 @@ fun HomeRoute(
     ) { padding ->
         if (!ownerLocked && tabs[tab] == HomeTab.SERVICES) {
             // NAV-2: el catálogo como pestaña; su propia barra de arriba, sin flecha.
-            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { CatalogRoute(onBack = null) }
+            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).then(backDrag)) { CatalogRoute(onBack = null) }
             return@Scaffold
         }
         Column(
-            Modifier.fillMaxSize().padding(padding).statusBarsPadding().imePadding().verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().padding(padding).then(backDrag).statusBarsPadding().imePadding().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -309,8 +328,13 @@ private fun AccountActions(viewModel: HomeViewModel, onDeleteAccount: () -> Unit
     ) {
         Text(stringResource(R.string.home_sign_out), style = MaterialTheme.typography.titleMedium)
     }
-    // Borrar la cuenta no se deshace: rojo.
-    BarberDangerButton(stringResource(R.string.home_delete_account), onDeleteAccount)
+    // DEL-1: borrar la cuenta no se deshace: al fondo, aparte de «Cerrar sesión».
+    BarberDangerZone(
+        stringResource(R.string.home_section_danger),
+        stringResource(R.string.home_delete_account_hint),
+        stringResource(R.string.home_delete_account),
+        onDeleteAccount
+    )
 }
 
 @Composable
@@ -349,3 +373,8 @@ private fun ProfileHeader(mode: AppMode, state: HomeState) {
         BarberNotice(stringResource(R.string.home_check_email), tone = Tone.WARNING, focus = false)
     }
 }
+
+// BACK-1: cuánto se corre, se encoge y se apaga la pestaña al deslizar para regresar.
+private const val BACK_SHIFT = 0.12f
+private const val BACK_SHRINK = 0.06f
+private const val BACK_FADE = 0.3f

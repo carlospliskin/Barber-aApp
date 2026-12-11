@@ -169,12 +169,13 @@ fun ShopLocationCard(modifier: Modifier = Modifier, viewModel: ShopLocationViewM
         noFix = false
         scope.launch {
             val fix = currentPosition(context)
-            locating = false
             if (fix == null) {
                 noFix = true
             } else {
+                // LOC-2: «Buscando tu ubicación…» sigue hasta tener también la dirección (antes se veía quieto).
                 viewModel.onIntent(ShopLocationIntent.GotPosition(fix.first, fix.second, addressOf(context, fix.first, fix.second)))
             }
+            locating = false
         }
     }
 

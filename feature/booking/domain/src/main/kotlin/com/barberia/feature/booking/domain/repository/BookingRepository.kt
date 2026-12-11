@@ -92,6 +92,9 @@ interface BookingRepository {
     /** R6: nombre, zona horaria y código de la barbería (1 lectura). */
     suspend fun barbershop(tenantId: String): BookingResult<Barbershop?>
 
+    /** LOC-2: la barbería ahora y cada vez que la app la cambia (dirección, zona, premios): sin lecturas de más. */
+    fun observeBarbershop(tenantId: String): kotlinx.coroutines.flow.Flow<Barbershop?>
+
     /** N5: ¿hay alguna cita BOOKED desde [from]? (1 lectura: límite 1). */
     suspend fun hasUpcoming(tenantId: String, from: LocalDate): BookingResult<Boolean>
 

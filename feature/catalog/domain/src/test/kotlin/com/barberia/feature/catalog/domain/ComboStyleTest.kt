@@ -31,4 +31,52 @@ class ComboStyleTest {
         assertFalse(ComboStyle.isOffered("Mid Fade + Garibaldi", offered))
         assertFalse(ComboStyle.isOffered("Buzz Cut", offered))
     }
+
+    @Test fun `CB-2 el combo se reconoce por el nombre`() {
+        assertTrue(ComboStyle.isComboService("Corte y barba"))
+        assertFalse(ComboStyle.isComboService("Corte"))
+        assertFalse(ComboStyle.isComboService("Barba"))
+    }
+
+    @Test fun `CB-2 los cortes que ya ofrece salen de los servicios de solo corte activos`() {
+        val services = listOf(
+            com.barberia.feature.catalog.domain.model.Service(
+                "c",
+                "Corte",
+                30,
+                com.barberia.feature.catalog.domain.model.Money(1),
+                styles = listOf("Mid Fade", "Low Fade")
+            ),
+            com.barberia.feature.catalog.domain.model.Service(
+                "n",
+                "Corte de niño",
+                25,
+                com.barberia.feature.catalog.domain.model.Money(1),
+                styles = listOf("low fade", "Buzz Cut")
+            ),
+            com.barberia.feature.catalog.domain.model.Service(
+                "b",
+                "Barba",
+                20,
+                com.barberia.feature.catalog.domain.model.Money(1),
+                styles = listOf("Full Beard")
+            ),
+            com.barberia.feature.catalog.domain.model.Service(
+                "x",
+                "Corte viejo",
+                30,
+                com.barberia.feature.catalog.domain.model.Money(1),
+                active = false,
+                styles = listOf("Mullet")
+            ),
+            com.barberia.feature.catalog.domain.model.Service(
+                "cb",
+                "Corte y barba",
+                50,
+                com.barberia.feature.catalog.domain.model.Money(1),
+                styles = listOf("Taper")
+            )
+        )
+        assertEquals(listOf("Mid Fade", "Low Fade", "Buzz Cut"), ComboStyle.cutsOffered(services))
+    }
 }

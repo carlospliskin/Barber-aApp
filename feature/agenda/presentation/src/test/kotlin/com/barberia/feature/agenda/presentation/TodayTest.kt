@@ -126,4 +126,11 @@ class TodayTest {
         assertEquals(3, s.maxBarbers)
         assertEquals(true, s.ownerWorks)
     }
+
+    @Test fun `LOC-2 la direccion guardada en Ajustes aparece en Hoy sin salir`() = runBlocking {
+        val vm = vm(StaffRole.OWNER)
+        assertNull(vm.state.value.address)
+        bookings.updateLocation("t1", com.barberia.feature.booking.domain.model.ShopLocation("Av. Juárez 12"))
+        assertEquals("Av. Juárez 12", vm.state.value.address)
+    }
 }

@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 
 private val DEFAULT_ZONE: ZoneId = ZoneId.of("America/Mexico_City")
@@ -323,6 +324,20 @@ internal class FirestoreBookingRepository(
         shops.remove(tenantId)
     }
 
+    /** LOC-2: cuántas veces la app cambió cada barbería; quien la mira la relee (de la caché ya fresca). */
+    private val edits = MutableStateFlow<Map<String, Int>>(emptyMap())
+
+    /** Ya escrito: se olvida la copia vieja y se avisa (después de escribir, para no guardar en caché lo de antes). */
+    private fun edited(tenantId: String) {
+        forget(tenantId)
+        edits.update { it + (tenantId to (it[tenantId] ?: 0) + 1) }
+    }
+
+    override fun observeBarbershop(tenantId: String): Flow<Barbershop?> = edits
+        .map { it[tenantId] ?: 0 }
+        .distinctUntilChanged()
+        .transform { (barbershop(tenantId) as? AppResult.Success)?.let { emit(it.value) } }
+
     private suspend fun readBarbershop(tenantId: String) = attempt {
         gateway.tenant(tenantId)?.let { t ->
             Barbershop(
@@ -386,7 +401,6 @@ internal class FirestoreBookingRepository(
     }
 
     override suspend fun updateLocation(tenantId: String, location: ShopLocation) = attempt {
-        forget(tenantId)
         gateway.updateLocation(
             tenantId,
             buildMap {
@@ -397,10 +411,10 @@ internal class FirestoreBookingRepository(
                 }
             }
         )
+        edited(tenantId)
     }
 
     override suspend fun updateRewards(tenantId: String, rewards: ShopRewards) = attempt {
-        forget(tenantId)
         gateway.updateRewards(
             tenantId,
             mapOf(
@@ -411,6 +425,7 @@ internal class FirestoreBookingRepository(
                 "referrals" to rewards.referrals
             )
         )
+        edited(tenantId)
     }
 
     override suspend fun recordReferral(tenantId: String, friendUid: String, by: String) = attempt {
@@ -457,8 +472,8 @@ internal class FirestoreBookingRepository(
     }
 
     override suspend fun updateZone(tenantId: String, zone: ZoneId) = attempt {
-        forget(tenantId)
         gateway.updateTimezone(tenantId, zone.id)
+        edited(tenantId)
     }
 
     override suspend fun claimShareCode(tenantId: String, code: String) = attempt {

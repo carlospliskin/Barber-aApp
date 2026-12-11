@@ -76,8 +76,8 @@
       "folder": "core/designsystem",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 27,
-      "unitTests": 26
+      "kotlinFiles": 28,
+      "unitTests": 27
     },
     {
       "path": ":core:ui-testing",
@@ -175,7 +175,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 13,
-      "unitTests": 98
+      "unitTests": 100
     },
     {
       "path": ":feature:catalog:data",
@@ -200,7 +200,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 62
+      "unitTests": 67
     },
     {
       "path": ":feature:booking:domain",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 78
+      "unitTests": 79
     },
     {
       "path": ":feature:booking:presentation",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 75
+      "unitTests": 76
     },
     {
       "path": ":feature:shop:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 10,
-      "unitTests": 63
+      "unitTests": 64
     },
     {
       "path": ":feature:home:presentation",

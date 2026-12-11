@@ -76,6 +76,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
@@ -160,6 +161,12 @@ class TodayViewModel(
                     }
                     who.value = Who(tenantId, if (isOwner) null else barberId) to today
                 }
+        }
+        // LOC-2: lo que el dueño cambia en Ajustes (la dirección) se ve en Hoy sin salir de la app.
+        launchInScope {
+            who.filterNotNull().map { it.first.tenantId }.distinctUntilChanged()
+                .flatMapLatest { getBarbershop.observe(it).catch { } }
+                .collect { shop -> if (shop != null) setState { copy(shopName = shop.name, location = shop.location) } }
         }
         launchInScope {
             while (true) {

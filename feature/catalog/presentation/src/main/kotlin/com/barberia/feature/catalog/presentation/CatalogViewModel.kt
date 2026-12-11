@@ -9,6 +9,7 @@ import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.CatalogError
 import com.barberia.feature.catalog.domain.model.CatalogException
 import com.barberia.feature.catalog.domain.model.CatalogFailure
+import com.barberia.feature.catalog.domain.model.ComboStyle
 import com.barberia.feature.catalog.domain.model.ExtraDraft
 import com.barberia.feature.catalog.domain.model.LunchBreak
 import com.barberia.feature.catalog.domain.model.ServiceDraft
@@ -93,14 +94,16 @@ class CatalogViewModel(
         when (intent) {
             is CatalogIntent.TabSelected -> setState { copy(tab = intent.tab) }
 
-            CatalogIntent.DismissDialog -> setState { copy(dialog = null) }
+            // SVC-2: cerrar uno de los recién agregados pasa al siguiente (se queda con el precio sugerido).
+            CatalogIntent.DismissDialog -> if (!openNextQueued()) setState { copy(dialog = null) }
 
             CatalogIntent.DismissFailure -> setState { copy(failure = null) }
 
             CatalogIntent.OpenNewService -> openIfEditable(ServiceForm())
 
-            is CatalogIntent.OpenEditService -> currentState.catalog.services.find { it.id == intent.id }?.let {
-                openIfEditable(ServiceForm(it.id, it.name, it.durationMinutes.toString(), it.price.toInput(), it.styles))
+            is CatalogIntent.OpenEditService -> {
+                setState { copy(serviceQueue = emptyList(), queueTotal = 0) }
+                serviceForm(intent.id)?.let(::openIfEditable)
             }
 
             is CatalogIntent.ServiceNameChanged -> editService { copy(name = intent.value, errors = errors - NAME_ERRORS) }
@@ -339,6 +342,7 @@ class CatalogViewModel(
                 if (formErrors.isNotEmpty()) return setState { copy(dialog = d.copy(errors = formErrors)) }
                 val draft = ServiceDraft(d.name, minutes!!, price!!, d.styles)
                 save { t -> d.editingId?.let { updateService(t, it, draft) } ?: addService(t, draft) }
+                if (currentState.dialog == null && currentState.failure == null) openNextQueued()
             }
 
             is CatalogDialog.ExtraForm -> {
@@ -355,7 +359,16 @@ class CatalogViewModel(
 
             is CatalogDialog.Suggestions -> {
                 val picked = d.selected.sorted().mapNotNull { d.options.getOrNull(it) }
-                if (picked.isNotEmpty()) save { t -> addServices(t, picked) }
+                if (picked.isEmpty()) return
+                save { t -> addServices(t, picked) }
+                // SVC-2: en seguida se abre cada uno para poner su precio, duración y cortes.
+                if (currentState.dialog == null && currentState.failure == null) {
+                    val ids = picked.mapNotNull { p ->
+                        currentState.catalog.services.find { it.name.equals(p.name, ignoreCase = true) }?.id
+                    }
+                    setState { copy(serviceQueue = ids, queueTotal = ids.size) }
+                    openNextQueued()
+                }
             }
 
             is BarberForm -> save { t -> d.editingId?.let { renameBarber(t, it, d.name) } ?: addBarber(t, d.name) }
@@ -413,6 +426,34 @@ class CatalogViewModel(
     }
 
     // ── Edición de formularios ────────────────────────────────────────────────
+
+    /** SVC-2: abre el siguiente recién agregado; false si ya no queda ninguno. */
+    private fun openNextQueued(): Boolean {
+        val queue = currentState.serviceQueue
+        val next = queue.firstOrNull() ?: return false
+        val total = currentState.queueTotal
+        setState { copy(serviceQueue = queue.drop(1)) }
+        val form = serviceForm(next)?.copy(progress = (total - queue.size + 1) to total, suggestedPrice = true)
+            ?: return openNextQueued()
+        openIfEditable(form)
+        return true
+    }
+
+    /** El formulario de un servicio. CB-2: un combo sin cortes trae los que ya ofrece y solo pide las barbas. */
+    private fun serviceForm(id: String): ServiceForm? {
+        val s = currentState.catalog.services.find { it.id == id } ?: return null
+        val combo = ComboStyle.isComboService(s.name)
+        val cuts = if (combo) ComboStyle.cutsOffered(currentState.catalog.services) else emptyList()
+        val styles = if (cuts.isNotEmpty() && s.styles.none { !ComboStyle.isBeard(it) }) cuts + s.styles else s.styles
+        return ServiceForm(
+            s.id,
+            s.name,
+            s.durationMinutes.toString(),
+            s.price.toInput(),
+            styles,
+            cutsFromOtherServices = cuts.isNotEmpty()
+        )
+    }
 
     private fun openIfEditable(dialog: CatalogDialog) {
         if (currentState.canEdit) setState { copy(dialog = dialog, failure = null) }

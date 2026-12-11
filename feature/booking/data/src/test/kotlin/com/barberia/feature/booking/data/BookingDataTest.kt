@@ -980,4 +980,16 @@ class BookingDataTest {
         repo.license("t")
         assertEquals(3, gw.tenantReads)
     }
+
+    @Test fun `LOC-2 guardar la ubicacion avisa a quien mira la barberia con la direccion nueva`() = runTest {
+        gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
+        assertEquals(null, repo.observeBarbershop("t").first()!!.location)
+        gw.tenant = mapOf(
+            "name" to "Gold",
+            "timezone" to "America/Mexico_City",
+            "location" to mapOf("address" to "Av. Juárez 12")
+        )
+        repo.updateLocation("t", ShopLocation("Av. Juárez 12"))
+        assertEquals("Av. Juárez 12", repo.observeBarbershop("t").first()!!.location?.address)
+    }
 }

@@ -726,7 +726,7 @@ private fun SuggestionsDialog(form: CatalogDialog.Suggestions, isSaving: Boolean
                 Column(Modifier.weight(1f)) {
                     Text(o.name)
                     Text(
-                        stringResource(R.string.catalog_service_line, durationLabel(o.durationMinutes), o.price.label),
+                        stringResource(R.string.catalog_suggestion_line, durationLabel(o.durationMinutes), o.price.label),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -743,7 +743,9 @@ private val QUICK_MINUTES = listOf(15, 30, 45, 60, 90, 120)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (CatalogIntent) -> Unit) {
-    FormDialog(stringResource(R.string.catalog_service), isSaving, onIntent, BarberIcons.Scissors) {
+    val title = form.progress?.let { (i, n) -> stringResource(R.string.catalog_service_progress, i, n) }
+        ?: stringResource(R.string.catalog_service)
+    FormDialog(title, isSaving, onIntent, BarberIcons.Scissors) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BarberTextField(
                 form.name,
@@ -773,6 +775,13 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
                     modifier = Modifier.weight(1f),
                     keyboardType = KeyboardType.Decimal,
                     error = form.errors.textFor(CatalogError.PRICE_INVALID)
+                )
+            }
+            if (form.suggestedPrice) {
+                Text(
+                    stringResource(R.string.catalog_price_suggested),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             Text(
@@ -824,7 +833,17 @@ private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) 
     }
     // ST-2: las categorías del servicio (Fade, Taper, Clásicos… o las de barba) en fichas y abajo TODOS sus cortes
     // con dibujo. Antes «Más pedidos» + una galería aparte: el resto de los cortes no se encontraba.
-    val categories = remember(form.name) { Haircuts.categoriesFor(form.name) }
+    // CB-2: el combo con cortes ya elegidos en otros servicios solo muestra las barbas.
+    val categories = remember(form.name, form.cutsFromOtherServices) {
+        Haircuts.categoriesFor(form.name).filter { !form.cutsFromOtherServices || it.id in Haircuts.beardCategoryIds }
+    }
+    if (form.cutsFromOtherServices) {
+        Text(
+            stringResource(R.string.catalog_combo_cuts_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
     var category by rememberSaveable(form.name) { mutableIntStateOf(0) }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),

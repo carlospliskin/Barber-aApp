@@ -36,7 +36,13 @@ sealed interface CatalogDialog {
         /** R-14: tipos del servicio (Mid fade, Taper…) que el cliente elige al reservar. */
         val styles: List<String> = emptyList(),
         val styleInput: String = "",
-        override val errors: Set<CatalogError> = emptySet()
+        override val errors: Set<CatalogError> = emptySet(),
+        /** SVC-2: recién agregado de la lista: (este, de cuántos). null si se abrió tocando la lista. */
+        val progress: Pair<Int, Int>? = null,
+        /** SVC-2: el precio es el sugerido de la lista; se avisa que puede cambiarlo. */
+        val suggestedPrice: Boolean = false,
+        /** CB-2: combo con cortes ya elegidos en otros servicios: aquí solo se eligen las barbas. */
+        val cutsFromOtherServices: Boolean = false
     ) : CatalogDialog
 
     /** PROD-1: extra del dueño (cera, masaje…). [minutes] "0" = no lleva tiempo. */
@@ -134,7 +140,10 @@ data class CatalogState(
     val isSaving: Boolean = false,
     val failure: CatalogFailure? = null,
     /** OWN-1: nombre del dueño para su lugar en la lista si también atiende. */
-    val ownerName: String = ""
+    val ownerName: String = "",
+    /** SVC-2: servicios recién agregados de la lista que faltan por abrir, y cuántos eran. */
+    val serviceQueue: List<String> = emptyList(),
+    val queueTotal: Int = 0
 ) : UiState {
     /** OWN-1: el dueño también atiende (su barbero está activo). */
     val ownerWorks: Boolean get() = catalog.barbers.firstOrNull { it.owner }?.active == true

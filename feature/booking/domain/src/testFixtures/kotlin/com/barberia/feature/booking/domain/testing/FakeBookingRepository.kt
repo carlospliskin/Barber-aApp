@@ -362,6 +362,11 @@ class FakeBookingRepository : BookingRepository {
     override suspend fun barbershop(tenantId: String): BookingResult<Barbershop?> =
         barbershopFailure?.let { AppResult.Failure(it) } ?: AppResult.Success(barbershops[tenantId])
 
+    /** LOC-2: cambia cuando la app guarda algo de la barbería. */
+    private val shopEdits = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    override fun observeBarbershop(tenantId: String): kotlinx.coroutines.flow.Flow<Barbershop?> = shopEdits.map { barbershops[tenantId] }
+
     var zoneWrites = 0
 
     override suspend fun hasUpcoming(tenantId: String, from: LocalDate): BookingResult<Boolean> = AppResult.Success(
@@ -384,6 +389,7 @@ class FakeBookingRepository : BookingRepository {
         failure?.let { return AppResult.Failure(it) }
         locationWrites++
         barbershops[tenantId] = barbershops.getValue(tenantId).copy(location = location)
+        shopEdits.value++
         return AppResult.Success(Unit)
     }
 

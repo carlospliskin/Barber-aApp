@@ -663,7 +663,81 @@ class CatalogViewModelTest {
         vm.onIntent(CatalogIntent.SuggestionToggled(1))
         vm.onIntent(CatalogIntent.SaveDialog)
         assertEquals(listOf(sugg[0].name, sugg[1].name, sugg[2].name), catalogRepo.stored.value.services.map { it.name })
+        // SVC-2: en seguida se abre el primero agregado para poner su precio y sus cortes.
+        assertEquals(sugg[1].name, (vm.state.value.dialog as ServiceForm).name)
+    }
+
+    @Test fun `SVC-2 al agregar de la lista se abre cada servicio, uno tras otro, y cancelar pasa al siguiente`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenSuggestions)
+        vm.onIntent(CatalogIntent.SuggestionToggled(0)) // Corte
+        vm.onIntent(CatalogIntent.SuggestionToggled(1)) // Barba
+        vm.onIntent(CatalogIntent.SuggestionToggled(4)) // Corte de niño
+        vm.onIntent(CatalogIntent.SaveDialog)
+        val first = vm.state.value.dialog as ServiceForm
+        assertEquals("Corte", first.name)
+        assertEquals(1 to 3, first.progress)
+        assertTrue(first.suggestedPrice)
+        vm.onIntent(CatalogIntent.ServicePriceChanged("180"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(Money.pesos(180), catalogRepo.stored.value.services.first { it.name == "Corte" }.price)
+        assertEquals("Barba" to (2 to 3), (vm.state.value.dialog as ServiceForm).let { it.name to it.progress })
+        vm.onIntent(CatalogIntent.DismissDialog)
+        assertEquals("Corte de niño" to (3 to 3), (vm.state.value.dialog as ServiceForm).let { it.name to it.progress })
+        vm.onIntent(CatalogIntent.DismissDialog)
         assertNull(vm.state.value.dialog)
+    }
+
+    @Test fun `SVC-2 tocar un servicio de la lista abre su formulario sin cola`() {
+        catalogRepo.stored.value = Catalog(listOf(Service("c", "Corte", 30, Money(100))), emptyList(), 1)
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenEditService("c"))
+        val f = vm.state.value.dialog as ServiceForm
+        assertNull(f.progress)
+        assertFalse(f.suggestedPrice)
+    }
+
+    @Test fun `CB-2 el combo trae los cortes que ya ofrece y solo pide las barbas`() {
+        catalogRepo.stored.value = Catalog(
+            listOf(
+                Service("c", "Corte", 30, Money(100), styles = listOf("Mid Fade", "Low Fade")),
+                Service("cb", "Corte y barba", 50, Money(200))
+            ),
+            emptyList(),
+            1
+        )
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenEditService("cb"))
+        val f = vm.state.value.dialog as ServiceForm
+        assertEquals(listOf("Mid Fade", "Low Fade"), f.styles)
+        assertTrue(f.cutsFromOtherServices)
+    }
+
+    @Test fun `CB-2 sin cortes elegidos todavia, el combo pide cortes y barbas`() {
+        catalogRepo.stored.value = Catalog(
+            listOf(Service("c", "Corte", 30, Money(100)), Service("cb", "Corte y barba", 50, Money(200))),
+            emptyList(),
+            1
+        )
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenEditService("cb"))
+        val f = vm.state.value.dialog as ServiceForm
+        assertTrue(f.styles.isEmpty())
+        assertFalse(f.cutsFromOtherServices)
+    }
+
+    @Test fun `CB-2 un combo que ya tiene cortes no se toca`() {
+        catalogRepo.stored.value = Catalog(
+            listOf(
+                Service("c", "Corte", 30, Money(100), styles = listOf("Mid Fade")),
+                Service("cb", "Corte y barba", 50, Money(200), styles = listOf("Taper", "Full Beard"))
+            ),
+            emptyList(),
+            1
+        )
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenEditService("cb"))
+        assertEquals(listOf("Taper", "Full Beard"), (vm.state.value.dialog as ServiceForm).styles)
     }
 
     @Test fun `primeros pasos sin elegir nada no guarda`() {

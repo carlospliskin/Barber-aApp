@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.AppLockRow
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberDangerButton
+import com.barberia.core.designsystem.component.BarberDangerZone
 import com.barberia.core.designsystem.component.BarberDateBadge
 import com.barberia.core.designsystem.component.BarberDialogContext
 import com.barberia.core.designsystem.component.BarberFailureDialog
@@ -745,7 +746,13 @@ private fun AccountActions(onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
     OutlinedButton(onClick = onSignOut, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
         Text(stringResource(R.string.booking_sign_out), style = MaterialTheme.typography.titleMedium)
     }
-    BarberDangerButton(stringResource(R.string.booking_delete_account), onDeleteAccount) // R-9: rojo y grande
+    // DEL-1: borrar la cuenta va al fondo, aparte de «Cerrar sesión» (antes se confundían).
+    BarberDangerZone(
+        stringResource(R.string.booking_section_danger),
+        stringResource(R.string.booking_delete_account_hint),
+        stringResource(R.string.booking_delete_account),
+        onDeleteAccount
+    )
 }
 
 private val WEEKDAY_SHORT = DateTimeFormatter.ofPattern("EEE", Locale.forLanguageTag("es-MX"))

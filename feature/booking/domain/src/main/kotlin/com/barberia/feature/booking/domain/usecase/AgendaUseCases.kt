@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.map
 
 class GetBarbershopUseCase(private val bookings: BookingRepository) {
     suspend operator fun invoke(tenantId: String) = bookings.barbershop(tenantId)
+
+    /** LOC-2: la barbería y sus cambios hechos desde la app (p. ej. la dirección guardada en Ajustes). */
+    fun observe(tenantId: String) = bookings.observeBarbershop(tenantId)
 }
 
 /**

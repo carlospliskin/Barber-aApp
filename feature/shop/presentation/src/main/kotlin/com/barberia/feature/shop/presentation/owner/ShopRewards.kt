@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -132,87 +134,141 @@ class ShopRewardsViewModel(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ShopRewardsCard(modifier: Modifier = Modifier, viewModel: ShopRewardsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (state.current == null) return
     val d = state.draft
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val cs = MaterialTheme.colorScheme
+    val rewardLabel = d.reward.trim().ifEmpty { stringResource(R.string.loyalty_default_reward) }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Encabezado: qué es y el interruptor.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.rewards_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(if (d.enabled) R.string.rewards_on else R.string.rewards_off), color = cs.onSurfaceVariant)
+            }
+            Switch(checked = d.enabled, onCheckedChange = { viewModel.onIntent(ShopRewardsIntent.EnabledChanged(it)) })
+        }
+        if (d.enabled) {
+            // RW-3: la tarjeta de sellos tal como la ve el cliente (con 2 visitas de ejemplo).
+            Card(colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    RewardsLabel(stringResource(R.string.rewards_preview_title), cs.primary)
+                    Text(
+                        stringResource(R.string.rewards_preview_progress, d.visits, rewardLabel),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                    com.barberia.feature.booking.presentation.loyalty.LoyaltyStamps(minOf(2, d.visits), d.visits)
+                }
+            }
+            // La meta: un contador grande.
+            RewardsLabel(stringResource(R.string.rewards_section_goal))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally)
+            ) {
+                FilledTonalIconButton(
+                    onClick = { viewModel.onIntent(ShopRewardsIntent.VisitsChanged(-1)) },
+                    enabled = d.visits > ShopRewards.MIN_VISITS,
+                    modifier = Modifier.size(48.dp)
+                ) { Text("−", style = MaterialTheme.typography.headlineSmall) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        d.visits.toString(),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.primary
+                    )
+                    Text(stringResource(R.string.rewards_visits_suffix), color = cs.onSurfaceVariant)
+                }
+                FilledTonalIconButton(
+                    onClick = { viewModel.onIntent(ShopRewardsIntent.VisitsChanged(+1)) },
+                    enabled = d.visits < ShopRewards.MAX_VISITS,
+                    modifier = Modifier.size(48.dp)
+                ) { Text("+", style = MaterialTheme.typography.headlineSmall) }
+            }
+            // El premio: los más comunes a un toque o escrito.
+            RewardsLabel(stringResource(R.string.rewards_section_reward))
+            val quick = listOf(
+                R.string.rewards_quick_cut,
+                R.string.rewards_quick_beard,
+                R.string.rewards_quick_half,
+                R.string.rewards_quick_drink
+            )
+                .map { stringResource(it) }
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                quick.forEach { q ->
+                    com.barberia.core.designsystem.component.BarberChip(q, d.reward.trim().equals(q, ignoreCase = true), {
+                        viewModel.onIntent(ShopRewardsIntent.RewardChanged(q))
+                    })
+                }
+            }
+            BarberTextField(
+                d.reward,
+                { viewModel.onIntent(ShopRewardsIntent.RewardChanged(it)) },
+                stringResource(R.string.rewards_reward_label),
+                error = state.failure?.let { stringResource(it.messageRes()) }
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = 4.dp), color = cs.outlineVariant)
+        RewardsLabel(stringResource(R.string.rewards_section_more))
+        if (d.enabled) {
+            // REF-1
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.rewards_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.rewards_referrals), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        stringResource(if (d.enabled) R.string.rewards_on else R.string.rewards_off),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        stringResource(R.string.rewards_referrals_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant
                     )
                 }
-                Switch(checked = d.enabled, onCheckedChange = { viewModel.onIntent(ShopRewardsIntent.EnabledChanged(it)) })
-            }
-            if (d.enabled) {
-                Text(stringResource(R.string.rewards_visits_label), style = MaterialTheme.typography.labelLarge)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    FilledTonalIconButton(
-                        onClick = { viewModel.onIntent(ShopRewardsIntent.VisitsChanged(-1)) },
-                        enabled = d.visits > ShopRewards.MIN_VISITS
-                    ) { Text("−", style = MaterialTheme.typography.titleLarge) }
-                    Text(d.visits.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    FilledTonalIconButton(
-                        onClick = { viewModel.onIntent(ShopRewardsIntent.VisitsChanged(+1)) },
-                        enabled = d.visits < ShopRewards.MAX_VISITS
-                    ) { Text("+", style = MaterialTheme.typography.titleLarge) }
-                    Text(stringResource(R.string.rewards_visits_suffix), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                BarberTextField(
-                    d.reward,
-                    { viewModel.onIntent(ShopRewardsIntent.RewardChanged(it)) },
-                    stringResource(R.string.rewards_reward_label),
-                    error = state.failure?.let { stringResource(it.messageRes()) }
-                )
-                // REF-1
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.rewards_referrals), style = MaterialTheme.typography.labelLarge)
-                        Text(stringResource(R.string.rewards_referrals_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = d.referrals, onCheckedChange = { viewModel.onIntent(ShopRewardsIntent.ReferralsChanged(it)) })
-                }
-                Text(
-                    stringResource(
-                        R.string.rewards_preview,
-                        d.visits,
-                        d.reward.trim().ifEmpty {
-                            stringResource(R.string.loyalty_default_reward)
-                        }
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            // REM-1-b: aparte de los premios (también sirve con el programa apagado)
-            Text(stringResource(R.string.rewards_revisit_label), style = MaterialTheme.typography.labelLarge)
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShopRewards.REVISIT_OPTIONS.forEach { days ->
-                    com.barberia.core.designsystem.component.BarberChip(
-                        stringResource(R.string.rewards_revisit_weeks, days / 7),
-                        d.revisitDays == days,
-                        { viewModel.onIntent(ShopRewardsIntent.RevisitDaysChanged(days)) }
-                    )
-                }
-            }
-            Text(stringResource(R.string.rewards_revisit_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (state.goalChanged) {
-                Text(
-                    stringResource(R.string.rewards_goal_changed, state.current!!.visits, d.visits),
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-            }
-            if (state.dirty) {
-                BarberButton(stringResource(R.string.rewards_save), {
-                    viewModel.onIntent(ShopRewardsIntent.Save)
-                }, isLoading = state.saving)
-            } else if (state.saved) {
-                Text(stringResource(R.string.rewards_saved), color = MaterialTheme.colorScheme.primary)
+                Switch(checked = d.referrals, onCheckedChange = { viewModel.onIntent(ShopRewardsIntent.ReferralsChanged(it)) })
             }
         }
+        // REM-1-b: aparte de los premios (también sirve con el programa apagado)
+        Text(stringResource(R.string.rewards_revisit_label), style = MaterialTheme.typography.titleSmall)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ShopRewards.REVISIT_OPTIONS.forEach { days ->
+                com.barberia.core.designsystem.component.BarberChip(
+                    stringResource(R.string.rewards_revisit_weeks, days / 7),
+                    d.revisitDays == days,
+                    { viewModel.onIntent(ShopRewardsIntent.RevisitDaysChanged(days)) }
+                )
+            }
+        }
+        Text(stringResource(R.string.rewards_revisit_hint), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        if (state.goalChanged) {
+            com.barberia.core.designsystem.component.BarberNotice(
+                stringResource(R.string.rewards_goal_changed, state.current!!.visits, d.visits),
+                tone = com.barberia.core.designsystem.component.Tone.WARNING,
+                focus = false
+            )
+        }
+        if (state.dirty) {
+            BarberButton(stringResource(R.string.rewards_save), {
+                viewModel.onIntent(ShopRewardsIntent.Save)
+            }, isLoading = state.saving)
+        } else if (state.saved) {
+            Text(stringResource(R.string.rewards_saved), color = cs.primary)
+        }
     }
+}
+
+/** RW-3: título de sección en mayúsculas, como en Ajustes. */
+@Composable
+private fun RewardsLabel(text: String, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelLarge,
+        color = color,
+        letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp)
+    )
 }
