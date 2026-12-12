@@ -448,7 +448,7 @@ internal fun RateVisitCard(state: ClientHomeState, onIntent: (ClientHomeIntent) 
                         enabled = !state.ratingSending,
                         modifier = Modifier.size(52.dp)
                     ) {
-                        Icon(Icons.Filled.Star, cd, Modifier.size(36.dp), tint = cs.primary)
+                        Icon(Icons.Filled.Star, cd, Modifier.size(36.dp), tint = cs.onSurfaceVariant.copy(alpha = 0.45f))
                     }
                 }
             }

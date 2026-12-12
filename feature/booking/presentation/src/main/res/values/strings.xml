@@ -376,8 +376,16 @@
     <string name="today_earned">%1$s ya cobrado</string>
     <string name="today_earned_title">Cobrado hoy</string>
     <string name="today_of_expected">de %1$s esperado</string>
-    <string name="today_close">Ya no hay citas pendientes hoy · %1$d atendidas · %2$s cobrado</string>
-    <string name="today_close_no_shows">Ya no hay citas pendientes hoy · %1$d atendidas · %2$d no vinieron · %3$s cobrado</string>
+    <string name="today_close">Ya no hay citas pendientes hoy</string>
+    <plurals name="today_close_done">
+        <item quantity="one">%1$d atendida</item>
+        <item quantity="other">%1$d atendidas</item>
+    </plurals>
+    <plurals name="today_close_no_shows">
+        <item quantity="one">%1$d no vino</item>
+        <item quantity="other">%1$d no vinieron</item>
+    </plurals>
+    <string name="today_close_earned">%1$s cobrado</string>
     <string name="today_history">Cortes de hoy</string>
     <string name="today_history_all">Ver todos (%1$d)</string>
     <string name="today_history_total">%1$d atendidos · %2$s cobrado</string>

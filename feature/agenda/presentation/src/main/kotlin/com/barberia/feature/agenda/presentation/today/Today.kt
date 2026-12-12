@@ -609,9 +609,12 @@ internal fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
                         done == 0 || sum == null -> stringResource(R.string.today_next_none)
 
                         // FOL-2: el cierre del día de un vistazo: atendidas, no vinieron y lo cobrado.
-                        sum.noShows > 0 -> stringResource(R.string.today_close_no_shows, sum.completed, sum.noShows, sum.earned.label)
-
-                        else -> stringResource(R.string.today_close, sum.completed, sum.earned.label)
+                        else -> listOfNotNull(
+                            stringResource(R.string.today_close),
+                            pluralStringResource(R.plurals.today_close_done, sum.completed, sum.completed),
+                            sum.noShows.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.today_close_no_shows, it, it) },
+                            stringResource(R.string.today_close_earned, sum.earned.label)
+                        ).joinToString(" · ")
                     },
                     color = cs.onSurfaceVariant
                 )

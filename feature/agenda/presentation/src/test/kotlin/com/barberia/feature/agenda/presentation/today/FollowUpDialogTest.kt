@@ -66,4 +66,16 @@ class FollowUpDialogTest {
         compose.onNodeWithText("No, gracias").performClick()
         assertEquals(listOf<TodayIntent>(TodayIntent.DismissFollowAfter), sent)
     }
+
+    @Test fun `FOL-2 el cierre del dia habla en singular con una sola cita`() {
+        val s = TodayState(
+            appointments = listOf(
+                appt("a1", 630, start).copy(status = com.barberia.feature.booking.domain.model.AppointmentStatus.COMPLETED),
+                appt("a2", 660, start.plusSeconds(1800)).copy(status = com.barberia.feature.booking.domain.model.AppointmentStatus.NO_SHOW)
+            ),
+            now = start.plusSeconds(3 * 3600)
+        )
+        compose.setContent { BarberTheme { NextCard(s) {} } }
+        compose.onNodeWithText("Ya no hay citas pendientes hoy · 1 atendida · 1 no vino · \$150 cobrado").assertExists()
+    }
 }
