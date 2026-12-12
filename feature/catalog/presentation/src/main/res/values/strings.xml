@@ -181,4 +181,12 @@
     <!-- MARK-1 -->
     <string name="catalog_mark_all">Marcar todos los de %1$s</string>
     <string name="catalog_unmark_all">Quitar todos los de %1$s</string>
+    <!-- SWP-1 -->
+    <string name="catalog_swipe_hide">Apagar</string>
+    <string name="catalog_swipe_show">Encender</string>
+    <string name="catalog_swipe_hidden">Se apagó «%1$s»: ya no se puede reservar.</string>
+    <string name="catalog_swipe_shown">«%1$s» volvió a la lista.</string>
+    <string name="catalog_swipe_undo">Deshacer</string>
+    <string name="catalog_off_show">Ver apagados (%1$d)</string>
+    <string name="catalog_off_hide">Ocultar apagados (%1$d)</string>
 </resources>

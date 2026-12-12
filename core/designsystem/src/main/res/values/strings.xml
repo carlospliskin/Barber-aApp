@@ -16,4 +16,8 @@
     <string name="ds_saving">Guardando…</string>
     <string name="ds_error_title">No se pudo completar</string>
     <string name="ds_error_ok">Entendido</string>
+    <!-- HORA-1 / SWP-1 -->
+    <string name="ds_pick_hour">Hora</string>
+    <string name="ds_pick_minute">Minutos (toca para guardar)</string>
+    <string name="ds_other_minute">Otro minuto</string>
 </resources>

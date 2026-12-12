@@ -113,6 +113,7 @@ import com.barberia.feature.catalog.presentation.CatalogDialog.BarberForm
 import com.barberia.feature.catalog.presentation.CatalogDialog.Schedule
 import com.barberia.feature.catalog.presentation.CatalogDialog.ServiceForm
 import java.time.DayOfWeek
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 /** NAV-2: [onBack] null = es la pestaña «Mis servicios» del inicio (sin flecha; la barra de abajo se queda). */
@@ -131,7 +132,24 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
     state.failure?.let {
         BarberErrorDialog(stringResource(it.messageRes(), *it.messageArgs()), { onIntent(CatalogIntent.DismissFailure) })
     }
+    // SWP-1: deslizar una fila la apaga y la manda a «Apagados»; el aviso de abajo deja deshacerlo.
+    val snack = remember { androidx.compose.material3.SnackbarHostState() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val hide: Hide = { name, now, undo, turnedOn ->
+        onIntent(now)
+        scope.launch {
+            snack.currentSnackbarData?.dismiss()
+            val r = snack.showSnackbar(
+                context.getString(if (turnedOn) R.string.catalog_swipe_shown else R.string.catalog_swipe_hidden, name),
+                context.getString(R.string.catalog_swipe_undo),
+                duration = androidx.compose.material3.SnackbarDuration.Short
+            )
+            if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) onIntent(undo)
+        }
+    }
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snack) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.catalog_title)) },
@@ -192,9 +210,9 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
                 )
             }
             when (state.tab) {
-                CatalogTab.SERVICES -> ServicesList(state.catalog.services, state.canEdit, onIntent)
-                CatalogTab.EXTRAS -> ExtrasList(state.catalog.extras, state.canEdit, onIntent)
-                CatalogTab.BARBERS -> BarbersList(state.catalog.barbers, state.canEdit, onIntent, state.ownerWorks)
+                CatalogTab.SERVICES -> ServicesList(state.catalog.services, state.canEdit, onIntent, hide)
+                CatalogTab.EXTRAS -> ExtrasList(state.catalog.extras, state.canEdit, onIntent, hide)
+                CatalogTab.BARBERS -> BarbersList(state.catalog.barbers, state.canEdit, onIntent, state.ownerWorks, hide)
             }
         }
     }
@@ -316,7 +334,8 @@ internal fun whatsAppLink(number: String, message: String): String =
     "https://wa.me/$number?text=" + java.net.URLEncoder.encode(message, Charsets.UTF_8).replace("+", "%20")
 
 @Composable
-private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit) {
+private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit, hide: Hide = NO_HIDE) {
+    var showOff by rememberSaveable { mutableStateOf(false) }
     LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
         if (services.isEmpty()) item(key = "empty") { EmptyText(R.string.catalog_empty_services) }
         // Primeros pasos: elegir de la lista lo que ofrece, sin escribir cada servicio.
@@ -328,7 +347,17 @@ private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (C
                 ) { Text(stringResource(R.string.catalog_pick_suggestions), color = MaterialTheme.colorScheme.primary) }
             }
         }
-        items(services, key = { it.id }) { s ->
+        swipeRows(
+            services,
+            key = { it.id },
+            name = { it.name },
+            active = { it.active },
+            setActive = { s, on -> CatalogIntent.SetServiceActive(s.id, on) },
+            canEdit = canEdit,
+            showOff = showOff,
+            onToggleOff = { showOff = !showOff },
+            hide = hide
+        ) { s ->
             ListItem(
                 headlineContent = { Text(s.name) },
                 supportingContent = {
@@ -345,9 +374,57 @@ private fun ServicesList(services: List<Service>, canEdit: Boolean, onIntent: (C
     }
 }
 
+/** SWP-1: (nombre, intent que se aplica, intent de «Deshacer», si se encendió). */
+internal typealias Hide = (String, CatalogIntent, CatalogIntent, Boolean) -> Unit
+
+private val NO_HIDE: Hide = { _, _, _, _ -> }
+
+/**
+ * SWP-1: filas que se deslizan a la izquierda para apagarlas. Las apagadas bajan a «Apagados (N)», plegado; ahí
+ * deslizar las enciende. Nada se borra: la cita guarda el nombre y el precio, y encenderla la regresa igual.
+ */
+private fun <T> androidx.compose.foundation.lazy.LazyListScope.swipeRows(
+    list: List<T>,
+    key: (T) -> String,
+    name: (T) -> String,
+    active: (T) -> Boolean,
+    setActive: (T, Boolean) -> CatalogIntent,
+    canEdit: Boolean,
+    showOff: Boolean,
+    onToggleOff: () -> Unit,
+    hide: Hide,
+    swipeable: (T) -> Boolean = { true },
+    row: @Composable (T) -> Unit
+) {
+    val (on, off) = list.partition(active)
+    items(on, key = key) { x ->
+        com.barberia.core.designsystem.component.BarberSwipeToHide(
+            stringResource(R.string.catalog_swipe_hide),
+            onHide = { hide(name(x), setActive(x, false), setActive(x, true), false) },
+            enabled = canEdit && swipeable(x)
+        ) { row(x) }
+    }
+    if (off.isEmpty()) return
+    item(key = "off-header") {
+        TextButton(onClick = onToggleOff, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+            Text(stringResource(if (showOff) R.string.catalog_off_hide else R.string.catalog_off_show, off.size))
+        }
+    }
+    if (showOff) {
+        items(off, key = key) { x ->
+            com.barberia.core.designsystem.component.BarberSwipeToHide(
+                stringResource(R.string.catalog_swipe_show),
+                onHide = { hide(name(x), setActive(x, true), setActive(x, false), true) },
+                enabled = canEdit && swipeable(x)
+            ) { row(x) }
+        }
+    }
+}
+
 /** PROD-1: extras del dueño. El cliente los agrega al reservar. */
 @Composable
-private fun ExtrasList(extras: List<Extra>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit) {
+private fun ExtrasList(extras: List<Extra>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit, hide: Hide = NO_HIDE) {
+    var showOff by rememberSaveable { mutableStateOf(false) }
     LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
         item(key = "hint") {
             Text(
@@ -372,7 +449,17 @@ private fun ExtrasList(extras: List<Extra>, canEdit: Boolean, onIntent: (Catalog
                     modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)
                 )
             }
-            items(list, key = { it.id }) { x ->
+            swipeRows(
+                list,
+                key = { it.id },
+                name = { it.name },
+                active = { it.active },
+                setActive = { x, on -> CatalogIntent.SetExtraActive(x.id, on) },
+                canEdit = canEdit,
+                showOff = showOff,
+                onToggleOff = { showOff = !showOff },
+                hide = hide
+            ) { x ->
                 ListItem(
                     headlineContent = { Text(x.name) },
                     supportingContent = { Text(x.summary()) },
@@ -477,7 +564,14 @@ private fun ExtraDialog(form: CatalogDialog.ExtraForm, isSaving: Boolean, onInte
 }
 
 @Composable
-private fun BarbersList(barbers: List<Barber>, canEdit: Boolean, onIntent: (CatalogIntent) -> Unit, ownerWorks: Boolean = false) {
+private fun BarbersList(
+    barbers: List<Barber>,
+    canEdit: Boolean,
+    onIntent: (CatalogIntent) -> Unit,
+    ownerWorks: Boolean = false,
+    hide: Hide = NO_HIDE
+) {
+    var showOff by rememberSaveable { mutableStateOf(false) }
     LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
         if (canEdit) {
             item(key = "owner-works") { OwnerWorksCard(ownerWorks, onIntent) } // OWN-1
@@ -493,7 +587,18 @@ private fun BarbersList(barbers: List<Barber>, canEdit: Boolean, onIntent: (Cata
                 }
             }
         }
-        items(barbers, key = { it.id }) { b ->
+        swipeRows(
+            barbers,
+            key = { it.id },
+            name = { it.name },
+            active = { it.active },
+            setActive = { b, on -> CatalogIntent.SetBarberActive(b.id, on) },
+            canEdit = canEdit,
+            showOff = showOff,
+            onToggleOff = { showOff = !showOff },
+            hide = hide,
+            swipeable = { !it.owner } // OWN-1: el lugar del dueño se prende y apaga con «Yo también corto»
+        ) { b ->
             BarberCard(b, canEdit, onIntent, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }
     }

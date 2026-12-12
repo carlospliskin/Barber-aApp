@@ -2,7 +2,9 @@ package com.barberia.core.designsystem.component
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +21,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,7 +67,11 @@ private fun String.hourMinute(): Pair<Int, Int> =
     split(':').mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 2 && it[0] in 0..23 && it[1] in 0..59 }
         ?.let { it[0] to it[1] } ?: (9 to 0)
 
-/** Hora con reloj en vez de teclado. Devuelve "HH:mm" redondeado a 5 minutos (la regla del catálogo). */
+/**
+ * HORA-1: hora en dos toques: la hora (00–23) y luego los minutos (:00, :15, :30, :45), que guardan y cierran.
+ * Antes era el reloj de Material: tocar la hora, tocar los minutos en la carátula y «Aceptar» (y atinarle al
+ * minuto). «Otro minuto» abre el reloj para los de 5 en 5. Devuelve "HH:mm" redondeado a 5 minutos.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BarberTimeField(
@@ -78,23 +85,61 @@ fun BarberTimeField(
     PickerField(label, value, isError, modifier) { open = true }
     if (!open) return
     val (h, m) = value.hourMinute()
-    val state = rememberTimePickerState(initialHour = h, initialMinute = m, is24Hour = true)
+    var hour by remember { mutableIntStateOf(h) }
+    var clock by remember { mutableStateOf(false) }
     InSpanish {
+        if (clock) {
+            val state = rememberTimePickerState(initialHour = hour, initialMinute = m, is24Hour = true)
+            AlertDialog(
+                onDismissRequest = { open = false },
+                title = { Text(stringResource(R.string.ds_pick_time)) },
+                text = { TimePicker(state) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        onValueChange("%02d:%02d".format(state.hour, (state.minute / 5) * 5))
+                        open = false
+                    }) { Text(stringResource(R.string.ds_ok)) }
+                },
+                dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.ds_cancel)) } }
+            )
+            return@InSpanish
+        }
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text(stringResource(R.string.ds_pick_time)) },
-            text = { TimePicker(state) },
-            confirmButton = {
-                TextButton(onClick = {
-                    val minute = (state.minute / 5) * 5
-                    onValueChange("%02d:%02d".format(state.hour, minute))
-                    open = false
-                }) { Text(stringResource(R.string.ds_ok)) }
+            title = { Text("$label · ${"%02d".format(hour)}:${"%02d".format(m)}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.ds_pick_hour), style = MaterialTheme.typography.labelLarge)
+                    (0..23).chunked(HOURS_PER_ROW).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            row.forEach { x ->
+                                BarberChip("%02d".format(x), x == hour, { hour = x }, Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.ds_pick_minute),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        QUICK_MINUTES.forEach { x ->
+                            BarberChip(":%02d".format(x), false, {
+                                onValueChange("%02d:%02d".format(hour, x))
+                                open = false
+                            }, Modifier.weight(1f))
+                        }
+                    }
+                }
             },
+            confirmButton = { TextButton(onClick = { clock = true }) { Text(stringResource(R.string.ds_other_minute)) } },
             dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.ds_cancel)) } }
         )
     }
 }
+
+private const val HOURS_PER_ROW = 6
+private val QUICK_MINUTES = listOf(0, 15, 30, 45)
 
 /**
  * Fecha con calendario en vez de teclado. [value] y lo que devuelve van como "dd/MM/aaaa" mediante
