@@ -53,7 +53,7 @@ class PaletteTest {
             row(BarberPalette.POLE_CLASSIC)
         )
         assertEquals(
-            "#121212 #1C1C1C #2E2E2E #F5F2F0 #ABA6A3 #E64F54 #121212 #3A1517 #FFB3B5 #3DD68C #132A1D #A8E0BE #FFB27A",
+            "#121212 #1C1C1C #2E2E2E #F5F2F0 #ABA6A3 #E85E63 #121212 #3A1517 #FFB3B5 #3DD68C #132A1D #A8E0BE #FFB27A",
             row(BarberPalette.WINE)
         )
         assertEquals(
@@ -137,6 +137,11 @@ class PaletteTest {
             check("$p texto secundario/tarjeta", s.onSurfaceVariant, s.surface)
             check("$p texto secundario/fondo", s.onSurfaceVariant, s.background)
             check("$p acento/tarjeta", s.primary, s.surface)
+            // DS-1: las pantallas ponen texto del acento sobre tarjetas `surfaceVariant` y cajas del acento suave.
+            check("$p acento/superficie 2", s.primary, s.surfaceVariant)
+            check("$p acento/acento suave", s.primary, s.primaryContainer)
+            check("$p aviso/superficie 2", s.tertiary, s.surfaceVariant)
+            check("$p peligro/superficie 2", s.error, s.surfaceVariant)
             check("$p caja de acento", s.onPrimaryContainer, s.primaryContainer)
             check("$p caja secundaria", s.onSecondaryContainer, s.secondaryContainer)
             check("$p boton secundario", s.onSecondary, s.secondary)

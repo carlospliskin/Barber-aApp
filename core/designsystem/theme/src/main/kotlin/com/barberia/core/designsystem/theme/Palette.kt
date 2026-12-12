@@ -43,7 +43,8 @@ enum class BarberPalette(val isDark: Boolean, val tokens: BarberTokens) {
         BarberTokens(
             fondo = Color(0xFF121212), superficie = Color(0xFF1C1C1C), linea = Color(0xFF2E2E2E),
             texto = Color(0xFFF5F2F0), texto2 = Color(0xFFABA6A3),
-            acento = Color(0xFFE64F54), sobreAcento = Color(0xFF121212), // lienzo: #E5484D (4.35:1 en tarjeta; este da 4.55)
+            // Lienzo: #E5484D. Como texto en tarjetas daba 4.10–4.35:1; este rojo un poco más claro pasa 4.5 en todas.
+            acento = Color(0xFFE85E63), sobreAcento = Color(0xFF121212),
             acentoSuave = Color(0xFF3A1517), sobreAcentoSuave = Color(0xFFFFB3B5),
             exito = Color(0xFF3DD68C), exitoSuave = Color(0xFF132A1D), sobreExitoSuave = Color(0xFFA8E0BE),
             peligro = Color(0xFFFFB27A)

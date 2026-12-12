@@ -163,9 +163,10 @@ fun BarberDateBadge(weekday: String, day: String, month: String, modifier: Modif
 fun BarberPill(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+        // DS-1: acento suave con su texto (el acento sobre el acento con transparencia no se leía en todos los temas).
+        modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary
+        color = MaterialTheme.colorScheme.onPrimaryContainer
     )
 }

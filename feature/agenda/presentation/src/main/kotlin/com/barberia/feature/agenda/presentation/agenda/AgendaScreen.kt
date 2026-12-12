@@ -64,9 +64,11 @@ import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberReceipt
+import com.barberia.core.designsystem.component.BarberStatus
 import com.barberia.core.designsystem.component.BarberTopBar
 import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.ReceiptLine
+import com.barberia.core.designsystem.component.StatusTone
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
@@ -645,7 +647,7 @@ private fun AgendaCard(
                             fontWeight = FontWeight.SemiBold,
                             color = cs.onSurface
                         )
-                        StatusPill(a.status, statusColor)
+                        StatusPill(a.status)
                     }
                     // R-17-c: el barbero ve de un vistazo el corte que pidió.
                     a.haircut()?.let { cut ->
@@ -948,8 +950,9 @@ private fun statusText(a: Appointment) = when {
     else -> stringResource(R.string.agenda_status_pending)
 }
 
+/** DS-1 «Estado»: la pastilla del lienzo con el color de cada estado. */
 @Composable
-private fun StatusPill(status: AppointmentStatus, color: androidx.compose.ui.graphics.Color) {
+private fun StatusPill(status: AppointmentStatus) {
     val text = when (status) {
         AppointmentStatus.BOOKED -> stringResource(R.string.agenda_status_booked)
         AppointmentStatus.COMPLETED -> stringResource(R.string.agenda_status_completed)
@@ -957,14 +960,13 @@ private fun StatusPill(status: AppointmentStatus, color: androidx.compose.ui.gra
         AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
         AppointmentStatus.PENDING -> stringResource(R.string.agenda_status_pending)
     }
-    Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.16f), modifier = Modifier.padding(top = 4.dp)) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (status == AppointmentStatus.CANCELLED) MaterialTheme.colorScheme.onSurfaceVariant else color,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-        )
+    val tone = when (status) {
+        AppointmentStatus.COMPLETED -> StatusTone.OK
+        AppointmentStatus.PENDING -> StatusTone.ACCENT
+        AppointmentStatus.NO_SHOW -> StatusTone.DANGER
+        AppointmentStatus.BOOKED, AppointmentStatus.CANCELLED -> StatusTone.NEUTRAL
     }
+    BarberStatus(text, tone, Modifier.padding(top = 4.dp))
 }
 
 /** N1-b: abre WhatsApp con el recordatorio escrito; lo envía el personal (gratis, sin servidor). */
