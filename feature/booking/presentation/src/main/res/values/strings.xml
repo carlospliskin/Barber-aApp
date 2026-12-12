@@ -203,6 +203,9 @@
     <string name="agenda_gap_hours">%1$d h %2$02d min</string>
     <string name="agenda_gap_hours_exact">%1$d h</string>
     <string name="agenda_gap_add">+ Agendar</string>
+    <string name="agenda_free_detail">%1$s libres · cortes de %2$d min</string>
+    <string name="agenda_free_pick_barber">Elige un barbero arriba para ver sus horas libres y agendar.</string>
+    <string name="agenda_tip_short">+$</string>
     <string name="agenda_section_done">Hecho</string>
     <string name="agenda_extra">+ %1$s</string>
     <string name="agenda_add_extra">+ Producto</string>
@@ -665,5 +668,27 @@
     <plurals name="today_low_stock_title">
         <item quantity="one">%1$d producto con pocas piezas</item>
         <item quantity="other">%1$d productos con pocas piezas</item>
+    </plurals>
+    <plurals name="agenda_free_title">
+        <item quantity="one">Libre · cabe %1$d corte más</item>
+        <item quantity="other">Libre · caben %1$d cortes más</item>
+    </plurals>
+    <plurals name="agenda_gap_fits">
+        <item quantity="one">cabe %1$d corte</item>
+        <item quantity="other">caben %1$d cortes</item>
+    </plurals>
+    <!-- FOL-1: seguimiento al abrir la app del personal -->
+    <string name="follow_arrived_title">¿Ya llegó %1$s?</string>
+    <string name="follow_done_title">¿Atendiste a %1$s?</string>
+    <string name="follow_subtitle">%1$s · %2$s · con %3$s</string>
+    <string name="follow_arrived_yes">Sí, ya está aquí</string>
+    <string name="follow_done_yes">Sí, atendido · %1$s</string>
+    <string name="follow_no_show">No vino</string>
+    <string name="follow_no_show_from">«No vino» se puede marcar desde las %1$s.</string>
+    <string name="follow_later">Luego</string>
+    <string name="follow_failed">No se pudo guardar. Revisa tu conexión e inténtalo otra vez.</string>
+    <plurals name="follow_pending">
+        <item quantity="one">Después te pregunto por %1$d cita más.</item>
+        <item quantity="other">Después te pregunto por %1$d citas más.</item>
     </plurals>
 </resources>

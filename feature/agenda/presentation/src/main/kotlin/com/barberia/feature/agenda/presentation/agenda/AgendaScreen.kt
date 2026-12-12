@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +73,7 @@ import com.barberia.core.designsystem.component.HaircutIcons
 import com.barberia.core.designsystem.component.ReceiptLine
 import com.barberia.core.designsystem.component.StatusTone
 import com.barberia.core.designsystem.tap.TextButton
+import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.ClientTrust
@@ -319,6 +321,8 @@ private fun AgendaContent(
             }
         }
         if (state.appointments.isEmpty()) EmptyDay()
+        // AG-6: lo libre va arriba, con cuántos cortes caben (antes salía entre las citas de «Después»).
+        FreeCard(state, onAddInGap)
         AddExtrasDialog(state, onIntent)
         val sections = state.sections
         listOf(
@@ -326,29 +330,18 @@ private fun AgendaContent(
             R.string.agenda_section_next to sections.upcoming,
             R.string.agenda_section_done to sections.done
         ).forEach { (title, list) ->
-            // AG-5: en «Después» van también los huecos libres, entre las citas y en su hora.
-            val gaps = if (list === sections.upcoming && onAddInGap != null) state.gaps else emptyList()
-            if (list.isNotEmpty() || gaps.isNotEmpty()) {
+            if (list.isNotEmpty()) {
                 Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // AG-4: lo ya hecho va en una lista corrida (una línea por cita), no en tarjetas grandes.
                 if (list === sections.done) {
                     DoneList(list, state, onIntent)
                     return@forEach
                 }
-                val gapBarber = state.gapBarber
-                val date = state.date
-                gaps.filter { g -> list.none { it.startMinute < g.startMinute } }.forEach { g ->
-                    if (gapBarber != null && date != null) GapRow(g) { onAddInGap?.invoke(date, gapBarber.id, g.startMinute) }
-                }
-                list.forEachIndexed { i, it ->
+                list.forEach {
                     if (listOnly) {
                         AgendaListRow(it, state.selected?.id == it.id, list === sections.current) { onIntent(AgendaIntent.Select(it.id)) }
                     } else {
                         FullCard(it, state, highlight = list === sections.current, onIntent = onIntent)
-                    }
-                    val next = list.getOrNull(i + 1)?.startMinute ?: Int.MAX_VALUE
-                    gaps.filter { g -> g.startMinute >= it.startMinute && g.startMinute < next }.forEach { g ->
-                        if (gapBarber != null && date != null) GapRow(g) { onAddInGap?.invoke(date, gapBarber.id, g.startMinute) }
                     }
                 }
             }
@@ -356,29 +349,68 @@ private fun AgendaContent(
     }
 }
 
+/**
+ * AG-6: «Libre hoy» arriba de las citas: cuántos cortes caben en lo que queda y, con un barbero a la vista, sus
+ * huecos con «+ Agendar». Con varios barberos solo el total y la pista de elegir uno.
+ */
+@Composable
+private fun FreeCard(state: AgendaState, onAddInGap: ((LocalDate, String, Int) -> Unit)?) {
+    val free = state.freeTime ?: return
+    val cs = MaterialTheme.colorScheme
+    OutlinedCard(
+        Modifier.fillMaxWidth().testTag("free-card"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = cs.background)
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
+            Text(
+                pluralStringResource(R.plurals.agenda_free_title, free.fits, free.fits),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                stringResource(R.string.agenda_free_detail, durationLabel(free.minutes), free.serviceMinutes),
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant
+            )
+            val barber = state.gapBarber
+            val date = state.date
+            if (barber == null || date == null || onAddInGap == null) {
+                if (state.showFilter && onAddInGap != null) {
+                    Text(
+                        stringResource(R.string.agenda_free_pick_barber),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                return@Column
+            }
+            state.gaps.forEach { g -> GapRow(g, state.fitsIn(g)) { onAddInGap(date, barber.id, g.startMinute) } }
+        }
+    }
+}
+
+@Composable
+private fun durationLabel(minutes: Int) = if (minutes >= 60 && minutes % 60 == 0) {
+    stringResource(R.string.agenda_gap_hours_exact, minutes / 60)
+} else if (minutes >= 60) {
+    stringResource(R.string.agenda_gap_hours, minutes / 60, minutes % 60)
+} else {
+    stringResource(R.string.agenda_gap_minutes, minutes)
+}
+
 /** AG-5: un hueco libre del barbero, con «+ Agendar» que abre agendar con el día, el barbero y la hora puestos. */
 @Composable
-private fun GapRow(gap: TimeRange, onAdd: () -> Unit) {
-    val minutes = gap.endMinute - gap.startMinute
-    OutlinedCard(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.background)
-    ) {
-        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun GapRow(gap: TimeRange, fits: Int, onAdd: () -> Unit) {
+    run {
+        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.agenda_gap, TimeRange.label(gap.startMinute), TimeRange.label(gap.endMinute)),
                     style = MaterialTheme.typography.titleSmall
                 )
                 Text(
-                    if (minutes >= 60 && minutes % 60 == 0) {
-                        stringResource(R.string.agenda_gap_hours_exact, minutes / 60)
-                    } else if (minutes >= 60) {
-                        stringResource(R.string.agenda_gap_hours, minutes / 60, minutes % 60)
-                    } else {
-                        stringResource(R.string.agenda_gap_minutes, minutes)
-                    },
+                    pluralStringResource(R.plurals.agenda_gap_fits, fits, fits),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -442,8 +474,10 @@ private fun AddExtrasDialog(state: AgendaState, onIntent: (AgendaIntent) -> Unit
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.extras.forEach { e ->
+                val label = stringResource(R.string.agenda_extra_option, e.name, e.price.label)
                 BarberChip(
-                    stringResource(R.string.agenda_extra_option, e.name, e.price.label),
+                    // AG-7: de una vez cuántas piezas quedan (si el dueño las controla).
+                    state.stockLeft(e)?.let { stringResource(R.string.sales_counter_left, label, it) } ?: label,
                     e.id in state.draftExtraIds,
                     { onIntent(AgendaIntent.ToggleDraftExtra(e.id)) }
                 )
@@ -869,11 +903,20 @@ private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (Age
         list.forEachIndexed { i, a ->
             if (i > 0) HorizontalDivider(Modifier.padding(start = 70.dp), color = cs.outlineVariant.copy(alpha = 0.4f))
             val color = when (a.status) {
-                AppointmentStatus.COMPLETED -> cs.primary
+                AppointmentStatus.COMPLETED -> BarberTheme.tokens.exito
                 AppointmentStatus.NO_SHOW -> cs.error
                 else -> cs.onSurfaceVariant
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            // AG-6: atendida en verde muy suave, no vino en rojo muy suave.
+            val tint = when (a.status) {
+                AppointmentStatus.COMPLETED -> BarberTheme.tokens.exitoSuave.copy(alpha = 0.55f)
+                AppointmentStatus.NO_SHOW -> BarberTheme.tokens.peligroSuave.copy(alpha = 0.8f)
+                else -> androidx.compose.ui.graphics.Color.Transparent
+            }
+            Row(
+                Modifier.fillMaxWidth().background(tint).padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     TimeRange.label(a.startMinute),
                     Modifier.width(56.dp),
@@ -903,9 +946,19 @@ private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (Age
                         Text(stringResource(R.string.agenda_undo), style = MaterialTheme.typography.labelMedium)
                     }
                 }
+                // AG-6: la propina, discreta: un «+$» pequeño y apagado (antes un botón «Propina»).
                 if (state.canTip(a)) {
-                    TextButton(onClick = { onIntent(AgendaIntent.OpenTip(a.id)) }, enabled = state.busyId != a.id) {
-                        Text(stringResource(R.string.agenda_tip), style = MaterialTheme.typography.labelMedium)
+                    val tipCd = stringResource(R.string.agenda_tip)
+                    TextButton(
+                        onClick = { onIntent(AgendaIntent.OpenTip(a.id)) },
+                        enabled = state.busyId != a.id,
+                        modifier = Modifier.semantics { contentDescription = tipCd }.alpha(0.55f)
+                    ) {
+                        Text(
+                            stringResource(R.string.agenda_tip_short),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.onSurfaceVariant
+                        )
                     }
                 }
                 Column(horizontalAlignment = Alignment.End) {

@@ -112,8 +112,33 @@ data class TodayState(
     /** PROX-1: citas de los próximos días (solo el dueño), la más cercana primero. */
     val coming: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList(),
     /** INV-1: piezas de los productos (solo el dueño la carga). */
-    val inventory: com.barberia.feature.booking.domain.model.Inventory = com.barberia.feature.booking.domain.model.Inventory.EMPTY
+    val inventory: com.barberia.feature.booking.domain.model.Inventory = com.barberia.feature.booking.domain.model.Inventory.EMPTY,
+    /** FOL-1: hasta cuándo no se vuelve a preguntar por cada cita («Luego» o «Ya llegó»). Vive mientras la app. */
+    val snoozed: Map<String, Instant> = emptyMap(),
+    /** FOL-1: guardando lo que se contestó. */
+    val followBusy: Boolean = false,
+    /** FOL-1: no se pudo guardar (sin red, etc.). */
+    val followFailed: Boolean = false
 ) : UiState {
+    /**
+     * FOL-1: seguimiento al abrir: la cita de hoy más vieja que ya empezó y nadie ha marcado. Si ya terminó se pregunta
+     * «¿La atendiste?»; si sigue en su horario, «¿Ya llegó?». Lo pospuesto no se pregunta hasta su hora.
+     */
+    val followUp: FollowUp?
+        get() {
+            val open = appointments.orEmpty()
+                .filter { it.status == com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED && !now.isBefore(it.startsAt) }
+                .filter { a -> snoozed[a.id]?.let { now.isBefore(it) } != true }
+                .sortedBy { it.startsAt }
+            val a = open.firstOrNull() ?: return null
+            return FollowUp(
+                appointment = a,
+                ended = !now.isBefore(a.endsAt),
+                canNoShow = !now.isBefore(a.startsAt.plus(com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase.NO_SHOW_GRACE)),
+                pending = open.size
+            )
+        }
+
     /** INV-1: productos con 3 piezas o menos (solo el dueño los ve). */
     val lowStock: List<Pair<com.barberia.feature.catalog.domain.model.Extra, Int>>
         get() = if (isOwner) inventory.low(catalog?.extras.orEmpty()) else emptyList()
@@ -156,7 +181,32 @@ data class TodayState(
         get() = overview?.next?.let { maxOf(0L, (Duration.between(now, it.startsAt).seconds + 59) / 60) }
 }
 
-sealed interface TodayIntent : UiIntent
+/** FOL-1: la pregunta de seguimiento de una cita. [pending] = cuántas faltan por contestar (esta incluida). */
+data class FollowUp(
+    val appointment: com.barberia.feature.booking.domain.model.Appointment,
+    val ended: Boolean,
+    val canNoShow: Boolean,
+    val pending: Int
+)
+
+sealed interface TodayIntent : UiIntent {
+    /** FOL-1: «Ya llegó, lo estoy atendiendo»: no se pregunta otra vez hasta que termine. */
+    data class FollowArrived(val id: String) : TodayIntent
+
+    /** FOL-1: «Luego»: se pregunta otra vez en [FOLLOW_LATER]. */
+    data class FollowLater(val id: String) : TodayIntent
+
+    /** FOL-1: «Sí, lo atendí»: la marca atendida (cobrada). */
+    data class FollowDone(val id: String) : TodayIntent
+
+    /** FOL-1: «No vino». */
+    data class FollowNoShow(val id: String) : TodayIntent
+
+    data object DismissFollowFailure : TodayIntent
+}
+
+/** FOL-1: «Luego» vuelve a preguntar en 20 min. */
+val FOLLOW_LATER: Duration = Duration.ofMinutes(20)
 sealed interface TodayEffect : UiEffect
 
 private data class Who(val tenantId: String, val barberId: String?)
@@ -171,7 +221,9 @@ class TodayViewModel(
     observeCatalog: ObserveCatalogUseCase,
     observeUnmarked: com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase,
     observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase,
-    observeComing: com.barberia.feature.booking.domain.usecase.ObserveComingUseCase
+    observeComing: com.barberia.feature.booking.domain.usecase.ObserveComingUseCase,
+    private val complete: com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase,
+    private val noShow: com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
 ) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState(now = clock.instant())) {
 
     private val who = MutableStateFlow<Pair<Who, LocalDate>?>(null)
@@ -265,10 +317,110 @@ class TodayViewModel(
         who.value?.let { (w, day) -> if (day != today) who.value = w to today }
     }
 
-    override suspend fun handleIntent(intent: TodayIntent) = Unit
+    override suspend fun handleIntent(intent: TodayIntent) {
+        when (intent) {
+            is TodayIntent.FollowArrived -> find(intent.id)?.let { a -> snooze(a.id, a.endsAt) }
+            is TodayIntent.FollowLater -> snooze(intent.id, clock.instant().plus(FOLLOW_LATER))
+            is TodayIntent.FollowDone -> mark(intent.id) { complete(it) is AppResult.Success }
+            is TodayIntent.FollowNoShow -> mark(intent.id) { noShow(it) is AppResult.Success }
+            TodayIntent.DismissFollowFailure -> setState { copy(followFailed = false) }
+        }
+    }
+
+    private fun find(id: String) = currentState.appointments?.find { it.id == id }
+
+    private fun snooze(id: String, until: Instant) = setState { copy(snoozed = snoozed + (id to until), now = clock.instant()) }
+
+    private suspend fun mark(id: String, action: suspend (com.barberia.feature.booking.domain.model.Appointment) -> Boolean) {
+        val a = find(id) ?: return
+        if (currentState.followBusy) return
+        setState { copy(followBusy = true, followFailed = false) }
+        val ok = action(a)
+        // Mientras llega la cita marcada por el listener, no se vuelve a preguntar por ella (si alguien la deshace,
+        // se vuelve a preguntar después).
+        setState {
+            copy(
+                followBusy = false,
+                followFailed = !ok,
+                snoozed = if (ok) snoozed + (id to clock.instant().plus(FOLLOW_LATER)) else snoozed
+            )
+        }
+    }
 
     private companion object {
         const val TICK_MS = 60_000L
+    }
+}
+
+/**
+ * FOL-1: al abrir (y mientras está abierta), la cita que ya empezó y nadie marcó: «¿Ya llegó?» en su horario,
+ * «¿La atendiste?» al terminar. Contestar marca la cita; «Luego» vuelve a preguntar en 20 min.
+ */
+@Composable
+internal fun FollowUpDialog(s: TodayState, onIntent: (TodayIntent) -> Unit) {
+    val f = s.followUp ?: return
+    val a = f.appointment
+    val later = { onIntent(TodayIntent.FollowLater(a.id)) }
+    com.barberia.core.designsystem.component.BarberFormDialog(
+        title = if (f.ended) {
+            stringResource(R.string.follow_done_title, a.clientName)
+        } else {
+            stringResource(R.string.follow_arrived_title, a.clientName)
+        },
+        subtitle = stringResource(R.string.follow_subtitle, TimeRange.label(a.startMinute), a.serviceLabel, a.barberName),
+        onDismiss = later,
+        confirmText = if (f.ended) {
+            stringResource(R.string.follow_done_yes, a.price.label)
+        } else {
+            stringResource(R.string.follow_arrived_yes)
+        },
+        onConfirm = {
+            onIntent(if (f.ended) TodayIntent.FollowDone(a.id) else TodayIntent.FollowArrived(a.id))
+        },
+        dismissText = stringResource(R.string.follow_later),
+        saving = s.followBusy,
+        icon = Icons.Filled.DateRange
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (f.pending > 1) {
+                Text(
+                    pluralStringResource(R.plurals.follow_pending, f.pending - 1, f.pending - 1),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (!f.ended) {
+                // Ya llegó y está en la silla: se puede cobrar de una vez.
+                com.barberia.core.designsystem.tap.OutlinedButton(
+                    onClick = { onIntent(TodayIntent.FollowDone(a.id)) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.follow_done_yes, a.price.label)) }
+            }
+            com.barberia.core.designsystem.tap.OutlinedButton(
+                onClick = { onIntent(TodayIntent.FollowNoShow(a.id)) },
+                enabled = f.canNoShow,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.follow_no_show), color = MaterialTheme.colorScheme.error) }
+            if (!f.canNoShow) {
+                Text(
+                    stringResource(
+                        R.string.follow_no_show_from,
+                        TimeRange.label(
+                            a.startMinute + com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase.NO_SHOW_GRACE.toMinutes().toInt()
+                        )
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (s.followFailed) {
+                Text(
+                    stringResource(R.string.follow_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
     }
 }
 
@@ -305,6 +457,7 @@ fun TodayPanel(
     val s by viewModel.state.collectAsStateWithLifecycle()
     var showHistory by rememberSaveable { mutableStateOf(false) }
     var showHours by rememberSaveable { mutableStateOf(false) }
+    FollowUpDialog(s, viewModel::onIntent)
     if (showHours) {
         val today = s.date ?: LocalDate.now()
         ShopHoursSheet(s.catalog?.shopHours() ?: WeeklySchedule.EMPTY, today, { showHours = false }) {

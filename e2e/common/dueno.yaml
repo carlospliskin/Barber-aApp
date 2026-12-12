@@ -9,6 +9,15 @@ appId: com.barberiashop.app.qa
     visible: "¿Cómo quieres entrar?"
     timeout: 20000
 - tapOn: "Dueño"
+# FOL-1: si hay una cita que ya empezó sin marcar, primero sale «¿Ya llegó…?»; los flujos la marcan desde la agenda.
+- extendedWaitUntil:
+    visible: "(\\+ Agendar cliente|Luego)"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Luego"
+    commands:
+      - tapOn: "Luego"
 - extendedWaitUntil:
     visible: "\\+ Agendar cliente"
     timeout: 20000

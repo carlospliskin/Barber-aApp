@@ -63,6 +63,8 @@ data class AgendaState(
     val barbers: List<Barber> = emptyList(),
     /** PROD-2: productos que el personal puede agregar al cobrar. */
     val extras: List<Extra> = emptyList(),
+    /** AG-7: piezas de cada producto (INV-1), para decir cuántas quedan al agregarlo a la cita. */
+    val inventory: com.barberia.feature.booking.domain.model.Inventory = com.barberia.feature.booking.domain.model.Inventory.EMPTY,
     /** PROD-2: cita a la que se le están agregando productos (diálogo abierto). */
     val addingExtrasTo: Appointment? = null,
     /** PROD-2: ids elegidos en el diálogo (se puede repetir un producto tocándolo de nuevo tras agregar). */
@@ -148,6 +150,32 @@ data class AgendaState(
             val from = if (d == t) LocalDateTime.ofInstant(now, zone).let { it.hour * 60 + it.minute } else null
             return com.barberia.feature.booking.domain.usecase.freeGaps(barber, d, appointments, from, min)
         }
+
+    /**
+     * AG-6: cuánto libre queda en el día (desde ahora) y cuántos cortes caben, con el servicio más corto: de todos los
+     * barberos activos o del filtrado. Null si no aplica (día pasado, sin servicios o sin nada libre).
+     */
+    val freeTime: FreeTime?
+        get() {
+            val d = date ?: return null
+            val t = today ?: return null
+            val min = shortestService?.takeIf { it > 0 } ?: return null
+            if (d < t) return null
+            val from = if (d == t) LocalDateTime.ofInstant(now, zone).let { it.hour * 60 + it.minute } else null
+            val who = barberFilter?.let { id -> barbers.filter { it.id == id } } ?: barbers.filter { it.active }
+            val gaps = who.flatMap { b ->
+                com.barberia.feature.booking.domain.usecase.freeGaps(b, d, appointments.filter { it.barberId == b.id }, from, min)
+            }
+            if (gaps.isEmpty()) return null
+            return FreeTime(gaps.sumOf { it.endMinute - it.startMinute }, gaps.sumOf { fitsIn(it) }, min)
+        }
+
+    /** AG-7: piezas que quedan de un producto; null si no es producto o el dueño no lo controla. Negativo → 0. */
+    fun stockLeft(e: Extra): Int? = if (e.isProduct) inventory.count(e.id)?.coerceAtLeast(0) else null
+
+    /** AG-6: cortes que caben en un hueco con el servicio más corto. */
+    fun fitsIn(gap: com.barberia.feature.catalog.domain.model.TimeRange): Int =
+        shortestService?.takeIf { it > 0 }?.let { (gap.endMinute - gap.startMinute) / it } ?: 0
 
     /** NS-1: null = cliente sin cuenta (lo agendó el personal) o ficha aún sin leer. */
     fun trustOf(a: Appointment): ClientTrust? = a.clientUid?.let(trust::get)
@@ -265,13 +293,20 @@ class AgendaViewModel(
     private val clock: Clock,
     private val reassign: com.barberia.feature.booking.domain.usecase.ReassignDayUseCase,
     private val shift: com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase,
-    private val addTip: AddTipUseCase
+    private val addTip: AddTipUseCase,
+    observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase
 ) : MviViewModel<AgendaState, AgendaIntent, AgendaEffect>(AgendaState()) {
 
     private var zone: ZoneId = ZoneId.of("America/Mexico_City")
     private val query = MutableStateFlow<Query?>(null)
 
     init {
+        // AG-7: un documento por barbería (INV-1); si no se puede leer, simplemente no se muestran piezas.
+        launchInScope {
+            observeUser().map { it?.staffTenantId }.distinctUntilChanged()
+                .flatMapLatest { t -> if (t == null) emptyFlow() else observeInventory(t).catch { } }
+                .collect { inv -> setState { copy(inventory = inv) } }
+        }
         launchInScope {
             observeUser()
                 .map { u -> Triple(u?.staffTenantId, u?.staffRole, u?.staffBarberId) }
@@ -534,3 +569,6 @@ class AgendaViewModel(
         const val TICK_MS = 60_000L
     }
 }
+
+/** AG-6: lo libre del día: minutos, cuántos cortes caben y de cuántos minutos es el corte más corto. */
+data class FreeTime(val minutes: Int, val fits: Int, val serviceMinutes: Int)

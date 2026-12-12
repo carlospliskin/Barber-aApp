@@ -154,7 +154,8 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 12 dic | CITA-1 | 4ba458d | Contador exacto, ícono del corte, confirmar 3 h antes, sin «Cambiar» ya confirmada, aviso de sin confirmar, «+10/+20 min tarde», nota al barbero y límite de citas del dueño. Reglas publicadas en prod el 12 dic. |
 | 12 dic | MOD-1 | 1a2a257 | Modales del canvas revisados: casi todos ya existían. Nuevos: «¿En cuánto llegas? 5–20 min» sin GPS y «Agregar a mi calendario». Regla de ETA-1 publicada en prod el 12 dic. |
 | 12 dic | CITA-1-b · E2E-1 | aa7affe | Sugerir «+10/+20» según «Voy en camino», nota en la barra de abajo, atajos de hora; 12 flujos de Maestro en verde. |
-| 12 dic | REF-1-b | (este commit) | `unirse.html` pasa quién invitó; publicado en Pages y comprobado en vivo. |
+| 12 dic | REF-1-b | 0c1347e | `unirse.html` pasa quién invitó; publicado en Pages y comprobado en vivo. |
+| 12 dic | FOL-1 · AG-6 · AG-7 | (este commit) | Aviso «¿Ya llegó? / ¿Lo atendiste?» al abrir; agenda con lo libre arriba y cuántos cortes caben, verde/rojo suave, propina discreta; piezas al agregar producto. |
 | 12 dic | NAV-5 | 8da6214 | Barra del cliente Inicio · Reservar · Mis citas · Premios · Perfil; pantalla de Premios sin lecturas nuevas. |
 | 12 dic | EMU-1 | 36b46cb | Emuladores con la GPU de la Mac, 4 núcleos y arranque rápido. |
 | 12 dic | NAV-3-b, NAV-4 | 52d5fca | Agenda siempre en hoy salvo «Revisar»; barra del barbero Hoy · Mi agenda · Perfil. |

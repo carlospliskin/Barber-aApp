@@ -99,7 +99,8 @@ class AgendaTest {
             clock,
             com.barberia.feature.booking.domain.usecase.ReassignDayUseCase(mover(catalog, clock)),
             com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase(mover(catalog, clock), clock),
-            com.barberia.feature.booking.domain.usecase.AddTipUseCase(bookings)
+            com.barberia.feature.booking.domain.usecase.AddTipUseCase(bookings),
+            com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings)
         )
 
     private fun mover(catalog: FakeCatalogRepository, clock: Clock) = com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase(
@@ -456,6 +457,43 @@ class AgendaTest {
         // Un día que ya pasó no ofrece huecos.
         vm.onIntent(AgendaIntent.SelectDate(monday.minusDays(7)))
         assertEquals(emptyList<Any>(), vm.state.value.gaps)
+    }
+
+    @Test fun `AG-7 al agregar un producto a la cita se ven las piezas que quedan si el dueno las controla`() {
+        val vm = vm(StaffRole.OWNER)
+        assertNull(vm.state.value.stockLeft(cera)) // sin controlar: no se dice
+        runBlocking { bookings.setStock("t1", cera.id, 5) }
+        assertEquals(5, vm.state.value.stockLeft(cera))
+        runBlocking { bookings.setStock("t1", cera.id, -2) }
+        assertEquals(0, vm.state.value.stockLeft(cera)) // vendido de más: se ve 0
+    }
+
+    @Test fun `AG-6 arriba se dice cuantos cortes caben en lo libre, de todos los barberos o del filtrado`() {
+        val tr = com.barberia.feature.catalog.domain.model.TimeRange::of
+        val hours = com.barberia.feature.catalog.domain.model.WeeklySchedule(
+            mapOf(java.time.DayOfWeek.MONDAY to listOf(tr("10:00", "14:00")))
+        )
+        val conHorario = FakeCatalogRepository(
+            Catalog(
+                listOf(com.barberia.feature.catalog.domain.model.Service("s1", "Corte", 30, Money(15_000))),
+                listOf(Barber("b1", "Luis", schedule = hours), Barber("b2", "Pepe", schedule = hours)),
+                1
+            )
+        )
+        val vm = vm(StaffRole.OWNER, catalog = conHorario)
+        // Son las 11:00: Luis tiene libre 11–14 (6 cortes de 30 min) y Pepe lo mismo menos su cita de las 12:00 (5).
+        assertEquals(
+            com.barberia.feature.agenda.presentation.agenda.FreeTime(minutes = 330, fits = 11, serviceMinutes = 30),
+            vm.state.value.freeTime
+        )
+        vm.onIntent(AgendaIntent.FilterBarber("b1"))
+        assertEquals(
+            com.barberia.feature.agenda.presentation.agenda.FreeTime(minutes = 180, fits = 6, serviceMinutes = 30),
+            vm.state.value.freeTime
+        )
+        assertEquals(6, vm.state.value.fitsIn(tr("11:00", "14:00")))
+        vm.onIntent(AgendaIntent.SelectDate(monday.minusDays(7)))
+        assertNull(vm.state.value.freeTime)
     }
 
     @Test fun `R-2 en tableta se elige una cita para el detalle, por defecto la de ahora`() {

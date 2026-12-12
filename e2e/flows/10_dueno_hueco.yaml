@@ -15,12 +15,15 @@ name: 10_dueno_hueco
 - extendedWaitUntil:
     visible: "Pedro Mostrador"
     timeout: 15000
+# AG-6: lo libre va arriba, con cuántos cortes caben.
+- assertVisible: "Libre · caben .* cortes más"
 - scrollUntilVisible:
     element: "Libre · 11:30 – 24:00"
     centerElement: true
+# Los huecos van en orden: 0 = 00:00–11:00, 1 = 11:30–24:00 (el que deja la cita de Pedro).
 - tapOn:
     text: "\\+ Agendar"
-    below: "Pedro Mostrador"
+    index: 1
 - tapOn: "Nombre del cliente"
 - inputText: "Rosa Hueco"
 - hideKeyboard

@@ -4,6 +4,7 @@ import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.core.session.StaffRole
 import com.barberia.core.session.testing.FakeUserSession
 import com.barberia.core.session.testing.user
+import com.barberia.feature.agenda.presentation.today.TodayIntent
 import com.barberia.feature.agenda.presentation.today.TodayViewModel
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
@@ -26,6 +27,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -77,7 +79,9 @@ class TodayTest {
         ObserveCatalogUseCase(catalog),
         com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase(bookings),
         com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings),
-        com.barberia.feature.booking.domain.usecase.ObserveComingUseCase(bookings)
+        com.barberia.feature.booking.domain.usecase.ObserveComingUseCase(bookings),
+        com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase(bookings, clock)
     )
 
     @Test fun `HR-1 el inicio del personal dice si esta abierto y a que hora cierra`() {
@@ -166,7 +170,9 @@ class TodayTest {
             ObserveCatalogUseCase(catalog),
             com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase(bookings),
             com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings),
-            com.barberia.feature.booking.domain.usecase.ObserveComingUseCase(bookings)
+            com.barberia.feature.booking.domain.usecase.ObserveComingUseCase(bookings),
+            com.barberia.feature.booking.domain.usecase.MarkCompletedUseCase(bookings, tick),
+            com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase(bookings, tick)
         )
         assertEquals(monday, vm.state.value.date)
         t = Instant.parse("2026-11-17T06:05:00Z") // martes 00:05
@@ -198,5 +204,39 @@ class TodayTest {
         bookings.setStock("t1", "x2", 20)
         assertEquals(listOf("Cera"), vm(StaffRole.OWNER).state.value.lowStock.map { it.first.name })
         assertEquals(emptyList<Any>(), vm(StaffRole.BARBER, "b1").state.value.lowStock)
+    }
+
+    private suspend fun statusOf(id: String) = bookings.observeDay("t1", monday, null).first().first { it.id == id }.status
+
+    @Test fun `FOL-1 al abrir, una cita que ya termino y nadie marco pide decir si se atendio`() = runBlocking {
+        val vm = vm(StaffRole.OWNER)
+        val f = vm.state.value.followUp!!
+        assertEquals("a1", f.appointment.id) // 10:00–10:30; son las 11:00
+        assertEquals(true, f.ended)
+        assertEquals(1, f.pending)
+        vm.onIntent(TodayIntent.FollowDone("a1"))
+        assertEquals(AppointmentStatus.COMPLETED, statusOf("a1"))
+        assertNull(vm.state.value.followUp)
+    }
+
+    @Test fun `FOL-1 luego lo pospone y no vino la marca`() = runBlocking {
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(TodayIntent.FollowLater("a1"))
+        assertNull(vm.state.value.followUp) // vuelve a preguntar en 20 min
+        val vm2 = vm(StaffRole.OWNER)
+        vm2.onIntent(TodayIntent.FollowNoShow("a1"))
+        assertEquals(AppointmentStatus.NO_SHOW, statusOf("a1"))
+    }
+
+    @Test fun `FOL-1 una cita en curso pregunta si llego y si llego no vuelve a preguntar hasta que termine`() = runBlocking {
+        bookings.book(appt("a3", "b1", 650, "2026-11-16T16:50:00Z")) // 10:50–11:20, en curso
+        val vm = vm(StaffRole.BARBER, barberId = "b1")
+        vm.onIntent(TodayIntent.FollowDone("a1")) // la de las 10:00 primero
+        val f = vm.state.value.followUp!!
+        assertEquals("a3", f.appointment.id)
+        assertEquals(false, f.ended)
+        assertEquals(true, f.canNoShow) // ya pasaron los 10 min de tolerancia
+        vm.onIntent(TodayIntent.FollowArrived("a3"))
+        assertNull(vm.state.value.followUp)
     }
 }
