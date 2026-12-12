@@ -330,7 +330,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] MARK-1. «Marcar todos los de …» en cada categoría de cortes (vuelve a tocar para quitarlos; respeta el tope de 60).
 - [x] LOC-3. Si el dueño escribe otra dirección después de «Usar mi ubicación», se quita el punto y el mapa busca lo escrito (antes llevaba a donde estaba el teléfono).
 - [x] INV-1. Inventario de productos: un documento `tenants/{t}/inventory/stock` (`stock` por producto, `tracked` lo que el dueño cuenta). Se descuenta en la misma escritura al vender en mostrador y al marcar «Atendida» una cita con productos (por nombre en el catálogo); deshacer regresa las piezas. Pantalla «Inventario» (desde Ventas y desde el aviso de «Hoy»): contar piezas, «Llegó mercancía» (+6/+12/+24, con increment), corregir y dejar de contar. «Quedan N» al vender; aviso en «Hoy» con 3 piezas o menos. Reglas: el personal lee y cambia solo `stock`; el dueño también `tracked`.
-- [ ] INV-1-b. Publicar las reglas de INV-1 en producción (sin eso, vender con productos contados falla en prod).
+- [x] INV-1-b. Reglas de INV-1 publicadas en producción (11 dic).
 - [ ] R3-TZ. `booking.rules.test.js` «R3 startsAt…» falla cerca de medianoche (ya fallaba antes de INV-1); revisar si depende de la hora.
 - [ ] MODE-2. Dueño como cliente de su propia barbería: al unirse con su código salió «Sin conexión» (falla de red o tiempo de espera, no de permisos). Falta el log del teléfono para ver qué lectura falla.
 - [ ] BIO-2. Entrar con huella después de cerrar sesión (guardar credencial cifrada): solo si se pide; no aplica a cuentas de Google.
