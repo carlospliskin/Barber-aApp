@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
+import com.barberia.core.designsystem.component.BarberSegmented
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.designsystem.theme.BarberTheme
@@ -62,22 +60,14 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
     ) {
         Text(stringResource(R.string.auth_register_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            AccountType.entries.forEachIndexed { i, type ->
-                SegmentedButton(
-                    selected = state.type == type,
-                    onClick = { onIntent(RegisterIntent.TypeChanged(type)) },
-                    shape = SegmentedButtonDefaults.itemShape(i, AccountType.entries.size),
-                    enabled = enabled
-                ) {
-                    Text(
-                        stringResource(
-                            if (type == AccountType.CLIENT) R.string.auth_type_client else R.string.auth_type_owner
-                        )
-                    )
-                }
-            }
-        }
+        // DS-2 «Segmento»
+        BarberSegmented(
+            options = AccountType.entries,
+            selected = state.type,
+            onSelect = { onIntent(RegisterIntent.TypeChanged(it)) },
+            label = { type -> stringResource(if (type == AccountType.CLIENT) R.string.auth_type_client else R.string.auth_type_owner) },
+            enabled = enabled
+        )
         Spacer(Modifier.height(20.dp))
         BarberTextField(
             state.name,

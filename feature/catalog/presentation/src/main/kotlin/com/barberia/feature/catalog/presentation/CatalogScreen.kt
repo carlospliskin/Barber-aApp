@@ -90,6 +90,7 @@ import com.barberia.core.designsystem.component.BarberHaircutTile
 import com.barberia.core.designsystem.component.BarberIcons
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberSheet
+import com.barberia.core.designsystem.component.BarberShiftBar
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.BarberTileGrid
 import com.barberia.core.designsystem.component.BarberTimeField
@@ -1047,6 +1048,23 @@ private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (Catalog
             first.extra.forEach { r ->
                 Text(stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel), color = cs.onSurfaceVariant)
             }
+            // DS-2 «BarraTurno»: arrastrar los extremos cambia la hora de entrada y salida (cada 15 min).
+            val from = first.start.toMinutesOrNull()
+            val to = first.end.toMinutesOrNull()
+            if (from != null && to != null && from < to) {
+                BarberShiftBar(
+                    startMinute = from,
+                    endMinute = to,
+                    onChange = { s, e ->
+                        if (s != from) onIntent(CatalogIntent.AllDaysStartChanged(s.hhmm()))
+                        if (e != to) onIntent(CatalogIntent.AllDaysEndChanged(e.hhmm()))
+                    },
+                    startLabel = stringResource(R.string.catalog_from),
+                    endLabel = stringResource(R.string.catalog_to),
+                    dayStart = minOf(SHIFT_BAR_START, from - from % SHIFT_BAR_STEP),
+                    step = SHIFT_BAR_STEP
+                )
+            }
             Row(Modifier.fillMaxWidth()) {
                 BarberTimeField(
                     stringResource(R.string.catalog_from),
@@ -1273,3 +1291,16 @@ fun BarberHoursSheet(barberId: String, onDone: () -> Unit, viewModel: CatalogVie
     }
     (state.dialog as? Schedule)?.let { ScheduleDialog(it, state.isSaving, viewModel::onIntent) }
 }
+
+private const val SHIFT_BAR_START = 6 * 60
+private const val SHIFT_BAR_STEP = 15
+
+/** «HH:mm» → minutos del día (null si no se entiende). */
+internal fun String.toMinutesOrNull(): Int? {
+    val parts = split(':')
+    val h = parts.getOrNull(0)?.trim()?.toIntOrNull() ?: return null
+    val m = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: return null
+    return if (h in 0..24 && m in 0..59) h * 60 + m else null
+}
+
+internal fun Int.hhmm(): String = "%02d:%02d".format(this / 60, this % 60)

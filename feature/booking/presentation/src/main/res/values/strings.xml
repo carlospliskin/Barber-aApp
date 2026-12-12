@@ -577,6 +577,9 @@
     </plurals>
     <string name="today_unmarked_body">La más antigua: %1$s a las %2$s, %3$s. Márcalas como «Atendida» o «No vino» para que cuenten tus ventas y los sellos de tus clientes.</string>
     <string name="today_unmarked_review">Revisar</string>
+    <!-- DS-2: el «Aviso» del lienzo lleva una línea corta -->
+    <string name="today_unmarked_detail">La más antigua: %1$s, %2$s · %3$s</string>
+    <string name="today_low_stock_action">Surtir</string>
     <!-- INV-1 -->
     <string name="inventory_title">Inventario</string>
     <string name="inventory_hint">Cuántas piezas tienes de cada producto. Al vender en mostrador o al marcar «Atendida» una cita con productos se descuentan solas.</string>

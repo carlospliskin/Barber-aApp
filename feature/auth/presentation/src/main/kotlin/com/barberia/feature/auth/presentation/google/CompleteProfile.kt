@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +23,7 @@ import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
+import com.barberia.core.designsystem.component.BarberSegmented
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.mvi.MviViewModel
@@ -154,16 +152,14 @@ fun CompleteProfileScreen(state: CompleteProfileState, onIntent: (CompleteProfil
         Text(stringResource(R.string.auth_complete_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.auth_complete_hint, state.email), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(20.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            listOf(false, true).forEachIndexed { i, owner ->
-                SegmentedButton(
-                    selected = state.isOwner == owner,
-                    onClick = { onIntent(CompleteProfileIntent.OwnerSelected(owner)) },
-                    shape = SegmentedButtonDefaults.itemShape(i, 2),
-                    enabled = enabled
-                ) { Text(stringResource(if (owner) R.string.auth_type_owner else R.string.auth_type_client)) }
-            }
-        }
+        // DS-2 «Segmento»
+        BarberSegmented(
+            options = listOf(false, true),
+            selected = state.isOwner,
+            onSelect = { onIntent(CompleteProfileIntent.OwnerSelected(it)) },
+            label = { owner -> stringResource(if (owner) R.string.auth_type_owner else R.string.auth_type_client) },
+            enabled = enabled
+        )
         Spacer(Modifier.height(20.dp))
         BarberTextField(
             state.name,

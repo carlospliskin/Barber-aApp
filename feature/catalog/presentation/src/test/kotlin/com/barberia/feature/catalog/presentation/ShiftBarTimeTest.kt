@@ -1,0 +1,21 @@
+package com.barberia.feature.catalog.presentation
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** DS-2: la barra del turno lee y escribe las horas del formulario («HH:mm»). */
+class ShiftBarTimeTest {
+    @Test fun `lee horas validas y descarta lo demas`() {
+        assertEquals(600, "10:00".toMinutesOrNull())
+        assertEquals(1335, "22:15".toMinutesOrNull())
+        assertNull("".toMinutesOrNull())
+        assertNull("25:00".toMinutesOrNull())
+        assertNull("10".toMinutesOrNull())
+    }
+
+    @Test fun `escribe con dos digitos`() {
+        assertEquals("09:05", 545.hhmm())
+        assertEquals("18:00", 1080.hhmm())
+    }
+}

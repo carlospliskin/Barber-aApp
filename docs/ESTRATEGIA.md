@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 12 dic | DS-2 | (este) | Segmento, Aviso y BarraTurno en Compose y en Registro, «Hoy» y el horario. MODE-2 no se reproduce en el emulador (anotado). |
 | 12 dic | R3-TZ | (este) | Test de reglas con fecha fija que coincidía con la cita de prueba; ahora relativa. |
 | 12 dic | DS-1-b | (este) | Huecos de DS-1: contraste del rojo de Rojo navaja en tarjetas, pastillas con transparencia → acento suave, colores viejos borrados. |
 | 12 dic | DS-1 | (este) | Sistema de diseño del lienzo en 3 módulos (theme, components, icons); 6 temas nuevos con las claves de siempre; piezas Estado, Avatar, FilaCita, Métrica y Progreso. |

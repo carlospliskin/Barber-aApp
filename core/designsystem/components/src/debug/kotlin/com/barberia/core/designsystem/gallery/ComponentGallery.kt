@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.barberia.core.designsystem.component.BarberAlert
 import com.barberia.core.designsystem.component.BarberAppointmentRow
 import com.barberia.core.designsystem.component.BarberAvatar
 import com.barberia.core.designsystem.component.BarberAvatarOption
@@ -40,6 +41,8 @@ import com.barberia.core.designsystem.component.BarberOptionCard
 import com.barberia.core.designsystem.component.BarberPill
 import com.barberia.core.designsystem.component.BarberProgress
 import com.barberia.core.designsystem.component.BarberReceipt
+import com.barberia.core.designsystem.component.BarberSegmented
+import com.barberia.core.designsystem.component.BarberShiftBar
 import com.barberia.core.designsystem.component.BarberStatus
 import com.barberia.core.designsystem.component.BarberTextField
 import com.barberia.core.designsystem.component.ReceiptLine
@@ -158,6 +161,15 @@ private fun LazyListScope.gallerySections() {
             BarberAvatar("Jorge Ruiz")
             BarberAvatar("Luis", size = 36.dp)
         }
+    }
+    // DS-2: segmento, aviso y barra del turno.
+    section("Segmento, aviso y turno") {
+        var kind by rememberSaveable { mutableStateOf("Corte") }
+        BarberSegmented(listOf("Corte", "Barba", "Otro"), kind, { kind = it }, label = { it })
+        BarberAlert("2 citas sin marcar", "11:00 y 13:30", action = "Revisar", onAction = {}, tone = Tone.WARNING)
+        BarberAlert("Cera mate: quedan 2", "Pomada: quedan 3", action = "Surtir", onAction = {})
+        var shift by rememberSaveable { mutableStateOf(600 to 1080) }
+        BarberShiftBar(shift.first, shift.second, { a, b -> shift = a to b }, "Entra", "Sale", breakStart = 840, breakEnd = 900)
     }
     section("Recibo") {
         BarberDialogContext("JUE", "10", "Corte · Luis", "11:00 – 11:30")

@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,10 +38,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberAlert
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberHomeHeader
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.BarberTileRow
+import com.barberia.core.designsystem.component.Tone
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.mvi.MviViewModel
 import com.barberia.core.mvi.UiEffect
@@ -540,40 +545,34 @@ private fun HistorySheet(done: List<Appointment>, earned: String, showBarber: Bo
 @Composable
 private fun UnmarkedCard(unmarked: List<com.barberia.feature.booking.domain.model.Appointment>, onOpen: (LocalDate) -> Unit) {
     val first = unmarked.firstOrNull() ?: return
-    com.barberia.core.designsystem.component.BarberNoticeCard {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                pluralStringResource(R.plurals.today_unmarked_title, unmarked.size, unmarked.size),
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                stringResource(
-                    R.string.today_unmarked_body,
-                    first.date.shortLabel(),
-                    "%d:%02d".format(first.startMinute / 60, first.startMinute % 60),
-                    first.clientName
-                ),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            BarberButton(stringResource(R.string.today_unmarked_review), { onOpen(first.date) }, Modifier.fillMaxWidth())
-        }
-    }
+    // DS-2 «Aviso»: cuántas, la más antigua en una línea y «Revisar».
+    BarberAlert(
+        title = pluralStringResource(R.plurals.today_unmarked_title, unmarked.size, unmarked.size),
+        detail = stringResource(
+            R.string.today_unmarked_detail,
+            first.date.shortLabel(),
+            "%d:%02d".format(first.startMinute / 60, first.startMinute % 60),
+            first.clientName
+        ),
+        action = stringResource(R.string.today_unmarked_review),
+        onAction = { onOpen(first.date) },
+        icon = Icons.Filled.DateRange,
+        tone = Tone.WARNING
+    )
 }
 
-/** INV-1: productos que se están acabando (3 piezas o menos); «Inventario» lleva a sumar lo que llegue. */
+/** INV-1: productos que se están acabando (3 piezas o menos); «Surtir» lleva a sumar lo que llegue. */
 @Composable
 private fun LowStockCard(low: List<Pair<com.barberia.feature.catalog.domain.model.Extra, Int>>, onOpen: () -> Unit) {
     if (low.isEmpty()) return
-    com.barberia.core.designsystem.component.BarberNoticeCard {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(pluralStringResource(R.plurals.today_low_stock_title, low.size, low.size), style = MaterialTheme.typography.titleMedium)
-            Text(
-                low.take(4).joinToString(" · ") { (p, n) -> "${p.name}: ${n.coerceAtLeast(0)}" },
-                style = MaterialTheme.typography.bodyMedium
-            )
-            BarberButton(stringResource(R.string.inventory_open), onOpen, Modifier.fillMaxWidth())
-        }
-    }
+    BarberAlert(
+        title = pluralStringResource(R.plurals.today_low_stock_title, low.size, low.size),
+        detail = low.take(4).joinToString(" · ") { (p, n) -> "${p.name}: ${n.coerceAtLeast(0)}" },
+        action = stringResource(R.string.today_low_stock_action),
+        onAction = onOpen,
+        icon = Icons.Filled.ShoppingCart,
+        tone = Tone.WARNING
+    )
 }
 
 /** HOY-1: en la hoja del horario, un renglón por barbero con su horario de hoy; tocarlo abre su horario. */
