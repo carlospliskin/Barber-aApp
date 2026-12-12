@@ -34,6 +34,7 @@ import com.barberia.feature.booking.domain.usecase.MarkNoShowUseCase
 import com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveComingUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
@@ -108,6 +109,7 @@ val bookingPresentationModule = module {
     factoryOf(::GetBarbershopUseCase)
     factoryOf(::ObserveAgendaUseCase)
     factoryOf(::ObserveUnmarkedUseCase) // PEND-1
+    factoryOf(::ObserveComingUseCase) // PROX-1
     factory { MarkCompletedUseCase(get(), get(), get()) } // INV-1: con el catálogo, descuenta los productos
     factory { MarkNoShowUseCase(get(), get(), get()) }
     factoryOf(::CancelByStaffUseCase)

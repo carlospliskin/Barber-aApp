@@ -118,21 +118,10 @@ import org.koin.androidx.compose.koinViewModel
 
 /** NAV-2: [onBack] null = es la pestaña «Mis servicios» del inicio (sin flecha; la barra de abajo se queda). */
 @Composable
-fun CatalogRoute(
-    onBack: (() -> Unit)?,
-    viewModel: CatalogViewModel = koinViewModel(),
-    initialTab: CatalogTab? = null,
-    /** HOY-1: desde «Hoy», abre directo el horario de este barbero y al cerrarlo llama [onHoursDone]. */
-    editHoursOf: String? = null,
-    onHoursDone: () -> Unit = {}
-) {
+fun CatalogRoute(onBack: (() -> Unit)?, viewModel: CatalogViewModel = koinViewModel(), initialTab: CatalogTab? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // HR-1: "Cambiar horarios" y los primeros pasos abren directo en Barberos.
-    LaunchedEffect(Unit) {
-        initialTab?.let { viewModel.onIntent(CatalogIntent.TabSelected(it)) }
-        editHoursOf?.let { viewModel.onIntent(CatalogIntent.EditHoursOf(it)) }
-    }
-    com.barberia.core.mvi.CollectEffects(viewModel.effects) { if (it == CatalogEffect.HoursDone) onHoursDone() }
+    LaunchedEffect(Unit) { initialTab?.let { viewModel.onIntent(CatalogIntent.TabSelected(it)) } }
     CatalogScreen(state, viewModel::onIntent, onBack)
 }
 
@@ -1268,4 +1257,19 @@ private fun InviteCode(code: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+/**
+ * HOY-1: solo la hoja del horario de un barbero, encima de la pantalla que la abre («Hoy»). Antes se
+ * navegaba al catálogo y de regreso: dos animaciones y el catálogo cruzándose con «Hoy» (se sentía lento).
+ */
+@Composable
+fun BarberHoursSheet(barberId: String, onDone: () -> Unit, viewModel: CatalogViewModel = koinViewModel(key = "barber-hours")) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(barberId) { viewModel.onIntent(CatalogIntent.EditHoursOf(barberId)) }
+    com.barberia.core.mvi.CollectEffects(viewModel.effects) { if (it == CatalogEffect.HoursDone) onDone() }
+    state.failure?.let {
+        BarberErrorDialog(stringResource(it.messageRes(), *it.messageArgs()), { viewModel.onIntent(CatalogIntent.DismissFailure) })
+    }
+    (state.dialog as? Schedule)?.let { ScheduleDialog(it, state.isSaving, viewModel::onIntent) }
 }

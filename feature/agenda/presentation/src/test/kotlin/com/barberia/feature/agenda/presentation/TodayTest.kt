@@ -76,7 +76,8 @@ class TodayTest {
         clock,
         ObserveCatalogUseCase(catalog),
         com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase(bookings),
-        com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings)
+        com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings),
+        com.barberia.feature.booking.domain.usecase.ObserveComingUseCase(bookings)
     )
 
     @Test fun `HR-1 el inicio del personal dice si esta abierto y a que hora cierra`() {
@@ -134,6 +135,43 @@ class TodayTest {
         assertNull(vm.state.value.address)
         bookings.updateLocation("t1", com.barberia.feature.booking.domain.model.ShopLocation("Av. Juárez 12"))
         assertEquals("Av. Juárez 12", vm.state.value.address)
+    }
+
+    @Test fun `PROX-1 sin mas citas hoy el duenio ve las de los proximos dias, la mas cercana primero`() = runBlocking {
+        fun later(id: String, days: Long, min: Int) = appt(id, "b1", min, "2026-11-20T16:00:00Z").copy(date = monday.plusDays(days))
+        bookings.book(later("n2", 2, 600))
+        bookings.book(later("n1", 1, 660))
+        bookings.book(later("n0", 1, 600))
+        bookings.book(later("far", 20, 600)) // más de 14 días: no
+        val owner = vm(StaffRole.OWNER)
+        assertEquals(listOf("n0", "n1", "n2"), owner.state.value.coming.map { it.id })
+        assertEquals(monday.plusDays(1), owner.state.value.nextDay?.first)
+        assertEquals(2, owner.state.value.nextDay?.second?.size)
+        assertEquals(emptyList<Appointment>(), vm(StaffRole.BARBER, "b1").state.value.coming)
+    }
+
+    @Test fun `PROX-1 al pasar la medianoche Hoy cambia de dia solo`() = runBlocking {
+        var t: Instant = Instant.parse("2026-11-17T05:50:00Z") // lunes 23:50 CDMX
+        class Tick(private val z: ZoneId) : Clock() {
+            override fun getZone(): ZoneId = z
+            override fun withZone(zone: ZoneId): Clock = Tick(zone)
+            override fun instant(): Instant = t
+        }
+        val tick = Tick(ZoneId.of("UTC"))
+        val vm = TodayViewModel(
+            ObserveSessionUserUseCase(FakeUserSession(user(StaffRole.OWNER).copy(staffTenantId = "t1"))),
+            GetBarbershopUseCase(bookings),
+            ObserveAgendaUseCase(bookings),
+            tick,
+            ObserveCatalogUseCase(catalog),
+            com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase(bookings),
+            com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings),
+            com.barberia.feature.booking.domain.usecase.ObserveComingUseCase(bookings)
+        )
+        assertEquals(monday, vm.state.value.date)
+        t = Instant.parse("2026-11-17T06:05:00Z") // martes 00:05
+        vm.tick()
+        assertEquals(monday.plusDays(1), vm.state.value.date)
     }
 
     @Test fun `PEND-1 el duenio ve las citas de dias pasados que nadie marco, la mas vieja primero`() = runBlocking {

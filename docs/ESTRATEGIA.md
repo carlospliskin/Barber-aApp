@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-12 | HOY-1-b · SWP-2 · PROX-1 | (ver git) | Horario en hoja sobre «Hoy»; sin rojo detrás de filas; próximas citas y cambio de día |
 | 2026-12-12 | HORA-2 · HOY-1 | (ver git) | Ruedas de hora en la misma hoja; desde «Hoy» directo al horario del barbero |
 | 2026-12-12 | SWP-1 · HORA-1 | (ver git) | Deslizar para apagar en el catálogo con deshacer; hora en dos toques |
 | 2026-12-11 | INV-1 | (ver git) | Inventario: piezas por producto, se descuentan al vender o atender, aviso de pocas piezas; reglas nuevas por publicar |

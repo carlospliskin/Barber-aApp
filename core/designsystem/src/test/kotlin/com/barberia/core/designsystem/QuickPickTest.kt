@@ -64,6 +64,11 @@ class QuickPickTest {
         compose.onNodeWithTag("wheel-hour").assertDoesNotExist()
     }
 
+    @Test fun `SWP-2 sin deslizar no se ve el fondo rojo detras de la fila`() {
+        compose.setContent { BarberTheme { BarberSwipeToHide("Apagar", onHide = {}) { Text("Corte") } } }
+        compose.onNodeWithText("Apagar").assertDoesNotExist()
+    }
+
     @Test fun `SWP-1 deslizar la fila a la izquierda la quita`() {
         var hidden = 0
         compose.setContent {

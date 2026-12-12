@@ -335,6 +335,9 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] HORA-1. Elegir hora (horarios, comida, cierres): la hora en fichas 00–23 y los minutos (:00 :15 :30 :45) guardan y cierran; «Otro minuto» abre el reloj para los de 5 en 5. Antes eran 4 toques y atinarle al reloj.
 - [x] HORA-2. La hora ahora se elige con dos ruedas (hora y minutos de 5 en 5) que se abren ahí mismo bajo el campo, sin ventana: girar o tocar guarda. Reemplaza las fichas de HORA-1 (Carlos eligió la opción C).
 - [x] HOY-1. En «Hoy», la hoja del horario lista cada barbero con su horario de hoy; tocarlo abre directo SU horario y al cerrar o guardar regresa a «Hoy» (antes mandaba a la lista de Barberos).
+- [x] HOY-1-b. El horario del barbero ya no navega al catálogo y de regreso (dos animaciones, el catálogo cruzándose con «Hoy»: se sentía lento); ahora es una hoja encima de «Hoy».
+- [x] SWP-2. El fondo rojo de «Apagar» se transparentaba detrás de las filas quietas; ahora solo aparece mientras se desliza.
+- [x] PROX-1. Sin más citas hoy, «Hoy» dice el siguiente día con citas («Mañana: 3 citas · la primera a las 10:00»; tocarla abre la agenda en ese día). Además «Hoy» cambia de día solo a la medianoche (antes se quedaba en ayer hasta reabrir la app).
 - [ ] R3-TZ. `booking.rules.test.js` «R3 startsAt…» falla cerca de medianoche (ya fallaba antes de INV-1); revisar si depende de la hora.
 - [ ] MODE-2. Dueño como cliente de su propia barbería: al unirse con su código salió «Sin conexión» (falla de red o tiempo de espera, no de permisos). Falta el log del teléfono para ver qué lectura falla.
 - [ ] BIO-2. Entrar con huella después de cerrar sesión (guardar credencial cifrada): solo si se pide; no aplica a cuentas de Google.

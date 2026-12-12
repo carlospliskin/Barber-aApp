@@ -331,6 +331,11 @@
     <string name="today_next_in_days">Siguiente · en %1$d d</string>
     <string name="today_next_now">Ahora</string>
     <string name="today_next_none">No hay más citas por hoy.</string>
+    <string name="today_coming_tomorrow">Mañana</string>
+    <plurals name="today_coming">
+        <item quantity="one">%1$s: %2$d cita · a las %3$s</item>
+        <item quantity="other">%1$s: %2$d citas · la primera a las %3$s</item>
+    </plurals>
     <string name="today_with">con %1$s</string>
     <string name="today_agenda">Agenda</string>
     <string name="today_agenda_sub">citas hoy · %1$d pendientes</string>

@@ -92,6 +92,20 @@ class ObserveUnmarkedUseCase(private val bookings: BookingRepository) {
     }
 }
 
+/**
+ * PROX-1: citas activas de mañana en adelante (14 días, máx. 30), la más cercana primero. Para que «Hoy»
+ * avise «mañana tienes 3 citas» cuando ya no quedan hoy. Misma consulta que PEND-1 (solo el dueño).
+ */
+class ObserveComingUseCase(private val bookings: BookingRepository) {
+    operator fun invoke(tenantId: String, today: LocalDate): Flow<List<Appointment>> =
+        bookings.observeUnmarked(tenantId, today.plusDays(1), today.plusDays(1 + DAYS))
+            .map { list -> list.sortedWith(compareBy({ it.date }, { it.startMinute })) }
+
+    companion object {
+        const val DAYS = 14L
+    }
+}
+
 class MarkCompletedUseCase(
     private val bookings: BookingRepository,
     private val clock: Clock,

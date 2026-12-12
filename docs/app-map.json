@@ -77,7 +77,7 @@
       "layer": "Android + Compose",
       "dependsOn": [],
       "kotlinFiles": 29,
-      "unitTests": 31
+      "unitTests": 32
     },
     {
       "path": ":core:ui-testing",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 79
+      "unitTests": 81
     },
     {
       "path": ":feature:shop:presentation",
@@ -376,6 +376,11 @@
       {
         "from": "HomeDest",
         "to": "CatalogDest",
+        "trigger": "botón en pantalla"
+      },
+      {
+        "from": "HomeDest",
+        "to": "CatalogBarbersDest",
         "trigger": "botón en pantalla"
       },
       {
@@ -650,7 +655,16 @@
     },
     {
       "route": "CatalogBarbersDest",
-      "steps": null
+      "steps": [
+        {
+          "to": "HomeDest",
+          "how": "la sesión resuelve **OwnerHome**"
+        },
+        {
+          "to": "CatalogBarbersDest",
+          "how": "tocar el botón que navega"
+        }
+      ]
     }
   ],
   "screens": [
@@ -1686,6 +1700,13 @@
     {
       "name": "ObserveClientsUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
+      "name": "ObserveComingUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
       "uses": [
         "BookingRepository"
       ]

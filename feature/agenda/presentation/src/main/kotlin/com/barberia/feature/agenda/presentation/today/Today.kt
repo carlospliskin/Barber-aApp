@@ -101,12 +101,18 @@ data class TodayState(
     val maxBarbers: Int? = null,
     /** PEND-1: citas de días pasados que nadie marcó (solo el dueño), la más vieja primero. */
     val unmarked: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList(),
+    /** PROX-1: citas de los próximos días (solo el dueño), la más cercana primero. */
+    val coming: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList(),
     /** INV-1: piezas de los productos (solo el dueño la carga). */
     val inventory: com.barberia.feature.booking.domain.model.Inventory = com.barberia.feature.booking.domain.model.Inventory.EMPTY
 ) : UiState {
     /** INV-1: productos con 3 piezas o menos (solo el dueño los ve). */
     val lowStock: List<Pair<com.barberia.feature.catalog.domain.model.Extra, Int>>
         get() = if (isOwner) inventory.low(catalog?.extras.orEmpty()) else emptyList()
+
+    /** PROX-1: el siguiente día con citas y las de ese día. */
+    val nextDay: Pair<LocalDate, List<com.barberia.feature.booking.domain.model.Appointment>>?
+        get() = coming.firstOrNull()?.date?.let { d -> d to coming.filter { it.date == d } }
 
     val address: String? get() = location?.address?.takeIf { it.isNotBlank() }
 
@@ -147,7 +153,8 @@ class TodayViewModel(
     private val clock: Clock,
     observeCatalog: ObserveCatalogUseCase,
     observeUnmarked: com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase,
-    observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase
+    observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase,
+    observeComing: com.barberia.feature.booking.domain.usecase.ObserveComingUseCase
 ) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState(now = clock.instant())) {
 
     private val who = MutableStateFlow<Pair<Who, LocalDate>?>(null)
@@ -191,6 +198,13 @@ class TodayViewModel(
                 }
                 .collect { list -> setState { copy(unmarked = list) } }
         }
+        // PROX-1: el dueño ve las citas de los próximos días (para cuando ya no quedan hoy).
+        launchInScope {
+            who.map { w -> w?.takeIf { it.first.barberId == null }?.let { it.first.tenantId to it.second } }
+                .distinctUntilChanged()
+                .flatMapLatest { w -> if (w == null) flowOf(emptyList()) else observeComing(w.first, w.second).catch { emit(emptyList()) } }
+                .collect { list -> setState { copy(coming = list) } }
+        }
         // INV-1: el dueño ve si se le acaban productos (1 documento).
         launchInScope {
             who.map { w -> w?.takeIf { it.first.barberId == null }?.first?.tenantId }.distinctUntilChanged()
@@ -208,7 +222,7 @@ class TodayViewModel(
         launchInScope {
             while (true) {
                 delay(TICK_MS)
-                setState { copy(now = clock.instant()) }
+                tick()
             }
         }
         launchInScope {
@@ -221,6 +235,17 @@ class TodayViewModel(
                 if (w == null) emptyFlow() else observeAgenda(w.first.tenantId, w.second, w.first.barberId).catch { emit(emptyList()) }
             }.collect { list -> setState { copy(appointments = list, now = clock.instant()) } }
         }
+    }
+
+    /**
+     * Avanza la hora; PROX-1: al pasar la medianoche cambia de día (antes «Hoy» se quedaba en ayer
+     * hasta reabrir la app: decía «no hay citas» aunque hoy sí hubiera).
+     */
+    internal fun tick() {
+        val now = clock.instant()
+        val today = LocalDate.ofInstant(now, currentState.zone)
+        setState { copy(now = now, date = if (date != null) today else null) }
+        who.value?.let { (w, day) -> if (day != today) who.value = w to today }
     }
 
     override suspend fun handleIntent(intent: TodayIntent) = Unit
@@ -302,7 +327,8 @@ fun TodayPanel(
         afterHeader()
         UnmarkedCard(s.unmarked, onOpenAgendaAt)
         onOpenInventory?.let { LowStockCard(s.lowStock, it) }
-        NextCard(s, onOpenAgenda)
+        // PROX-1: sin citas hoy pero sí mañana, tocar la tarjeta abre la agenda en ese día.
+        NextCard(s) { s.overview?.next?.let { onOpenAgenda() } ?: s.nextDay?.let { onOpenAgendaAt(it.first) } ?: onOpenAgenda() }
         val overview = s.overview
         val summary = overview?.summary
         BarberTileRow {
@@ -355,11 +381,14 @@ internal fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
         val next = s.overview?.next
         if (next == null) {
             val done = s.overview?.done?.size ?: 0
-            Text(
-                if (done > 0) stringResource(R.string.today_next_none_done, done) else stringResource(R.string.today_next_none),
-                Modifier.padding(16.dp),
-                color = cs.onSurfaceVariant
-            )
+            Column(Modifier.padding(16.dp)) {
+                Text(
+                    if (done > 0) stringResource(R.string.today_next_none_done, done) else stringResource(R.string.today_next_none),
+                    color = cs.onSurfaceVariant
+                )
+                // PROX-1: ya no hay hoy, pero sí después: «Mañana: 3 citas · la primera 10:00».
+                s.nextDay?.let { (day, list) -> ComingLine(day, list, s.date) }
+            }
             return@Card
         }
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -567,4 +596,20 @@ internal fun BarberHoursToday(barbers: List<Barber>, today: LocalDate, onOpen: (
             TextButton({ onOpen(b.id) }) { Text(label) }
         }
     }
+}
+
+/** PROX-1: el siguiente día con citas, para que el dueño no crea que no tiene nada. */
+@Composable
+private fun ComingLine(day: LocalDate, list: List<com.barberia.feature.booking.domain.model.Appointment>, today: LocalDate?) {
+    val whenLabel = if (today != null && day == today.plusDays(1)) {
+        stringResource(R.string.today_coming_tomorrow)
+    } else {
+        day.format(DATE).replaceFirstChar(Char::uppercase)
+    }
+    Text(
+        pluralStringResource(R.plurals.today_coming, list.size, whenLabel, list.size, TimeRange.label(list.first().startMinute)),
+        Modifier.padding(top = 6.dp),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary
+    )
 }

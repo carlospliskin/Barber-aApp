@@ -46,6 +46,8 @@ fun BarberSwipeToHide(
             scope.launch { state.reset() } // vuelve a su lugar; la lista ya la quitó (o la regresa con «Deshacer»)
         },
         backgroundContent = {
+            // SWP-2: solo mientras se desliza; quieto, el rojo se transparentaba detrás de las filas.
+            if (state.dismissDirection != SwipeToDismissBoxValue.EndToStart) return@SwipeToDismissBox
             Row(
                 Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.End,

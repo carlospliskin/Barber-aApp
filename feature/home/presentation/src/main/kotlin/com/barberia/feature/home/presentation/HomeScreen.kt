@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -95,7 +96,6 @@ fun HomeRoute(
     onOpenClients: () -> Unit,
     onOpenAgendaAt: (java.time.LocalDate) -> Unit = { onOpenAgenda() },
     onOpenInventory: () -> Unit = {},
-    onEditBarberHours: (String) -> Unit = { onOpenBarbers() },
     onOpenSales: () -> Unit = {},
     onOpenVendor: () -> Unit = {},
     onAddWalkIn: () -> Unit,
@@ -215,8 +215,7 @@ fun HomeRoute(
                     onOpenBarbers,
                     onAddAddress = { tab = tabs.indexOf(HomeTab.SETTINGS) }, // OWN-2: la dirección se escribe en Ajustes
                     onOpenAgendaAt = onOpenAgendaAt,
-                    onOpenInventory = onOpenInventory,
-                    onEditBarberHours = onEditBarberHours
+                    onOpenInventory = onOpenInventory
                 )
             }
         }
@@ -235,9 +234,11 @@ private fun Today(
     onOpenBarbers: () -> Unit,
     onAddAddress: () -> Unit,
     onOpenAgendaAt: (java.time.LocalDate) -> Unit,
-    onOpenInventory: () -> Unit,
-    onEditBarberHours: (String) -> Unit
+    onOpenInventory: () -> Unit
 ) {
+    // HOY-1: el horario de un barbero se cambia en una hoja encima de «Hoy», sin ir al catálogo.
+    var hoursOf by rememberSaveable { mutableStateOf<String?>(null) }
+    hoursOf?.let { id -> com.barberia.feature.catalog.presentation.BarberHoursSheet(id, { hoursOf = null }) }
     // NT-1: el personal también recibe avisos (citas nuevas); se pide el permiso una vez.
     com.barberia.feature.booking.presentation.client.AskNotificationPermissionOnce()
     // OB-1: mientras falte el catálogo, lo primero es armarlo; "Agendar cliente" lleva allá.
@@ -257,7 +258,7 @@ private fun Today(
         onAddAddress = if (isOwner) onAddAddress else null,
         onOpenAgendaAt = onOpenAgendaAt,
         onOpenInventory = if (isOwner) onOpenInventory else null,
-        onEditBarberHours = if (isOwner) onEditBarberHours else null
+        onEditBarberHours = if (isOwner) ({ id -> hoursOf = id }) else null
     ) { today ->
         // HOME-1: acciones en cuadrícula de 2 columnas, todas del mismo alto en cualquier pantalla.
         BarberTileRow {
