@@ -150,7 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
-| 12 dic | NAV-5-b | (este) | «Tus sellos» y amigos en Premios (consultas acotadas, una vez); Premios oculta sin premios; barra de sellos visible. Falta publicar reglas e índice en prod. |
+| 12 dic | NAV-5-b | f6ab00c | «Tus sellos» y amigos en Premios (consultas acotadas, una vez); Premios oculta sin premios; barra de sellos visible. Reglas e índice publicados en prod el 12 dic. |
 | 12 dic | NAV-5 | 8da6214 | Barra del cliente Inicio · Reservar · Mis citas · Premios · Perfil; pantalla de Premios sin lecturas nuevas. |
 | 12 dic | EMU-1 | 36b46cb | Emuladores con la GPU de la Mac, 4 núcleos y arranque rápido. |
 | 12 dic | NAV-3-b, NAV-4 | 52d5fca | Agenda siempre en hoy salvo «Revisar»; barra del barbero Hoy · Mi agenda · Perfil. |
