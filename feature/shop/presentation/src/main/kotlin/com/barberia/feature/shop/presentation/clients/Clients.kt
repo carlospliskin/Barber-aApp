@@ -92,7 +92,10 @@ data class ClientsState(
     val foundFor: String? = null,
     val searchingAll: Boolean = false,
     /** REF-1: invitaciones de clientes a amigos (las 50 más recientes). */
-    val referrals: List<com.barberia.feature.booking.domain.model.ClientReferral> = emptyList()
+    val referrals: List<com.barberia.feature.booking.domain.model.ClientReferral> = emptyList(),
+    /** CLI-1: los que faltan por atender hoy (lo que cuenta el badge de «Mis clientes»), en orden. */
+    val waitingToday: List<Appointment> = emptyList(),
+    val zone: java.time.ZoneId? = null
 ) : UiState {
     /** REF-1: las que esperan el sello (sin darse todavía). */
     val pendingReferrals: List<com.barberia.feature.booking.domain.model.ClientReferral> get() = referrals.filterNot { it.rewarded }
@@ -168,7 +171,8 @@ class ClientsViewModel(
     loyalty: LoyaltyPolicy,
     private val clock: Clock,
     observeReferrals: com.barberia.feature.booking.domain.usecase.ObserveReferralsUseCase,
-    private val giveStamp: com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase
+    private val giveStamp: com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase,
+    observeAgenda: com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 ) : MviViewModel<ClientsState, ClientsIntent, ClientsEffect>(ClientsState(loyalty = loyalty)) {
 
     private val limit = MutableStateFlow(ClientsState.PAGE)
@@ -182,12 +186,24 @@ class ClientsViewModel(
                 .flatMapLatest { (t, l) ->
                     setState { copy(tenantId = t, limit = l) }
                     // RW-1: una lectura del documento de la barbería para saber su meta y su premio.
-                    val rewards = t?.let { (getShop(it) as? AppResult.Success)?.value?.rewards } ?: ShopRewards.DEFAULT
-                    setState { copy(shopRewards = rewards) }
+                    val shop = t?.let { (getShop(it) as? AppResult.Success)?.value }
+                    setState { copy(shopRewards = shop?.rewards ?: ShopRewards.DEFAULT, zone = shop?.zone) }
                     // El catch va adentro: un error no corta las actualizaciones siguientes.
                     if (t == null) emptyFlow() else observeClients(t, l).catch { e -> setState { copy(failure = e.asBookingFailure()) } }
                 }
                 .collect { list -> setState { copy(clients = list, now = clock.instant()) } }
+        }
+        // CLI-1: las citas de hoy (misma consulta que «Hoy»: Firestore la comparte) para ver a quién falta atender.
+        launchInScope {
+            state.map { s -> s.tenantId?.let { t -> s.zone?.let { z -> t to java.time.LocalDate.now(clock.withZone(z)) } } }
+                .distinctUntilChanged()
+                .flatMapLatest { w ->
+                    if (w == null) kotlinx.coroutines.flow.flowOf(emptyList()) else observeAgenda(w.first, w.second, null).catch { }
+                }
+                .collect { list ->
+                    val waiting = com.barberia.feature.booking.domain.usecase.todayOverview(list, clock.instant()).upcoming
+                    setState { copy(waitingToday = waiting) }
+                }
         }
         // REF-1: las invitaciones, solo si el dueño las tiene encendidas (una lectura por invitación).
         launchInScope {
@@ -279,7 +295,7 @@ class ClientsViewModel(
 }
 
 @Composable
-fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel()) {
+fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel(), onOpenAgenda: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -294,6 +310,8 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
         state.linkedCount?.let { n ->
             Text(pluralStringResource(R.plurals.clients_linked, n, n), color = MaterialTheme.colorScheme.primary)
         }
+        // CLI-1: los que faltan por atender hoy (el badge de «Mis clientes» los cuenta; antes no se veían aquí).
+        WaitingToday(state.waitingToday, onOpenAgenda)
         if (state.clients.isEmpty()) {
             Text(stringResource(R.string.clients_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
@@ -437,3 +455,34 @@ private fun LinkWalkIns(state: ClientsState, busy: Boolean, onIntent: (ClientsIn
 }
 
 private const val PHONE_MAX = 20
+
+/** CLI-1: «Por atender hoy»: nombre, hora, servicio y barbero; tocar abre la agenda. */
+@Composable
+internal fun WaitingToday(list: List<Appointment>, onOpenAgenda: () -> Unit) {
+    if (list.isEmpty()) return
+    Text(stringResource(R.string.clients_waiting_today, list.size), style = MaterialTheme.typography.titleSmall)
+    list.forEach { a ->
+        Card(
+            onClick = onOpenAgenda,
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    com.barberia.feature.catalog.domain.model.TimeRange.label(a.startMinute),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(end = 16.dp)
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(a.clientName, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "${a.serviceLabel} · ${a.barberName}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}

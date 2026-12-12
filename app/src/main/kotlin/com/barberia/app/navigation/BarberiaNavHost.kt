@@ -158,7 +158,9 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             )
         }
         composable<DeleteAccountDest> { DeleteAccountRoute(onBack = { navController.popBackStack() }) }
-        composable<ClientsDest> { ClientsRoute(onBack = { navController.popBackStack() }) }
+        composable<ClientsDest> {
+            ClientsRoute(onBack = { navController.popBackStack() }, onOpenAgenda = { navController.navigate(AgendaDest()) })
+        }
         composable<SalesDest> {
             SalesRoute(onBack = { navController.popBackStack() }, onOpenInventory = { navController.navigate(InventoryDest) })
         }

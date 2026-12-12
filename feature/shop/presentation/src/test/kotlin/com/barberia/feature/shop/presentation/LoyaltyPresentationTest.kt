@@ -62,8 +62,23 @@ class LoyaltyPresentationTest {
         loyalty,
         clock,
         com.barberia.feature.booking.domain.usecase.ObserveReferralsUseCase(repo),
-        com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase(repo)
+        com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase(repo),
+        com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase(repo)
     )
+
+    @Test fun `CLI-1 en Clientes salen los que faltan por atender hoy (lo mismo que cuenta el badge)`() = kotlinx.coroutines.runBlocking {
+        val monday = java.time.LocalDate.of(2026, 11, 16) // 11:00 en CDMX
+        fun appt(id: String, name: String, min: Int, status: com.barberia.feature.booking.domain.model.AppointmentStatus) =
+            com.barberia.feature.booking.domain.model.Appointment(
+                id, "t1", null, name, "b1", "Luis", "s1", "Corte", com.barberia.feature.catalog.domain.model.Money(15_000),
+                monday, min, min + 30, status, monday.atStartOfDay(ZoneId.of("America/Mexico_City")).plusMinutes(min.toLong()).toInstant()
+            )
+        repo.book(appt("a1", "Joel", 12 * 60, com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED))
+        repo.book(appt("a0", "Temprano", 9 * 60, com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED)) // ya pasó
+        repo.book(appt("a2", "Ya vino", 13 * 60, com.barberia.feature.booking.domain.model.AppointmentStatus.COMPLETED))
+        val vm = clientsVm()
+        assertEquals(listOf("Joel"), vm.state.value.waitingToday.map { it.clientName })
+    }
 
     @Test fun `REF-1 el duenio ve las invitaciones y da un sello a los dos cuando el amigo ya vino`() = kotlinx.coroutines.runBlocking {
         repo.clients["eva"] = ClientRecord("eva", "Eva", 1, 0, 0, null)

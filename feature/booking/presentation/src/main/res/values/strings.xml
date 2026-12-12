@@ -213,6 +213,7 @@
     <string name="clients_show_more">Ver más clientes</string>
     <string name="clients_title">Clientes</string>
     <string name="clients_empty">Aún no hay clientes atendidos.</string>
+    <string name="clients_waiting_today">Por atender hoy (%1$d)</string>
     <string name="clients_line">Visitas: %1$d · Faltas: %2$d · Premios: %3$d</string>
     <string name="clients_penalized">Penalizado hasta el %1$s</string>
     <string name="clients_redeem">Canjear premio</string>
