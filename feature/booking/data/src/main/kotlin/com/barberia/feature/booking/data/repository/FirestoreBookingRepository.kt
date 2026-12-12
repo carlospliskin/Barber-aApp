@@ -14,6 +14,7 @@ import com.barberia.feature.booking.domain.model.BookingException
 import com.barberia.feature.booking.domain.model.BookingFailure
 import com.barberia.feature.booking.domain.model.BookingResult
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.Inventory
 import com.barberia.feature.booking.domain.model.MonthSales
 import com.barberia.feature.booking.domain.model.ShopLocation
 import com.barberia.feature.booking.domain.model.ShopRewards
@@ -30,11 +31,13 @@ import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 
@@ -42,11 +45,15 @@ private val DEFAULT_ZONE: ZoneId = ZoneId.of("America/Mexico_City")
 
 /** ESC-2: cuánto se comparte la barbería entre pantallas sin releerla. */
 private const val SHOP_TTL_MS = 120_000L
+private const val INVENTORY_KEEP_ALIVE_MS = 5_000L
 
 internal class FirestoreBookingRepository(
     private val gateway: BookingGateway,
     /** ESC-2: reloj de la caché de la barbería (los tests lo mueven). */
-    private val now: () -> Long = System::currentTimeMillis
+    private val now: () -> Long = System::currentTimeMillis,
+    /** ESC-3: donde vive el listener compartido del inventario. */
+    private val scope: kotlinx.coroutines.CoroutineScope =
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
 ) : BookingRepository {
 
     /** T1: tema por barbería ya leído (o recién cambiado) en esta sesión: cambiarlo se ve al momento y sin otra lectura. */
@@ -268,14 +275,29 @@ internal class FirestoreBookingRepository(
         )
     }
 
-    override fun observeInventory(tenantId: String): Flow<com.barberia.feature.booking.domain.model.Inventory> =
+    /**
+     * ESC-3: un solo listener del inventario por barbería para todas las pantallas (agenda, mostrador, Hoy,
+     * inventario). Sigue en tiempo real: cada cambio en el servidor llega a todas al momento; solo se deja de abrir
+     * uno por pantalla. Vive 5 s después de la última (girar o volver no lo reabre). El error viaja como valor
+     * para no tumbar el scope.
+     */
+    private val inventories =
+        java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.flow.SharedFlow<Result<Inventory>>>()
+
+    override fun observeInventory(tenantId: String): Flow<Inventory> = inventories.getOrPut(tenantId) {
         gateway.observeInventory(tenantId).map { doc ->
-            com.barberia.feature.booking.domain.model.Inventory(
-                stock = (doc?.get("stock") as? Map<*, *>).orEmpty()
-                    .mapNotNull { (k, v) -> (k as? String)?.let { id -> (v as? Number)?.let { id to it.toInt() } } }.toMap(),
-                tracked = (doc?.get("tracked") as? Map<*, *>).orEmpty().filterValues { it == true }.keys.filterIsInstance<String>().toSet()
+            Result.success(
+                Inventory(
+                    stock = (doc?.get("stock") as? Map<*, *>).orEmpty()
+                        .mapNotNull { (k, v) -> (k as? String)?.let { id -> (v as? Number)?.let { id to it.toInt() } } }.toMap(),
+                    tracked = (doc?.get("tracked") as? Map<*, *>).orEmpty().filterValues { it == true }.keys
+                        .filterIsInstance<String>().toSet()
+                )
             )
-        }.asBookingFlow()
+        }
+            .catch { emit(Result.failure(it)) }
+            .shareIn(scope, SharingStarted.WhileSubscribed(INVENTORY_KEEP_ALIVE_MS, replayExpirationMillis = 0), replay = 1)
+    }.map { it.getOrThrow() }.asBookingFlow()
 
     override suspend fun setStock(tenantId: String, productId: String, count: Int?) = attempt {
         gateway.setStock(tenantId, productId, count?.toLong())

@@ -25,7 +25,9 @@ import com.barberia.feature.license.domain.VendorContact
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -335,10 +337,19 @@ class BookingDataTest {
         }
         var statusStock: Map<String, Long>? = null
         var counterStock: Map<String, Long>? = null
-        var inventoryDoc: Map<String, Any?>? = null
+        val inventoryLive = MutableStateFlow<Map<String, Any?>?>(null)
+        var inventoryDoc: Map<String, Any?>?
+            get() = inventoryLive.value
+            set(v) {
+                inventoryLive.value = v
+            }
+        var inventoryListeners = 0
         var stockSet: Triple<String, String, Long?>? = null
         var stockAdded: Triple<String, String, Long>? = null
-        override fun observeInventory(tenantId: String) = kotlinx.coroutines.flow.flowOf(inventoryDoc)
+        override fun observeInventory(tenantId: String) = kotlinx.coroutines.flow.flow {
+            inventoryListeners++
+            emitAll(inventoryLive)
+        }
         override suspend fun setStock(tenantId: String, productId: String, count: Long?) {
             stockSet = Triple(tenantId, productId, count)
         }
@@ -518,6 +529,21 @@ class BookingDataTest {
         assertEquals(mapOf("p1" to 2L), gw.counterStock)
         repo.setStatus(cita, AppointmentStatus.COMPLETED, null, mapOf("p1" to -1))
         assertEquals(mapOf("p1" to -1L), gw.statusStock)
+    }
+
+    @Test fun `ESC-3 las pantallas comparten un listener del inventario y ven cada cambio al momento`() = runTest {
+        val repo = FirestoreBookingRepository(gw, scope = backgroundScope)
+        gw.inventoryDoc = mapOf("stock" to mapOf("p1" to 7L), "tracked" to mapOf("p1" to true))
+        val agenda = mutableListOf<Int?>()
+        val mostrador = mutableListOf<Int?>()
+        backgroundScope.launch { repo.observeInventory("t1").collect { agenda += it.count("p1") } }
+        backgroundScope.launch { repo.observeInventory("t1").collect { mostrador += it.count("p1") } }
+        testScheduler.runCurrent()
+        gw.inventoryDoc = mapOf("stock" to mapOf("p1" to 6L), "tracked" to mapOf("p1" to true)) // se vendió una
+        testScheduler.runCurrent()
+        assertEquals(1, gw.inventoryListeners)
+        assertEquals(listOf<Int?>(7, 6), agenda)
+        assertEquals(listOf<Int?>(7, 6), mostrador)
     }
 
     @Test fun `INV-1 el inventario se lee del documento y el duenio pone o suma piezas`() = runTest {
