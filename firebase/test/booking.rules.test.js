@@ -120,7 +120,8 @@ describe("abuso saltándose la app", () => {
   });
 
   test("R3 startsAt debe caer en la fecha de la cita (no se puede inventar para cancelar tarde)", () =>
-    assertFails(book("cli", "a1", ["600"], {}, { startsAt: Timestamp.fromDate(new Date("2027-01-01T16:00:00Z")) })));
+    // R3-TZ: tres días después de la fecha de la cita (antes era una fecha fija que, desde el 12 dic, coincidía con FUTURE).
+    assertFails(book("cli", "a1", ["600"], {}, { startsAt: Timestamp.fromMillis(STARTS.toMillis() + 3 * 86_400_000) })));
 
   test("R2 el precio debe ser un entero no negativo", () =>
     assertFails(book("cli", "a1", ["600"], {}, { priceCents: -100 })));
