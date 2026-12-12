@@ -157,6 +157,10 @@ internal class FirestoreBookingRepository(
         gateway.restore(appointment.tenantId, appointment.id, day, keys)
     }
 
+    override suspend fun rateVisit(appointment: Appointment, stars: Int) = attempt {
+        gateway.rateVisit(appointment.tenantId, appointment.id, stars)
+    }
+
     override suspend fun announceLate(appointment: Appointment, minutes: Int) = attempt {
         gateway.announceLate(appointment.tenantId, appointment.id, minutes)
     }

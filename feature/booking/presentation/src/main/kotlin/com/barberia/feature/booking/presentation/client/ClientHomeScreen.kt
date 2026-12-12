@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -377,6 +379,7 @@ private fun HomeTab(
         onAddressClick = state.shop?.location?.let { loc -> { openDirections(context, loc) } }
     )
     if (showHours) ShopHoursSheet(state.hours ?: WeeklySchedule.EMPTY, local.toLocalDate(), { showHours = false })
+    RateVisitCard(state, onIntent)
     NextAppointmentCard(state, onIntent, onBookAgain, onBookPopular, onOpenAppointments)
     val loyalty: LoyaltyViewModel = koinViewModel()
     val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
@@ -401,6 +404,57 @@ private fun HomeTab(
     if (more > 0) {
         TextButton(onClick = onOpenAppointments) {
             Text(pluralStringResource(R.plurals.client_more_appointments, more, more))
+        }
+    }
+}
+
+/** RATE-1: «¿Cómo te fue con Luis?» con 5 estrellas de un toque; luego, «¡Gracias!». */
+@Composable
+internal fun RateVisitCard(state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    state.rated?.let { stars ->
+        androidx.compose.material3.Card(
+            Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = cs.surfaceVariant)
+        ) {
+            Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    pluralStringResource(R.plurals.rate_thanks, stars, stars),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(onClick = { onIntent(ClientHomeIntent.DismissRated) }) { Text(stringResource(R.string.rate_ok)) }
+            }
+        }
+        return
+    }
+    val a = state.toRate ?: return
+    androidx.compose.material3.Card(
+        Modifier.fillMaxWidth().testTag("rate-card"),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = cs.surfaceVariant)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.rate_title, a.barberName), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.rate_detail, a.serviceLabel, a.date.shortLabel()),
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                (1..5).forEach { n ->
+                    val cd = pluralStringResource(R.plurals.rate_star_cd, n, n)
+                    androidx.compose.material3.IconButton(
+                        onClick = com.barberia.core.designsystem.tap.rememberOneTap { onIntent(ClientHomeIntent.RateVisit(n)) },
+                        enabled = !state.ratingSending,
+                        modifier = Modifier.size(52.dp)
+                    ) {
+                        Icon(Icons.Filled.Star, cd, Modifier.size(36.dp), tint = cs.primary)
+                    }
+                }
+            }
+            TextButton(onClick = { onIntent(ClientHomeIntent.SkipRating) }, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.rate_skip), color = cs.onSurfaceVariant)
+            }
         }
     }
 }

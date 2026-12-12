@@ -60,6 +60,8 @@ data class Appointment(
     val note: String? = null,
     /** LATE-1: el cliente avisó que llega tarde (10 o 20 min). */
     val late: LateNotice? = null,
+    /** RATE-1: estrellas (1–5) que puso el cliente después de su cita; null = sin calificar. */
+    val rating: Int? = null,
     /** F7-2-b: la canceló la penalización de este no-show (id de esa cita); deshacerlo la devuelve. */
     val penaltyOf: String? = null,
     /** MOV-1: el personal la movió desde esta cita (que quedó cancelada en el mismo paso). */

@@ -55,6 +55,7 @@ import com.barberia.core.mvi.UiState
 import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.core.session.StaffRole
 import com.barberia.feature.booking.domain.model.Appointment
+import com.barberia.feature.booking.domain.model.whatsAppNumber
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.TodayOverview
@@ -118,7 +119,9 @@ data class TodayState(
     /** FOL-1: guardando lo que se contestó. */
     val followBusy: Boolean = false,
     /** FOL-1: no se pudo guardar (sin red, etc.). */
-    val followFailed: Boolean = false
+    val followFailed: Boolean = false,
+    /** FOL-2: recién contestada, a un cliente sin app se le puede escribir (gracias o reagendar). */
+    val followAfter: FollowAfter? = null
 ) : UiState {
     /**
      * FOL-1: seguimiento al abrir: la cita de hoy más vieja que ya empezó y nadie ha marcado. Si ya terminó se pregunta
@@ -189,7 +192,12 @@ data class FollowUp(
     val pending: Int
 )
 
+/** FOL-2: lo que se acaba de marcar de un cliente sin app, con su WhatsApp. */
+data class FollowAfter(val appointment: com.barberia.feature.booking.domain.model.Appointment, val attended: Boolean, val number: String)
+
 sealed interface TodayIntent : UiIntent {
+    data object DismissFollowAfter : TodayIntent
+
     /** FOL-1: «Ya llegó, lo estoy atendiendo»: no se pregunta otra vez hasta que termine. */
     data class FollowArrived(val id: String) : TodayIntent
 
@@ -321,8 +329,9 @@ class TodayViewModel(
         when (intent) {
             is TodayIntent.FollowArrived -> find(intent.id)?.let { a -> snooze(a.id, a.endsAt) }
             is TodayIntent.FollowLater -> snooze(intent.id, clock.instant().plus(FOLLOW_LATER))
-            is TodayIntent.FollowDone -> mark(intent.id) { complete(it) is AppResult.Success }
-            is TodayIntent.FollowNoShow -> mark(intent.id) { noShow(it) is AppResult.Success }
+            is TodayIntent.FollowDone -> mark(intent.id, attended = true) { complete(it) is AppResult.Success }
+            is TodayIntent.FollowNoShow -> mark(intent.id, attended = false) { noShow(it) is AppResult.Success }
+            TodayIntent.DismissFollowAfter -> setState { copy(followAfter = null) }
             TodayIntent.DismissFollowFailure -> setState { copy(followFailed = false) }
         }
     }
@@ -331,7 +340,11 @@ class TodayViewModel(
 
     private fun snooze(id: String, until: Instant) = setState { copy(snoozed = snoozed + (id to until), now = clock.instant()) }
 
-    private suspend fun mark(id: String, action: suspend (com.barberia.feature.booking.domain.model.Appointment) -> Boolean) {
+    private suspend fun mark(
+        id: String,
+        attended: Boolean,
+        action: suspend (com.barberia.feature.booking.domain.model.Appointment) -> Boolean
+    ) {
         val a = find(id) ?: return
         if (currentState.followBusy) return
         setState { copy(followBusy = true, followFailed = false) }
@@ -342,7 +355,9 @@ class TodayViewModel(
             copy(
                 followBusy = false,
                 followFailed = !ok,
-                snoozed = if (ok) snoozed + (id to clock.instant().plus(FOLLOW_LATER)) else snoozed
+                snoozed = if (ok) snoozed + (id to clock.instant().plus(FOLLOW_LATER)) else snoozed,
+                // FOL-2: solo al cliente sin app (del que tenemos teléfono) se le escribe por WhatsApp.
+                followAfter = a.whatsAppNumber?.takeIf { ok }?.let { FollowAfter(a, attended, it) }
             )
         }
     }
@@ -358,6 +373,10 @@ class TodayViewModel(
  */
 @Composable
 internal fun FollowUpDialog(s: TodayState, onIntent: (TodayIntent) -> Unit) {
+    s.followAfter?.let {
+        FollowAfterDialog(it, s.shopName, onIntent)
+        return
+    }
     val f = s.followUp ?: return
     val a = f.appointment
     val later = { onIntent(TodayIntent.FollowLater(a.id)) }
@@ -421,6 +440,37 @@ internal fun FollowUpDialog(s: TodayState, onIntent: (TodayIntent) -> Unit) {
                 )
             }
         }
+    }
+}
+
+/** FOL-2: recién marcada, a un cliente sin app se le escribe por WhatsApp: gracias o para reagendar. */
+@Composable
+private fun FollowAfterDialog(f: FollowAfter, shopName: String?, onIntent: (TodayIntent) -> Unit) {
+    val a = f.appointment
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    val shop = shopName.orEmpty()
+    val message = if (f.attended) {
+        stringResource(R.string.follow_thanks_message, a.clientName, shop)
+    } else {
+        stringResource(R.string.follow_reschedule_message, a.clientName, TimeRange.label(a.startMinute), shop)
+    }
+    val close = { onIntent(TodayIntent.DismissFollowAfter) }
+    com.barberia.core.designsystem.component.BarberFormDialog(
+        title = if (f.attended) {
+            stringResource(R.string.follow_after_done, a.clientName)
+        } else {
+            stringResource(R.string.follow_after_no_show, a.clientName)
+        },
+        subtitle = stringResource(R.string.follow_after_hint),
+        onDismiss = close,
+        confirmText = if (f.attended) stringResource(R.string.follow_send_thanks) else stringResource(R.string.follow_send_reschedule),
+        onConfirm = {
+            runCatching { uri.openUri(com.barberia.feature.booking.presentation.common.whatsAppLink(f.number, message)) }
+            close()
+        },
+        dismissText = stringResource(R.string.follow_after_close)
+    ) {
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -553,8 +603,16 @@ internal fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
         if (next == null) {
             val done = s.overview?.done?.size ?: 0
             Column(Modifier.padding(16.dp)) {
+                val sum = s.overview?.summary
                 Text(
-                    if (done > 0) stringResource(R.string.today_next_none_done, done) else stringResource(R.string.today_next_none),
+                    when {
+                        done == 0 || sum == null -> stringResource(R.string.today_next_none)
+
+                        // FOL-2: el cierre del día de un vistazo: atendidas, no vinieron y lo cobrado.
+                        sum.noShows > 0 -> stringResource(R.string.today_close_no_shows, sum.completed, sum.noShows, sum.earned.label)
+
+                        else -> stringResource(R.string.today_close, sum.completed, sum.earned.label)
+                    },
                     color = cs.onSurfaceVariant
                 )
                 // PROX-1: ya no hay hoy, pero sí después: «Mañana: 3 citas · la primera 10:00».

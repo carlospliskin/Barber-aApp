@@ -239,4 +239,18 @@ class TodayTest {
         vm.onIntent(TodayIntent.FollowArrived("a3"))
         assertNull(vm.state.value.followUp)
     }
+
+    @Test fun `FOL-2 a un cliente sin app se le ofrece escribirle por WhatsApp al contestar`() = runBlocking {
+        bookings.book(appt("w1", "b1", 650, "2026-11-16T16:50:00Z").copy(clientUid = null, clientPhone = "5512345678"))
+        val vm = vm(StaffRole.OWNER)
+        vm.onIntent(TodayIntent.FollowDone("a1")) // con app: nada que mandar
+        assertNull(vm.state.value.followAfter)
+        vm.onIntent(TodayIntent.FollowNoShow("w1"))
+        val after = vm.state.value.followAfter!!
+        assertEquals("w1", after.appointment.id)
+        assertEquals(false, after.attended)
+        assertEquals("525512345678", after.number)
+        vm.onIntent(TodayIntent.DismissFollowAfter)
+        assertNull(vm.state.value.followAfter)
+    }
 }

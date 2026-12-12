@@ -55,4 +55,15 @@ class FollowUpDialogTest {
         compose.onNodeWithText("Luego").performClick()
         assertEquals(listOf<TodayIntent>(TodayIntent.FollowLater("a1")), sent)
     }
+
+    @Test fun `FOL-2 al cliente sin app que no vino se le propone escribirle para reagendar`() {
+        val a = appt("w1", 630, start).copy(clientUid = null, clientPhone = "5512345678")
+        val s = TodayState(shopName = "Gold", followAfter = FollowAfter(a, attended = false, number = "525512345678"))
+        val sent = mutableListOf<TodayIntent>()
+        compose.setContent { BarberTheme { FollowUpDialog(s) { sent += it } } }
+        compose.onNodeWithText("Ana no vino").assertExists()
+        compose.onNodeWithText("Hola Ana, te esperábamos hoy a las 10:30 en Gold. ¿Quieres que te apartemos otra hora?").assertExists()
+        compose.onNodeWithText("No, gracias").performClick()
+        assertEquals(listOf<TodayIntent>(TodayIntent.DismissFollowAfter), sent)
+    }
 }

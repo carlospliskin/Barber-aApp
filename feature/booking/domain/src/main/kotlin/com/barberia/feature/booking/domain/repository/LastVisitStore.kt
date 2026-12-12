@@ -11,4 +11,8 @@ interface LastVisitStore {
     /** SUG-1-c: si ya se buscó el último corte en su ficha (en este teléfono), para leerla una sola vez. */
     suspend fun restoreTried(uid: String, tenantId: String): Boolean
     suspend fun markRestoreTried(uid: String, tenantId: String)
+
+    /** RATE-1: la última cita que ya se calificó (o se dijo «Ahora no»), para no volver a preguntar. */
+    suspend fun ratedVisit(uid: String, tenantId: String): String?
+    suspend fun markRated(uid: String, tenantId: String, appointmentId: String)
 }

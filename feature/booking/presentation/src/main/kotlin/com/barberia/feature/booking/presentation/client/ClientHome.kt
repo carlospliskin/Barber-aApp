@@ -48,6 +48,11 @@ import kotlinx.coroutines.flow.map
 data class PopularCut(val style: com.barberia.feature.booking.domain.model.PopularStyle, val serviceName: String)
 
 data class ClientHomeState(
+    /** RATE-1: su última visita atendida, para preguntarle «¿Cómo te fue?»; null = nada que calificar. */
+    val toRate: Appointment? = null,
+    /** RATE-1: estrellas que acaba de poner (para dar las gracias); null = no ha calificado ahora. */
+    val rated: Int? = null,
+    val ratingSending: Boolean = false,
     val uid: String? = null,
     val shop: Barbershop? = null,
     val loading: Boolean = true,
@@ -161,6 +166,14 @@ data class ClientHomeState(
 }
 
 sealed interface ClientHomeIntent : UiIntent {
+    /** RATE-1: de 1 a 5 estrellas. */
+    data class RateVisit(val stars: Int) : ClientHomeIntent
+
+    /** RATE-1: «Ahora no». */
+    data object SkipRating : ClientHomeIntent
+
+    data object DismissRated : ClientHomeIntent
+
     data class CodeChanged(val value: String) : ClientHomeIntent
     data object Join : ClientHomeIntent
 
@@ -215,7 +228,10 @@ class ClientHomeViewModel(
     private val announceLate: com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase,
     private val announceEta: com.barberia.feature.booking.domain.usecase.AnnounceEtaUseCase,
     /** SUG-1-c */
-    private val restoreLastVisit: com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase
+    private val restoreLastVisit: com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase,
+    private val pendingRating: com.barberia.feature.booking.domain.usecase.PendingRatingUseCase,
+    private val rateVisit: com.barberia.feature.booking.domain.usecase.RateVisitUseCase,
+    private val skipRating: com.barberia.feature.booking.domain.usecase.SkipRatingUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
     ClientHomeState(now = clock.instant(), cancelWindow = java.time.Duration.ofHours(policy.cancelHoursBefore))
 ) {
@@ -269,10 +285,33 @@ class ClientHomeViewModel(
         val last = observeLastVisit(uid, shop.id).first()
         setState { copy(lastVisit = last, visitKnown = true) }
         syncRevisit(shop.id, shop.zone, last, list, shop.rewards.revisitDays) // REM-1-b
+        // RATE-1: ¿su último corte ya se atendió y no lo ha calificado? (1 lectura, solo si hay qué preguntar)
+        if (currentState.toRate == null) {
+            val today = LocalDateTime.ofInstant(clock.instant(), shop.zone).toLocalDate()
+            val pending = pendingRating(uid, shop.id, today, list.map { it.id }.toSet())
+            setState { copy(toRate = pending) }
+        }
     }
 
     override suspend fun handleIntent(intent: ClientHomeIntent) {
         when (intent) {
+            is ClientHomeIntent.RateVisit -> {
+                val a = currentState.toRate ?: return
+                val uid = currentState.uid ?: return
+                if (currentState.ratingSending) return
+                setState { copy(ratingSending = true) }
+                val ok = rateVisit(a, uid, intent.stars) is AppResult.Success
+                setState { copy(ratingSending = false, toRate = if (ok) null else toRate, rated = if (ok) intent.stars else null) }
+            }
+
+            ClientHomeIntent.SkipRating -> {
+                val a = currentState.toRate ?: return
+                currentState.uid?.let { skipRating(it, a.tenantId, a.id) }
+                setState { copy(toRate = null) }
+            }
+
+            ClientHomeIntent.DismissRated -> setState { copy(rated = null) }
+
             is ClientHomeIntent.CodeChanged -> setState { copy(code = intent.value.uppercase(), failure = null) }
 
             ClientHomeIntent.DismissFailure -> setState { copy(failure = null) }

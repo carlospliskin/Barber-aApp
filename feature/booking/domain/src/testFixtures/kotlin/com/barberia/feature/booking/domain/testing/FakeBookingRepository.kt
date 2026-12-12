@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.map
 /** Agenda en memoria con la misma garantía que Firestore: un bloque ocupado no se sobrescribe. */
 class FakeBookingRepository : BookingRepository {
     private val days = mutableMapOf<String, MutableMap<Int, String>>()
-    private val all = MutableStateFlow<List<Appointment>>(emptyList())
+    val all = MutableStateFlow<List<Appointment>>(emptyList())
     val created: List<Appointment> get() = all.value
     val shareCodes = mutableMapOf<String, String>()
     var failure: BookingFailure? = null
@@ -73,6 +73,12 @@ class FakeBookingRepository : BookingRepository {
         failure?.let { return AppResult.Failure(it) }
         val late = com.barberia.feature.booking.domain.model.LateNotice(java.time.Instant.now(), minutes)
         all.value = all.value.map { if (it.id == appointment.id) it.copy(late = late) else it }
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun rateVisit(appointment: Appointment, stars: Int): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(rating = stars) else it }
         return AppResult.Success(Unit)
     }
 

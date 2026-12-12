@@ -970,6 +970,15 @@ private fun DoneList(list: List<Appointment>, state: AgendaState, onIntent: (Age
                         textDecoration = if (a.status == AppointmentStatus.COMPLETED) null else TextDecoration.LineThrough
                     )
                     Text(statusText(a), style = MaterialTheme.typography.labelSmall, color = color)
+                    // RATE-1: lo que calificó el cliente.
+                    a.rating?.let { stars ->
+                        Text(
+                            stringResource(R.string.agenda_rating, stars),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.primary,
+                            modifier = Modifier.semantics { contentDescription = "$stars ★" }
+                        )
+                    }
                     a.tip?.let { tip ->
                         Text(
                             stringResource(R.string.agenda_tip_given, tip.label),

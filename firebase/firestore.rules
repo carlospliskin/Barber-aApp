@@ -582,6 +582,24 @@ service cloud.firestore {
           && request.time < resource.data.startsAt + duration.value(15, 'm');
       }
 
+      // RATE-1: el cliente califica su cita atendida: una vez, 1–5 estrellas, en los 7 días siguientes.
+      function ratesVisit() {
+        // Lo barato primero: si no cambia `rating` se descarta sin gastar del tope de 1000 expresiones.
+        return request.resource.data.get('rating', null) != resource.data.get('rating', null) && ratingIsValid();
+      }
+
+      function ratingIsValid() {
+        let r = request.resource.data.rating;
+        return isMine()
+          && resource.data.status == 'COMPLETED'
+          && !('rating' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'updatedAt'])
+          && r is map && r.keys().hasOnly(['stars', 'at'])
+          && r.stars is int && r.stars >= 1 && r.stars <= 5
+          && r.at == request.time
+          && request.time < resource.data.startsAt + duration.value(7, 'd');
+      }
+
       function apptData(id) {
         return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/appointments/$(id)).data;
       }
@@ -689,7 +707,7 @@ service cloud.firestore {
             && clientTouchedNow(resource.data))
         ))
           // LATE-1: al final, para no gastar del tope de 1000 expresiones de cancelar (batch con los bloques).
-          || announcesLate());
+          || announcesLate() || ratesVisit());
       allow delete: if isSelf(tenantId); // A7
     }
 

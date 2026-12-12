@@ -20,6 +20,11 @@ class FakeLastVisitStore : LastVisitStore {
     override suspend fun markRestoreTried(uid: String, tenantId: String) {
         tried += "$uid/$tenantId"
     }
+    val rated = mutableMapOf<String, String>()
+    override suspend fun ratedVisit(uid: String, tenantId: String) = rated["$uid/$tenantId"]
+    override suspend fun markRated(uid: String, tenantId: String, appointmentId: String) {
+        rated["$uid/$tenantId"] = appointmentId
+    }
 }
 
 class FakeRevisitScheduler : RevisitReminderScheduler {

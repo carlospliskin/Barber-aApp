@@ -27,6 +27,14 @@ internal class DataStoreLastVisitStore(private val context: Context) : LastVisit
         context.revisitPrefs.edit { it[triedKey(uid, tenantId)] = true }
     }
 
+    private fun ratedKey(uid: String, tenantId: String) = stringPreferencesKey("rated_visit_${uid}_$tenantId")
+
+    override suspend fun ratedVisit(uid: String, tenantId: String): String? = context.revisitPrefs.data.first()[ratedKey(uid, tenantId)]
+
+    override suspend fun markRated(uid: String, tenantId: String, appointmentId: String) {
+        context.revisitPrefs.edit { it[ratedKey(uid, tenantId)] = appointmentId }
+    }
+
     override fun observe(uid: String, tenantId: String): Flow<LastVisit?> =
         context.revisitPrefs.data.map { LastVisitCodec.decode(it[key(uid, tenantId)]) }
 

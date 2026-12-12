@@ -230,8 +230,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 27,
-      "unitTests": 262
+      "kotlinFiles": 28,
+      "unitTests": 265
     },
     {
       "path": ":feature:booking:data",
@@ -243,7 +243,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 84
+      "unitTests": 85
     },
     {
       "path": ":feature:booking:presentation",
@@ -258,7 +258,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 95
+      "unitTests": 99
     },
     {
       "path": ":feature:agenda:presentation",
@@ -274,7 +274,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 92
+      "unitTests": 94
     },
     {
       "path": ":feature:shop:presentation",
@@ -886,6 +886,7 @@
         "DismissDelay",
         "DismissDialog",
         "DismissFailure",
+        "DismissRated",
         "DismissReassign",
         "DismissTip",
         "EditHoursOf",
@@ -924,6 +925,7 @@
         "OpenTip",
         "PreviousDay",
         "QueryChanged",
+        "RateVisit",
         "ReassignTo",
         "Redeem",
         "RemoveExtra",
@@ -945,6 +947,7 @@
         "SetServiceActive",
         "ShowMore",
         "SignOut",
+        "SkipRating",
         "StartAnnounce",
         "StartLink",
         "SuggestionToggled",
@@ -1922,8 +1925,22 @@
       ]
     },
     {
+      "name": "PendingRatingUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RatingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "PublishPopularStyleUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
+      "name": "RateVisitUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RatingUseCases.kt",
       "uses": [
         "BookingRepository"
       ]
@@ -2145,6 +2162,11 @@
         "AuthRepository",
         "SessionRepository"
       ]
+    },
+    {
+      "name": "SkipRatingUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RatingUseCases.kt",
+      "uses": []
     },
     {
       "name": "SuspendLicenseUseCase",
@@ -2386,5 +2408,5 @@
       ]
     }
   ],
-  "rulesTests": 318
+  "rulesTests": 320
 }

@@ -150,6 +150,10 @@ class BookingDataTest {
         override suspend fun updateMaxActive(tenantId: String, n: Int) {
             maxActive = n
         }
+        var rated: Pair<String, Int>? = null
+        override suspend fun rateVisit(tenantId: String, apptId: String, stars: Int) {
+            rated = apptId to stars
+        }
         var late: Pair<String, Int>? = null
         override suspend fun announceLate(tenantId: String, apptId: String, minutes: Int) {
             late = apptId to minutes
@@ -783,6 +787,14 @@ class BookingDataTest {
         val at = Instant.parse("2026-11-20T10:00:00Z")
         val m = AppointmentMapper.toMap(cita) + ("late" to mapOf("at" to at, "minutes" to 20L))
         assertEquals(com.barberia.feature.booking.domain.model.LateNotice(at, 20), AppointmentMapper.fromMap("a1", "t", m)!!.late)
+    }
+
+    @Test fun `RATE-1 las estrellas se escriben y se leen`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.rateVisit(cita, 4))
+        assertEquals(cita.id to 4, gw.rated)
+        val m = AppointmentMapper.toMap(cita) + ("rating" to mapOf("stars" to 4L, "at" to Instant.parse("2026-11-20T10:00:00Z")))
+        assertEquals(4, AppointmentMapper.fromMap("a1", "t", m)!!.rating)
+        assertNull(AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(cita))!!.rating)
     }
 
     @Test fun `NS-4 en camino se escribe y se lee sin coordenadas`() = runTest {

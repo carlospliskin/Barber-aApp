@@ -49,7 +49,9 @@ import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveReferralsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase
+import com.barberia.feature.booking.domain.usecase.PendingRatingUseCase
 import com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase
+import com.barberia.feature.booking.domain.usecase.RateVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
@@ -61,6 +63,7 @@ import com.barberia.feature.booking.domain.usecase.SearchClientsUseCase
 import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
 import com.barberia.feature.booking.domain.usecase.SetStockUseCase
 import com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase
+import com.barberia.feature.booking.domain.usecase.SkipRatingUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
 import com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase
@@ -95,6 +98,9 @@ val bookingPresentationModule = module {
     factoryOf(::AnnounceOnTheWayUseCase)
     factoryOf(::AnnounceLateUseCase)
     factoryOf(::AnnounceEtaUseCase)
+    factoryOf(::PendingRatingUseCase)
+    factoryOf(::RateVisitUseCase)
+    factoryOf(::SkipRatingUseCase)
     factoryOf(::ChangeMaxActiveUseCase) // MAX-1
     factoryOf(::ObserveMyAppointmentsUseCase)
     factoryOf(::JoinBarbershopUseCase)

@@ -51,6 +51,9 @@ internal interface BookingGateway {
     /** NS-4: `onTheWay {at (servidor), etaMinutes, distanceKm}` y `updatedAt`. */
     suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double?)
 
+    /** RATE-1: `rating {stars, at (servidor)}` y `updatedAt`. */
+    suspend fun rateVisit(tenantId: String, apptId: String, stars: Int)
+
     /** LATE-1: `late {at (servidor), minutes}` y `updatedAt`. */
     suspend fun announceLate(tenantId: String, apptId: String, minutes: Int)
 

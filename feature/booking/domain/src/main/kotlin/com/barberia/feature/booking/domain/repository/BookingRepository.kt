@@ -77,6 +77,9 @@ interface BookingRepository {
     /** LATE-1: el cliente avisa que llega [minutes] min tarde (la hora la pone el servidor). */
     suspend fun announceLate(appointment: Appointment, minutes: Int): BookingResult<Unit>
 
+    /** RATE-1: el cliente califica su cita atendida (una vez). */
+    suspend fun rateVisit(appointment: Appointment, stars: Int): BookingResult<Unit>
+
     /** NS-3: el personal aprueba una cita pedida (PENDING → BOOKED). */
     suspend fun approve(appointment: Appointment): BookingResult<Unit>
 

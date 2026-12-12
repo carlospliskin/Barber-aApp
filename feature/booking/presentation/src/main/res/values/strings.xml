@@ -376,7 +376,8 @@
     <string name="today_earned">%1$s ya cobrado</string>
     <string name="today_earned_title">Cobrado hoy</string>
     <string name="today_of_expected">de %1$s esperado</string>
-    <string name="today_next_none_done">Ya no hay citas pendientes hoy · %1$d atendidas</string>
+    <string name="today_close">Ya no hay citas pendientes hoy · %1$d atendidas · %2$s cobrado</string>
+    <string name="today_close_no_shows">Ya no hay citas pendientes hoy · %1$d atendidas · %2$d no vinieron · %3$s cobrado</string>
     <string name="today_history">Cortes de hoy</string>
     <string name="today_history_all">Ver todos (%1$d)</string>
     <string name="today_history_total">%1$d atendidos · %2$s cobrado</string>
@@ -686,9 +687,31 @@
     <string name="follow_no_show">No vino</string>
     <string name="follow_no_show_from">«No vino» se puede marcar desde las %1$s.</string>
     <string name="follow_later">Luego</string>
+    <string name="follow_after_done">Listo: %1$s atendido</string>
+    <string name="follow_after_no_show">%1$s no vino</string>
+    <string name="follow_after_hint">No tiene la app. ¿Le escribes por WhatsApp? Este es el mensaje:</string>
+    <string name="follow_send_thanks">Mandar gracias por WhatsApp</string>
+    <string name="follow_send_reschedule">Escribirle para reagendar</string>
+    <string name="follow_after_close">No, gracias</string>
+    <string name="follow_thanks_message">¡Gracias por venir, %1$s! Fue un gusto atenderte en %2$s. Te esperamos pronto.</string>
+    <string name="follow_reschedule_message">Hola %1$s, te esperábamos hoy a las %2$s en %3$s. ¿Quieres que te apartemos otra hora?</string>
+    <string name="agenda_rating">★ %1$d</string>
     <string name="follow_failed">No se pudo guardar. Revisa tu conexión e inténtalo otra vez.</string>
     <plurals name="follow_pending">
         <item quantity="one">Después te pregunto por %1$d cita más.</item>
         <item quantity="other">Después te pregunto por %1$d citas más.</item>
+    </plurals>
+    <!-- RATE-1 -->
+    <string name="rate_title">¿Cómo te fue con %1$s?</string>
+    <string name="rate_detail">%1$s · %2$s. Solo lo ve tu barbería.</string>
+    <string name="rate_skip">Ahora no</string>
+    <string name="rate_ok">Listo</string>
+    <plurals name="rate_star_cd">
+        <item quantity="one">%1$d estrella</item>
+        <item quantity="other">%1$d estrellas</item>
+    </plurals>
+    <plurals name="rate_thanks">
+        <item quantity="one">¡Gracias! Le diste %1$d estrella.</item>
+        <item quantity="other">¡Gracias! Le diste %1$d estrellas.</item>
     </plurals>
 </resources>

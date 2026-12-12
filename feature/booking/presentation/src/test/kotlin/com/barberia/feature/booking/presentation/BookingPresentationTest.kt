@@ -98,7 +98,10 @@ class BookingPresentationTest {
         com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.AnnounceEtaUseCase(bookings, clock),
-        com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(lastVisits, bookings)
+        com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(lastVisits, bookings),
+        com.barberia.feature.booking.domain.usecase.PendingRatingUseCase(lastVisits, bookings, clock),
+        com.barberia.feature.booking.domain.usecase.RateVisitUseCase(bookings, lastVisits, clock),
+        com.barberia.feature.booking.domain.usecase.SkipRatingUseCase(lastVisits)
     )
 
     private fun booking() = BookingViewModel(
@@ -539,6 +542,37 @@ class BookingPresentationTest {
         val ot = vm2.state.value.appointments.single().onTheWay!!
         assertEquals(10, ot.etaMinutes)
         assertFalse(vm2.state.value.canAnnounce(vm2.state.value.appointments.single()))
+    }
+
+    private suspend fun visitedYesterday(): com.barberia.feature.booking.domain.model.Appointment {
+        val a = com.barberia.feature.booking.domain.model.Appointment(
+            "v1", "t1", "uid-1", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), monday.minusDays(1), 600, 630,
+            com.barberia.feature.booking.domain.model.AppointmentStatus.COMPLETED, Instant.parse("2026-11-15T16:00:00Z")
+        )
+        bookings.book(a)
+        lastVisits.save("uid-1", "t1", com.barberia.feature.booking.domain.model.LastVisit.of(a))
+        return a
+    }
+
+    @Test fun `RATE-1 al volver al inicio se le pregunta como le fue y califica de un toque`() = runTest {
+        store.save("uid-1", "t1")
+        visitedYesterday()
+        val vm = clientHome()
+        assertEquals("v1", vm.state.value.toRate?.id)
+        vm.onIntent(ClientHomeIntent.RateVisit(5))
+        assertNull(vm.state.value.toRate)
+        assertEquals(5, vm.state.value.rated)
+        assertEquals(5, bookings.appointment("t1", "v1").let { (it as com.barberia.core.common.AppResult.Success).value?.rating })
+        assertNull(clientHome().state.value.toRate) // no se vuelve a preguntar
+    }
+
+    @Test fun `RATE-1 ahora no lo quita y no vuelve`() = runTest {
+        store.save("uid-1", "t1")
+        visitedYesterday()
+        val vm = clientHome()
+        vm.onIntent(ClientHomeIntent.SkipRating)
+        assertNull(vm.state.value.toRate)
+        assertNull(clientHome().state.value.toRate)
     }
 
     @Test fun `ETA-1 sin mapa de la barberia el cliente elige en cuanto llega`() = runTest {

@@ -24,13 +24,13 @@ async function seed(path, data) {
   await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), path), data));
 }
 
-async function world({ startsAt = ago(30) } = {}) {
+async function world({ startsAt = ago(30), status = "BOOKED" } = {}) {
   await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
   await seed("users/luis", profile({ staffTenantId: "ana", staffRole: "BARBER", staffBarberId: "b1", staffInviteCode: "INV234" }));
   await seed("users/pepe", profile({ staffTenantId: "ana", staffRole: "BARBER", staffBarberId: "b2", staffInviteCode: "INV567" }));
   await seed("users/cli", profile());
   const base = { clientUid: "cli", clientName: "C", barberName: "L", serviceId: "s1", serviceName: "Corte", priceCents: 15000,
-    date: "2026-11-16", startMinute: 600, endMinute: 630, startsAt, status: "BOOKED", slotKeys: ["600", "605"], createdAt: new Date() };
+    date: "2026-11-16", startMinute: 600, endMinute: 630, startsAt, status, slotKeys: ["600", "605"], createdAt: new Date() };
   await seed("tenants/ana/appointments/a1", { ...base, barberId: "b1", dayId: "b1_2026-11-16" });
   await seed("tenants/ana/appointments/a2", { ...base, barberId: "b2", dayId: "b2_2026-11-16" });
   await seed("tenants/ana/days/b1_2026-11-16", { booked: { 600: "a1", 605: "a1" }, lastOp: "a1", updatedAt: new Date() });
@@ -335,6 +335,33 @@ describe("LATE-1: «Llego 10 / 20 min tarde»", () => {
     await assertFails(late("cli", 10));
     await world({ startsAt: ago(20) });
     await assertFails(late("cli", 10));
+  });
+});
+
+describe("RATE-1: el cliente califica su cita atendida", () => {
+  const rate = (uid, stars = 5, extra = {}, id = "a1") =>
+    updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), {
+      rating: { stars, at: serverTimestamp(), ...extra }, updatedAt: serverTimestamp()
+    });
+
+  test("una vez, de 1 a 5 estrellas, solo el cliente y solo si se atendió", async () => {
+    await world({ startsAt: ago(60), status: "COMPLETED" });
+    await assertFails(rate("cli", 0));
+    await assertFails(rate("cli", 6));
+    await assertFails(rate("cli", 4.5));
+    await assertFails(rate("luis", 5)); // el barbero no se califica solo
+    await assertFails(rate("cli", 5, { comment: "x" }));
+    await assertSucceeds(rate("cli", 4));
+    await assertFails(rate("cli", 5)); // ni se cambia
+  });
+
+  test("ni reservada, ni no-show, ni pasados 7 días", async () => {
+    await world({ startsAt: ago(60) });
+    await assertFails(rate("cli"));
+    await world({ startsAt: ago(60), status: "NO_SHOW" });
+    await assertFails(rate("cli"));
+    await world({ startsAt: ago(8 * 24 * 60), status: "COMPLETED" });
+    await assertFails(rate("cli"));
   });
 });
 

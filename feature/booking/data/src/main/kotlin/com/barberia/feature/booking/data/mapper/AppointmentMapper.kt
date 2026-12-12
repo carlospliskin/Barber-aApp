@@ -73,6 +73,7 @@ internal object AppointmentMapper {
                 val km = (ot["distanceKm"] as? Number)?.toDouble() // ETA-1: sin GPS no hay
                 OnTheWay(at, eta, km)
             },
+            rating = ((m["rating"] as? Map<*, *>)?.get("stars") as? Number)?.toInt()?.takeIf { it in 1..5 }, // RATE-1
             late = (m["late"] as? Map<*, *>)?.let { l ->
                 // LATE-1
                 val at = l["at"] as? Instant ?: return@let null
