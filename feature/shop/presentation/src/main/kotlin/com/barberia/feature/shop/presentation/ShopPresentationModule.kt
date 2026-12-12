@@ -3,6 +3,7 @@ package com.barberia.feature.shop.presentation
 import com.barberia.feature.shop.presentation.clients.ClientsViewModel
 import com.barberia.feature.shop.presentation.inventory.InventoryViewModel
 import com.barberia.feature.shop.presentation.owner.ShareCodeViewModel
+import com.barberia.feature.shop.presentation.owner.ShopBookingLimitViewModel
 import com.barberia.feature.shop.presentation.owner.ShopLicenseViewModel
 import com.barberia.feature.shop.presentation.owner.ShopLocationViewModel
 import com.barberia.feature.shop.presentation.owner.ShopRewardsViewModel
@@ -21,6 +22,7 @@ val shopPresentationModule = module {
     viewModelOf(::ShopRewardsViewModel)
     viewModelOf(::ShopThemeViewModel)
     viewModelOf(::ShopZoneViewModel)
+    viewModelOf(::ShopBookingLimitViewModel) // MAX-1
     viewModelOf(::SalesViewModel)
     viewModelOf(::InventoryViewModel) // INV-1
 }

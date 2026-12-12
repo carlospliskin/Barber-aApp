@@ -157,6 +157,10 @@ internal class FirestoreBookingRepository(
         gateway.restore(appointment.tenantId, appointment.id, day, keys)
     }
 
+    override suspend fun announceLate(appointment: Appointment, minutes: Int) = attempt {
+        gateway.announceLate(appointment.tenantId, appointment.id, minutes)
+    }
+
     override suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double) = attempt {
         gateway.announceOnTheWay(appointment.tenantId, appointment.id, etaMinutes, distanceKm)
     }
@@ -381,7 +385,8 @@ internal class FirestoreBookingRepository(
                     val service = p["serviceId"] as? String
                     val style = p["style"] as? String
                     if (service != null && style != null) com.barberia.feature.booking.domain.model.PopularStyle(service, style) else null
-                }
+                },
+                maxActive = (t["maxActive"] as? Number)?.toInt() // MAX-1
             ).also { shop -> themes.update { it + (tenantId to shop.theme) } }
         }
     }
@@ -453,6 +458,11 @@ internal class FirestoreBookingRepository(
                 "referrals" to rewards.referrals
             )
         )
+        edited(tenantId)
+    }
+
+    override suspend fun updateMaxActive(tenantId: String, n: Int) = attempt {
+        gateway.updateMaxActive(tenantId, n)
         edited(tenantId)
     }
 

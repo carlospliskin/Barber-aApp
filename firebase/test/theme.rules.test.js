@@ -59,6 +59,20 @@ describe("T1 tema de la barbería", () => {
   });
 });
 
+describe("MAX-1 citas activas por cliente (las decide el dueño)", () => {
+  test("de 1 a 5", async () => {
+    await world();
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { maxActive: 1 }));
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { maxActive: 5 }));
+  });
+
+  test("fuera de rango, de otro tipo o de otro dueño no", async () => {
+    await world();
+    for (const maxActive of [0, 6, 2.5, "3"]) await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { maxActive }));
+    await assertFails(updateDoc(doc(db("luis"), "tenants/ana"), { maxActive: 3 }));
+  });
+});
+
 describe("RW-1 programa de lealtad de la barbería", () => {
   test("el dueño define visitas (3–30), premio (≤40) y si está encendido", async () => {
     await world();

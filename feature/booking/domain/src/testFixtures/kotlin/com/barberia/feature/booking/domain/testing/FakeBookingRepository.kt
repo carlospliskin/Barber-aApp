@@ -69,6 +69,13 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    override suspend fun announceLate(appointment: Appointment, minutes: Int): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        val late = com.barberia.feature.booking.domain.model.LateNotice(java.time.Instant.now(), minutes)
+        all.value = all.value.map { if (it.id == appointment.id) it.copy(late = late) else it }
+        return AppResult.Success(Unit)
+    }
+
     override suspend fun approve(appointment: Appointment): BookingResult<Unit> {
         failure?.let { return AppResult.Failure(it) }
         all.value = all.value.map { if (it.id == appointment.id) it.copy(status = AppointmentStatus.BOOKED) else it }
@@ -459,6 +466,14 @@ class FakeBookingRepository : BookingRepository {
     }
 
     var rewardsWrites = 0
+    var maxActiveWrites = 0
+
+    override suspend fun updateMaxActive(tenantId: String, n: Int): BookingResult<Unit> {
+        failure?.let { return AppResult.Failure(it) }
+        maxActiveWrites++
+        barbershops[tenantId] = barbershops.getValue(tenantId).copy(maxActive = n)
+        return AppResult.Success(Unit)
+    }
 
     override suspend fun updateRewards(
         tenantId: String,

@@ -56,6 +56,10 @@ data class Appointment(
     val confirmedAt: Instant? = null,
     /** NS-4: el cliente avisó que va en camino (minutos y distancia; nunca su ubicación). */
     val onTheWay: OnTheWay? = null,
+    /** NOTE-1: nota que dejó el cliente para el barbero. */
+    val note: String? = null,
+    /** LATE-1: el cliente avisó que llega tarde (10 o 20 min). */
+    val late: LateNotice? = null,
     /** F7-2-b: la canceló la penalización de este no-show (id de esa cita); deshacerlo la devuelve. */
     val penaltyOf: String? = null,
     /** MOV-1: el personal la movió desde esta cita (que quedó cancelada en el mismo paso). */
@@ -72,6 +76,15 @@ data class Appointment(
     fun canAnnounce(now: Instant): Boolean = status == AppointmentStatus.BOOKED && onTheWay == null &&
         !now.isBefore(startsAt.minus(OnTheWay.BEFORE)) && now.isBefore(startsAt.plus(OnTheWay.AFTER))
 
+    /** LATE-1: minutos de retraso que todavía puede avisar (en la misma ventana que «Voy en camino»). */
+    fun lateOptions(now: Instant): List<Int> {
+        if (status != AppointmentStatus.BOOKED) return emptyList()
+        if (now.isBefore(startsAt.minus(OnTheWay.BEFORE)) || !now.isBefore(startsAt.plus(OnTheWay.AFTER))) return emptyList()
+        return LateNotice.OPTIONS.filter { it > (late?.minutes ?: 0) }
+    }
+
+    fun canSayLate(now: Instant): Boolean = lateOptions(now).isNotEmpty()
+
     /** NS-3: reservada o pedida: aparta su horario y todavía puede cancelarse. */
     val isActive: Boolean get() = status == AppointmentStatus.BOOKED || status == AppointmentStatus.PENDING
 
@@ -81,7 +94,10 @@ data class Appointment(
     fun canConfirm(now: Instant): Boolean = status == AppointmentStatus.BOOKED && confirmedAt == null && now.isBefore(startsAt) &&
         !now.isBefore(startsAt.minus(CONFIRM_WINDOW))
 
-    /** NS-2: para el personal: cita de un cliente con app, en las próximas 24 h, que aún no confirma. */
+    /** CONF-2: reservada y ya confirmada por el cliente. */
+    val isConfirmed: Boolean get() = status == AppointmentStatus.BOOKED && confirmedAt != null
+
+    /** NS-2: para el personal: cita de un cliente con app, en las próximas [CONFIRM_WINDOW], que aún no confirma. */
     fun awaitsConfirmation(now: Instant): Boolean = clientUid != null && canConfirm(now)
 
     /** R-14: "Corte · Mid fade" (o solo el servicio) para mostrar en la agenda y en las tarjetas. */
@@ -98,7 +114,9 @@ data class Appointment(
 
     companion object {
         val UNDO_WINDOW: java.time.Duration = java.time.Duration.ofMinutes(15)
-        val CONFIRM_WINDOW: java.time.Duration = java.time.Duration.ofHours(24)
+
+        /** CONF-1: 3 h (antes 24 h): cerca de la hora, pero con tiempo para llenar el hueco si no confirma. */
+        val CONFIRM_WINDOW: java.time.Duration = java.time.Duration.ofHours(3)
         private val UNDOABLE = setOf(AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW)
     }
     val isWalkIn: Boolean get() = clientUid == null && !isFromDeletedAccount
@@ -154,8 +172,18 @@ data class Barbershop(
     /** LOC-1: dirección y, si el dueño quiso, coordenadas. null = aún no la escribe. */
     val location: ShopLocation? = null,
     /** SUG-1-b: estilo más pedido (lo publica el dueño desde Ventas). */
-    val popular: PopularStyle? = null
+    val popular: PopularStyle? = null,
+    /** MAX-1: citas activas por cliente que decidió el dueño (null = [BookingPolicy.maxActivePerClient]). */
+    val maxActive: Int? = null
 )
+
+/** MAX-1: rango que puede elegir el dueño (también en las reglas). */
+object ActiveLimit {
+    const val MIN = 1
+    const val MAX = 5
+
+    fun isValid(n: Int) = n in MIN..MAX
+}
 
 data class BookingRequest(
     val tenantId: String,
@@ -170,8 +198,19 @@ data class BookingRequest(
     /** R-14: uno de los estilos del servicio, o null. */
     val style: String? = null,
     /** PROD-1: ids de los extras del catálogo que agregó el cliente. */
-    val extraIds: List<String> = emptyList()
+    val extraIds: List<String> = emptyList(),
+    /** NOTE-1: nota opcional para el barbero («Voy con prisa»…). */
+    val note: String? = null,
+    /** MAX-1: el límite de la barbería ([Barbershop.maxActive]); fuera de rango vale el de siempre. */
+    val maxActive: Int? = null
 )
+
+/** NOTE-1: la nota se guarda sin espacios de sobra y de hasta [MAX] letras (como las reglas); vacía = sin nota. */
+object BookingNote {
+    const val MAX = 80
+
+    fun clean(text: String?): String? = text?.trim()?.replace(Regex("\\s+"), " ")?.take(MAX)?.trim()?.ifEmpty { null }
+}
 
 /** N1: cita que agenda el personal para un cliente sin cuenta. */
 data class WalkInRequest(

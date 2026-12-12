@@ -296,6 +296,19 @@ describe("R-14: el estilo del servicio en la cita", () => {
   });
 });
 
+describe("NOTE-1: nota opcional para el barbero", () => {
+  test("se guarda una nota corta", async () => {
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertSucceeds(book("eva", "c1", { note: "Voy con prisa · Traigo foto" }));
+  });
+
+  test("vacía o de más de 80 no pasa", async () => {
+    await world(ACTIVE_LIFETIME("PRO"));
+    await assertFails(book("eva", "c1", { note: "" }));
+    await assertFails(book("eva", "c2", { note: "x".repeat(81) }));
+  });
+});
+
 // LIC-1: el límite de barberos activos del plan también en las reglas (Básico 3, Pro y prueba 5).
 // Las reglas cuentan los `active == true` de la lista (máx. 20); bajar o quedarse igual siempre se puede.
 describe("LIC-1: límite de barberos activos según el plan", () => {

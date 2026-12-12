@@ -45,12 +45,12 @@ class MyAppointmentsStateTest {
         assertEquals(listOf("vieja"), s.past.map { it.id })
     }
 
-    @Test fun `antes de las 24 h dice desde cuando se confirma y ya en la ventana o confirmada, nada`() {
+    @Test fun `antes de las 3 h dice desde cuando se confirma y ya en la ventana o confirmada, nada`() {
         val pasado = appt("p", today.plusDays(2), 10 * 60)
         val s = state("12:00", pasado)
         assertEquals(pasado.startsAt.minus(Appointment.CONFIRM_WINDOW), s.confirmOpensAt(pasado))
-        val manana = appt("m", today.plusDays(1), 10 * 60)
-        assertNull(s.confirmOpensAt(manana)) // ya se puede confirmar
+        assertEquals(today.plusDays(1).atStartOfDay(zone).plusHours(7).toInstant(), s.confirmOpensAt(appt("m", today.plusDays(1), 10 * 60)))
+        assertNull(s.confirmOpensAt(appt("h", today, 14 * 60))) // CONF-1: a 2 h ya se puede confirmar
         assertNull(s.confirmOpensAt(appt("c", today.plusDays(2), 10 * 60, confirmed = true)))
         assertNull(s.confirmOpensAt(appt("x", today.plusDays(2), 10 * 60, AppointmentStatus.PENDING)))
     }

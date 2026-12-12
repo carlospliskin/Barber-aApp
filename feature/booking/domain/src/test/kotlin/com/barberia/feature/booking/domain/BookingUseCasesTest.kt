@@ -5,6 +5,7 @@ import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.BookedExtra
 import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.BookingNote
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.BookingRequest
 import com.barberia.feature.booking.domain.testing.FakeBookingRepository
@@ -57,6 +58,36 @@ class BookingUseCasesTest {
             )("t1", zone, "b1", "s1", monday) as AppResult.Success
             ).value
         assertEquals("10:00", TimeRange.label(slots.first()))
+    }
+
+    @Test fun `MAX-1 el duenio decide cuantas citas activas (1 a 5)`() = runTest {
+        assertTrue(book(request("10:00").copy(maxActive = 1)) is AppResult.Success)
+        assertEquals(AppResult.Failure(BookingFailure.TooManyActive), book(request("11:00").copy(maxActive = 1)))
+        assertTrue(book(request("11:00").copy(maxActive = 3)) is AppResult.Success)
+        assertTrue(book(request("12:00").copy(maxActive = 3)) is AppResult.Success)
+        assertEquals(AppResult.Failure(BookingFailure.TooManyActive), book(request("13:00").copy(maxActive = 3)))
+        // fuera de 1–5 vale el de siempre (2)
+        assertEquals(AppResult.Failure(BookingFailure.TooManyActive), book(request("13:00").copy(maxActive = 99)))
+    }
+
+    @Test fun `MAX-1 guardar el limite valida el rango y no escribe lo mismo`() = runTest {
+        bookings.barbershops["t1"] = com.barberia.feature.booking.domain.model.Barbershop("t1", "Gold", zone, "ABC234")
+        val change = com.barberia.feature.booking.domain.usecase.ChangeMaxActiveUseCase(bookings)
+        assertEquals(AppResult.Failure(BookingFailure.InvalidQuantity), change("t1", 0))
+        assertEquals(AppResult.Failure(BookingFailure.InvalidQuantity), change("t1", 6))
+        assertEquals(AppResult.Success(Unit), change("t1", 2)) // ya es 2 (por defecto): no escribe
+        assertEquals(0, bookings.maxActiveWrites)
+        assertEquals(AppResult.Success(Unit), change("t1", 4))
+        assertEquals(4, bookings.barbershops.getValue("t1").maxActive)
+        assertEquals(1, bookings.maxActiveWrites)
+    }
+
+    @Test fun `NOTE-1 la nota para el barbero se guarda limpia y recortada`() = runTest {
+        val a = (book(request().copy(note = "  Voy   con prisa  ")) as AppResult.Success).value
+        assertEquals("Voy con prisa", a.note)
+        val b = (book(request("11:00").copy(note = "x".repeat(100))) as AppResult.Success).value
+        assertEquals(BookingNote.MAX, b.note!!.length)
+        assertEquals(null, BookingNote.clean("   "))
     }
 
     @Test fun `R-14 la cita guarda el estilo elegido y lo muestra junto al servicio`() = runTest {

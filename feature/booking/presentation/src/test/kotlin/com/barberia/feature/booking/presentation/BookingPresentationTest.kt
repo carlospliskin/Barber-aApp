@@ -96,6 +96,7 @@ class BookingPresentationTest {
         ObserveCatalogUseCase(catalog),
         com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(lastVisits, bookings)
     )
 
@@ -453,6 +454,38 @@ class BookingPresentationTest {
         assertNull(b.state.value.selectedStyle)
     }
 
+    @Test fun `MAX-1 con limite 1 de la barberia, la segunda cita no pasa`() = runTest {
+        bookings.barbershops["t1"] = gold.copy(maxActive = 1)
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        assertEquals(1, bookings.created.size)
+        val b2 = booking()
+        b2.onIntent(BookingIntent.SelectService("s1"))
+        b2.onIntent(BookingIntent.SelectBarber("b1"))
+        b2.onIntent(BookingIntent.SelectDate(monday))
+        b2.onIntent(BookingIntent.SelectSlot(660))
+        b2.onIntent(BookingIntent.Confirm)
+        assertEquals(com.barberia.feature.booking.domain.model.BookingFailure.TooManyActive, b2.state.value.failure)
+    }
+
+    @Test fun `NOTE-1 la nota opcional llega a la cita`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.NoteChanged("Voy con prisa"))
+        b.onIntent(BookingIntent.NoteChanged("Voy con prisa, traigo foto"))
+        b.onIntent(BookingIntent.Confirm)
+        assertEquals("Voy con prisa, traigo foto", bookings.created.single().note)
+    }
+
     @Test fun `mis citas y cancelar`() = runTest {
         store.save("uid-1", "t1")
         val vm = clientHome()
@@ -505,6 +538,25 @@ class BookingPresentationTest {
         val ot = vm2.state.value.appointments.single().onTheWay!!
         assertEquals(10, ot.etaMinutes)
         assertFalse(vm2.state.value.canAnnounce(vm2.state.value.appointments.single()))
+    }
+
+    @Test fun `LATE-1 el cliente avisa que llega 10 y luego 20 min tarde`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600)) // 10:00
+        b.onIntent(BookingIntent.Confirm)
+        val vm = clientHome(Clock.fixed(Instant.parse("2026-11-16T15:30:00Z"), ZoneId.of("UTC"))) // 09:30
+        val cita = vm.state.value.appointments.single()
+        assertEquals(listOf(10, 20), vm.state.value.lateOptions(cita))
+        vm.onIntent(ClientHomeIntent.AnnounceLate(cita.id, 10))
+        assertEquals(10, vm.state.value.appointments.single().late?.minutes)
+        assertEquals(listOf(20), vm.state.value.lateOptions(vm.state.value.appointments.single()))
+        vm.onIntent(ClientHomeIntent.AnnounceLate(cita.id, 20))
+        assertEquals(20, vm.state.value.appointments.single().late?.minutes)
+        assertNull(vm.state.value.lateSendingId)
     }
 
     @Test fun `NS-2 el cliente confirma que va y ya no se le vuelve a ofrecer`() = runTest {

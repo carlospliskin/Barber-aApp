@@ -4,6 +4,7 @@ import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
 import com.barberia.feature.booking.domain.usecase.AddTipUseCase
+import com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase
 import com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase
 import com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase
 import com.barberia.feature.booking.domain.usecase.BookAppointmentUseCase
@@ -11,6 +12,7 @@ import com.barberia.feature.booking.domain.usecase.BookWalkInUseCase
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.CancelByStaffUseCase
 import com.barberia.feature.booking.domain.usecase.CancelReminderUseCase
+import com.barberia.feature.booking.domain.usecase.ChangeMaxActiveUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopLocationUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
@@ -90,6 +92,8 @@ val bookingPresentationModule = module {
     factoryOf(::ConfirmAttendanceUseCase)
     factoryOf(::ApproveRequestUseCase)
     factoryOf(::AnnounceOnTheWayUseCase)
+    factoryOf(::AnnounceLateUseCase)
+    factoryOf(::ChangeMaxActiveUseCase) // MAX-1
     factoryOf(::ObserveMyAppointmentsUseCase)
     factoryOf(::JoinBarbershopUseCase)
     factoryOf(::ObserveJoinedBarbershopUseCase)

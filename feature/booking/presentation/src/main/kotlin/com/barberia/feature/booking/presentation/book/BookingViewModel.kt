@@ -61,6 +61,8 @@ data class BookingState(
     /** PROD-1: extras del catálogo (activos) y los que eligió el cliente. */
     val extras: List<Extra> = emptyList(),
     val selectedExtraIds: Set<String> = emptySet(),
+    /** NOTE-1: nota opcional para el barbero (lo que escribe el cliente). */
+    val note: String = "",
     val selectedDate: LocalDate? = null,
     val slots: List<Int> = emptyList(),
     val slotsLoading: Boolean = false,
@@ -92,6 +94,11 @@ sealed interface BookingIntent : UiIntent {
     data class Prefill(val serviceId: String, val style: String?, val barberId: String?, val rescheduleId: String? = null) : BookingIntent
     data class SelectStyle(val style: String?) : BookingIntent
     data class ToggleExtra(val id: String) : BookingIntent
+
+    /** NOTE-1: cada tecla o chip: se repite seguido. */
+    data class NoteChanged(val text: String) :
+        BookingIntent,
+        com.barberia.core.mvi.RepeatableIntent
     data class SelectBarber(val id: String) : BookingIntent
     data class SelectDate(val date: LocalDate) : BookingIntent
     data class SelectSlot(val minute: Int) : BookingIntent
@@ -167,6 +174,10 @@ class BookingViewModel(
             }
 
             is BookingIntent.SelectStyle -> setState { copy(selectedStyle = intent.style) }
+
+            is BookingIntent.NoteChanged -> setState {
+                copy(note = intent.text.take(com.barberia.feature.booking.domain.model.BookingNote.MAX))
+            }
 
             // PROD-1: si el extra ocupa al barbero cambia la duración: se recalculan los horarios.
             is BookingIntent.ToggleExtra -> {
@@ -262,7 +273,9 @@ class BookingViewModel(
             s.selectedDate!!,
             s.selectedSlot!!,
             s.selectedStyle,
-            s.selectedExtras.map { it.id }
+            s.selectedExtras.map { it.id },
+            s.note,
+            shop.maxActive // MAX-1
         )
         val r = s.rescheduling?.let { reschedule(it, request) } ?: book(request)
         when (r) {

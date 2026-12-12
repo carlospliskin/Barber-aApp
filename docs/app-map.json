@@ -230,8 +230,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 26,
-      "unitTests": 254
+      "kotlinFiles": 27,
+      "unitTests": 260
     },
     {
       "path": ":feature:booking:data",
@@ -243,7 +243,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 83
+      "unitTests": 84
     },
     {
       "path": ":feature:booking:presentation",
@@ -258,7 +258,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 84
+      "unitTests": 92
     },
     {
       "path": ":feature:agenda:presentation",
@@ -274,7 +274,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 83
+      "unitTests": 84
     },
     {
       "path": ":feature:shop:presentation",
@@ -290,8 +290,8 @@
         ":feature:catalog:domain",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 11,
-      "unitTests": 74
+      "kotlinFiles": 12,
+      "unitTests": 76
     },
     {
       "path": ":feature:home:presentation",
@@ -862,6 +862,7 @@
         "AddServiceStyle",
         "AllDaysEndChanged",
         "AllDaysStartChanged",
+        "AnnounceLate",
         "AnnounceOnTheWay",
         "Approve",
         "AskCancel",
@@ -1243,6 +1244,7 @@
       "intents": [
         "Confirm",
         "DismissFailure",
+        "NoteChanged",
         "Prefill",
         "SelectBarber",
         "SelectDate",
@@ -1468,6 +1470,13 @@
       ]
     },
     {
+      "name": "AnnounceLateUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "AnnounceOnTheWayUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1515,6 +1524,13 @@
       "name": "CancelReminderUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/ReminderUseCases.kt",
       "uses": []
+    },
+    {
+      "name": "ChangeMaxActiveUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
     },
     {
       "name": "ChangeModeUseCase",
@@ -2362,5 +2378,5 @@
       ]
     }
   ],
-  "rulesTests": 311
+  "rulesTests": 317
 }

@@ -12,6 +12,7 @@ import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.LocalDate
 import java.time.ZoneId
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,7 +32,7 @@ class HomeNextCardTest {
     private val zone = ZoneId.of("America/Mexico_City")
     private val date = LocalDate.of(2026, 12, 10)
 
-    @Test fun `a menos de 24 h confirmar es lo principal y cambiar o cancelar lleva a Mis citas`() {
+    @Test fun `a menos de 3 h confirmar es lo principal y cambiar o cancelar lleva a Mis citas`() {
         var opened = false
         val a = Appointment(
             "a1", "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), date, 720, 750,
@@ -42,7 +43,7 @@ class HomeNextCardTest {
             shop = Barbershop(id = "t1", name = "Gold", zone = zone, shareCode = "ABC234"),
             loading = false,
             appointments = listOf(a),
-            now = date.atStartOfDay(zone).toInstant() // 12 h antes
+            now = date.atStartOfDay(zone).plusHours(9).plusMinutes(30).toInstant() // 2 h 30 antes (CONF-1: se confirma desde 3 h)
         )
         compose.setContent { BarberTheme { NextAppointmentCard(state, {}, {}, onOpenAppointments = { opened = true }) } }
         compose.onNodeWithText("Confirmo que voy").assertIsDisplayed()
@@ -52,5 +53,26 @@ class HomeNextCardTest {
         compose.onNodeWithText("Cambiar o cancelar").performClick()
         assertTrue(opened)
         compose.assertAccessible()
+    }
+
+    @Test fun `ya confirmada no ofrece cambiar, solo «Ya no puedo ir» (CONF-2)`() {
+        val a = Appointment(
+            "a1", "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), date, 720, 750,
+            AppointmentStatus.BOOKED, date.atStartOfDay(zone).plusMinutes(720).toInstant(),
+            confirmedAt = date.atStartOfDay(zone).plusHours(9).toInstant()
+        )
+        val state = ClientHomeState(
+            uid = "cli",
+            shop = Barbershop(id = "t1", name = "Gold", zone = zone, shareCode = "ABC234"),
+            loading = false,
+            appointments = listOf(a),
+            now = date.atStartOfDay(zone).plusHours(9).toInstant() // 3 h antes: todavía se puede cancelar
+        )
+        var intent: ClientHomeIntent? = null
+        compose.setContent { BarberTheme { NextAppointmentCard(state, { intent = it }, {}) } }
+        compose.onNodeWithText("Confirmo que voy").assertDoesNotExist()
+        compose.onNodeWithText("Cambiar o cancelar").assertDoesNotExist()
+        compose.onNodeWithText("Ya no puedo ir").performClick()
+        assertEquals(ClientHomeIntent.AskCancel("a1"), intent)
     }
 }

@@ -51,6 +51,9 @@ internal interface BookingGateway {
     /** NS-4: `onTheWay {at (servidor), etaMinutes, distanceKm}` y `updatedAt`. */
     suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double)
 
+    /** LATE-1: `late {at (servidor), minutes}` y `updatedAt`. */
+    suspend fun announceLate(tenantId: String, apptId: String, minutes: Int)
+
     /** NS-3: el personal aprueba una cita pedida (`status` PENDING → BOOKED). */
     suspend fun approve(tenantId: String, apptId: String)
 
@@ -184,6 +187,9 @@ internal interface BookingGateway {
     suspend fun updateLocation(tenantId: String, location: Map<String, Any?>)
 
     suspend fun updateRewards(tenantId: String, rewards: Map<String, Any?>)
+
+    /** MAX-1: `maxActive` (1–5; las reglas validan el rango). */
+    suspend fun updateMaxActive(tenantId: String, n: Int)
 
     /** T1: cambia `theme` de la barbería (las reglas validan la lista). */
     suspend fun updateTheme(tenantId: String, theme: String)

@@ -25,8 +25,12 @@ class DayPartsTest {
     @Test fun `R-4 cuanto falta se dice en minutos, horas o dias`() {
         assertEquals(Until.Now, Until.of(0))
         assertEquals(Until.Minutes(45), Until.of(45))
-        assertEquals(Until.Hours(10), Until.of(591))
-        assertEquals(Until.Hours(1), Until.of(60))
+        // CNT-1: ya no se redondea hacia arriba (9:11 → 10:30 decía «En 2 h»); con menos de 3 h van horas y minutos
+        assertEquals(Until.HoursMinutes(1, 19), Until.of(79))
+        assertEquals(Until.HoursMinutes(1, 0), Until.of(60))
+        assertEquals(Until.HoursMinutes(2, 59), Until.of(179))
+        assertEquals(Until.Hours(9), Until.of(544)) // 11:11 → 20:15 decía «En 10 h»
+        assertEquals(Until.Hours(10), Until.of(591)) // 9 h 51 min: la hora más cercana
         assertEquals(Until.Days(2), Until.of(2 * 24 * 60 + 30))
     }
 }

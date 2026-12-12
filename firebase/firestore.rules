@@ -218,9 +218,11 @@ service cloud.firestore {
       }
 
       function validTenant(data) {
-        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license', 'rewards', 'location', 'popular',
+        return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license', 'rewards', 'location', 'popular', 'maxActive',
             'referredBy', 'referralMonths', 'referralYear', 'referralRewarded'])
           && (!('popular' in data) || validPopular(data.popular))
+          // MAX-1: citas activas por cliente (lo cuenta la app; aquí solo el rango)
+          && (!('maxActive' in data) || (data.maxActive is int && data.maxActive >= 1 && data.maxActive <= 5))
           && isText(data.name, 1, 80)
           && data.ownerUid == tenantId
           && validZone(data.timezone)
@@ -254,7 +256,7 @@ service cloud.firestore {
             && request.resource.data.referralYear is int))
         && (!('referralRewarded' in request.resource.data) || request.resource.data.referralRewarded is bool);
       allow update: if isSelf(tenantId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme', 'rewards', 'location', 'popular'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme', 'rewards', 'location', 'popular', 'maxActive'])
         && validTenant(request.resource.data)
         // R7: solo un código que apunte a esta barbería
         && (!('shareCode' in request.resource.data.diff(resource.data).affectedKeys())
@@ -376,9 +378,10 @@ service cloud.firestore {
       function validNew(data) {
         return data.keys().hasOnly(['clientUid', 'clientName', 'barberId', 'barberName', 'serviceId',
             'serviceName', 'priceCents', 'date', 'startMinute', 'endMinute', 'startsAt', 'status',
-            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras', 'movedFrom'])
+            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras', 'movedFrom', 'note'])
           && isText(data.clientName, 1, 80)
           && (!('style' in data) || isText(data.style, 1, 51)) // R-14 + CB-1: estilo (Mid fade…) o corte + barba (24 + « + » + 24)
+          && (!('note' in data) || isText(data.note, 1, 80)) // NOTE-1: nota opcional para el barbero
           && (!('extras' in data) || (data.extras is list && data.extras.size() <= 10)) // PROD-1
           && ((data.status == 'BOOKED' && (isStaffMove(data) || isWalkIn(data) || (isClientBooking(data) && !mustAsk())))
             || (data.status == 'PENDING' && isClientBooking(data))) // NS-3
@@ -532,14 +535,14 @@ service cloud.firestore {
           && request.resource.data.priceCents == resource.data.priceCents - gone.priceCents;
       }
 
-      // NS-2: el cliente confirma que va, una vez, en las 24 h previas y antes de la hora (hora del servidor).
+      // NS-2 / CONF-1: el cliente confirma que va, una vez, en las 3 h previas y antes de la hora (hora del servidor).
       function confirmsAttendance() {
         return isMine()
           && resource.data.status == 'BOOKED'
           && !('confirmedAt' in resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmedAt', 'updatedAt'])
           && request.resource.data.confirmedAt == request.time
-          && request.time >= resource.data.startsAt - duration.value(24, 'h')
+          && request.time >= resource.data.startsAt - duration.value(3, 'h')
           && request.time < resource.data.startsAt;
       }
 
@@ -555,6 +558,25 @@ service cloud.firestore {
           && ot.at == request.time
           && ot.etaMinutes is int && ot.etaMinutes >= 0 && ot.etaMinutes <= 600
           && ot.distanceKm is number && ot.distanceKm >= 0 && ot.distanceKm <= 1000
+          && request.time >= resource.data.startsAt - duration.value(90, 'm')
+          && request.time < resource.data.startsAt + duration.value(15, 'm');
+      }
+
+      // LATE-1: «Llego 10 / 20 min tarde»: solo para subir el retraso, de 90 min antes a 15 min después del inicio.
+      function announcesLate() {
+        // Primero lo barato: si no cambia `late` se descarta sin gastar del tope de 1000 expresiones.
+        return request.resource.data.get('late', null) != resource.data.get('late', null) && lateIsValid();
+      }
+
+      function lateIsValid() {
+        let l = request.resource.data.late;
+        return isMine()
+          && resource.data.status == 'BOOKED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['late', 'updatedAt'])
+          && l is map && l.keys().hasOnly(['at', 'minutes'])
+          && l.at == request.time
+          && l.minutes in [10, 20]
+          && (!('late' in resource.data) || l.minutes > resource.data.late.minutes)
           && request.time >= resource.data.startsAt - duration.value(90, 'm')
           && request.time < resource.data.startsAt + duration.value(15, 'm');
       }
@@ -664,7 +686,9 @@ service cloud.firestore {
             // P7: la ficha del cliente se actualiza en el mismo batch (no se esquivan contadores).
             // N1: una cita sin cuenta no tiene ficha.
             && clientTouchedNow(resource.data))
-        )));
+        ))
+          // LATE-1: al final, para no gastar del tope de 1000 expresiones de cancelar (batch con los bloques).
+          || announcesLate());
       allow delete: if isSelf(tenantId); // A7
     }
 

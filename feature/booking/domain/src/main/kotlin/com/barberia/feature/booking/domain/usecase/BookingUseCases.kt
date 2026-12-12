@@ -3,11 +3,13 @@ package com.barberia.feature.booking.domain.usecase
 import com.barberia.core.common.AppResult
 import com.barberia.core.common.ShortCodes
 import com.barberia.feature.booking.domain.availability.AvailabilityCalculator
+import com.barberia.feature.booking.domain.model.ActiveLimit
 import com.barberia.feature.booking.domain.model.Appointment
 import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.BookedExtra
 import com.barberia.feature.booking.domain.model.BookingFailure
+import com.barberia.feature.booking.domain.model.BookingNote
 import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.BookingRequest
 import com.barberia.feature.booking.domain.model.BookingResult
@@ -172,7 +174,7 @@ class BookAppointmentUseCase(
         when (val active = bookings.countActive(req.tenantId, req.clientUid, now.toLocalDate(), clock.instant())) {
             is AppResult.Failure -> return active
 
-            is AppResult.Success -> if (active.value - (if (replacing != null) 1 else 0) >= policy.maxActivePerClient) {
+            is AppResult.Success -> if (active.value - (if (replacing != null) 1 else 0) >= limitFor(req)) {
                 return AppResult.Failure(BookingFailure.TooManyActive)
             }
         }
@@ -198,13 +200,17 @@ class BookAppointmentUseCase(
             status = status,
             startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant(),
             style = req.style,
-            extras = extras.map { BookedExtra(it.name, it.price) }
+            extras = extras.map { BookedExtra(it.name, it.price) },
+            note = BookingNote.clean(req.note)
         )
         return when (val saved = bookings.book(appointment)) {
             is AppResult.Success -> AppResult.Success(appointment)
             is AppResult.Failure -> saved
         }
     }
+
+    /** MAX-1: el que eligió el dueño (1–5) o el de siempre. */
+    private fun limitFor(req: BookingRequest) = req.maxActive?.takeIf(ActiveLimit::isValid) ?: policy.maxActivePerClient
 
     companion object {
         /** PROD-1: tope de extras por cita (también en las reglas). */
@@ -348,6 +354,7 @@ class MoveAppointmentUseCase(
             markedAt = null,
             confirmedAt = null,
             onTheWay = null,
+            late = null, // LATE-1: el retraso era de la hora vieja
             penaltyOf = null,
             movedFrom = old.id
         )
@@ -399,6 +406,15 @@ class AnnounceOnTheWayUseCase(private val bookings: BookingRepository, private v
         if (!appointment.canAnnounce(clock.instant())) return AppResult.Failure(BookingFailure.AlreadyClosed)
         val km = OnTheWay.distanceKm(lat, lng, shopLat, shopLng)
         return bookings.announceOnTheWay(appointment, OnTheWay.etaMinutes(km), OnTheWay.roundKm(km))
+    }
+}
+
+/** LATE-1: «Llego 10 / 20 min tarde». Minutos fuera de [LateNotice.OPTIONS], menores a lo ya avisado o fuera de tiempo = AlreadyClosed. */
+class AnnounceLateUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(appointment: Appointment, byUid: String, minutes: Int): BookingResult<Unit> {
+        if (appointment.clientUid != byUid) return AppResult.Failure(BookingFailure.NotYours)
+        if (minutes !in appointment.lateOptions(clock.instant())) return AppResult.Failure(BookingFailure.AlreadyClosed)
+        return bookings.announceLate(appointment, minutes)
     }
 }
 
@@ -715,5 +731,17 @@ class PublishPopularStyleUseCase(private val bookings: BookingRepository) {
         val top = sales.topStyle ?: return AppResult.Success(Unit)
         if (top == shop.popular) return AppResult.Success(Unit)
         return bookings.updatePopular(shop.id, top)
+    }
+}
+
+/** MAX-1: el dueño decide cuántas citas activas puede tener cada cliente (1–5). Lo mismo no escribe. */
+class ChangeMaxActiveUseCase(private val bookings: BookingRepository, private val policy: BookingPolicy = BookingPolicy()) {
+    suspend operator fun invoke(tenantId: String, n: Int): BookingResult<Unit> {
+        if (!ActiveLimit.isValid(n)) return AppResult.Failure(BookingFailure.InvalidQuantity)
+        val current = when (val r = bookings.barbershop(tenantId)) {
+            is AppResult.Success -> r.value ?: return AppResult.Failure(BookingFailure.NotYours)
+            is AppResult.Failure -> return r
+        }
+        return if ((current.maxActive ?: policy.maxActivePerClient) == n) AppResult.Success(Unit) else bookings.updateMaxActive(tenantId, n)
     }
 }

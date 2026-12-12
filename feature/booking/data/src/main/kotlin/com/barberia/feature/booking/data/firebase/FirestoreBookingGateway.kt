@@ -195,6 +195,15 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun announceLate(tenantId: String, apptId: String, minutes: Int) {
+        firebaseCall {
+            val now = FieldValue.serverTimestamp()
+            tenantRef(tenantId).collection("appointments").document(apptId)
+                .update(mapOf("late" to mapOf("at" to now, "minutes" to minutes), "updatedAt" to now))
+                .await()
+        }
+    }
+
     override suspend fun approve(tenantId: String, apptId: String) {
         firebaseCall {
             tenantRef(tenantId).collection("appointments").document(apptId)
@@ -581,6 +590,11 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
 
     override suspend fun updateRewards(tenantId: String, rewards: Map<String, Any?>) = firebaseCall {
         tenantRef(tenantId).update("rewards", rewards).await()
+        Unit
+    }
+
+    override suspend fun updateMaxActive(tenantId: String, n: Int) = firebaseCall {
+        tenantRef(tenantId).update("maxActive", n.toLong()).await()
         Unit
     }
 

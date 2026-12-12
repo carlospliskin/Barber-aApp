@@ -146,6 +146,14 @@ class BookingDataTest {
         override suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double) {
             onTheWay = Triple(apptId, etaMinutes, distanceKm)
         }
+        var maxActive: Int? = null
+        override suspend fun updateMaxActive(tenantId: String, n: Int) {
+            maxActive = n
+        }
+        var late: Pair<String, Int>? = null
+        override suspend fun announceLate(tenantId: String, apptId: String, minutes: Int) {
+            late = apptId to minutes
+        }
         override suspend fun approve(tenantId: String, apptId: String) {
             approved = apptId
         }
@@ -767,6 +775,14 @@ class BookingDataTest {
         gw.day = mapOf("booked" to emptyMap<String, Any>())
         assertEquals(AppResult.Success(Unit), repo.restore(found))
         assertEquals("a1" to cita.slots.map { it.toString() }.toSet(), gw.restored)
+    }
+
+    @Test fun `LATE-1 el retraso se escribe y se lee`() = runTest {
+        assertEquals(AppResult.Success(Unit), repo.announceLate(cita, 20))
+        assertEquals(cita.id to 20, gw.late)
+        val at = Instant.parse("2026-11-20T10:00:00Z")
+        val m = AppointmentMapper.toMap(cita) + ("late" to mapOf("at" to at, "minutes" to 20L))
+        assertEquals(com.barberia.feature.booking.domain.model.LateNotice(at, 20), AppointmentMapper.fromMap("a1", "t", m)!!.late)
     }
 
     @Test fun `NS-4 en camino se escribe y se lee sin coordenadas`() = runTest {

@@ -19,7 +19,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** NS-2: el cliente confirma que va (24 h antes como máximo); el dueño ve quién confirmó. */
+/** NS-2 / CONF-1: el cliente confirma que va (desde 3 h antes); el dueño ve quién confirmó. */
 class ConfirmAttendanceTest {
     private val now = Instant.parse("2026-12-08T16:00:00Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
@@ -29,8 +29,10 @@ class ConfirmAttendanceTest {
         status, now.plus(startsIn), confirmedAt = confirmedAt
     )
 
-    @Test fun `se puede confirmar en las 24 h previas, una vez y si sigue reservada`() {
+    @Test fun `se puede confirmar en las 3 h previas, una vez y si sigue reservada`() {
         assertTrue(appt(Duration.ofHours(3)).canConfirm(now))
+        assertTrue(appt(Duration.ofMinutes(20)).canConfirm(now))
+        assertFalse(appt(Duration.ofMinutes(181)).canConfirm(now)) // CONF-1: antes eran 24 h
         assertFalse(appt(Duration.ofHours(25)).canConfirm(now))
         assertFalse(appt(Duration.ofMinutes(-5)).canConfirm(now))
         assertFalse(appt(Duration.ofHours(3), confirmedAt = now).canConfirm(now))
@@ -54,7 +56,7 @@ class ConfirmAttendanceTest {
         )
     }
 
-    @Test fun `el personal ve quien falta por confirmar entre las de las proximas 24 h`() {
+    @Test fun `el personal ve quien falta por confirmar entre las de las proximas 3 h`() {
         assertTrue(appt(Duration.ofHours(3)).awaitsConfirmation(now))
         assertFalse(appt(Duration.ofHours(3), confirmedAt = now).awaitsConfirmation(now))
         assertFalse(appt(Duration.ofHours(30)).awaitsConfirmation(now))

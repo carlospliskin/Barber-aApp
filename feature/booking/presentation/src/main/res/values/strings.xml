@@ -129,7 +129,7 @@
     <string name="agenda_on_the_way_arriving">🚗 Llegando</string>
     <string name="client_confirm_attendance">Confirmo que voy</string>
     <string name="client_confirm_hint">Si ya no puedes, cancela para que alguien más tome tu horario.</string>
-    <string name="client_confirm_from">Podrás confirmar que vas desde el %1$s a las %2$s (24 h antes).</string>
+    <string name="client_confirm_from">Podrás confirmar que vas desde el %1$s a las %2$s (3 h antes).</string>
     <string name="client_status_pending">Por aprobar</string>
     <string name="client_status_confirmed">✓ Confirmada</string>
     <string name="client_status_to_confirm">Confirma que vas</string>
@@ -138,11 +138,34 @@
     <string name="client_past_note">con %1$s · %2$s · la barbería aún no la marca</string>
     <string name="client_next_with_price">con %1$s · %2$s · %3$s</string>
     <string name="client_change_or_cancel">Cambiar o cancelar</string>
+    <string name="client_cant_go">Ya no puedo ir</string>
+    <string name="limit_title">Citas por cliente</string>
+    <string name="limit_hint">Cuántas citas por venir puede tener apartadas cada cliente a la vez.</string>
+    <plurals name="limit_summary">
+        <item quantity="one">Hasta 1 cita activa</item>
+        <item quantity="other">Hasta %1$d citas activas</item>
+    </plurals>
+    <string name="booking_note_title">Nota para el barbero (opcional)</string>
+    <string name="booking_note_hint">Escribe algo corto</string>
+    <string name="booking_note_hurry">Voy con prisa</string>
+    <string name="booking_note_photo">Traigo foto del corte</string>
+    <string name="booking_note_first">Es mi primera vez</string>
+    <string name="agenda_note">Nota: %1$s</string>
+    <string name="client_late">+%1$d min</string>
+    <string name="client_late_ask">¿Vas tarde? Avísale a tu barbero:</string>
+    <string name="client_late_sent">Avisaste que llegas %1$d min tarde.</string>
+    <string name="agenda_late">Llega %1$d min tarde</string>
     <string name="client_book_another">Reservar otra</string>
     <string name="client_book_same">Lo de siempre</string>
     <string name="client_confirmed">✓ Confirmaste que vas</string>
     <string name="agenda_confirmed">✓ Confirmó</string>
     <string name="agenda_unconfirmed">Sin confirmar</string>
+    <plurals name="today_unconfirmed_title">
+        <item quantity="one">1 cita sin confirmar</item>
+        <item quantity="other">%1$d citas sin confirmar</item>
+    </plurals>
+    <string name="today_unconfirmed_detail">%1$s · %2$s (en %3$d min) no ha confirmado que viene.</string>
+    <string name="today_unconfirmed_action">Ver agenda</string>
     <string name="trust_reliable">★ Cliente cumplido</string>
     <string name="trust_new">Cliente nuevo</string>
     <string name="trust_no_shows">⚠ Ha faltado a citas</string>
@@ -329,6 +352,7 @@
     <string name="today_hello">Hola, %1$s</string>
     <string name="today_next_in">Siguiente · en %1$d min</string>
     <string name="today_next_in_hours">Siguiente · en %1$d h</string>
+    <string name="today_next_in_hours_min">Siguiente · en %1$d h %2$d min</string>
     <string name="today_next_in_days">Siguiente · en %1$d d</string>
     <string name="today_next_now">Ahora</string>
     <string name="today_next_none">No hay más citas por hoy.</string>
@@ -387,6 +411,7 @@
     <string name="client_next_now">Es ahora</string>
     <string name="client_next_in_min">En %1$d min</string>
     <string name="client_next_in_hours">En %1$d h</string>
+    <string name="client_next_in_hours_min">En %1$d h %2$d min</string>
     <plurals name="client_next_in_days">
         <item quantity="one">En %1$d día</item>
         <item quantity="other">En %1$d días</item>

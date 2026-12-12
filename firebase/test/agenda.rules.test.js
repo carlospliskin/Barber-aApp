@@ -280,23 +280,25 @@ describe("NS-2: el cliente confirma que va a su cita", () => {
   const confirm = (uid, id = "a1", data = {}) =>
     updateDoc(doc(db(uid), `tenants/ana/appointments/${id}`), { confirmedAt: serverTimestamp(), updatedAt: serverTimestamp(), ...data });
 
-  test("el cliente confirma su cita reservada dentro de las 24 h previas", async () => {
-    await world({ startsAt: inMin(180) });
+  test("el cliente confirma su cita reservada dentro de las 3 h previas (CONF-1)", async () => {
+    await world({ startsAt: inMin(170) });
     await assertSucceeds(confirm("cli"));
   });
 
-  test("ni antes de 24 h, ni ya empezada, ni dos veces", async () => {
+  test("ni antes de 3 h, ni ya empezada, ni dos veces", async () => {
     await world({ startsAt: inMin(26 * 60) });
+    await assertFails(confirm("cli"));
+    await world({ startsAt: inMin(190) }); // CONF-1: antes se podía desde 24 h
     await assertFails(confirm("cli"));
     await world({ startsAt: ago(5) });
     await assertFails(confirm("cli"));
-    await world({ startsAt: inMin(180) });
+    await world({ startsAt: inMin(170) });
     await assertSucceeds(confirm("cli"));
     await assertFails(confirm("cli"));
   });
 
   test("solo el dueño de la cita, con la hora del servidor y sin tocar otra cosa", async () => {
-    await world({ startsAt: inMin(180) });
+    await world({ startsAt: inMin(170) });
     await assertFails(confirm("luis"));
     await assertFails(confirm("ana"));
     await assertFails(confirm("cli", "a1", { confirmedAt: inMin(0) }));
@@ -304,9 +306,35 @@ describe("NS-2: el cliente confirma que va a su cita", () => {
   });
 
   test("no se confirma una cita cancelada", async () => {
-    await world({ startsAt: inMin(180) });
+    await world({ startsAt: inMin(170) });
     await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), "tenants/ana/appointments/a1"), { status: "CANCELLED" }));
     await assertFails(confirm("cli"));
+  });
+});
+
+describe("LATE-1: «Llego 10 / 20 min tarde»", () => {
+  const late = (uid, minutes = 10, extra = {}) =>
+    updateDoc(doc(db(uid), "tenants/ana/appointments/a1"), {
+      late: { at: serverTimestamp(), minutes, ...extra }, updatedAt: serverTimestamp()
+    });
+
+  test("el cliente avisa 10 y luego 20 min, cerca de la hora", async () => {
+    await world({ startsAt: inMin(30) });
+    await assertSucceeds(late("cli", 10));
+    await assertSucceeds(late("cli", 20));
+    await assertFails(late("cli", 10)); // no se baja
+    await assertFails(late("cli", 20)); // ni se repite
+  });
+
+  test("solo 10 o 20, solo el cliente, en su ventana y sin otros campos", async () => {
+    await world({ startsAt: inMin(30) });
+    await assertFails(late("cli", 15));
+    await assertFails(late("luis", 10));
+    await assertFails(late("cli", 10, { lat: 19.4 }));
+    await world({ startsAt: inMin(120) });
+    await assertFails(late("cli", 10));
+    await world({ startsAt: ago(20) });
+    await assertFails(late("cli", 10));
   });
 });
 

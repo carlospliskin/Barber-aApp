@@ -585,7 +585,7 @@ private fun AgendaCard(
                         if (booked) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 trust?.let { TrustTag(it) }
-                                // NS-2: si el cliente confirmó que viene (o aún no, en las 24 h previas).
+                                // NS-2: si el cliente confirmó que viene (o aún no, en las 3 h previas).
                                 when {
                                     a.confirmedAt != null -> Text(
                                         stringResource(R.string.agenda_confirmed),
@@ -600,6 +600,23 @@ private fun AgendaCard(
                                         color = cs.onSurfaceVariant
                                     )
                                 }
+                            }
+                            // NOTE-1: la nota que dejó al reservar.
+                            a.note?.let { n ->
+                                Text(
+                                    stringResource(R.string.agenda_note, n),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = cs.onSurfaceVariant
+                                )
+                            }
+                            // LATE-1: el cliente avisó que llega tarde.
+                            a.late?.let { l ->
+                                Text(
+                                    stringResource(R.string.agenda_late, l.minutes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = cs.error
+                                )
                             }
                             // NS-4: el cliente avisó que va en camino (solo minutos: no se sabe dónde está).
                             a.onTheWay?.let { ot ->

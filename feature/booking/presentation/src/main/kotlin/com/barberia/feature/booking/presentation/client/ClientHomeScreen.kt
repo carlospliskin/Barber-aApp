@@ -84,9 +84,9 @@ import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.ShopHoursSheet
 import com.barberia.feature.booking.presentation.common.Until
 import com.barberia.feature.booking.presentation.common.currentPosition
+import com.barberia.feature.booking.presentation.common.cutIcon
 import com.barberia.feature.booking.presentation.common.dayParts
 import com.barberia.feature.booking.presentation.common.greeting
-import com.barberia.feature.booking.presentation.common.haircut
 import com.barberia.feature.booking.presentation.common.hasLocationPermission
 import com.barberia.feature.booking.presentation.common.headerStatus
 import com.barberia.feature.booking.presentation.common.messageRes
@@ -480,11 +480,12 @@ private fun HomeAppointmentDetails(
                 )
             }
         }
-        a.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
+        a.cutIcon()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } } // ICO-1
     }
     if (a.movedFrom != null) MovedNote()
     AttendanceConfirmation(a, state, onIntent)
     OnTheWayButton(a, state, onIntent)
+    LateButtons(a, state, onIntent)
     val location = state.shop?.location
     val canChange = state.canCancel(a)
     if (location != null || canChange) {
@@ -495,7 +496,14 @@ private fun HomeAppointmentDetails(
                     Text(stringResource(R.string.location_directions), maxLines = 1)
                 }
             }
-            if (canChange) {
+            if (canChange && a.isConfirmed) {
+                // CONF-2: ya confirmó: no se le ofrece cambiar; si de verdad no puede, que cancele (libera el horario).
+                OutlinedButton(onClick = {
+                    onIntent(ClientHomeIntent.AskCancel(a.id))
+                }, contentPadding = pad, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.client_cant_go), maxLines = 1)
+                }
+            } else if (canChange) {
                 OutlinedButton(onClick = onOpenAppointments, contentPadding = pad, modifier = Modifier.weight(1f)) {
                     Text(
                         stringResource(if (a.isPending) R.string.client_pending_withdraw else R.string.client_change_or_cancel),
@@ -540,7 +548,7 @@ private fun AppointmentDetails(a: Appointment, state: ClientHomeState, onIntent:
                 )
             }
         }
-        a.haircut()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } }
+        a.cutIcon()?.let { cut -> HaircutIcons.small(cut.id)?.let { BarberHaircutBadge(it, cut.name, size = 64.dp) } } // ICO-1
     }
     if (a.movedFrom != null) MovedNote()
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -559,6 +567,7 @@ private fun AppointmentDetails(a: Appointment, state: ClientHomeState, onIntent:
     }
     AttendanceConfirmation(a, state, onIntent)
     OnTheWayButton(a, state, onIntent)
+    LateButtons(a, state, onIntent)
     CancelOrNote(a, state.cancellingId == a.id, state.canCancel(a), state.hasStarted(a), onIntent)
 }
 
@@ -610,6 +619,37 @@ private fun OnTheWayButton(a: Appointment, state: ClientHomeState, onIntent: (Cl
     }
 }
 
+/** LATE-1: «Llego 10 / 20 min tarde» (de 90 min antes a 15 después); el barbero lo ve en su agenda. */
+@Composable
+private fun LateButtons(a: Appointment, state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
+    a.late?.let { l ->
+        Text(
+            stringResource(R.string.client_late_sent, l.minutes),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+    val options = state.lateOptions(a)
+    if (options.isEmpty()) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.client_late_ask),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1.4f)
+        )
+        options.forEach { m ->
+            OutlinedButton(
+                onClick = { onIntent(ClientHomeIntent.AnnounceLate(a.id, m)) },
+                enabled = state.lateSendingId != a.id,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.client_late, m), maxLines = 1)
+            }
+        }
+    }
+}
+
 /** MOV-1-b: la barbería movió la cita (hora, día, barbero o servicio): lo que se ve ya es lo nuevo. */
 @Composable
 private fun MovedNote() {
@@ -632,7 +672,7 @@ private fun PendingNote() {
     )
 }
 
-/** NS-2: «Confirmo que voy» en las 24 h previas. «Ya no puedo» es el mismo cancelar de abajo (libera el horario). */
+/** NS-2: «Confirmo que voy» en las 3 h previas (CONF-1). «Ya no puedo» es el mismo cancelar de abajo (libera el horario). */
 @Composable
 private fun AttendanceConfirmation(a: Appointment, state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
     when {
@@ -653,7 +693,7 @@ private fun AttendanceConfirmation(a: Appointment, state: ClientHomeState, onInt
             )
         }
 
-        // MC-1: antes de las 24 h se dice desde cuándo podrá confirmar (para que no se le pase).
+        // MC-1: antes de las 3 h se dice desde cuándo podrá confirmar (para que no se le pase).
         state.confirmOpensAt(a) != null -> {
             val zone = state.shop?.zone ?: java.time.ZoneId.systemDefault()
             val at = java.time.LocalDateTime.ofInstant(state.confirmOpensAt(a), zone)
@@ -675,8 +715,14 @@ private fun AttendanceConfirmation(a: Appointment, state: ClientHomeState, onInt
 @Composable
 private fun untilLabel(mins: Long): String = when (val u = Until.of(mins)) {
     Until.Now -> stringResource(R.string.client_next_now)
+
     is Until.Minutes -> stringResource(R.string.client_next_in_min, u.n)
+
+    is Until.HoursMinutes ->
+        if (u.m == 0) stringResource(R.string.client_next_in_hours, u.h) else stringResource(R.string.client_next_in_hours_min, u.h, u.m)
+
     is Until.Hours -> stringResource(R.string.client_next_in_hours, u.n)
+
     is Until.Days -> pluralStringResource(R.plurals.client_next_in_days, u.n, u.n)
 }
 
@@ -759,6 +805,13 @@ private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean
     when {
         canCancel && a.isPending -> BarberDangerButton(
             stringResource(R.string.client_pending_withdraw),
+            { onIntent(ClientHomeIntent.AskCancel(a.id)) },
+            enabled = !cancelling
+        )
+
+        // CONF-2: confirmada: sin «Cambiar hora»; cancelar se dice «Ya no puedo ir».
+        canCancel && a.isConfirmed -> BarberDangerButton(
+            stringResource(R.string.client_cant_go),
             { onIntent(ClientHomeIntent.AskCancel(a.id)) },
             enabled = !cancelling
         )

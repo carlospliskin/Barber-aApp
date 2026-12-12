@@ -61,6 +61,8 @@ data class ClientHomeState(
     val confirmingId: String? = null,
     /** NS-4: avisando «voy en camino» (pidiendo la ubicación o guardando). */
     val announcingId: String? = null,
+    /** LATE-1: guardando «Llego N min tarde». */
+    val lateSendingId: String? = null,
     /** NS-4: no se pudo saber dónde está (sin permiso o sin señal). */
     val noLocation: Boolean = false,
     /** R-5: cita que el cliente quiere cancelar; se pide confirmar porque no se deshace. */
@@ -111,7 +113,10 @@ data class ClientHomeState(
     /** NS-4: «Voy en camino» si la barbería puso su ubicación en el mapa. */
     fun canAnnounce(a: Appointment) = shop?.location?.hasCoordinates == true && a.canAnnounce(now)
 
-    /** NS-2: «Confirmo que voy» en las 24 h previas, una vez. */
+    /** LATE-1: «Llego 10 / 20 min tarde» que todavía puede avisar. */
+    fun lateOptions(a: Appointment) = a.lateOptions(now)
+
+    /** NS-2: «Confirmo que voy» en las 3 h previas, una vez. */
     fun canConfirm(a: Appointment) = a.canConfirm(now)
 
     /** U12: ya pasó la hora (todavía no la marcan): no se dice "faltan menos de 2 horas". */
@@ -144,7 +149,7 @@ data class ClientHomeState(
     val past: List<Appointment>
         get() = appointments.filter { !now.isBefore(it.endsAt) }.sortedByDescending { it.startsAt }
 
-    /** MC-1: reservada sin confirmar y todavía fuera de las 24 h: desde cuándo podrá confirmar. */
+    /** MC-1: reservada sin confirmar y todavía fuera de las 3 h: desde cuándo podrá confirmar. */
     fun confirmOpensAt(a: Appointment): java.time.Instant? {
         if (a.status != com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED || a.confirmedAt != null) return null
         val opens = a.startsAt.minus(Appointment.CONFIRM_WINDOW)
@@ -174,6 +179,9 @@ sealed interface ClientHomeIntent : UiIntent {
     data class AnnounceOnTheWay(val appointmentId: String, val lat: Double, val lng: Double) : ClientHomeIntent
     data object NoLocation : ClientHomeIntent
 
+    /** LATE-1: «Llego [minutes] min tarde». */
+    data class AnnounceLate(val appointmentId: String, val minutes: Int) : ClientHomeIntent
+
     /** R-1: cada minuto, para que "en N min" de la próxima cita no se quede viejo. */
     data object Tick : ClientHomeIntent
 }
@@ -198,6 +206,7 @@ class ClientHomeViewModel(
     observeCatalog: ObserveCatalogUseCase,
     private val confirmAttendance: ConfirmAttendanceUseCase,
     private val announceOnTheWay: AnnounceOnTheWayUseCase,
+    private val announceLate: com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase,
     /** SUG-1-c */
     private val restoreLastVisit: com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
@@ -306,6 +315,14 @@ class ClientHomeViewModel(
                 setState { copy(announcingId = appt.id, noLocation = false, now = clock.instant()) }
                 val r = announceOnTheWay(appt, uid, currentState.shop?.location, intent.lat, intent.lng)
                 setState { copy(announcingId = null, failure = (r as? AppResult.Failure)?.error) }
+            }
+
+            is ClientHomeIntent.AnnounceLate -> {
+                val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return
+                val uid = currentState.uid ?: return
+                setState { copy(lateSendingId = appt.id, now = clock.instant()) }
+                val r = announceLate(appt, uid, intent.minutes)
+                setState { copy(lateSendingId = null, failure = (r as? AppResult.Failure)?.error) }
             }
 
             is ClientHomeIntent.ConfirmAttendance -> {

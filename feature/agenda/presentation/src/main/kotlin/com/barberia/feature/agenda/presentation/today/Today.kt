@@ -118,6 +118,15 @@ data class TodayState(
     val lowStock: List<Pair<com.barberia.feature.catalog.domain.model.Extra, Int>>
         get() = if (isOwner) inventory.low(catalog?.extras.orEmpty()) else emptyList()
 
+    /**
+     * CONF-3: citas de clientes con app que empiezan en menos de [UNCONFIRMED_ALERT] y no han confirmado (la más
+     * cercana primero). El barbero puede llamarle o tener listo a otro cliente.
+     */
+    val unconfirmedSoon: List<com.barberia.feature.booking.domain.model.Appointment>
+        get() = appointments.orEmpty()
+            .filter { it.awaitsConfirmation(now) && !it.startsAt.isAfter(now.plus(UNCONFIRMED_ALERT)) }
+            .sortedBy { it.startsAt }
+
     /** PROX-1: el siguiente día con citas y las de ese día. */
     val nextDay: Pair<LocalDate, List<com.barberia.feature.booking.domain.model.Appointment>>?
         get() = coming.firstOrNull()?.date?.let { d -> d to coming.filter { it.date == d } }
@@ -334,6 +343,7 @@ fun TodayPanel(
         )
         afterHeader()
         UnmarkedCard(s.unmarked, onOpenAgendaAt)
+        UnconfirmedCard(s, onOpenAgenda)
         onOpenInventory?.let { LowStockCard(s.lowStock, it) }
         // PROX-1: sin citas hoy pero sí mañana, tocar la tarjeta abre la agenda en ese día.
         NextCard(s) { s.overview?.next?.let { onOpenAgenda() } ?: s.nextDay?.let { onOpenAgendaAt(it.first) } ?: onOpenAgenda() }
@@ -413,14 +423,37 @@ internal fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
                 Text(
                     when (val u = Until.of(s.minutesToNext ?: 0)) {
                         Until.Now -> stringResource(R.string.today_next_now)
+
                         is Until.Minutes -> stringResource(R.string.today_next_in, u.n)
+
+                        is Until.HoursMinutes ->
+                            if (u.m == 0) {
+                                stringResource(R.string.today_next_in_hours, u.h)
+                            } else {
+                                stringResource(R.string.today_next_in_hours_min, u.h, u.m)
+                            }
+
                         is Until.Hours -> stringResource(R.string.today_next_in_hours, u.n)
+
                         is Until.Days -> stringResource(R.string.today_next_in_days, u.n)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = cs.primary
                 )
                 Text(next.clientName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                next.note?.let { n ->
+                    // NOTE-1
+                    Text(stringResource(R.string.agenda_note, n), style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                }
+                next.late?.let { l ->
+                    // LATE-1
+                    Text(
+                        stringResource(R.string.agenda_late, l.minutes),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.error
+                    )
+                }
                 val what = if (s.isOwner) "${next.serviceLabel} · ${next.barberName}" else next.serviceLabel
                 Text(
                     what,
@@ -573,6 +606,22 @@ private fun UnmarkedCard(unmarked: List<com.barberia.feature.booking.domain.mode
     )
 }
 
+/** CONF-3: «Ana no ha confirmado · 12:20»: aviso en Hoy (la agenda ya dice «Sin confirmar» en cada cita). */
+@Composable
+private fun UnconfirmedCard(s: TodayState, onOpen: () -> Unit) {
+    val list = s.unconfirmedSoon
+    val first = list.firstOrNull() ?: return
+    val mins = java.time.Duration.between(s.now, first.startsAt).toMinutes().toInt().coerceAtLeast(1)
+    BarberAlert(
+        title = pluralStringResource(R.plurals.today_unconfirmed_title, list.size, list.size),
+        detail = stringResource(R.string.today_unconfirmed_detail, first.clientName, TimeRange.label(first.startMinute), mins),
+        action = stringResource(R.string.today_unconfirmed_action),
+        onAction = onOpen,
+        icon = Icons.Filled.DateRange,
+        tone = Tone.WARNING
+    )
+}
+
 /** INV-1: productos que se están acabando (3 piezas o menos); «Surtir» lleva a sumar lo que llegue. */
 @Composable
 private fun LowStockCard(low: List<Pair<com.barberia.feature.catalog.domain.model.Extra, Int>>, onOpen: () -> Unit) {
@@ -624,3 +673,6 @@ private fun ComingLine(day: LocalDate, list: List<com.barberia.feature.booking.d
         color = MaterialTheme.colorScheme.primary
     )
 }
+
+/** CONF-3: con cuánta anticipación se avisa al barbero de una cita sin confirmar. */
+private val UNCONFIRMED_ALERT: java.time.Duration = java.time.Duration.ofHours(1)

@@ -313,10 +313,35 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
                 }
             }
         }
+        if (state.selectedSlot != null && state.rescheduling == null) NoteForBarber(state.note) { onIntent(BookingIntent.NoteChanged(it)) }
         // Sin servicio elegido no hay barra de abajo: el aviso (p. ej. el catálogo no cargó) se queda aquí.
         if (state.selectedService == null) {
         }
     }
+}
+
+/**
+ * NOTE-1: nota opcional para el barbero, rápida: un toque en un chip la escribe (otro toque la quita) y se
+ * puede escribir algo corto. No es un paso: reservar sigue siendo igual de rápido.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NoteForBarber(note: String, onChange: (String) -> Unit) {
+    Text(stringResource(R.string.booking_note_title), style = MaterialTheme.typography.titleSmall)
+    val quick = listOf(R.string.booking_note_hurry, R.string.booking_note_photo, R.string.booking_note_first).map { stringResource(it) }
+    val parts = note.split(", ").filter { it.isNotBlank() }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        quick.forEach { q ->
+            val on = q in parts
+            BarberChip(q, on, { onChange((if (on) parts - q else parts + q).joinToString(", ")) })
+        }
+    }
+    com.barberia.core.designsystem.component.BarberTextField(
+        note,
+        onChange,
+        stringResource(R.string.booking_note_hint),
+        Modifier.fillMaxWidth()
+    )
 }
 
 /** CB-1: en un combo (cortes y barbas) primero el corte y, ya elegido, la barba; si no, un solo selector. */

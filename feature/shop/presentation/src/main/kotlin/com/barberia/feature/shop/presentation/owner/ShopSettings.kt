@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,7 +25,7 @@ import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.feature.booking.presentation.R
 import org.koin.androidx.compose.koinViewModel
 
-private enum class ShopSetting { PLAN, LOCATION, REWARDS, THEME, ZONE, RECOMMEND }
+private enum class ShopSetting { PLAN, LOCATION, REWARDS, LIMIT, THEME, ZONE, RECOMMEND }
 
 /**
  * R-9: "Tu barbería" en Ajustes como lista: cada renglón dice cómo está (plan, premios, colores, zona) y abre su
@@ -38,6 +39,7 @@ fun ShopSettingsSection(
     themeVm: ShopThemeViewModel = koinViewModel(),
     zoneVm: ShopZoneViewModel = koinViewModel(),
     locationVm: ShopLocationViewModel = koinViewModel(),
+    limitVm: ShopBookingLimitViewModel = koinViewModel(),
     shareVm: ShareCodeViewModel = koinViewModel()
 ) {
     var open by rememberSaveable { mutableStateOf<ShopSetting?>(null) }
@@ -46,6 +48,7 @@ fun ShopSettingsSection(
     val theme by themeVm.state.collectAsStateWithLifecycle()
     val zone by zoneVm.state.collectAsStateWithLifecycle()
     val location by locationVm.state.collectAsStateWithLifecycle()
+    val limit by limitVm.state.collectAsStateWithLifecycle()
     val share by shareVm.state.collectAsStateWithLifecycle()
     // SOP-2: «Hablar con soporte» desde la lista abre WhatsApp aunque «Tu plan» no esté abierto.
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -77,6 +80,16 @@ fun ShopSettingsSection(
                 stringResource(R.string.rewards_title),
                 { open = ShopSetting.REWARDS },
                 if (r.enabled) stringResource(R.string.rewards_summary, r.visits, reward) else stringResource(R.string.rewards_summary_off)
+            )
+            BarberSettingsDivider()
+        }
+        // MAX-1: cuántas citas activas puede tener cada cliente.
+        limit.limit?.let { n ->
+            BarberSettingsRow(
+                Icons.Filled.DateRange,
+                stringResource(R.string.limit_title),
+                { open = ShopSetting.LIMIT },
+                pluralStringResource(R.plurals.limit_summary, n, n)
             )
             BarberSettingsDivider()
         }
@@ -112,6 +125,7 @@ fun ShopSettingsSection(
                 ShopSetting.PLAN -> ShopLicenseCard(always = true, viewModel = licenseVm)
                 ShopSetting.LOCATION -> ShopLocationCard(viewModel = locationVm)
                 ShopSetting.REWARDS -> ShopRewardsCard(viewModel = rewardsVm)
+                ShopSetting.LIMIT -> ShopBookingLimitCard(viewModel = limitVm)
                 ShopSetting.THEME -> ShopThemeCard(viewModel = themeVm)
                 ShopSetting.ZONE -> ShopZoneCard(viewModel = zoneVm)
                 ShopSetting.RECOMMEND -> share.code?.let { RecommendAppCard(it) }

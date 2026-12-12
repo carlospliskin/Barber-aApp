@@ -100,6 +100,9 @@ sealed interface Until {
 
     data class Minutes(val n: Int) : Until
 
+    /** CNT-1: con menos de [EXACT_HOURS] h se dice exacto: «En 1 h 19 min». */
+    data class HoursMinutes(val h: Int, val m: Int) : Until
+
     data class Hours(val n: Int) : Until
 
     data class Days(val n: Int) : Until
@@ -107,11 +110,18 @@ sealed interface Until {
     companion object {
         private const val HOUR = 60L
         private const val DAY = 24 * HOUR
+        private const val EXACT_HOURS = 3
 
         fun of(minutes: Long): Until = when {
             minutes <= 0 -> Now
+
             minutes < HOUR -> Minutes(minutes.toInt())
-            minutes < DAY -> Hours(((minutes + HOUR - 1) / HOUR).toInt())
+
+            minutes < EXACT_HOURS * HOUR -> HoursMinutes((minutes / HOUR).toInt(), (minutes % HOUR).toInt())
+
+            // CNT-1: la hora más cercana (antes siempre hacia arriba: 1 h 19 min decía «En 2 h»)
+            minutes < DAY -> Hours(((minutes + HOUR / 2) / HOUR).toInt())
+
             else -> Days((minutes / DAY).toInt())
         }
     }

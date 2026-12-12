@@ -74,6 +74,9 @@ interface BookingRepository {
     /** NS-4: el cliente avisa que va en camino ([OnTheWay.at] lo pone el servidor). */
     suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double): BookingResult<Unit>
 
+    /** LATE-1: el cliente avisa que llega [minutes] min tarde (la hora la pone el servidor). */
+    suspend fun announceLate(appointment: Appointment, minutes: Int): BookingResult<Unit>
+
     /** NS-3: el personal aprueba una cita pedida (PENDING → BOOKED). */
     suspend fun approve(appointment: Appointment): BookingResult<Unit>
 
@@ -107,6 +110,9 @@ interface BookingRepository {
     suspend fun updateLocation(tenantId: String, location: com.barberia.feature.booking.domain.model.ShopLocation): BookingResult<Unit>
 
     suspend fun updateRewards(tenantId: String, rewards: com.barberia.feature.booking.domain.model.ShopRewards): BookingResult<Unit>
+
+    /** MAX-1: citas activas por cliente (1–5). */
+    suspend fun updateMaxActive(tenantId: String, n: Int): BookingResult<Unit>
 
     /** T1: el dueño cambia los colores de su barbería. */
     suspend fun updateTheme(tenantId: String, theme: com.barberia.feature.booking.domain.model.ShopTheme): BookingResult<Unit>

@@ -18,6 +18,7 @@ internal object AppointmentMapper {
     fun toMap(a: Appointment): Map<String, Any?> = listOfNotNull<Pair<String, Any>>(
         a.clientPhone?.let { "clientPhone" to it }, // N1: solo citas sin cuenta
         a.style?.let { "style" to it }, // R-14: solo si eligió estilo
+        a.note?.let { "note" to it }, // NOTE-1
         a.movedFrom?.let { "movedFrom" to it }, // MOV-1: solo la que se movió (agendar sin app no la acepta)
         // PROD-1: solo si agregó extras
         a.extras.takeIf {
@@ -59,6 +60,7 @@ internal object AppointmentMapper {
             clientPhone = m["clientPhone"] as? String,
             markedAt = m["updatedAt"] as? Instant, // F7-2 (la pone el servidor)
             style = m["style"] as? String,
+            note = m["note"] as? String, // NOTE-1
             confirmedAt = m["confirmedAt"] as? Instant, // NS-2
             penaltyOf = m["penaltyOf"] as? String, // F7-2-b
             movedFrom = m["movedFrom"] as? String, // MOV-1
@@ -70,6 +72,12 @@ internal object AppointmentMapper {
                 val eta = (ot["etaMinutes"] as? Number)?.toInt() ?: return@let null
                 val km = (ot["distanceKm"] as? Number)?.toDouble() ?: return@let null
                 OnTheWay(at, eta, km)
+            },
+            late = (m["late"] as? Map<*, *>)?.let { l ->
+                // LATE-1
+                val at = l["at"] as? Instant ?: return@let null
+                val minutes = (l["minutes"] as? Number)?.toInt() ?: return@let null
+                com.barberia.feature.booking.domain.model.LateNotice(at, minutes)
             },
             extras = (m["extras"] as? List<*>).orEmpty().mapNotNull { e ->
                 val em = e as? Map<*, *> ?: return@mapNotNull null
