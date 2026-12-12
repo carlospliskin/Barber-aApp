@@ -39,10 +39,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
 import com.barberia.core.designsystem.component.BarberAlert
+import com.barberia.core.designsystem.component.BarberAppointmentRow
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberHomeHeader
+import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.BarberTileRow
+import com.barberia.core.designsystem.component.StatusTone
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.core.mvi.MviViewModel
@@ -457,22 +460,28 @@ internal fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
 
 private const val UPCOMING_PREVIEW = 4
 
-/** HOME-2: los últimos cortes atendidos hoy, en filas de una línea. */
+/** HOME-2: los últimos cortes atendidos hoy. DS-3-b: cada uno es una «FilaCita» con su precio en la pastilla verde. */
 @Composable
 private fun HistoryCard(done: List<Appointment>, total: Int, showBarber: Boolean, onSeeAll: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Card(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface)
-    ) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.today_history), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             TextButton(onClick = onSeeAll) { Text(stringResource(R.string.today_history_all, total)) }
         }
-        done.forEach { HistoryRow(it, showBarber) }
-        Spacer(Modifier.height(8.dp))
+        done.forEach { DoneRow(it, showBarber) }
     }
+}
+
+/** Un corte ya atendido: hora, cliente, servicio (y barbero si lo ve el dueño) y lo cobrado. */
+@Composable
+private fun DoneRow(a: Appointment, showBarber: Boolean) {
+    BarberAppointmentRow(
+        time = "%02d:%02d".format(a.startMinute / 60, a.startMinute % 60),
+        title = a.clientName,
+        detail = if (showBarber) "${a.serviceLabel} · ${a.barberName}" else a.serviceLabel,
+        status = a.price.label,
+        tone = StatusTone.OK
+    )
 }
 
 @Composable
@@ -503,7 +512,7 @@ private fun HistoryRow(a: Appointment, showBarber: Boolean) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HistorySheet(done: List<Appointment>, earned: String, showBarber: Boolean, onOpenSales: (() -> Unit)?, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    BarberSheet(onDismiss = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Text(stringResource(R.string.today_history), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -521,8 +530,11 @@ private fun HistorySheet(done: List<Appointment>, earned: String, showBarber: Bo
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                done.forEach { HistoryRow(it, showBarber) }
+            Column(
+                Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                done.forEach { DoneRow(it, showBarber) }
             }
             onOpenSales?.let { open ->
                 BarberButton(

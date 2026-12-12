@@ -20,4 +20,12 @@ class ShiftBarTimeTest {
         assertEquals("09:05", 545.hhmm())
         assertEquals("18:00", 1080.hhmm())
     }
+
+    @Test fun `el inicio de la barra solo baja, para no cambiar de escala mientras se arrastra`() {
+        assertEquals(360, shiftBarStart(current = 360, from = 600))
+        assertEquals(0, shiftBarStart(current = 360, from = 0))
+        // ya bajó a 0: arrastrar la entrada a la 1:00 no la vuelve a subir
+        assertEquals(0, shiftBarStart(current = 0, from = 60))
+        assertEquals(240, shiftBarStart(current = 360, from = 275))
+    }
 }

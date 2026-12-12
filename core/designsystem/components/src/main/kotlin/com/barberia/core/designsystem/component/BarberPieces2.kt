@@ -126,12 +126,13 @@ fun snapMinutes(value: Float, step: Int): Int = ((value / step).roundToInt() * s
 
 private const val MINUTES_IN_DAY = 1440
 
-private fun hhmm(m: Int) = "%02d:%02d".format(m / 60 % 24, m % 60)
+// 1440 es «24:00» (cierra a medianoche), no «00:00».
+private fun hhmm(m: Int) = "%02d:%02d".format(m / 60, m % 60)
 
 /**
  * DS-2 «BarraTurno»: el turno de un barbero como una barra con dos extremos que se arrastran (cada [step] minutos).
  * [breakStart]–[breakEnd] se dibuja rayado (comida). Las horas de abajo se tocan para abrir las ruedas
- * ([onStartClick] / [onEndClick]).
+ * ([onStartClick] / [onEndClick]); [showTimes] las oculta si el formulario ya tiene campos de hora.
  */
 @Composable
 fun BarberShiftBar(
@@ -147,7 +148,8 @@ fun BarberShiftBar(
     breakStart: Int? = null,
     breakEnd: Int? = null,
     onStartClick: (() -> Unit)? = null,
-    onEndClick: (() -> Unit)? = null
+    onEndClick: (() -> Unit)? = null,
+    showTimes: Boolean = true
 ) {
     val t = BarberTheme.tokens
     val span = (dayEnd - dayStart).toFloat()
@@ -189,9 +191,12 @@ fun BarberShiftBar(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TimeTag("$startLabel ${hhmm(startMinute)}", onStartClick)
-            TimeTag("$endLabel ${hhmm(endMinute)}", onEndClick)
+        // showTimes = false cuando el formulario ya muestra las horas en sus campos (no repetirlas).
+        if (showTimes) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TimeTag("$startLabel ${hhmm(startMinute)}", onStartClick)
+                TimeTag("$endLabel ${hhmm(endMinute)}", onEndClick)
+            }
         }
     }
 }

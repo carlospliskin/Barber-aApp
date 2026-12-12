@@ -1,5 +1,8 @@
 package com.barberia.core.designsystem
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -98,5 +101,15 @@ class Pieces2Test {
         compose.onNode(hasText("Beto", substring = true).and(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)))
             .assertIsNotSelected()
         compose.assertAccessible()
+    }
+
+    @Test fun `la barra dice 24 00 al cerrar a medianoche y puede ocultar las horas`() {
+        var show by mutableStateOf(true)
+        compose.setContent {
+            BarberTheme { BarberShiftBar(0, 1440, { _, _ -> }, "Entra", "Sale", dayStart = 0, showTimes = show) }
+        }
+        compose.onNodeWithText("Sale 24:00").assertExists()
+        show = false
+        compose.onNodeWithText("Sale 24:00").assertDoesNotExist()
     }
 }

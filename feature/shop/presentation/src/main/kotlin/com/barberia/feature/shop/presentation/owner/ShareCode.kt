@@ -159,10 +159,8 @@ fun ShareCodeButton(modifier: Modifier = Modifier, viewModel: ShareCodeViewModel
         }
     }
     if (open) {
-        androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = { open = false },
-            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ) {
+        // DS-3-b: la hoja del lienzo (superficie, radio 20 y su manija).
+        com.barberia.core.designsystem.component.BarberSheet(onDismiss = { open = false }) {
             val qr = remember(state.code) { state.code?.let { qrBitmap(ShareCodes.link(it)) } }
             Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) { ShareOptions(state, qr, Modifier) }
         }

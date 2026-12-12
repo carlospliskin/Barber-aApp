@@ -1045,22 +1045,13 @@ private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (Catalog
                 Text(stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel), color = cs.onSurfaceVariant)
             }
             // DS-2 «BarraTurno»: arrastrar los extremos cambia la hora de entrada y salida (cada 15 min).
-            val from = first.start.toMinutesOrNull()
-            val to = first.end.toMinutesOrNull()
-            if (from != null && to != null && from < to) {
-                BarberShiftBar(
-                    startMinute = from,
-                    endMinute = to,
-                    onChange = { s, e ->
-                        if (s != from) onIntent(CatalogIntent.AllDaysStartChanged(s.hhmm()))
-                        if (e != to) onIntent(CatalogIntent.AllDaysEndChanged(e.hhmm()))
-                    },
-                    startLabel = stringResource(R.string.catalog_from),
-                    endLabel = stringResource(R.string.catalog_to),
-                    dayStart = minOf(SHIFT_BAR_START, from - from % SHIFT_BAR_STEP),
-                    step = SHIFT_BAR_STEP
-                )
-            }
+            ShiftBarFor(
+                first.start,
+                first.end,
+                form,
+                { onIntent(CatalogIntent.AllDaysStartChanged(it)) },
+                { onIntent(CatalogIntent.AllDaysEndChanged(it)) }
+            )
             Row(Modifier.fillMaxWidth()) {
                 BarberTimeField(
                     stringResource(R.string.catalog_from),
@@ -1095,6 +1086,15 @@ private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (Catalog
                         modifier = Modifier.weight(1f)
                     )
                 }
+                // DS-3-b: la misma barra, un día por renglón.
+                ShiftBarFor(
+                    draft.start,
+                    draft.end,
+                    form,
+                    { onIntent(CatalogIntent.DayStartChanged(day, it)) },
+                    { onIntent(CatalogIntent.DayEndChanged(day, it)) },
+                    Modifier.padding(start = 44.dp)
+                )
                 draft.extra.forEach { r ->
                     Text(
                         stringResource(R.string.catalog_extra_shift, r.startLabel, r.endLabel),
@@ -1288,7 +1288,46 @@ fun BarberHoursSheet(barberId: String, onDone: () -> Unit, viewModel: CatalogVie
     (state.dialog as? Schedule)?.let { ScheduleDialog(it, state.isSaving, viewModel::onIntent) }
 }
 
+/** La «BarraTurno» de un horario «HH:mm»–«HH:mm» (con la comida rayada); no se pinta si las horas no se entienden. */
+@Composable
+private fun ShiftBarFor(
+    start: String,
+    end: String,
+    form: Schedule,
+    onStart: (String) -> Unit,
+    onEnd: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val from = start.toMinutesOrNull() ?: return
+    val to = end.toMinutesOrNull() ?: return
+    if (from >= to) return
+    // Empieza a las 6:00 y solo baja (si entra antes): si cambiara a media arrastrada, la barra perdería el dedo.
+    val low = remember { intArrayOf(SHIFT_BAR_START) }
+    low[0] = shiftBarStart(low[0], from)
+    val dayStart = low[0]
+    BarberShiftBar(
+        startMinute = from,
+        endMinute = to,
+        onChange = { s, e ->
+            if (s != from) onStart(s.hhmm())
+            if (e != to) onEnd(e.hhmm())
+        },
+        startLabel = stringResource(R.string.catalog_from),
+        endLabel = stringResource(R.string.catalog_to),
+        modifier = modifier,
+        dayStart = dayStart,
+        step = SHIFT_BAR_STEP,
+        // COM-1: la hora de comida, rayada sobre la barra.
+        breakStart = form.lunchStart.toMinutesOrNull()?.takeIf { form.lunch },
+        breakEnd = form.lunchEnd.toMinutesOrNull()?.takeIf { form.lunch },
+        showTimes = false
+    )
+}
+
 private const val SHIFT_BAR_START = 6 * 60
+
+/** El inicio de la barra: el actual, o la hora en punto anterior a [from] si entra más temprano. Nunca sube. */
+internal fun shiftBarStart(current: Int, from: Int): Int = minOf(current, from - from % 60)
 private const val SHIFT_BAR_STEP = 15
 
 /** «HH:mm» → minutos del día (null si no se entiende). */
