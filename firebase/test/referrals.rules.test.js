@@ -128,4 +128,16 @@ describe("REF-1 cliente→cliente", () => {
     await assertSucceeds(getDoc(doc(db("ana"), "tenants/ana/referrals/eva")));
     await assertFails(getDoc(doc(db("cli"), "tenants/ana/referrals/eva")));
   });
+
+  test("NAV-5-b: quien invita lista solo las suyas (para «amigos que ya vinieron» en Premios)", async () => {
+    await world();
+    await seed("tenants/ana/referrals/eva", { by: "cli", createdAt: new Date(), rewardedAt: new Date() });
+    await seed("tenants/ana/referrals/leo", { by: "otro", createdAt: new Date() });
+    const { collection, getDocs, limit, query, where } = await import("firebase/firestore");
+    const refs = (uid) => collection(db(uid), "tenants/ana/referrals");
+    await assertSucceeds(getDocs(query(refs("cli"), where("by", "==", "cli"), limit(20))));
+    await assertFails(getDocs(query(refs("cli"), limit(20))));
+    await assertFails(getDocs(query(refs("cli"), where("by", "==", "otro"))));
+    await assertSucceeds(getDocs(query(refs("ana"), limit(20)))); // el dueño, como antes
+  });
 });

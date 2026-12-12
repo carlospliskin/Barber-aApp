@@ -392,6 +392,26 @@ class FakeBookingRepository : BookingRepository {
 
     override fun observeReferrals(tenantId: String) = referrals
 
+    var referralsFailure: BookingFailure? = null
+
+    fun seed(vararg appointments: Appointment) {
+        all.value = all.value + appointments
+    }
+
+    var pastVisitsCalls = 0
+
+    override suspend fun pastVisits(tenantId: String, clientUid: String, limit: Int): BookingResult<List<Appointment>> =
+        also { pastVisitsCalls++ }.failure?.let { AppResult.Failure(it) } ?: AppResult.Success(
+            all.value.filter { it.clientUid == clientUid && it.status == AppointmentStatus.COMPLETED }
+                .sortedByDescending { it.date }.take(limit)
+        )
+
+    override suspend fun myReferrals(
+        tenantId: String,
+        by: String
+    ): BookingResult<List<com.barberia.feature.booking.domain.model.ClientReferral>> =
+        referralsFailure?.let { AppResult.Failure(it) } ?: AppResult.Success(referrals.value.filter { it.by == by })
+
     override suspend fun giveReferralStamp(
         tenantId: String,
         referral: com.barberia.feature.booking.domain.model.ClientReferral

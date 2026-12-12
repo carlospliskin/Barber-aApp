@@ -1125,7 +1125,8 @@ service cloud.firestore {
       }
 
       allow get: if (signedIn() && request.auth.uid == friendUid) || isSelf(tenantId);
-      allow list: if isSelf(tenantId);
+      // NAV-5-b: quien invita lista las suyas (la consulta filtra by == su uid) para «amigos que ya vinieron».
+      allow list: if isSelf(tenantId) || (signedIn() && resource.data.by == request.auth.uid);
       allow create: if signedIn() && request.auth.uid == friendUid
         && request.resource.data.keys().hasOnly(['by', 'createdAt'])
         && request.resource.data.by is string && request.resource.data.by != friendUid

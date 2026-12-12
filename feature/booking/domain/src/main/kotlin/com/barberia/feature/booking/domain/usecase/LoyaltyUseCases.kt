@@ -148,3 +148,37 @@ class GiveReferralStampUseCase(private val bookings: BookingRepository) {
         return bookings.giveReferralStamp(tenantId, referral)
     }
 }
+
+/**
+ * NAV-5-b: «Tus sellos» y «amigos que ya vinieron» de Premios. Dos consultas acotadas ([MAX_ROWS] visitas y las
+ * invitaciones del cliente) que la pantalla pide una vez. Si fallan las invitaciones, igual se ven las visitas.
+ */
+class GetMyStampsUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(
+        tenantId: String,
+        uid: String,
+        zone: java.time.ZoneId
+    ): BookingResult<com.barberia.feature.booking.domain.model.StampHistory> {
+        val visits = when (val r = bookings.pastVisits(tenantId, uid, MAX_ROWS)) {
+            is AppResult.Failure -> return r
+            is AppResult.Success -> r.value.filter { it.clientUid == uid && it.status == AppointmentStatus.COMPLETED }
+        }
+        val referrals = (bookings.myReferrals(tenantId, uid) as? AppResult.Success)?.value.orEmpty().filter { it.by == uid }
+        val came = referrals.filter { it.rewarded }
+        val entries = visits.map { com.barberia.feature.booking.domain.model.StampEntry.Visit(it.date, it.serviceLabel) } +
+            came.mapNotNull { r ->
+                r.rewardedAt?.let { com.barberia.feature.booking.domain.model.StampEntry.Referral(java.time.LocalDate.ofInstant(it, zone)) }
+            }
+        return AppResult.Success(
+            com.barberia.feature.booking.domain.model.StampHistory(
+                entries.sortedByDescending { it.date }.take(MAX_ROWS),
+                friendsCame = came.size,
+                friendsInvited = referrals.size
+            )
+        )
+    }
+
+    companion object {
+        const val MAX_ROWS = 10
+    }
+}

@@ -10,16 +10,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,15 +39,19 @@ import com.barberia.core.designsystem.component.BarberMetricCard
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberProgress
 import com.barberia.core.designsystem.component.Tone
+import com.barberia.feature.booking.domain.model.StampEntry
 import com.barberia.feature.booking.presentation.R
 import com.barberia.feature.booking.presentation.common.dayLabel
 import com.barberia.feature.booking.presentation.common.shareWhatsApp
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import org.koin.androidx.compose.koinViewModel
 
 /**
  * NAV-5 «Premios» del cliente (lienzo `ClientePremios`): el premio y sus sellos, cuánto falta, lo hecho (visitas,
  * premios canjeados, por pedir) y la invitación a un amigo. Usa la misma ficha que la tarjeta de Inicio: sin lecturas
- * nuevas. El historial de sellos del lienzo pediría leer citas pasadas: no va (Spark).
+ * nuevas, salvo «Tus sellos» y los amigos (NAV-5-b): dos consultas acotadas, una vez, al abrir la pestaña.
  */
 @Composable
 fun RewardsTab(viewModel: LoyaltyViewModel = koinViewModel()) {
@@ -53,6 +61,8 @@ fun RewardsTab(viewModel: LoyaltyViewModel = koinViewModel()) {
         if (s.shopName.isNotBlank()) Text(s.shopName, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (!s.loaded) return
+    // NAV-5-b: el historial se pide al abrir la pestaña, una vez (el ViewModel no repite).
+    LaunchedEffect(Unit) { viewModel.onIntent(LoyaltyIntent.LoadHistory) }
     s.penalizedUntil?.let { BarberNotice(stringResource(R.string.loyalty_penalized, it.dayLabel()), tone = Tone.WARNING, focus = false) }
     if (!s.rewardsEnabled) {
         Text(stringResource(R.string.rewards_disabled), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -71,8 +81,46 @@ fun RewardsTab(viewModel: LoyaltyViewModel = koinViewModel()) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-    s.inviteLink?.let { InviteCard(it) }
+    s.inviteLink?.let { InviteCard(it, s.friendsCame) }
+    s.history?.takeIf { it.isNotEmpty() }?.let { StampHistoryList(it) }
 }
+
+/** NAV-5-b «Tus sellos»: visita (servicio) o amigo que ya vino, con su día; lo más nuevo arriba. */
+@Composable
+private fun StampHistoryList(entries: List<StampEntry>) {
+    val cs = MaterialTheme.colorScheme
+    val today = LocalDate.now()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.rewards_history), style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+        OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+            entries.forEachIndexed { i, e ->
+                if (i > 0) HorizontalDivider(color = cs.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = cs.primary)
+                    Text(
+                        when (e) {
+                            is StampEntry.Visit -> stringResource(R.string.rewards_history_visit, e.service)
+                            is StampEntry.Referral -> stringResource(R.string.rewards_history_friend)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        if (e.date == today) stringResource(R.string.rewards_history_today) else e.date.format(SHORT_DAY),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val SHORT_DAY = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-MX"))
 
 @Composable
 private fun RewardProgressCard(s: LoyaltyState) {
@@ -133,7 +181,7 @@ private const val MAX_ROW_STAMPS = 12
 
 /** REF-1 en el lienzo: «Recomienda y gana sellos». El enlace ya lleva el código de la barbería y quién invita. */
 @Composable
-private fun InviteCard(link: String) {
+private fun InviteCard(link: String, friendsCame: Int) {
     val context = LocalContext.current
     val message = stringResource(R.string.loyalty_invite_message, link)
     OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
@@ -141,6 +189,13 @@ private fun InviteCard(link: String) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.rewards_invite_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.rewards_invite_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (friendsCame > 0) {
+                Text(
+                    pluralStringResource(R.plurals.rewards_friends_came, friendsCame, friendsCame),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
             BarberButton(stringResource(R.string.rewards_invite_share), { shareWhatsApp(context, message) })
         }

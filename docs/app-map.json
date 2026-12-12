@@ -231,7 +231,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 26,
-      "unitTests": 249
+      "unitTests": 254
     },
     {
       "path": ":feature:booking:data",
@@ -243,7 +243,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 81
+      "unitTests": 83
     },
     {
       "path": ":feature:booking:presentation",
@@ -258,7 +258,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 80
+      "unitTests": 84
     },
     {
       "path": ":feature:agenda:presentation",
@@ -1661,6 +1661,13 @@
       ]
     },
     {
+      "name": "GetMyStampsUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "GetShopLicenseUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -2355,5 +2362,5 @@
       ]
     }
   ],
-  "rulesTests": 310
+  "rulesTests": 311
 }

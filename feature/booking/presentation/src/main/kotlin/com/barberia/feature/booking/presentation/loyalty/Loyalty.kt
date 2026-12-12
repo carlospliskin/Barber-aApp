@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,8 @@ import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
+import com.barberia.feature.booking.domain.model.StampEntry
+import com.barberia.feature.booking.domain.usecase.GetMyStampsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.presentation.R
@@ -71,7 +72,10 @@ data class LoyaltyState(
     val shopName: String = "",
     val totalVisits: Int = 0,
     val rewardsUsed: Int = 0,
-    val bonusStamps: Int = 0
+    val bonusStamps: Int = 0,
+    /** NAV-5-b: «Tus sellos» (null = todavía no se pide; se pide al abrir Premios) y amigos que ya vinieron. */
+    val history: List<StampEntry>? = null,
+    val friendsCame: Int = 0
 ) : UiState {
     /** Visitas que faltan para el siguiente premio. */
     val visitsLeft: Int get() = visitsPerReward - visitsTowardNext
@@ -82,7 +86,10 @@ data class LoyaltyState(
     val canBook: Boolean get() = penalizedUntil == null
 }
 
-sealed interface LoyaltyIntent : UiIntent
+sealed interface LoyaltyIntent : UiIntent {
+    /** NAV-5-b: se abrió Premios: trae el historial una vez. */
+    data object LoadHistory : LoyaltyIntent
+}
 sealed interface LoyaltyEffect : UiEffect
 
 /** P6: progreso de lealtad y penalización del cliente en su barbería. */
@@ -92,7 +99,8 @@ class LoyaltyViewModel(
     observeJoined: ObserveJoinedBarbershopUseCase,
     observeMine: ObserveMyLoyaltyUseCase,
     private val loyalty: LoyaltyPolicy,
-    private val clock: Clock
+    private val clock: Clock,
+    private val getStamps: GetMyStampsUseCase
 ) : MviViewModel<LoyaltyState, LoyaltyIntent, LoyaltyEffect>(LoyaltyState(visitsPerReward = loyalty.visitsPerReward)) {
 
     init {
@@ -107,7 +115,12 @@ class LoyaltyViewModel(
                         observeMine(shop.id, uid).catch { }.map { Triple(it, shop, uid) } // sin tarjeta, sin cortar
                     }
                 }
-                .collect { triple -> setState { reduce(triple?.first, triple?.second, triple?.third, loyalty, clock.instant()) } }
+                .collect { triple ->
+                    val shop = triple?.second
+                    if (shop?.id != current?.second?.id) setState { copy(history = null, friendsCame = 0) } // otra barbería
+                    current = triple?.third?.let { uid -> shop?.let { uid to it } }
+                    setState { reduce(triple?.first, shop, triple?.third, loyalty, clock.instant()) }
+                }
         }
     }
 
@@ -121,7 +134,25 @@ class LoyaltyViewModel(
         }
     }
 
-    override suspend fun handleIntent(intent: LoyaltyIntent) = Unit
+    /** uid y barbería con los que se pide el historial. */
+    private var current: Pair<String, Barbershop>? = null
+    private var loadingHistory = false
+
+    override suspend fun handleIntent(intent: LoyaltyIntent) {
+        when (intent) {
+            LoyaltyIntent.LoadHistory -> loadHistory()
+        }
+    }
+
+    /** Spark: dos consultas acotadas por sesión de la pantalla; sin premios no se gasta nada. */
+    private suspend fun loadHistory() {
+        val (uid, shop) = current ?: return
+        if (loadingHistory || state.value.history != null || !shop.rewards.enabled) return
+        loadingHistory = true
+        val r = getStamps(shop.id, uid, shop.zone)
+        loadingHistory = false
+        if (r is AppResult.Success) setState { copy(history = r.value.entries, friendsCame = r.value.friendsCame) }
+    }
 
     private companion object {
         const val TICK_MS = 60_000L
@@ -205,13 +236,8 @@ internal fun LoyaltyState.rewardLabel(): String = reward.ifBlank { stringResourc
 fun LoyaltyStamps(done: Int, total: Int) {
     val cs = MaterialTheme.colorScheme
     if (total > MAX_STAMPS) {
-        LinearProgressIndicator(
-            progress = { done / total.toFloat() },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).height(8.dp),
-            trackColor = cs.surface, // HC-1: en 0 la barra también se ve
-            gapSize = 0.dp,
-            drawStopIndicator = {}
-        )
+        // NAV-5-b: la barra del sistema de diseño (fondo superficie 2): en 0 también se ve, en Inicio y en la vista previa.
+        com.barberia.core.designsystem.component.BarberProgress(done / total.toFloat(), Modifier.padding(vertical = 10.dp))
         return
     }
     FlowRow(

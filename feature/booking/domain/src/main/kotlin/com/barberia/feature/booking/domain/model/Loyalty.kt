@@ -114,6 +114,30 @@ fun String.searchKey(): String = java.text.Normalizer.normalize(trim().lowercase
  * REF-1: invitación de un cliente a un amigo nuevo (`tenants/{t}/referrals/{friendUid}`). Cuando el amigo ya fue a su
  * primera cita, el dueño da un sello extra a cada uno (una vez).
  */
-data class ClientReferral(val friendUid: String, val by: String, val rewarded: Boolean = false) {
+data class ClientReferral(
+    val friendUid: String,
+    val by: String,
+    val rewarded: Boolean = false,
+    /** NAV-5-b: cuándo se dieron los sellos (para «Tus sellos» de quien invitó). */
+    val rewardedAt: Instant? = null
+) {
     fun readyWith(friend: ClientRecord?): Boolean = !rewarded && (friend?.completed ?: 0) >= 1
+}
+
+/** NAV-5-b: un renglón de «Tus sellos» en Premios. */
+sealed interface StampEntry {
+    val date: java.time.LocalDate
+
+    /** Una visita atendida (el servicio como se guardó en la cita). */
+    data class Visit(override val date: java.time.LocalDate, val service: String) : StampEntry
+
+    /** Un amigo invitado que ya fue a su primera cita (sin su nombre: la ficha del amigo no es del cliente). */
+    data class Referral(override val date: java.time.LocalDate) : StampEntry
+}
+
+/** NAV-5-b: lo más nuevo arriba, cuántos amigos ya vinieron y a cuántos invitó. */
+data class StampHistory(val entries: List<StampEntry>, val friendsCame: Int, val friendsInvited: Int) {
+    companion object {
+        val EMPTY = StampHistory(emptyList(), 0, 0)
+    }
 }

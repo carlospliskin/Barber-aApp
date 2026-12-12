@@ -182,6 +182,10 @@ private val LocalReschedule = androidx.compose.runtime.staticCompositionLocalOf<
  */
 internal enum class ClientTab(val opensBooking: Boolean = false) { HOME, BOOK(opensBooking = true), APPOINTMENTS, REWARDS, PROFILE }
 
+/** NAV-5-b: si el dueño apagó los premios, no hay pestaña Premios (el aviso de faltas sigue en Inicio). */
+internal fun clientTabs(rewardsEnabled: Boolean): List<ClientTab> =
+    if (rewardsEnabled) ClientTab.entries else ClientTab.entries - ClientTab.REWARDS
+
 internal fun clientTabLabel(tab: ClientTab): Int = when (tab) {
     ClientTab.HOME -> R.string.client_tab_home
     ClientTab.BOOK -> R.string.client_tab_book
@@ -237,14 +241,17 @@ fun ClientHomeScreen(
     var tab by rememberSaveable { mutableStateOf(ClientTab.HOME) }
     state.confirmCancel?.let { ConfirmCancelDialog(it, onIntent) }
     BarberLoadingDialog(state.cancellingId != null, stringResource(R.string.client_cancelling)) // NET-2
-    val items = ClientTab.entries.map { BarberNavItem(stringResource(clientTabLabel(it)), clientTabIcon(it)) }
     // U10: con penalización vigente tampoco se entra a reservar desde la barra.
     val loyalty: LoyaltyViewModel = koinViewModel()
     val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
+    // NAV-5-b: sin premios no hay pestaña Premios. Mientras carga la ficha se muestra (lo común): la barra no brinca.
+    val tabs = clientTabs(rewardsEnabled = !loyaltyState.loaded || loyaltyState.rewardsEnabled)
+    val shown = tab.takeIf { it in tabs } ?: ClientTab.HOME // se apagaron con Premios abierta (sin escribir al dibujar)
+    val items = tabs.map { BarberNavItem(stringResource(clientTabLabel(it)), clientTabIcon(it)) }
     Scaffold(
         bottomBar = {
-            BarberNavBar(items, tab.ordinal, { i ->
-                val picked = ClientTab.entries[i]
+            BarberNavBar(items, tabs.indexOf(shown), { i ->
+                val picked = tabs[i]
                 if (picked.opensBooking) {
                     if (loyaltyState.canBook) onBook() else tab = ClientTab.HOME
                 } else {
@@ -259,7 +266,7 @@ fun ClientHomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             BarberFailureDialog(state.failure, { onIntent(ClientHomeIntent.DismissFailure) }) { stringResource(it.messageRes()) } // NET-2
-            when (tab) {
+            when (shown) {
                 ClientTab.HOME, ClientTab.BOOK -> HomeTab(
                     state,
                     shop.name,

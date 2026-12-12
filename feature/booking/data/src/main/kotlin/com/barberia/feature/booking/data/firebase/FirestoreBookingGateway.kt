@@ -611,6 +611,25 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         awaitClose { registration.remove() }
     }
 
+    override suspend fun completedAppointments(tenantId: String, clientUid: String, limit: Int) = firebaseCall {
+        // NAV-5-b: índice compuesto clientUid + status + date (desc) en firebase/firestore.indexes.json.
+        tenantRef(tenantId).collection("appointments")
+            .whereEqualTo("clientUid", clientUid)
+            .whereEqualTo("status", "COMPLETED")
+            .orderBy("date", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .limit(limit.toLong())
+            .read()
+            .documents.map { it.id to it.data.orEmpty().fromFirestore() }
+    }
+
+    override suspend fun referralsBy(tenantId: String, by: String, limit: Int) = firebaseCall {
+        tenantRef(tenantId).collection("referrals")
+            .whereEqualTo("by", by)
+            .limit(limit.toLong())
+            .read()
+            .documents.map { it.id to it.data.orEmpty().fromFirestore() }
+    }
+
     override suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String) = firebaseCall {
         val stamp = mapOf("bonus" to FieldValue.increment(1), "lastReferral" to friendUid, "updatedAt" to FieldValue.serverTimestamp())
         db.batch()

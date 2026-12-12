@@ -463,16 +463,24 @@ internal class FirestoreBookingRepository(
     override fun observeReferrals(tenantId: String): Flow<List<com.barberia.feature.booking.domain.model.ClientReferral>> =
         gateway.observeReferrals(tenantId).map { docs ->
             docs.mapNotNull { (id, m) ->
-                (m["by"] as? String)?.let {
-                    com.barberia.feature.booking.domain.model.ClientReferral(
-                        id,
-                        it,
-                        rewarded =
-                            m["rewardedAt"] != null
-                    )
-                }
+                referralOf(id, m)
             }
         }.asBookingFlow()
+
+    private fun referralOf(id: String, m: Map<String, Any?>) = (m["by"] as? String)?.let {
+        val at = m["rewardedAt"] as? java.time.Instant
+        com.barberia.feature.booking.domain.model.ClientReferral(id, it, rewarded = m["rewardedAt"] != null, rewardedAt = at)
+    }
+
+    override suspend fun pastVisits(tenantId: String, clientUid: String, limit: Int) = attempt {
+        gateway.completedAppointments(tenantId, clientUid, limit)
+            .mapNotNull { (id, m) -> AppointmentMapper.fromMap(id, tenantId, m) }
+            .sortedByDescending { it.date }
+    }
+
+    override suspend fun myReferrals(tenantId: String, by: String) = attempt {
+        gateway.referralsBy(tenantId, by, MAX_MY_REFERRALS).mapNotNull { (id, m) -> referralOf(id, m) }
+    }
 
     override suspend fun giveReferralStamp(tenantId: String, referral: com.barberia.feature.booking.domain.model.ClientReferral) = attempt {
         gateway.giveReferralStamp(tenantId, referral.friendUid, referral.by)
@@ -546,3 +554,4 @@ private fun <T> Flow<T>.asBookingFlow(): Flow<T> = catch { e ->
 
 private const val SEARCH_LIMIT = 20L // F7-5
 private const val BACKFILL_LIMIT = 500L // F7-5-c: el máximo de fichas que la lista deja ver
+private const val MAX_MY_REFERRALS = 20 // NAV-5-b

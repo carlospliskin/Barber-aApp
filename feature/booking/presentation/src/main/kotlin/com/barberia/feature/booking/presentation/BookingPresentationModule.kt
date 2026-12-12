@@ -23,6 +23,7 @@ import com.barberia.feature.booking.domain.usecase.FindWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
+import com.barberia.feature.booking.domain.usecase.GetMyStampsUseCase
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
 import com.barberia.feature.booking.domain.usecase.GetVendorContactUseCase
 import com.barberia.feature.booking.domain.usecase.GiveReferralStampUseCase
@@ -144,6 +145,7 @@ val bookingPresentationModule = module {
     factoryOf(::SyncRevisitReminderUseCase)
     factoryOf(::CancelReminderUseCase)
     viewModelOf(::LoyaltyViewModel)
+    factoryOf(::GetMyStampsUseCase)
 
     // N1: agendar sin cuenta
     factoryOf(::BookWalkInUseCase)

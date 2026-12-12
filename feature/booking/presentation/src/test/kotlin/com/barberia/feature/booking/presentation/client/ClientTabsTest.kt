@@ -11,7 +11,14 @@ class ClientTabsTest {
     @Test fun `el cliente tiene las cinco del lienzo`() {
         assertEquals(
             listOf(ClientTab.HOME, ClientTab.BOOK, ClientTab.APPOINTMENTS, ClientTab.REWARDS, ClientTab.PROFILE),
-            ClientTab.entries
+            clientTabs(rewardsEnabled = true)
+        )
+    }
+
+    @Test fun `si la barberia apago los premios no hay pestana Premios (NAV-5-b)`() {
+        assertEquals(
+            listOf(ClientTab.HOME, ClientTab.BOOK, ClientTab.APPOINTMENTS, ClientTab.PROFILE),
+            clientTabs(rewardsEnabled = false)
         )
     }
 

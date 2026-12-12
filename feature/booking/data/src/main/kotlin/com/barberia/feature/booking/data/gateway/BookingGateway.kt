@@ -197,6 +197,12 @@ internal interface BookingGateway {
     /** REF-1: las 50 invitaciones más recientes (id = uid del amigo). */
     fun observeReferrals(tenantId: String): Flow<List<Pair<String, Map<String, Any?>>>>
 
+    /** NAV-5-b: citas atendidas del cliente, de la más nueva, con tope. */
+    suspend fun completedAppointments(tenantId: String, clientUid: String, limit: Int): List<Pair<String, Map<String, Any?>>>
+
+    /** NAV-5-b: invitaciones hechas por [by] (las reglas exigen ese filtro). */
+    suspend fun referralsBy(tenantId: String, by: String, limit: Int): List<Pair<String, Map<String, Any?>>>
+
     /** REF-1: batch: `rewardedAt` en la invitación y `bonus` +1 en las dos fichas (con `lastReferral`). */
     suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String)
 

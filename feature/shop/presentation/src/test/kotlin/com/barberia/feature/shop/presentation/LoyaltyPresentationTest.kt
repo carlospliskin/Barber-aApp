@@ -150,7 +150,8 @@ class LoyaltyPresentationTest {
             ObserveJoinedBarbershopUseCase(repo, store),
             ObserveMyLoyaltyUseCase(repo),
             loyalty,
-            clock
+            clock,
+            com.barberia.feature.booking.domain.usecase.GetMyStampsUseCase(repo)
         )
         val s = vm.state.value
         assertEquals(2, s.visitsTowardNext)
@@ -209,7 +210,8 @@ class LoyaltyPresentationTest {
         ObserveJoinedBarbershopUseCase(repo, FakeJoinedStore().apply { saved["c2"] = "t1" }),
         ObserveMyLoyaltyUseCase(repo),
         loyalty,
-        clock
+        clock,
+        com.barberia.feature.booking.domain.usecase.GetMyStampsUseCase(repo)
     )
 
     private fun rewardsVm() = com.barberia.feature.shop.presentation.owner.ShopRewardsViewModel(

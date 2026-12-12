@@ -374,6 +374,14 @@
     <string name="rewards_invite_title">Recomienda y gana sellos</string>
     <string name="rewards_invite_hint">Un sello para cada uno cuando tu amigo tenga su primera cita.</string>
     <string name="rewards_invite_share">Compartir mi enlace</string>
+    <plurals name="rewards_friends_came">
+        <item quantity="one">1 amigo ya vino</item>
+        <item quantity="other">%1$d amigos ya vinieron</item>
+    </plurals>
+    <string name="rewards_history">Tus sellos</string>
+    <string name="rewards_history_visit">Visita · %1$s</string>
+    <string name="rewards_history_friend">Recomendaste a un amigo</string>
+    <string name="rewards_history_today">hoy</string>
     <string name="client_hello">Hola</string>
     <string name="client_next_title">Tu próxima cita</string>
     <string name="client_next_now">Es ahora</string>

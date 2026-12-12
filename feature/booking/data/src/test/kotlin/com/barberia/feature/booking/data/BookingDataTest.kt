@@ -206,6 +206,19 @@ class BookingDataTest {
 
         override fun observeReferrals(tenantId: String) = referralDocs
 
+        var completedQuery: Triple<String, String, Int>? = null
+        val completedDocs = mutableListOf<Pair<String, Map<String, Any?>>>()
+        override suspend fun completedAppointments(tenantId: String, clientUid: String, limit: Int): List<Pair<String, Map<String, Any?>>> {
+            completedQuery = Triple(tenantId, clientUid, limit)
+            return completedDocs
+        }
+
+        var referralsByQuery: Triple<String, String, Int>? = null
+        override suspend fun referralsBy(tenantId: String, by: String, limit: Int): List<Pair<String, Map<String, Any?>>> {
+            referralsByQuery = Triple(tenantId, by, limit)
+            return referralDocs.value
+        }
+
         override suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String) {
             stampGiven = Triple(tenantId, friendUid, by)
         }
@@ -665,6 +678,30 @@ class BookingDataTest {
         assertEquals("2026-11-16", gw.lastFrom)
     }
 
+    @Test fun `NAV-5-b mis visitas atendidas, de la mas nueva, con tope`() = runTest {
+        val vieja = cita.copy(id = "a2", date = LocalDate.of(2026, 11, 1), status = AppointmentStatus.COMPLETED)
+        val nueva = cita.copy(id = "a3", date = LocalDate.of(2026, 11, 20), status = AppointmentStatus.COMPLETED)
+        gw.completedDocs += listOf("a2" to AppointmentMapper.toMap(vieja), "a3" to AppointmentMapper.toMap(nueva), "x" to mapOf())
+        assertEquals(listOf("a3", "a2"), (repo.pastVisits("t", "cli", 10) as AppResult.Success).value.map { it.id })
+        assertEquals(Triple("t", "cli", 10), gw.completedQuery)
+    }
+
+    @Test fun `NAV-5-b mis invitaciones se piden filtradas por quien invita`() = runTest {
+        gw.referralDocs.value = listOf("leo" to mapOf("by" to "cli", "rewardedAt" to java.time.Instant.EPOCH), "x" to mapOf())
+        assertEquals(
+            listOf(
+                com.barberia.feature.booking.domain.model.ClientReferral(
+                    "leo",
+                    "cli",
+                    rewarded = true,
+                    rewardedAt = java.time.Instant.EPOCH
+                )
+            ),
+            (repo.myReferrals("t", "cli") as AppResult.Success).value
+        )
+        assertEquals("cli", gw.referralsByQuery?.second)
+    }
+
     @Test fun `U4 las canceladas no salen en mis citas`() = runTest {
         gw.live.value = listOf("a1" to AppointmentMapper.toMap(cita.copy(status = AppointmentStatus.CANCELLED)))
         assertEquals(emptyList<String>(), repo.observeUpcoming("t", "cli", LocalDate.of(2026, 11, 16)).first().map { it.id })
@@ -917,7 +954,12 @@ class BookingDataTest {
         assertEquals(
             listOf(
                 com.barberia.feature.booking.domain.model.ClientReferral("eva", "cli"),
-                com.barberia.feature.booking.domain.model.ClientReferral("leo", "cli", rewarded = true)
+                com.barberia.feature.booking.domain.model.ClientReferral(
+                    "leo",
+                    "cli",
+                    rewarded = true,
+                    rewardedAt = java.time.Instant.EPOCH
+                )
             ),
             repo.observeReferrals("t").first()
         )

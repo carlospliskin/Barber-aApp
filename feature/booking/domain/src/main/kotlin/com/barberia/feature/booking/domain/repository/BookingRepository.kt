@@ -191,6 +191,12 @@ interface BookingRepository {
     /** REF-1: invitaciones de la barbería (solo el dueño), las más recientes primero. */
     fun observeReferrals(tenantId: String): Flow<List<ClientReferral>>
 
+    /** NAV-5-b: visitas atendidas del cliente, de la más nueva (una consulta acotada, sin escuchar). */
+    suspend fun pastVisits(tenantId: String, clientUid: String, limit: Int): BookingResult<List<Appointment>>
+
+    /** NAV-5-b: las invitaciones que hizo este cliente (las reglas solo le dejan listar las suyas). */
+    suspend fun myReferrals(tenantId: String, by: String): BookingResult<List<ClientReferral>>
+
     /** REF-1: un batch: sello +1 en las dos fichas y la invitación marcada. */
     suspend fun giveReferralStamp(tenantId: String, referral: ClientReferral): BookingResult<Unit>
 
