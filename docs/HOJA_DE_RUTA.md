@@ -104,8 +104,35 @@ Cómo cobrar al principio, sin pasarela:
 
 ## ¿La capa gratuita alcanza para 100 barberías?
 
-**No.** Medido el 9 dic, Spark alcanza para unas **35 barberías activas** (eran ~28 antes de ESC-2, que comparte el
-catálogo y la barbería entre pantallas). Para 100 hay que pasar a Blaze.
+**No.** Medido otra vez el 12 dic (con FOL-1, AG-6/7 y RATE-1): Spark alcanza para unas **29 barberías activas**
+(~24 dejando 20 % de margen). El 9 dic eran ~36. Para 100 hay que pasar a Blaze.
+
+**Medición del 12 dic** (`build/lecturas.md`): los mismos 11 recorridos pasaron de **147 a 178 lecturas (+21 %)**, más
+13 del recorrido nuevo 12 (premio). Casi todo es el **inventario** (`inventory/stock`, 1 documento): AG-7 lo escucha
+en la agenda y cada pantalla abre su propio listener (8 lecturas en el mostrador, 1–2 en los demás). Compartirlo como
+el catálogo (ESC-2) quitaría ~10 % (ESC-3).
+
+**Por persona y por día** (barbería de 20 citas al día, 1 dueño, 2 barberos, ~30 clientes que abren la app):
+
+| Quién | Qué hace en un día | Lecturas al día |
+|---|---|---|
+| Dueño | Abre la app ~10 veces (8 al entrar + 1 por cada una de las 20 citas del día), cobra, vende, mira clientes | ~340 |
+| Barbero | Abre ~10 veces y solo ve sus ~10 citas, cobra las suyas | ~200 cada uno |
+| Cliente | Ese día: entra y reserva (~17), confirma o avisa «voy en camino» (~12), califica (+1) | ~15–30 (solo los días que la abre) |
+| Listeners abiertos | Cada cambio de una cita (reservar, confirmar, cobrar) le cuesta 1 lectura a cada teléfono del equipo que la tiene abierta | ~150 |
+
+Total: 340 + 2 × 200 + ~800 (clientes) + ~150 ≈ **1 700 por barbería al día** → 50 000 ÷ 1 700 ≈ **29 barberías**.
+
+**Otras cuotas de Spark** (estimadas leyendo el código, no medidas):
+
+| Cuota | Gratis | Una barbería al día | Alcanza para |
+|---|---|---|---|
+| Lecturas | 50 000 al día | ~1 700 | **~29 barberías (el límite que manda)** |
+| Escrituras | 20 000 al día | ~200 (≈9 por cita + mostrador) | ~95 barberías |
+| Borrados | 20 000 al día | casi 0 | — |
+| Almacenamiento | 1 GiB | ~20 MB al año (citas con sus índices) | ~1.5–2 años con 29 barberías; luego archivar citas viejas o Blaze |
+| Salida de red | 10 GiB al mes | — | ~3 GiB al mes con la cuota de lecturas llena |
+| Auth (correo y Google) | sin límite práctico | — | — |
 El límite que manda son las **50 000 lecturas al día**, y son de todo el proyecto, no de cada barbería.
 
 **Medición** (`scripts/lecturas.sh`: corre cada recorrido de Maestro con el medidor `core/firebase/ReadMeter.kt` y cuenta
@@ -141,7 +168,7 @@ no son el límite. Auth con correo y Google no tiene límite práctico en Spark.
 Volver a medir con `scripts/lecturas.sh` después de cada bloque grande.
 
 **El riesgo:** si se acaba la cuota, la app falla para **todas** las barberías hasta la medianoche del Pacífico
-(2 de la tarde en México). Por eso:
+(2 de la mañana en México). Por eso:
 
 1. Mientras no haya clientes de pago, Spark está bien.
 2. Con el primer cliente que paga, conviene pasar a **Blaze** (pago por uso) con una **alerta de presupuesto**.
