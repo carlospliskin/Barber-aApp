@@ -41,6 +41,10 @@ scripts/android-tests.sh             # instala y corre en emulator-5700 (ANDROID
 scripts/test-emulator.sh stop
 ```
 
+Los emuladores usan la GPU de la Mac (`-gpu host`), 4 núcleos y arranque rápido (guardan su estado al apagarse).
+Con SwiftShader (lo de antes) la pantalla se dibujaba con el CPU: iban lentos y perdían teclas con `adb input`
+(EMU-1). Para volver a lo de antes: `EMU_GPU=swiftshader_indirect EMU_CORES=2 EMU_SNAPSHOT=0 scripts/test-emulator.sh ver …`.
+
 En el CI los corre el job `instrumented` (emulador API 34 + `firebase emulators:exec`, unos 5 min).
 
 ## Pruebas de punta a punta (Q2, Maestro)

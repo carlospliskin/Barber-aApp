@@ -150,7 +150,8 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
-| 12 dic | NAV-3-b, NAV-4 | (este) | Agenda siempre en hoy salvo «Revisar»; barra del barbero Hoy · Mi agenda · Perfil. |
+| 12 dic | EMU-1 | (este) | Emuladores con la GPU de la Mac, 4 núcleos y arranque rápido. |
+| 12 dic | NAV-3-b, NAV-4 | 52d5fca | Agenda siempre en hoy salvo «Revisar»; barra del barbero Hoy · Mi agenda · Perfil. |
 | 12 dic | NAV-3 | a5f08f7 | Barra del dueño con 5 pestañas del lienzo; Agenda y Clientes como pestañas; «Más» con Ventas e Inventario. |
 | 12 dic | DS-3-b | 3ce3601 | BarraTurno: 24:00, sin horas repetidas, no pierde el dedo, comida y modo por día; historial de Hoy con FilaCita; hojas con BarberSheet. |
 | 12 dic | DS-2-b, DS-3 | b32ee81 | Huecos de DS-2 (segmento, comida rayada, 24:30) y piezas en Agenda, barberos y clientes. |

@@ -20,6 +20,13 @@ adb_p() { "$ADB" -P "$PORT" "$@"; }
 # rol → AVD y puerto de consola (adb = consola + 1)
 avd_of() { case "$1" in cliente) echo "${AVD:-Medium_Phone_API_36.0}" ;; dueno) echo Barberia_Dueno ;; barbero) echo Barberia_Barbero ;; esac; }
 port_of() { case "$1" in cliente) echo 5700 ;; dueno) echo 5702 ;; barbero) echo 5704 ;; esac; }
+
+# EMU-1: la pantalla con la GPU de la Mac (antes SwiftShader: dibujaba con el CPU, iba lento y perdía teclas),
+# 4 núcleos y arranque rápido (guarda el estado al apagar: abre en segundos, no un arranque en frío).
+# Para volver a lo de antes: EMU_GPU=swiftshader_indirect EMU_CORES=2 EMU_SNAPSHOT=0 scripts/test-emulator.sh ver ...
+EMU_GPU="${EMU_GPU:-host}"
+EMU_CORES="${EMU_CORES:-4}"
+EMU_SNAPSHOT="${EMU_SNAPSHOT:-1}"
 roles() {
   case "${1:-}" in
     todos) echo cliente dueno barbero ;;
@@ -29,12 +36,14 @@ roles() {
 }
 
 boot() { # rol, con_ventana
-  local rol=$1 p serial win=()
+  local rol=$1 p serial win=() snap=()
   p=$(port_of "$rol"); serial="emulator-$p"
   [ "$2" = no ] && win=(-no-window)
+  [ "$EMU_SNAPSHOT" = 1 ] || snap=(-no-snapshot-save)
   if adb_p -s "$serial" get-state >/dev/null 2>&1; then echo "Ya está encendido: $rol ($serial)"; return; fi
   ANDROID_ADB_SERVER_PORT=$PORT nohup "$SDK/emulator/emulator" -avd "$(avd_of "$rol")" -ports "$p,$((p + 1))" \
-    ${win[@]+"${win[@]}"} -cores 2 -memory 2048 -no-boot-anim -no-audio -no-snapshot-save >/dev/null 2>&1 &
+    ${win[@]+"${win[@]}"} -gpu "$EMU_GPU" -cores "$EMU_CORES" -memory 2048 -no-boot-anim -no-audio ${snap[@]+"${snap[@]}"} \
+    >/dev/null 2>&1 &
 }
 
 wait_boot() {
