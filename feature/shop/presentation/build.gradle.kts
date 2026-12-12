@@ -9,7 +9,8 @@ dependencies {
     implementation(project(":feature:catalog:domain"))
     implementation(project(":core:session")) // AR4: quién es el usuario, sin depender de auth
     implementation(project(":core:mvi"))
-    implementation(project(":core:designsystem"))
+    implementation(project(":core:designsystem:components"))
+    implementation(project(":core:designsystem:icons"))
     implementation(libs.koin.androidx.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

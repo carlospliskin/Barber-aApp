@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 12 dic | DS-1 | (este) | Sistema de diseño del lienzo en 3 módulos (theme, components, icons); 6 temas nuevos con las claves de siempre; piezas Estado, Avatar, FilaCita, Métrica y Progreso. |
 | 2026-12-12 | CLI-1 | (ver git) | «Por atender hoy» en Clientes (lo que cuenta el badge) |
 | 2026-12-12 | HOY-1-b · SWP-2 · PROX-1 | (ver git) | Horario en hoja sobre «Hoy»; sin rojo detrás de filas; próximas citas y cambio de día |
 | 2026-12-12 | HORA-2 · HOY-1 | (ver git) | Ruedas de hora en la misma hoja; desde «Hoy» directo al horario del barbero |

@@ -12,7 +12,8 @@ dependencies {
     implementation(project(":feature:catalog:presentation"))
     implementation(project(":feature:vendor:presentation"))
     implementation(project(":core:mvi"))
-    implementation(project(":core:designsystem"))
+    implementation(project(":core:designsystem:components"))
+    implementation(project(":core:designsystem:icons"))
     implementation(libs.koin.androidx.compose)
 
     testImplementation(testFixtures(project(":feature:auth:domain")))

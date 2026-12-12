@@ -4,9 +4,9 @@ barbas (R-18, design/beards/beard_catalog.json, mismo esquema con `beards` y `zo
 
 Salidas (no editar a mano):
   - feature/catalog/domain/.../model/Haircuts.kt  → datos puros (categorías y cortes)
-  - core/designsystem/.../component/HaircutIcons.kt → id del corte → drawable chico/grande
+  - core/designsystem/icons/.../component/HaircutIcons.kt → id del corte → drawable chico/grande
 
-Los drawables `cut_<id>_*.xml` y `beard_<id>_*.xml` (sm/lg) van en core/designsystem/src/main/res/drawable.
+Los drawables `cut_<id>_*.xml` y `beard_<id>_*.xml` (sm/lg) van en core/designsystem/icons/src/main/res/drawable.
 Uso: python3 scripts/haircuts.py
 """
 import json
@@ -17,9 +17,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "design/haircuts/haircut_catalog.json"
 BEARDS = ROOT / "design/beards/beard_catalog.json"
-DRAWABLES = ROOT / "core/designsystem/src/main/res/drawable"
+DRAWABLES = ROOT / "core/designsystem/icons/src/main/res/drawable"
 DOMAIN = ROOT / "feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/model/Haircuts.kt"
-ICONS = ROOT / "core/designsystem/src/main/kotlin/com/barberia/core/designsystem/component/HaircutIcons.kt"
+ICONS = ROOT / "core/designsystem/icons/src/main/kotlin/com/barberia/core/designsystem/component/HaircutIcons.kt"
 
 HEADER = (
     "// Generado por scripts/haircuts.py desde design/haircuts/haircut_catalog.json y\n"
@@ -160,7 +160,7 @@ def main() -> int:
     )
     DOMAIN.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    icons = [HEADER, "package com.barberia.core.designsystem.component\n", "import com.barberia.core.designsystem.R\n"]
+    icons = [HEADER, "package com.barberia.core.designsystem.component\n", "import com.barberia.core.designsystem.icons.R\n"]
     icons.append("/** Íconos de cortes (R-17): chico para el grid (80 dp), grande para el detalle (184 dp). */")
     icons.append("object HaircutIcons {")
     icons.append("    private val small: Map<String, Int> = mapOf(")

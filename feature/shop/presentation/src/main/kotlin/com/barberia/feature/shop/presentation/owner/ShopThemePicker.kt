@@ -57,6 +57,9 @@ import org.koin.androidx.compose.koinViewModel
 /** T1: el tema de la barbería (dominio) y su paleta (design system) tienen el mismo nombre. */
 fun ShopTheme.palette(): BarberPalette = BarberPalette.valueOf(name)
 
+/** DS-1: los temas en el orden del lienzo (el de `ShopTheme` sigue la lista de las reglas de Firestore). */
+internal val themesInPickerOrder: List<ShopTheme> = BarberPalette.entries.map { ShopTheme.valueOf(it.name) }
+
 data class ShopThemeState(
     val tenantId: String? = null,
     /** null si no es el dueño verificado (no se muestra la tarjeta). */
@@ -130,7 +133,7 @@ fun ShopThemeCard(modifier: Modifier = Modifier, viewModel: ShopThemeViewModel =
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(12.dp))
-            ShopTheme.entries.chunked(3).forEach { row ->
+            themesInPickerOrder.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { theme ->
                         ThemeSwatch(

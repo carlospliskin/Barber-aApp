@@ -63,7 +63,7 @@ class LoginScreenTest {
         show()
         compose.onNodeWithText(text(R.string.auth_session_expired_title)).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.auth_session_expired_body)).assertIsDisplayed()
-        compose.onNodeWithText(text(com.barberia.core.designsystem.R.string.ds_error_ok)).performClick()
+        compose.onNodeWithText(text(com.barberia.core.designsystem.components.R.string.ds_error_ok)).performClick()
         compose.waitForIdle()
         compose.onNodeWithText(text(R.string.auth_session_expired_title)).assertDoesNotExist()
         assertEquals(false, expiry.expired.value)
@@ -103,7 +103,7 @@ class LoginScreenTest {
         compose.onNodeWithText(text(R.string.auth_password)).performTextInput("secreto1")
         compose.onNodeWithText(text(R.string.auth_sign_in)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.auth_error_no_connection)).assertIsDisplayed()
-        compose.onNodeWithText(text(com.barberia.core.designsystem.R.string.ds_error_ok)).performClick()
+        compose.onNodeWithText(text(com.barberia.core.designsystem.components.R.string.ds_error_ok)).performClick()
         compose.onNodeWithText(text(R.string.auth_error_no_connection)).assertDoesNotExist()
     }
 

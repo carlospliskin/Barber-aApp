@@ -7,7 +7,7 @@
 - pelillos_lluvia.json: lluvia en bucle perfecto de 3 s (fondo).
 Cada uno en dos tonos: el normal para fondo claro y `_oscuro` (tonos claros) para los temas oscuros.
 Los pelillos son los mismos en ambos; solo cambia el color. Todos contrastan 3:1 o más con su fondo.
-La app usa las ráfagas: tras correrlo, copia `pelillos_rafaga*.json` a core/designsystem/src/main/res/raw/.
+La app usa las ráfagas: tras correrlo, copia `pelillos_rafaga*.json` a core/designsystem/components/src/main/res/raw/.
 
 Cada pelillo es un mechón relleno y afilado en las puntas (forma de C o de S).
 El movimiento usa pocas claves con curvas de aceleración, así el archivo pesa poco.

@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 24 | 17 | 105 | 4 | 18 | 1067 | 310 |
+| 26 | 17 | 105 | 4 | 18 | 1075 | 310 |
 
 ## 1. Módulos y dependencias
 
@@ -22,7 +22,9 @@ graph LR
   core_mvi[":core:mvi<br/><small>Android + Compose</small>"]
   core_firebase[":core:firebase<br/><small>Android</small>"]
   core_firebase_testing[":core:firebase-testing<br/><small>Android</small>"]
-  core_designsystem[":core:designsystem<br/><small>Android + Compose</small>"]
+  core_designsystem_theme[":core:designsystem:theme<br/><small>Android + Compose</small>"]
+  core_designsystem_icons[":core:designsystem:icons<br/><small>Android + Compose</small>"]
+  core_designsystem_components[":core:designsystem:components<br/><small>Android + Compose</small>"]
   core_ui_testing[":core:ui-testing<br/><small>Android</small>"]
   feature_license_domain[":feature:license:domain<br/><small>Kotlin puro</small>"]
   feature_vendor_domain[":feature:vendor:domain<br/><small>Kotlin puro</small>"]
@@ -41,7 +43,8 @@ graph LR
   feature_shop_presentation[":feature:shop:presentation<br/><small>Android + Compose</small>"]
   feature_home_presentation[":feature:home:presentation<br/><small>Android + Compose</small>"]
   app --> core_common
-  app --> core_designsystem
+  app --> core_designsystem_components
+  app --> core_designsystem_icons
   app --> core_firebase
   app --> core_mvi
   app --> core_session
@@ -61,11 +64,12 @@ graph LR
   app --> feature_vendor_domain
   app --> feature_vendor_presentation
   core_firebase_testing --> core_firebase
+  core_designsystem_components --> core_designsystem_theme
   feature_vendor_domain --> core_common
   feature_vendor_domain --> feature_license_domain
   feature_vendor_data --> core_firebase
   feature_vendor_data --> feature_vendor_domain
-  feature_vendor_presentation --> core_designsystem
+  feature_vendor_presentation --> core_designsystem_components
   feature_vendor_presentation --> core_mvi
   feature_vendor_presentation --> core_session
   feature_vendor_presentation --> feature_vendor_domain
@@ -75,7 +79,7 @@ graph LR
   feature_auth_data --> core_firebase_testing
   feature_auth_data --> feature_auth_domain
   feature_auth_data --> feature_license_domain
-  feature_auth_presentation --> core_designsystem
+  feature_auth_presentation --> core_designsystem_components
   feature_auth_presentation --> core_mvi
   feature_auth_presentation --> feature_auth_domain
   feature_catalog_domain --> core_common
@@ -83,7 +87,8 @@ graph LR
   feature_catalog_data --> core_firebase
   feature_catalog_data --> core_firebase_testing
   feature_catalog_data --> feature_catalog_domain
-  feature_catalog_presentation --> core_designsystem
+  feature_catalog_presentation --> core_designsystem_components
+  feature_catalog_presentation --> core_designsystem_icons
   feature_catalog_presentation --> core_mvi
   feature_catalog_presentation --> core_session
   feature_catalog_presentation --> feature_catalog_domain
@@ -92,25 +97,29 @@ graph LR
   feature_booking_data --> core_firebase
   feature_booking_data --> core_firebase_testing
   feature_booking_data --> feature_booking_domain
-  feature_booking_presentation --> core_designsystem
+  feature_booking_presentation --> core_designsystem_components
+  feature_booking_presentation --> core_designsystem_icons
   feature_booking_presentation --> core_mvi
   feature_booking_presentation --> core_session
   feature_booking_presentation --> feature_booking_domain
   feature_booking_presentation --> feature_catalog_domain
-  feature_agenda_presentation --> core_designsystem
+  feature_agenda_presentation --> core_designsystem_components
+  feature_agenda_presentation --> core_designsystem_icons
   feature_agenda_presentation --> core_mvi
   feature_agenda_presentation --> core_session
   feature_agenda_presentation --> feature_booking_domain
   feature_agenda_presentation --> feature_booking_presentation
   feature_agenda_presentation --> feature_catalog_domain
-  feature_shop_presentation --> core_designsystem
+  feature_shop_presentation --> core_designsystem_components
+  feature_shop_presentation --> core_designsystem_icons
   feature_shop_presentation --> core_mvi
   feature_shop_presentation --> core_session
   feature_shop_presentation --> feature_booking_domain
   feature_shop_presentation --> feature_booking_presentation
   feature_shop_presentation --> feature_catalog_domain
   feature_shop_presentation --> feature_license_domain
-  feature_home_presentation --> core_designsystem
+  feature_home_presentation --> core_designsystem_components
+  feature_home_presentation --> core_designsystem_icons
   feature_home_presentation --> core_mvi
   feature_home_presentation --> feature_agenda_presentation
   feature_home_presentation --> feature_auth_domain
@@ -124,30 +133,32 @@ graph LR
 
 | Módulo | Capa | Archivos Kotlin | Tests | Depende de |
 |---|---|---|---|---|
-| [`:app`](../app) | App (Android) | 15 | 36 | `:core:common`, `:core:designsystem`, `:core:firebase`, `:core:mvi`, `:core:session`, `:feature:agenda:presentation`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:home:presentation`, `:feature:shop:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
+| [`:app`](../app) | App (Android) | 15 | 36 | `:core:common`, `:core:designsystem:components`, `:core:designsystem:icons`, `:core:firebase`, `:core:mvi`, `:core:session`, `:feature:agenda:presentation`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:home:presentation`, `:feature:shop:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
 | [`:core:common`](../core/common) | Kotlin puro | 4 | 3 | — |
 | [`:core:session`](../core/session) | Kotlin puro | 1 | 0 | — |
 | [`:core:mvi`](../core/mvi) | Android + Compose | 2 | 7 | — |
 | [`:core:firebase`](../core/firebase) | Android | 5 | 11 | — |
 | [`:core:firebase-testing`](../core/firebase-testing) | Android | 2 | 0 | `:core:firebase` |
-| [`:core:designsystem`](../core/designsystem) | Android + Compose | 29 | 32 | — |
+| [`:core:designsystem:theme`](../core/designsystem/theme) | Android + Compose | 5 | 9 | — |
+| [`:core:designsystem:icons`](../core/designsystem/icons) | Android + Compose | 3 | 0 | — |
+| [`:core:designsystem:components`](../core/designsystem/components) | Android + Compose | 23 | 30 | `:core:designsystem:theme` |
 | [`:core:ui-testing`](../core/ui-testing) | Android | 1 | 0 | — |
 | [`:feature:license:domain`](../feature/license/domain) | Kotlin puro | 3 | 29 | — |
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 22 | `:core:common`, `:feature:license:domain` |
 | [`:feature:vendor:data`](../feature/vendor/data) | Android | 1 | 10 | `:core:firebase`, `:feature:vendor:domain` |
-| [`:feature:vendor:presentation`](../feature/vendor/presentation) | Android + Compose | 4 | 13 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:vendor:domain` |
+| [`:feature:vendor:presentation`](../feature/vendor/presentation) | Android + Compose | 4 | 13 | `:core:designsystem:components`, `:core:mvi`, `:core:session`, `:feature:vendor:domain` |
 | [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 9 | 65 | `:core:common`, `:core:session` |
 | [`:feature:auth:data`](../feature/auth/data) | Android | 8 | 29 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
-| [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 19 | 56 | `:core:designsystem`, `:core:mvi`, `:feature:auth:domain` |
+| [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 19 | 56 | `:core:designsystem:components`, `:core:mvi`, `:feature:auth:domain` |
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 13 | 101 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 20 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
-| [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 73 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
+| [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 73 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
 | [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 26 | 249 | `:core:common`, `:feature:catalog:domain` |
 | [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 81 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
-| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 71 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
-| [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 81 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
-| [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 73 | `:core:designsystem`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
-| [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 5 | `:core:designsystem`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
+| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 71 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
+| [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 81 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
+| [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 74 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
+| [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 5 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
 
 ## 2. Navegación
 
@@ -395,6 +406,8 @@ para escribir una prueba de interfaz.
 | Quién puede leer/escribir un dato | `firebase/firestore.rules` + `firebase/test/*.test.js` |
 | A dónde va el usuario al iniciar sesión | `resolveDestination` en `feature/auth/domain/.../SessionState.kt` |
 | Una ruta o botón de navegación | `app/.../navigation/BarberiaNavHost.kt` |
-| Colores, botones, campos | `core/designsystem` |
+| Colores de los temas, radios y espacios | `core/designsystem/theme` (Palette.kt, Tokens.kt) |
+| Botones, campos, chips, estados y demás piezas | `core/designsystem/components` |
+| Íconos de cortes y barbas | `core/designsystem/icons` (generados por `scripts/haircuts.py`) |
 | Configuración de Gradle común | `build-logic/convention` |
 | Textos | `src/main/res/values/strings.xml` del módulo de la pantalla |

@@ -6,7 +6,8 @@
       "layer": "App (Android)",
       "dependsOn": [
         ":core:common",
-        ":core:designsystem",
+        ":core:designsystem:components",
+        ":core:designsystem:icons",
         ":core:firebase",
         ":core:mvi",
         ":core:session",
@@ -72,12 +73,30 @@
       "unitTests": 0
     },
     {
-      "path": ":core:designsystem",
-      "folder": "core/designsystem",
+      "path": ":core:designsystem:theme",
+      "folder": "core/designsystem/theme",
       "layer": "Android + Compose",
       "dependsOn": [],
-      "kotlinFiles": 29,
-      "unitTests": 32
+      "kotlinFiles": 5,
+      "unitTests": 9
+    },
+    {
+      "path": ":core:designsystem:icons",
+      "folder": "core/designsystem/icons",
+      "layer": "Android + Compose",
+      "dependsOn": [],
+      "kotlinFiles": 3,
+      "unitTests": 0
+    },
+    {
+      "path": ":core:designsystem:components",
+      "folder": "core/designsystem/components",
+      "layer": "Android + Compose",
+      "dependsOn": [
+        ":core:designsystem:theme"
+      ],
+      "kotlinFiles": 23,
+      "unitTests": 30
     },
     {
       "path": ":core:ui-testing",
@@ -122,7 +141,7 @@
       "folder": "feature/vendor/presentation",
       "layer": "Android + Compose",
       "dependsOn": [
-        ":core:designsystem",
+        ":core:designsystem:components",
         ":core:mvi",
         ":core:session",
         ":feature:vendor:domain"
@@ -159,7 +178,7 @@
       "folder": "feature/auth/presentation",
       "layer": "Android + Compose",
       "dependsOn": [
-        ":core:designsystem",
+        ":core:designsystem:components",
         ":core:mvi",
         ":feature:auth:domain"
       ],
@@ -194,7 +213,8 @@
       "folder": "feature/catalog/presentation",
       "layer": "Android + Compose",
       "dependsOn": [
-        ":core:designsystem",
+        ":core:designsystem:components",
+        ":core:designsystem:icons",
         ":core:mvi",
         ":core:session",
         ":feature:catalog:domain"
@@ -230,7 +250,8 @@
       "folder": "feature/booking/presentation",
       "layer": "Android + Compose",
       "dependsOn": [
-        ":core:designsystem",
+        ":core:designsystem:components",
+        ":core:designsystem:icons",
         ":core:mvi",
         ":core:session",
         ":feature:booking:domain",
@@ -244,7 +265,8 @@
       "folder": "feature/agenda/presentation",
       "layer": "Android + Compose",
       "dependsOn": [
-        ":core:designsystem",
+        ":core:designsystem:components",
+        ":core:designsystem:icons",
         ":core:mvi",
         ":core:session",
         ":feature:booking:domain",
@@ -259,7 +281,8 @@
       "folder": "feature/shop/presentation",
       "layer": "Android + Compose",
       "dependsOn": [
-        ":core:designsystem",
+        ":core:designsystem:components",
+        ":core:designsystem:icons",
         ":core:mvi",
         ":core:session",
         ":feature:booking:domain",
@@ -268,14 +291,15 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 11,
-      "unitTests": 73
+      "unitTests": 74
     },
     {
       "path": ":feature:home:presentation",
       "folder": "feature/home/presentation",
       "layer": "Android + Compose",
       "dependsOn": [
-        ":core:designsystem",
+        ":core:designsystem:components",
+        ":core:designsystem:icons",
         ":core:mvi",
         ":feature:agenda:presentation",
         ":feature:auth:domain",

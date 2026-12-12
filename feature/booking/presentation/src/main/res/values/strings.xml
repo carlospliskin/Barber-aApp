@@ -289,10 +289,10 @@
     <string name="shop_theme_hint">Tu equipo y tus clientes verán la app con estos colores.</string>
     <string name="shop_theme_obsidian">Obsidiana y oro</string>
     <string name="shop_theme_pole_classic">Poste clásico</string>
-    <string name="shop_theme_pole_night">Poste nocturno</string>
-    <string name="shop_theme_whisky">Whisky y cuero</string>
-    <string name="shop_theme_british_green">Verde inglés</string>
-    <string name="shop_theme_wine">Vino y carbón</string>
+    <string name="shop_theme_pole_night">Azul noche</string>
+    <string name="shop_theme_whisky">Concreto y nogal</string>
+    <string name="shop_theme_british_green">Petróleo y madera</string>
+    <string name="shop_theme_wine">Rojo navaja</string>
     <string name="shop_zone_title">Zona horaria de la barbería</string>
     <string name="shop_zone_change">Cambiar zona</string>
     <string name="shop_zone_has_upcoming">Hay citas por venir con la zona actual. Cambia la zona cuando ya no haya citas agendadas.</string>

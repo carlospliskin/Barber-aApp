@@ -7,7 +7,9 @@ app                          Composition root: Application, Koin, MainActivity, 
 core/common      (JVM)       AppResult<E, T> (éxito o fallo tipado)
 core/firebase    (Android)   FirebaseApp sin google-services.json, emulador en debug, caché persistente
 core/mvi         (Android)   MviViewModel (cola de intents) + CollectEffects (respeta el ciclo de vida)
-core/designsystem(Android)   BarberTheme (Obsidian + Gold), BarberButton, BarberTextField
+core/designsystem/theme      (Android) BarberTheme y los 6 temas: 14 colores con nombre (BarberTokens), radios y espacios
+core/designsystem/components (Android) Las piezas del lienzo (BarberButton, BarberChip, BarberStatus, BarberAppointmentRow…); api(theme)
+core/designsystem/icons      (Android) Íconos propios y de cortes y barbas (generados); sin dependencias del resto
 feature/auth/domain       (JVM)      Entidades, SessionState, AuthValidator, AuthRepository + SessionRepository, casos de uso
                                      testFixtures: fakes compartidos con los tests de data y presentation
 feature/auth/data         (Android)  Gateways (interfaces chicas) + implementación Firebase, FirebaseAccountRepository

@@ -12,6 +12,7 @@ import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
 import com.barberia.feature.shop.presentation.owner.ShopThemeIntent
 import com.barberia.feature.shop.presentation.owner.ShopThemeViewModel
+import com.barberia.feature.shop.presentation.owner.themesInPickerOrder
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,4 +65,19 @@ class ShopThemePresentationTest {
     @Test fun `sin correo verificado no se muestra (las reglas no lo dejarian guardar)`() = assertNull(
         vm(verified = false).state.value.theme
     )
+
+    /** DS-1: el dueño ve los temas en el orden del lienzo, sin cambiar las claves que guarda Firestore. */
+    @Test fun `los temas salen en el orden del lienzo`() {
+        assertEquals(
+            listOf(
+                ShopTheme.OBSIDIAN,
+                ShopTheme.POLE_CLASSIC,
+                ShopTheme.WINE,
+                ShopTheme.BRITISH_GREEN,
+                ShopTheme.POLE_NIGHT,
+                ShopTheme.WHISKY
+            ),
+            themesInPickerOrder
+        )
+    }
 }

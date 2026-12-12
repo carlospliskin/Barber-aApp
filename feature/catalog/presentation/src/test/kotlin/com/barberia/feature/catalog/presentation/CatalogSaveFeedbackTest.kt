@@ -32,7 +32,7 @@ class CatalogSaveFeedbackTest {
         compose.setContent {
             BarberTheme { CatalogScreen(CatalogState(canEdit = true, dialog = form, isSaving = true), { intents += it }, {}) }
         }
-        compose.onNodeWithText(text(com.barberia.core.designsystem.R.string.ds_saving)).assertIsDisplayed()
+        compose.onNodeWithText(text(com.barberia.core.designsystem.components.R.string.ds_saving)).assertIsDisplayed()
     }
 
     @Test fun `si no se pudo guardar el error sale en un modal encima del formulario`() {
@@ -42,18 +42,18 @@ class CatalogSaveFeedbackTest {
             }
         }
         compose.onNodeWithText(text(R.string.catalog_failure_connection)).assertIsDisplayed()
-        compose.onNodeWithText(text(com.barberia.core.designsystem.R.string.ds_error_ok)).performClick()
+        compose.onNodeWithText(text(com.barberia.core.designsystem.components.R.string.ds_error_ok)).performClick()
         assertTrue(CatalogIntent.DismissFailure in intents)
     }
 
     @Test fun `NAV-2 como pestaña del inicio no lleva flecha de regreso (la barra de abajo se queda)`() {
         compose.setContent { BarberTheme { CatalogScreen(CatalogState(canEdit = true), { intents += it }, onBack = null) } }
-        compose.onNodeWithContentDescription(text(com.barberia.core.designsystem.R.string.ds_back)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(text(com.barberia.core.designsystem.components.R.string.ds_back)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.catalog_title)).assertIsDisplayed()
     }
 
     @Test fun `abierta desde una tarjeta sí lleva flecha`() {
         compose.setContent { BarberTheme { CatalogScreen(CatalogState(canEdit = true), { intents += it }, onBack = {}) } }
-        compose.onNodeWithContentDescription(text(com.barberia.core.designsystem.R.string.ds_back)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(text(com.barberia.core.designsystem.components.R.string.ds_back)).assertIsDisplayed()
     }
 }
