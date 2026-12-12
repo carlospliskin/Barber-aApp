@@ -57,8 +57,8 @@ import org.koin.compose.koinInject
 
 @Serializable data object CatalogDest
 
-/** HR-1: el catálogo abierto en Barberos (horarios). */
-@Serializable data object CatalogBarbersDest
+/** HR-1: el catálogo abierto en Barberos (horarios). HOY-1: [hoursOf] abre directo el horario de ese barbero y al cerrarlo regresa. */
+@Serializable data class CatalogBarbersDest(val hoursOf: String? = null)
 
 /** SUG-1: con servicio (y estilo y barbero) para "Reservar lo mismo"; vacío para reservar normal. */
 @Serializable data class BookingDest(
@@ -142,7 +142,8 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             HomeRoute(
                 mode = entry.toRoute<HomeDest>().mode,
                 onOpenCatalog = { navController.navigate(CatalogDest) },
-                onOpenBarbers = { navController.navigate(CatalogBarbersDest) },
+                onOpenBarbers = { navController.navigate(CatalogBarbersDest()) },
+                onEditBarberHours = { id -> navController.navigate(CatalogBarbersDest(id)) },
                 onBook = { navController.navigate(BookingDest()) },
                 onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
                 onBookPopular = { p -> navController.navigate(BookingDest(p.serviceId, p.style)) }, // SUG-1-b
@@ -214,7 +215,15 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             )
         }
         composable<CatalogDest> { CatalogRoute(onBack = { navController.popBackStack() }) }
-        composable<CatalogBarbersDest> { CatalogRoute(onBack = { navController.popBackStack() }, initialTab = CatalogTab.BARBERS) }
+        composable<CatalogBarbersDest> { entry ->
+            val hoursOf = entry.toRoute<CatalogBarbersDest>().hoursOf
+            CatalogRoute(
+                onBack = { navController.popBackStack() },
+                initialTab = CatalogTab.BARBERS,
+                editHoursOf = hoursOf,
+                onHoursDone = { navController.popBackStack() }
+            )
+        }
     }
 }
 

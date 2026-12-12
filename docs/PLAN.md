@@ -333,6 +333,8 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] INV-1-b. Reglas de INV-1 publicadas en producción (11 dic).
 - [x] SWP-1. Servicios, extras y barberos: deslizar la fila a la izquierda la apaga y baja a «Ver apagados (N)» (plegado), con «Deshacer» abajo; ahí deslizar la enciende. No se borra nada. El lugar del dueño no se desliza.
 - [x] HORA-1. Elegir hora (horarios, comida, cierres): la hora en fichas 00–23 y los minutos (:00 :15 :30 :45) guardan y cierran; «Otro minuto» abre el reloj para los de 5 en 5. Antes eran 4 toques y atinarle al reloj.
+- [x] HORA-2. La hora ahora se elige con dos ruedas (hora y minutos de 5 en 5) que se abren ahí mismo bajo el campo, sin ventana: girar o tocar guarda. Reemplaza las fichas de HORA-1 (Carlos eligió la opción C).
+- [x] HOY-1. En «Hoy», la hoja del horario lista cada barbero con su horario de hoy; tocarlo abre directo SU horario y al cerrar o guardar regresa a «Hoy» (antes mandaba a la lista de Barberos).
 - [ ] R3-TZ. `booking.rules.test.js` «R3 startsAt…» falla cerca de medianoche (ya fallaba antes de INV-1); revisar si depende de la hora.
 - [ ] MODE-2. Dueño como cliente de su propia barbería: al unirse con su código salió «Sin conexión» (falla de red o tiempo de espera, no de permisos). Falta el log del teléfono para ver qué lectura falla.
 - [ ] BIO-2. Entrar con huella después de cerrar sesión (guardar credencial cifrada): solo si se pide; no aplica a cuentas de Google.

@@ -87,8 +87,26 @@ class CatalogViewModel(
                         }
                     }
                 }
-                .collect { c -> setState { copy(catalog = c) } }
+                .collect { c ->
+                    setState { copy(catalog = c) }
+                    openPendingHours()
+                }
         }
+    }
+
+    /** HOY-1: abre el horario pedido desde «Hoy» cuando ya está el barbero y el dueño puede editar. */
+    private suspend fun openPendingHours() {
+        val id = currentState.pendingHours ?: return
+        if (!currentState.canEdit || currentState.catalog.barbers.none { it.id == id }) return
+        setState { copy(pendingHours = null, directHours = true, tab = CatalogTab.BARBERS) }
+        handleIntent(CatalogIntent.OpenSchedule(id))
+    }
+
+    /** HOY-1: el horario abierto desde «Hoy» se cerró: avisa para regresar. */
+    private suspend fun finishDirectHours() {
+        if (!currentState.directHours || currentState.dialog != null) return
+        setState { copy(directHours = false) }
+        sendEffect(CatalogEffect.HoursDone)
     }
 
     override suspend fun handleIntent(intent: CatalogIntent) {
@@ -96,7 +114,15 @@ class CatalogViewModel(
             is CatalogIntent.TabSelected -> setState { copy(tab = intent.tab) }
 
             // SVC-2: cerrar uno de los recién agregados pasa al siguiente (se queda con el precio sugerido).
-            CatalogIntent.DismissDialog -> if (!openNextQueued()) setState { copy(dialog = null) }
+            CatalogIntent.DismissDialog -> {
+                if (!openNextQueued()) setState { copy(dialog = null) }
+                finishDirectHours()
+            }
+
+            is CatalogIntent.EditHoursOf -> {
+                setState { copy(pendingHours = intent.barberId) }
+                openPendingHours()
+            }
 
             CatalogIntent.DismissFailure -> setState { copy(failure = null) }
 
@@ -399,6 +425,7 @@ class CatalogViewModel(
                 val schedule = d.toSchedule()
                     ?: return setState { copy(dialog = d.copy(errors = setOf(CatalogError.SCHEDULE_RANGE_INVALID))) }
                 save { t -> setSchedule(t, d.barberId, schedule) }
+                if (currentState.failure == null) finishDirectHours()
             }
 
             is TimeOffForm -> {

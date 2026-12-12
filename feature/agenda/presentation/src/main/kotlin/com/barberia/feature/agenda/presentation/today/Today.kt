@@ -57,8 +57,10 @@ import com.barberia.feature.booking.presentation.common.Until
 import com.barberia.feature.booking.presentation.common.greeting
 import com.barberia.feature.booking.presentation.common.headerStatus
 import com.barberia.feature.booking.presentation.common.shortLabel
+import com.barberia.feature.catalog.domain.model.Barber
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.OpenStatus
+import com.barberia.feature.catalog.domain.model.TimeRange
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
 import com.barberia.feature.catalog.domain.model.countedBarbers
 import com.barberia.feature.catalog.domain.model.openStatus
@@ -254,6 +256,8 @@ fun TodayPanel(
     onOpenAgendaAt: (LocalDate) -> Unit = { onOpenAgenda() },
     /** INV-1: abre el inventario desde el aviso de pocas piezas (null = no se muestra). */
     onOpenInventory: (() -> Unit)? = null,
+    /** HOY-1: el dueño toca un barbero en la hoja del horario y va directo a su horario. */
+    onEditBarberHours: ((String) -> Unit)? = null,
     extraTiles: @Composable (TodayState) -> Unit = {}
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
@@ -262,6 +266,12 @@ fun TodayPanel(
     if (showHours) {
         val today = s.date ?: LocalDate.now()
         ShopHoursSheet(s.catalog?.shopHours() ?: WeeklySchedule.EMPTY, today, { showHours = false }) {
+            onEditBarberHours?.let { open ->
+                BarberHoursToday(s.catalog?.barbers.orEmpty().filter { it.active }, today) { id ->
+                    showHours = false
+                    open(id)
+                }
+            }
             onEditHours?.let { edit ->
                 BarberButton(stringResource(R.string.shop_hours_edit), {
                     showHours = false
@@ -533,6 +543,28 @@ private fun LowStockCard(low: List<Pair<com.barberia.feature.catalog.domain.mode
                 style = MaterialTheme.typography.bodyMedium
             )
             BarberButton(stringResource(R.string.inventory_open), onOpen, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** HOY-1: en la hoja del horario, un renglón por barbero con su horario de hoy; tocarlo abre su horario. */
+@Composable
+internal fun BarberHoursToday(barbers: List<Barber>, today: LocalDate, onOpen: (String) -> Unit) {
+    if (barbers.isEmpty()) return
+    Text(stringResource(R.string.today_barber_hours_title), style = MaterialTheme.typography.titleMedium)
+    barbers.forEach { b ->
+        val ranges = b.schedule.days[today.dayOfWeek].orEmpty()
+        val label = if (ranges.isEmpty()) {
+            stringResource(R.string.shop_hours_closed)
+        } else {
+            ranges.joinToString(" · ") {
+                "${TimeRange.label(it.startMinute)}–" +
+                    TimeRange.label(it.endMinute)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(b.name, Modifier.weight(1f))
+            TextButton({ onOpen(b.id) }) { Text(label) }
         }
     }
 }

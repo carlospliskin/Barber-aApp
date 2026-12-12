@@ -118,10 +118,21 @@ import org.koin.androidx.compose.koinViewModel
 
 /** NAV-2: [onBack] null = es la pestaña «Mis servicios» del inicio (sin flecha; la barra de abajo se queda). */
 @Composable
-fun CatalogRoute(onBack: (() -> Unit)?, viewModel: CatalogViewModel = koinViewModel(), initialTab: CatalogTab? = null) {
+fun CatalogRoute(
+    onBack: (() -> Unit)?,
+    viewModel: CatalogViewModel = koinViewModel(),
+    initialTab: CatalogTab? = null,
+    /** HOY-1: desde «Hoy», abre directo el horario de este barbero y al cerrarlo llama [onHoursDone]. */
+    editHoursOf: String? = null,
+    onHoursDone: () -> Unit = {}
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // HR-1: "Cambiar horarios" y los primeros pasos abren directo en Barberos.
-    LaunchedEffect(Unit) { initialTab?.let { viewModel.onIntent(CatalogIntent.TabSelected(it)) } }
+    LaunchedEffect(Unit) {
+        initialTab?.let { viewModel.onIntent(CatalogIntent.TabSelected(it)) }
+        editHoursOf?.let { viewModel.onIntent(CatalogIntent.EditHoursOf(it)) }
+    }
+    com.barberia.core.mvi.CollectEffects(viewModel.effects) { if (it == CatalogEffect.HoursDone) onHoursDone() }
     CatalogScreen(state, viewModel::onIntent, onBack)
 }
 

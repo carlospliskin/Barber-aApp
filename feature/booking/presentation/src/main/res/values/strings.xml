@@ -510,6 +510,7 @@
     <string name="shop_hours_closed">Cerrado</string>
     <string name="shop_hours_all_day">Todo el día</string>
     <string name="shop_hours_edit">Cambiar horarios</string>
+    <string name="today_barber_hours_title">Toca un barbero para cambiar su horario</string>
     <string name="greet_morning">Buenos días, %1$s</string>
     <string name="greet_afternoon">Buenas tardes, %1$s</string>
     <string name="greet_night">Buenas noches, %1$s</string>

@@ -29,6 +29,7 @@ import com.barberia.feature.catalog.presentation.CatalogDialog.ServiceForm
 import java.time.DayOfWeek
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -318,6 +319,25 @@ class CatalogViewModelTest {
         val form = vm.state.value.dialog as ServiceForm
         assertEquals(60, form.styles.size)
         assertTrue(CatalogError.STYLES_INVALID in form.errors)
+    }
+
+    @Test fun `HOY-1 desde Hoy se abre directo el horario del barbero y al cerrarlo regresa`() = kotlinx.coroutines.runBlocking {
+        catalogRepo.stored.value = Catalog(emptyList(), listOf(Barber("b1", "Luis"), Barber("b2", "Ana")), 1)
+        val vm = vm()
+        vm.onIntent(CatalogIntent.EditHoursOf("b2"))
+        assertEquals("b2", (vm.state.value.dialog as Schedule).barberId)
+        vm.onIntent(CatalogIntent.DismissDialog)
+        assertEquals(CatalogEffect.HoursDone, vm.effects.first())
+    }
+
+    @Test fun `HOY-1 guardar el horario abierto desde Hoy tambien regresa`() = kotlinx.coroutines.runBlocking {
+        catalogRepo.stored.value = Catalog(emptyList(), listOf(Barber("b1", "Luis")), 1)
+        val vm = vm()
+        vm.onIntent(CatalogIntent.EditHoursOf("b1"))
+        vm.onIntent(CatalogIntent.DayToggled(DayOfWeek.MONDAY, true))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertNull(vm.state.value.dialog)
+        assertEquals(CatalogEffect.HoursDone, vm.effects.first())
     }
 
     @Test fun `R-14 editar servicio precarga sus estilos`() {

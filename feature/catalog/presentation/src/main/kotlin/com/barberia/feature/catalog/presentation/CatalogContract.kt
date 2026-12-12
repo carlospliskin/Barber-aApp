@@ -131,6 +131,9 @@ sealed interface CatalogDialog {
 }
 
 data class CatalogState(
+    /** HOY-1: barbero cuyo horario se abre en cuanto cargue el catálogo; [directHours]: se abrió desde «Hoy». */
+    val pendingHours: String? = null,
+    val directHours: Boolean = false,
     val tenantId: String? = null,
     /** C11: solo el dueño edita; el resto lo ve en solo lectura. */
     val canEdit: Boolean = false,
@@ -190,6 +193,10 @@ sealed interface CatalogIntent : UiIntent {
     data class OpenSchedule(val barberId: String) : CatalogIntent
     data class InviteBarber(val barberId: String) : CatalogIntent
     data class OpenRevokeAccess(val barberId: String) : CatalogIntent
+
+    /** HOY-1: desde «Hoy», abrir directo el horario de un barbero (en cuanto cargue el catálogo). */
+    data class EditHoursOf(val barberId: String) : CatalogIntent
+
     data class DayToggled(val day: DayOfWeek, val enabled: Boolean) : CatalogIntent
     data class DayStartChanged(val day: DayOfWeek, val value: String) : CatalogIntent
     data class DayEndChanged(val day: DayOfWeek, val value: String) : CatalogIntent
@@ -217,4 +224,7 @@ sealed interface CatalogIntent : UiIntent {
     data object DismissFailure : CatalogIntent
 }
 
-sealed interface CatalogEffect : UiEffect
+sealed interface CatalogEffect : UiEffect {
+    /** HOY-1: se cerró (o se guardó) el horario abierto desde «Hoy»: regresar a «Hoy». */
+    data object HoursDone : CatalogEffect
+}

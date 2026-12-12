@@ -2,7 +2,6 @@
 <resources>
     <string name="ds_ok">Aceptar</string>
     <string name="ds_cancel">Cancelar</string>
-    <string name="ds_pick_time">Elige la hora</string>
     <string name="ds_pick_date">Elige la fecha</string>
     <string name="ds_back">Volver</string>
     <string name="password_show">Mostrar contraseña</string>
@@ -17,7 +16,4 @@
     <string name="ds_error_title">No se pudo completar</string>
     <string name="ds_error_ok">Entendido</string>
     <!-- HORA-1 / SWP-1 -->
-    <string name="ds_pick_hour">Hora</string>
-    <string name="ds_pick_minute">Minutos (toca para guardar)</string>
-    <string name="ds_other_minute">Otro minuto</string>
 </resources>
