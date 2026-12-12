@@ -4,7 +4,7 @@ appId: com.barberiashop.app.qa
 name: 07_dueno_plan
 ---
 - runFlow: ../common/dueno.yaml
-- tapOn: "Ajustes"
+- tapOn: "Más" # NAV-3: «Ajustes» del dueño es «Más»
 - scrollUntilVisible:
     element: "Tu plan"
 - tapOn: "Tu plan"

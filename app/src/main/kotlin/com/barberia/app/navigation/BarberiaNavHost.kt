@@ -154,7 +154,14 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onOpenSales = { navController.navigate(SalesDest) },
                 onOpenVendor = { navController.navigate(VendorDest) },
                 onAddWalkIn = { navController.navigate(WalkInDest()) },
-                onDeleteAccount = { navController.navigate(DeleteAccountDest) }
+                onDeleteAccount = { navController.navigate(DeleteAccountDest) },
+                // NAV-3: la agenda como pestaña del dueño, con las mismas rutas que la pantalla suelta.
+                onAddInGap = { date, barberId, minute -> navController.navigate(WalkInDest(date.toString(), barberId, minute)) },
+                onMove = { a ->
+                    navController.navigate(
+                        WalkInDest(a.date.toString(), a.barberId, a.startMinute, a.id, a.clientName, a.serviceId, a.endMinute)
+                    )
+                }
             )
         }
         composable<DeleteAccountDest> { DeleteAccountRoute(onBack = { navController.popBackStack() }) }

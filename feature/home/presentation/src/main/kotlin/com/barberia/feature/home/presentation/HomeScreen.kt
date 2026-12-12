@@ -22,14 +22,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,11 +56,14 @@ import com.barberia.core.designsystem.component.BarberNavBar
 import com.barberia.core.designsystem.component.BarberNavItem
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberPill
+import com.barberia.core.designsystem.component.BarberSettingsGroup
+import com.barberia.core.designsystem.component.BarberSettingsRow
 import com.barberia.core.designsystem.component.BarberTile
 import com.barberia.core.designsystem.component.BarberTileRow
 import com.barberia.core.designsystem.component.Tone
 import com.barberia.core.designsystem.tap.OutlinedButton
 import com.barberia.core.designsystem.tap.TextButton
+import com.barberia.feature.agenda.presentation.agenda.AgendaRoute
 import com.barberia.feature.agenda.presentation.today.TodayPanel
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.presentation.account.StaffAccessCard
@@ -67,14 +74,26 @@ import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.catalog.presentation.FirstStepsCard
 import com.barberia.feature.catalog.presentation.FirstStepsViewModel
 import com.barberia.feature.home.presentation.R
+import com.barberia.feature.shop.presentation.clients.ClientsRoute
 import com.barberia.feature.shop.presentation.owner.ShareCodeButton
 import com.barberia.feature.shop.presentation.owner.ShopLicenseCard
 import com.barberia.feature.shop.presentation.owner.ShopSettingsSection
 import com.barberia.feature.vendor.presentation.VendorEntryCard
 import org.koin.androidx.compose.koinViewModel
 
-/** NAV-1: el dueño tiene «Mis servicios» en la barra; «Clientes» pasó al inicio con badge. */
-private enum class HomeTab { TODAY, SERVICES, SETTINGS }
+/** NAV-3: la barra del lienzo. El dueño: Hoy · Agenda · Catálogo · Clientes · Más; el barbero: Hoy · Ajustes. */
+internal enum class HomeTab { TODAY, AGENDA, SERVICES, CLIENTS, SETTINGS }
+
+internal fun homeTabs(isOwner: Boolean): List<HomeTab> = if (isOwner) HomeTab.entries else listOf(HomeTab.TODAY, HomeTab.SETTINGS)
+
+/** «Ajustes» del dueño es «Más» (ahí también están Ventas e Inventario); «Mis servicios» es «Catálogo». */
+internal fun tabLabel(tab: HomeTab, isOwner: Boolean): Int = when (tab) {
+    HomeTab.TODAY -> R.string.home_tab_today
+    HomeTab.AGENDA -> R.string.home_tab_agenda
+    HomeTab.SERVICES -> if (isOwner) R.string.home_tab_catalog else R.string.home_services
+    HomeTab.CLIENTS -> R.string.home_tab_clients
+    HomeTab.SETTINGS -> if (isOwner) R.string.home_tab_more else R.string.home_tab_settings
+}
 
 /**
  * Inicio del personal (bloque 12): pestañas **solo con texto** abajo.
@@ -100,6 +119,9 @@ fun HomeRoute(
     onOpenVendor: () -> Unit = {},
     onAddWalkIn: () -> Unit,
     onDeleteAccount: () -> Unit,
+    /** NAV-3: la agenda como pestaña agenda en un hueco o mueve una cita (las mismas rutas que la pantalla suelta). */
+    onAddInGap: (date: java.time.LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> onAddWalkIn() },
+    onMove: (com.barberia.feature.booking.domain.model.Appointment) -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -134,8 +156,12 @@ fun HomeRoute(
     val isOwner = mode == AppMode.OWNER
     // A14: el dueño opera solo con el correo verificado (las reglas también lo exigen).
     val ownerLocked = isOwner && !state.emailVerified
-    val tabs = if (isOwner) HomeTab.entries else listOf(HomeTab.TODAY, HomeTab.SETTINGS)
+    val tabs = homeTabs(isOwner)
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    if (tab >= tabs.size) tab = 0 // cambió de dueño a barbero con otra pestaña abierta
+    // NAV-3: «Revisar» en Hoy abre la pestaña Agenda en el día de la cita; al tocar la pestaña, en hoy.
+    var agendaAt by rememberSaveable { mutableStateOf<String?>(null) }
+    val openTab: (HomeTab) -> Unit = { t -> tabs.indexOf(t).takeIf { it >= 0 }?.let { tab = it } }
     // NAV-2: «atrás» en otra pestaña regresa a Hoy en vez de salir de la app.
     // BACK-1: con el gesto de deslizar la pestaña se va hacia atrás siguiendo el dedo (predictive back).
     var backProgress by remember { mutableFloatStateOf(0f) }
@@ -154,15 +180,7 @@ fun HomeRoute(
         scaleY = 1f - BACK_SHRINK * p
         alpha = 1f - BACK_FADE * p
     }
-    val labels = tabs.map {
-        stringResource(
-            when (it) {
-                HomeTab.TODAY -> R.string.home_tab_today
-                HomeTab.SERVICES -> R.string.home_services
-                HomeTab.SETTINGS -> R.string.home_tab_settings
-            }
-        )
-    }
+    val labels = tabs.map { stringResource(tabLabel(it, isOwner)) }
     Scaffold(
         bottomBar = {
             if (!ownerLocked) {
@@ -172,23 +190,62 @@ fun HomeRoute(
                             labels[i],
                             when (t) {
                                 HomeTab.TODAY -> Icons.Filled.Home
+
+                                HomeTab.AGENDA -> Icons.Filled.DateRange
+
                                 HomeTab.SERVICES -> com.barberia.core.designsystem.component.BarberIcons.Scissors
-                                HomeTab.SETTINGS -> Icons.Filled.Settings
+
+                                HomeTab.CLIENTS -> com.barberia.core.designsystem.icon.BarberIcons.Group
+
+                                HomeTab.SETTINGS ->
+                                    if (isOwner) com.barberia.core.designsystem.icon.BarberIcons.MoreHoriz else Icons.Filled.Settings
                             }
                         )
                     },
                     selected = tab,
                     // NAV-2: «Mis servicios» se abre aquí mismo, con la barra visible.
-                    onSelect = { i -> tab = i }
+                    onSelect = { i ->
+                        if (tabs[i] == HomeTab.AGENDA) agendaAt = null
+                        tab = i
+                    }
                 )
             }
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        if (!ownerLocked && tabs[tab] == HomeTab.SERVICES) {
-            // NAV-2: el catálogo como pestaña; su propia barra de arriba, sin flecha.
-            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).then(backDrag)) { CatalogRoute(onBack = null) }
-            return@Scaffold
+        val tabBox = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).then(backDrag)
+        if (!ownerLocked) {
+            when (tabs[tab]) {
+                // NAV-2: el catálogo como pestaña; su propia barra de arriba, sin flecha.
+                HomeTab.SERVICES -> {
+                    Box(tabBox) { CatalogRoute(onBack = null) }
+                    return@Scaffold
+                }
+
+                // NAV-3: agenda y clientes también, sin flecha (siguen existiendo sueltas para los avisos).
+                HomeTab.AGENDA -> {
+                    Box(tabBox) {
+                        key(agendaAt) {
+                            AgendaRoute(
+                                onBack = null,
+                                onAddWalkIn = onAddWalkIn,
+                                onAddInGap = onAddInGap,
+                                onMove = onMove,
+                                initialDate = agendaAt?.let(java.time.LocalDate::parse),
+                                openToday = true
+                            )
+                        }
+                    }
+                    return@Scaffold
+                }
+
+                HomeTab.CLIENTS -> {
+                    Box(tabBox) { ClientsRoute(onBack = null, onOpenAgenda = { openTab(HomeTab.AGENDA) }) }
+                    return@Scaffold
+                }
+
+                else -> Unit
+            }
         }
         Column(
             Modifier.fillMaxSize().padding(padding).then(backDrag).statusBarsPadding().imePadding().verticalScroll(rememberScrollState())
@@ -202,19 +259,35 @@ fun HomeRoute(
                     AccountActions(viewModel, onDeleteAccount)
                 }
 
-                tabs[tab] == HomeTab.SETTINGS -> Settings(mode, state, viewModel, onDeleteAccount, onOpenVendor)
+                tabs[tab] == HomeTab.SETTINGS -> Settings(
+                    mode,
+                    state,
+                    viewModel,
+                    onDeleteAccount,
+                    onOpenVendor,
+                    onOpenSales,
+                    onOpenInventory
+                )
 
                 else -> Today(
                     isOwner,
                     state.displayName,
-                    onOpenAgenda,
+                    // NAV-3: el dueño ya tiene Agenda y Clientes abajo: los mosaicos cambian de pestaña.
+                    if (isOwner) ({ openTab(HomeTab.AGENDA) }) else onOpenAgenda,
                     onAddWalkIn,
                     onOpenCatalog,
                     onOpenSales,
-                    onOpenClients,
+                    if (isOwner) ({ openTab(HomeTab.CLIENTS) }) else onOpenClients,
                     onOpenBarbers,
                     onAddAddress = { tab = tabs.indexOf(HomeTab.SETTINGS) }, // OWN-2: la dirección se escribe en Ajustes
-                    onOpenAgendaAt = onOpenAgendaAt,
+                    onOpenAgendaAt = if (isOwner) {
+                        { d ->
+                            agendaAt = d.toString()
+                            openTab(HomeTab.AGENDA)
+                        }
+                    } else {
+                        onOpenAgendaAt
+                    },
                     onOpenInventory = onOpenInventory
                 )
             }
@@ -324,9 +397,34 @@ private fun Today(
  * (zona) y al final la cuenta, con botones de ancho completo (eliminar en rojo, grande).
  */
 @Composable
-private fun Settings(mode: AppMode, state: HomeState, viewModel: HomeViewModel, onDeleteAccount: () -> Unit, onOpenVendor: () -> Unit) {
+private fun Settings(
+    mode: AppMode,
+    state: HomeState,
+    viewModel: HomeViewModel,
+    onDeleteAccount: () -> Unit,
+    onOpenVendor: () -> Unit,
+    onOpenSales: () -> Unit,
+    onOpenInventory: () -> Unit
+) {
     ProfileHeader(mode, state)
     VendorEntryCard(onOpen = onOpenVendor) // bloque 11: solo el proveedor la ve
+    if (mode == AppMode.OWNER) {
+        // NAV-3: «Más» del lienzo empieza con el negocio (antes solo desde los mosaicos de Hoy).
+        BarberSettingsGroup(stringResource(R.string.home_section_business)) {
+            BarberSettingsRow(
+                Icons.AutoMirrored.Filled.List,
+                stringResource(R.string.home_more_sales),
+                onOpenSales,
+                stringResource(R.string.home_more_sales_sub)
+            )
+            BarberSettingsRow(
+                Icons.Filled.ShoppingCart,
+                stringResource(R.string.home_more_inventory),
+                onOpenInventory,
+                stringResource(R.string.home_more_inventory_sub)
+            )
+        }
+    }
     if (mode == AppMode.OWNER) ShopSettingsSection(stringResource(R.string.home_section_shop)) // plan, premios, colores, zona
     SectionTitle(stringResource(R.string.home_section_account))
     AppLockRow() // BIO-1

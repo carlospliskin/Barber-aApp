@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -296,14 +297,15 @@ class ClientsViewModel(
 }
 
 @Composable
-fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel(), onOpenAgenda: () -> Unit = {}) {
+fun ClientsRoute(onBack: (() -> Unit)?, viewModel: ClientsViewModel = koinViewModel(), onOpenAgenda: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BarberBackButton(onBack)
+        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            // NAV-3: como pestaña del dueño no lleva flecha.
+            onBack?.let { BarberBackButton(it) }
             Text(stringResource(R.string.clients_title), style = MaterialTheme.typography.titleLarge)
         }
         // NET-2

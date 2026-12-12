@@ -29,4 +29,6 @@ name: 06_barbero_invitacion
 - assertVisible: "Ana E2E"
 - assertVisible: "Venta de mostrador"
 - assertNotVisible: "Mis servicios"
+- assertNotVisible: "Catálogo" # NAV-3: las pestañas del dueño no son del barbero
+- assertNotVisible: "Clientes"
 - assertVisible: "BARBERO" # OWN-2: la etiqueta de rol

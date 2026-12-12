@@ -90,21 +90,24 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun AgendaRoute(
-    onBack: () -> Unit,
+    /** NAV-3: null cuando la agenda es una pestaña del dueño (sin flecha). */
+    onBack: (() -> Unit)?,
     onAddWalkIn: () -> Unit,
     onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> },
     onMove: (Appointment) -> Unit = {},
     /** PEND-1: desde «Hoy» la agenda abre en el día de la cita sin marcar. */
     initialDate: LocalDate? = null,
+    /** NAV-3: como pestaña, sin [initialDate] vuelve a hoy (su ViewModel recuerda el último día visto). */
+    openToday: Boolean = false,
     viewModel: AgendaViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var jumped by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     val loaded = state.date != null
     androidx.compose.runtime.LaunchedEffect(loaded) {
-        if (loaded && !jumped && initialDate != null) {
+        if (loaded && !jumped && (initialDate != null || openToday)) {
             jumped = true
-            viewModel.onIntent(AgendaIntent.SelectDate(initialDate))
+            viewModel.onIntent(initialDate?.let { AgendaIntent.SelectDate(it) } ?: AgendaIntent.Today)
         }
     }
     AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn, onAddInGap, onMove)
@@ -115,7 +118,8 @@ fun AgendaRoute(
 fun AgendaScreen(
     state: AgendaState,
     onIntent: (AgendaIntent) -> Unit,
-    onBack: () -> Unit,
+    /** NAV-3: null cuando la agenda es una pestaña del dueño (sin flecha). */
+    onBack: (() -> Unit)?,
     onAddWalkIn: () -> Unit = {},
     onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> },
     onMove: (Appointment) -> Unit = {}

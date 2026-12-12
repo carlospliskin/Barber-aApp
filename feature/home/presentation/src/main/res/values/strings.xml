@@ -11,6 +11,16 @@
     <string name="home_section_account">Cuenta</string>
     <string name="home_tab_today">Hoy</string>
     <string name="home_tab_settings">Ajustes</string>
+    <!-- NAV-3: la barra del dueño como en el lienzo -->
+    <string name="home_tab_agenda">Agenda</string>
+    <string name="home_tab_catalog">Catálogo</string>
+    <string name="home_tab_clients">Clientes</string>
+    <string name="home_tab_more">Más</string>
+    <string name="home_more_sales">Ventas del mes</string>
+    <string name="home_more_sales_sub">Cobrado y horas pico</string>
+    <string name="home_more_inventory">Inventario</string>
+    <string name="home_more_inventory_sub">Productos y lo que queda</string>
+    <string name="home_section_business">Negocio</string>
     <string name="home_walkin">+ Agendar cliente</string>
     <string name="home_walkin_locked">primero arma tu catálogo</string>
     <string name="home_walkin_sub">por teléfono o en el local</string>

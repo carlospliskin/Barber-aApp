@@ -50,18 +50,18 @@ fun BarberBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Barra superior de las pantallas secundarias: flecha, título y acciones a la derecha. */
+/** Barra superior de las pantallas secundarias: flecha, título y acciones a la derecha. Sin [onBack] (pestaña), sin flecha. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BarberTopBar(
     title: String,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}
 ) {
     TopAppBar(
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        navigationIcon = { BarberBackButton(onBack) },
+        navigationIcon = { onBack?.let { BarberBackButton(it) } },
         actions = actions,
         modifier = modifier,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
