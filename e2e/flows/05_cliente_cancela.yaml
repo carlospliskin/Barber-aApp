@@ -33,3 +33,9 @@ name: 05_cliente_cancela
 - extendedWaitUntil:
     visible: "Aún no tienes cita."
     timeout: 15000
+# NAV-5: «Premios» con la ficha de Ana (0 de 10, nada canjeado) y la invitación a un amigo
+- tapOn: "Premios"
+- assertVisible: "0 de 10"
+- assertVisible: "Te faltan 10 visitas.*"
+- assertVisible: "Canjeados"
+- tapOn: "Inicio"

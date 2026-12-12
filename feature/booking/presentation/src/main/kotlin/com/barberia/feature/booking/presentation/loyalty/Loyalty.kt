@@ -34,6 +34,8 @@ import com.barberia.core.mvi.UiEffect
 import com.barberia.core.mvi.UiIntent
 import com.barberia.core.mvi.UiState
 import com.barberia.core.session.ObserveSessionUserUseCase
+import com.barberia.feature.booking.domain.model.Barbershop
+import com.barberia.feature.booking.domain.model.ClientRecord
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
@@ -64,8 +66,15 @@ data class LoyaltyState(
     val reward: String = "",
     val rewardsEnabled: Boolean = true,
     /** REF-1: enlace para invitar a un amigo (null si el dueño lo apagó o todavía no tiene ficha aquí). */
-    val inviteLink: String? = null
+    val inviteLink: String? = null,
+    /** NAV-5 «Premios»: nombre de la barbería, visitas hechas, premios ya canjeados y sellos extra (REF-1). */
+    val shopName: String = "",
+    val totalVisits: Int = 0,
+    val rewardsUsed: Int = 0,
+    val bonusStamps: Int = 0
 ) : UiState {
+    /** Visitas que faltan para el siguiente premio. */
+    val visitsLeft: Int get() = visitsPerReward - visitsTowardNext
     val penalizedUntil: Instant? get() = penaltyUntil?.takeIf { it.isAfter(now) }
     val visible: Boolean get() = loaded && (rewardsEnabled || penalizedUntil != null)
 
@@ -98,28 +107,7 @@ class LoyaltyViewModel(
                         observeMine(shop.id, uid).catch { }.map { Triple(it, shop, uid) } // sin tarjeta, sin cortar
                     }
                 }
-                .collect { triple ->
-                    val c = triple?.first
-                    val shop = triple?.second
-                    val rewards = shop?.rewards ?: ShopRewards.DEFAULT
-                    // REF-1: las reglas piden que quien invita ya tenga ficha en la barbería
-                    val invite = shop?.shareCode?.takeIf { c != null && rewards.enabled && rewards.referrals }
-                        ?.let { com.barberia.feature.booking.domain.usecase.ShareCodes.inviteLink(it, triple.third) }
-                    val p = loyalty.forShop(rewards)
-                    setState {
-                        copy(
-                            loaded = true,
-                            now = clock.instant(),
-                            visitsPerReward = p.visitsPerReward,
-                            visitsTowardNext = c?.visitsTowardNext(p) ?: 0,
-                            rewardsAvailable = if (rewards.enabled) c?.availableRewards(p) ?: 0 else 0,
-                            penaltyUntil = c?.penaltyUntil,
-                            reward = rewards.reward,
-                            rewardsEnabled = rewards.enabled,
-                            inviteLink = invite
-                        )
-                    }
-                }
+                .collect { triple -> setState { reduce(triple?.first, triple?.second, triple?.third, loyalty, clock.instant()) } }
         }
     }
 
@@ -138,6 +126,41 @@ class LoyaltyViewModel(
     private companion object {
         const val TICK_MS = 60_000L
     }
+}
+
+/**
+ * NAV-5: la ficha del cliente en su barbería → lo que ven la tarjeta de Inicio y la pestaña «Premios».
+ * Puro para probarlo sin Firestore; sin ficha (aún no va) todo queda en cero.
+ */
+internal fun LoyaltyState.reduce(
+    record: ClientRecord?,
+    shop: Barbershop?,
+    uid: String?,
+    loyalty: LoyaltyPolicy,
+    now: Instant
+): LoyaltyState {
+    val rewards = shop?.rewards ?: ShopRewards.DEFAULT
+    // REF-1: las reglas piden que quien invita ya tenga ficha en la barbería
+    val invite = uid?.let { u ->
+        shop?.shareCode?.takeIf { record != null && rewards.enabled && rewards.referrals }
+            ?.let { com.barberia.feature.booking.domain.usecase.ShareCodes.inviteLink(it, u) }
+    }
+    val p = loyalty.forShop(rewards)
+    return copy(
+        loaded = true,
+        now = now,
+        visitsPerReward = p.visitsPerReward,
+        visitsTowardNext = record?.visitsTowardNext(p) ?: 0,
+        rewardsAvailable = if (rewards.enabled) record?.availableRewards(p) ?: 0 else 0,
+        penaltyUntil = record?.penaltyUntil,
+        reward = rewards.reward,
+        rewardsEnabled = rewards.enabled,
+        inviteLink = invite,
+        shopName = shop?.name.orEmpty(),
+        totalVisits = record?.completed ?: 0,
+        rewardsUsed = record?.rewardsUsed ?: 0,
+        bonusStamps = record?.bonus ?: 0
+    )
 }
 
 @Composable
@@ -174,7 +197,7 @@ fun LoyaltyCard(modifier: Modifier = Modifier, viewModel: LoyaltyViewModel = koi
 }
 
 @Composable
-private fun LoyaltyState.rewardLabel(): String = reward.ifBlank { stringResource(R.string.loyalty_default_reward) }
+internal fun LoyaltyState.rewardLabel(): String = reward.ifBlank { stringResource(R.string.loyalty_default_reward) }
 
 /** R-8: una tarjeta de sellos (un círculo por visita); con metas largas, barra. RW-3: también en la vista previa del dueño. */
 @OptIn(ExperimentalLayoutApi::class)

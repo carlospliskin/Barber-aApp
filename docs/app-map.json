@@ -257,8 +257,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 18,
-      "unitTests": 71
+      "kotlinFiles": 19,
+      "unitTests": 80
     },
     {
       "path": ":feature:agenda:presentation",

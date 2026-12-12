@@ -21,11 +21,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +96,7 @@ import com.barberia.feature.booking.presentation.common.weekdayLabel
 import com.barberia.feature.booking.presentation.invite.RedeemInviteCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyCard
 import com.barberia.feature.booking.presentation.loyalty.LoyaltyViewModel
+import com.barberia.feature.booking.presentation.loyalty.RewardsTab
 import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.TimeRange
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
@@ -174,12 +176,31 @@ fun ClientHomeRoute(
 /** N4: "Cambiar hora" abre la reserva con la cita; se pasa así para no cruzar cinco pantallas. */
 private val LocalReschedule = androidx.compose.runtime.staticCompositionLocalOf<(Appointment) -> Unit> { {} }
 
-private enum class ClientTab { HOME, APPOINTMENTS, SETTINGS }
+/**
+ * NAV-5: la barra del cliente del lienzo. «Reservar» no es una pestaña: abre el flujo de reserva que ya existe
+ * (servicio → barbero → hora → confirmar, con su propia flecha atrás) y la barra se queda donde estaba.
+ */
+internal enum class ClientTab(val opensBooking: Boolean = false) { HOME, BOOK(opensBooking = true), APPOINTMENTS, REWARDS, PROFILE }
+
+internal fun clientTabLabel(tab: ClientTab): Int = when (tab) {
+    ClientTab.HOME -> R.string.client_tab_home
+    ClientTab.BOOK -> R.string.client_tab_book
+    ClientTab.APPOINTMENTS -> R.string.client_tab_appointments
+    ClientTab.REWARDS -> R.string.client_tab_rewards
+    ClientTab.PROFILE -> R.string.client_tab_profile
+}
+
+private fun clientTabIcon(tab: ClientTab) = when (tab) {
+    ClientTab.HOME -> Icons.Filled.Home
+    ClientTab.BOOK -> Icons.Filled.Add
+    ClientTab.APPOINTMENTS -> Icons.Filled.DateRange
+    ClientTab.REWARDS -> Icons.Filled.Star
+    ClientTab.PROFILE -> Icons.Filled.Person
+}
 
 /**
- * R-1: inicio del cliente sin íconos, como el del personal. Sin barbería: solo unirse. Con barbería: pestañas de
- * texto Inicio (próxima cita grande, reservar y puntos) · Mis citas · Ajustes (cambiar de barbería, invitación,
- * sesión y borrar cuenta, que es lo único en rojo).
+ * Inicio del cliente. Sin barbería: solo unirse. Con barbería (NAV-5): Inicio (próxima cita grande, reservar y
+ * puntos) · Reservar · Mis citas · Premios · Perfil (cambiar de barbería, invitación, sesión y borrar cuenta).
  */
 @Composable
 fun ClientHomeScreen(
@@ -216,22 +237,20 @@ fun ClientHomeScreen(
     var tab by rememberSaveable { mutableStateOf(ClientTab.HOME) }
     state.confirmCancel?.let { ConfirmCancelDialog(it, onIntent) }
     BarberLoadingDialog(state.cancellingId != null, stringResource(R.string.client_cancelling)) // NET-2
-    val labels = listOf(
-        stringResource(R.string.client_tab_home),
-        stringResource(R.string.client_tab_appointments),
-        stringResource(R.string.client_tab_settings)
-    )
+    val items = ClientTab.entries.map { BarberNavItem(stringResource(clientTabLabel(it)), clientTabIcon(it)) }
+    // U10: con penalización vigente tampoco se entra a reservar desde la barra.
+    val loyalty: LoyaltyViewModel = koinViewModel()
+    val loyaltyState by loyalty.state.collectAsStateWithLifecycle()
     Scaffold(
         bottomBar = {
-            BarberNavBar(
-                listOf(
-                    BarberNavItem(labels[0], Icons.Filled.Home),
-                    BarberNavItem(labels[1], Icons.Filled.DateRange),
-                    BarberNavItem(labels[2], Icons.Filled.Settings)
-                ),
-                tab.ordinal,
-                { tab = ClientTab.entries[it] }
-            )
+            BarberNavBar(items, tab.ordinal, { i ->
+                val picked = ClientTab.entries[i]
+                if (picked.opensBooking) {
+                    if (loyaltyState.canBook) onBook() else tab = ClientTab.HOME
+                } else {
+                    tab = picked
+                }
+            })
         }
     ) { padding ->
         Column(
@@ -241,13 +260,24 @@ fun ClientHomeScreen(
         ) {
             BarberFailureDialog(state.failure, { onIntent(ClientHomeIntent.DismissFailure) }) { stringResource(it.messageRes()) } // NET-2
             when (tab) {
-                ClientTab.HOME -> HomeTab(state, shop.name, shop.zone, displayName, onIntent, onBook, onBookAgain, onBookPopular) {
+                ClientTab.HOME, ClientTab.BOOK -> HomeTab(
+                    state,
+                    shop.name,
+                    shop.zone,
+                    displayName,
+                    onIntent,
+                    onBook,
+                    onBookAgain,
+                    onBookPopular
+                ) {
                     tab = ClientTab.APPOINTMENTS
                 }
 
                 ClientTab.APPOINTMENTS -> AppointmentsTab(state, onIntent)
 
-                ClientTab.SETTINGS -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount, extraSettings, onSwitchMode)
+                ClientTab.REWARDS -> RewardsTab(loyalty)
+
+                ClientTab.PROFILE -> ClientSettings(shop.name, onIntent, onSignOut, onDeleteAccount, extraSettings, onSwitchMode)
             }
         }
     }

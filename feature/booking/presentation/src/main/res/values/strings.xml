@@ -354,7 +354,26 @@
     <!-- R-1: inicio del cliente sin íconos -->
     <string name="client_tab_home">Inicio</string>
     <string name="client_tab_appointments">Mis citas</string>
-    <string name="client_tab_settings">Ajustes</string>
+    <!-- NAV-5: barra del cliente del lienzo -->
+    <string name="client_tab_book">Reservar</string>
+    <string name="client_tab_rewards">Premios</string>
+    <string name="client_tab_profile">Perfil</string>
+    <string name="rewards_of">%1$d de %2$d</string>
+    <plurals name="rewards_left">
+        <item quantity="one">Te falta 1 visita. Al completarla, pídelo en tu cita.</item>
+        <item quantity="other">Te faltan %1$d visitas. Al completarlas, pídelo en tu cita.</item>
+    </plurals>
+    <string name="rewards_visits">Visitas</string>
+    <string name="rewards_used">Canjeados</string>
+    <string name="rewards_available">Por pedir</string>
+    <plurals name="rewards_bonus">
+        <item quantity="one">Incluye 1 sello extra por invitar a un amigo.</item>
+        <item quantity="other">Incluye %1$d sellos extra por invitar amigos.</item>
+    </plurals>
+    <string name="rewards_disabled">Tu barbería no tiene premios por ahora.</string>
+    <string name="rewards_invite_title">Recomienda y gana sellos</string>
+    <string name="rewards_invite_hint">Un sello para cada uno cuando tu amigo tenga su primera cita.</string>
+    <string name="rewards_invite_share">Compartir mi enlace</string>
     <string name="client_hello">Hola</string>
     <string name="client_next_title">Tu próxima cita</string>
     <string name="client_next_now">Es ahora</string>

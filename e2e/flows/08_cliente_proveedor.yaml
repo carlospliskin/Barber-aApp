@@ -1,4 +1,4 @@
-# VEN-1 · Una proveedora que solo es cliente (Ana, en la semilla) ve la entrada al panel en sus Ajustes,
+# VEN-1 · Una proveedora que solo es cliente (Ana, en la semilla) ve la entrada al panel en su Perfil,
 # antes y después de unirse a una barbería, y lo abre.
 appId: com.barberiashop.app.qa
 name: 08_cliente_proveedor
@@ -19,7 +19,7 @@ name: 08_cliente_proveedor
 - extendedWaitUntil:
     visible: "Aún no tienes cita."
     timeout: 20000
-- tapOn: "Ajustes"
+- tapOn: "Perfil" # NAV-5: «Ajustes» del cliente es «Perfil»
 - tapOn: "Panel del proveedor"
 - extendedWaitUntil:
     visible: "Barberías"
