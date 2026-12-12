@@ -12,7 +12,7 @@ import kotlin.math.sqrt
  * NS-4: el cliente avisó «voy en camino». Solo se guardan los minutos estimados y la distancia en línea recta
  * con un decimal: nunca dónde está (las reglas de Firestore no aceptan otros campos). [at] la pone el servidor.
  */
-data class OnTheWay(val at: Instant, val etaMinutes: Int, val distanceKm: Double) {
+data class OnTheWay(val at: Instant, val etaMinutes: Int, val distanceKm: Double? = null) {
     /** Minutos que le faltan según lo que avisó (0 = ya debería estar llegando). */
     fun minutesLeft(now: Instant): Int = (etaMinutes - Duration.between(at, now).toMinutes().toInt()).coerceAtLeast(0)
 
@@ -20,6 +20,9 @@ data class OnTheWay(val at: Instant, val etaMinutes: Int, val distanceKm: Double
         /** Se puede avisar desde [BEFORE] antes del inicio hasta [AFTER] después (va tarde). */
         val BEFORE: Duration = Duration.ofMinutes(90)
         val AFTER: Duration = Duration.ofMinutes(15)
+
+        /** ETA-1: lo que puede elegir sin ubicación («¿En cuánto llegas?»). */
+        val MANUAL_OPTIONS: List<Int> = listOf(5, 10, 15, 20)
 
         /** Tope de minutos (también en las reglas). */
         const val MAX_MINUTES = 600

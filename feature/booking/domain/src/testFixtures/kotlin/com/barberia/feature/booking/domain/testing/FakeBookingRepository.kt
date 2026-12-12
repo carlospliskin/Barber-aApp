@@ -62,7 +62,7 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
-    override suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double): BookingResult<Unit> {
+    override suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double?): BookingResult<Unit> {
         failure?.let { return AppResult.Failure(it) }
         val ot = com.barberia.feature.booking.domain.model.OnTheWay(java.time.Instant.now(), etaMinutes, distanceKm)
         all.value = all.value.map { if (it.id == appointment.id) it.copy(onTheWay = ot) else it }

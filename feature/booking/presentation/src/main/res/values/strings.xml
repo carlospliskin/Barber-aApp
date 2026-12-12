@@ -120,7 +120,9 @@
     <!-- MOV-1-b -->
     <string name="client_moved">La barbería cambió tu cita. Estos son los datos nuevos.</string>
     <string name="client_pending_withdraw">Retirar solicitud</string>
-    <string name="client_on_the_way">🚗 Voy en camino</string>
+    <string name="client_eta_ask">🚗 ¿En cuánto llegas? Un toque y le avisamos</string>
+    <string name="client_eta_option">%1$d min</string>
+    <string name="client_eta_gps">Calcularlo con mi ubicación</string>
     <string name="client_on_the_way_locating">Calculando cuánto te falta…</string>
     <string name="client_on_the_way_hint">La barbería solo verá cuántos minutos te faltan, no tu ubicación.</string>
     <string name="client_on_the_way_no_fix">No pudimos saber dónde estás. Revisa el permiso de ubicación e intenta de nuevo.</string>
@@ -614,6 +616,7 @@
     <string name="booking_done_moved_body">La anterior se canceló y esta ya está apartada.</string>
     <string name="booking_done_with">con %1$s · %2$s</string>
     <string name="booking_done_ok">Listo</string>
+    <string name="booking_add_calendar">Agregar a mi calendario</string>
     <string name="today_upcoming_title">Después</string>
     <plurals name="today_upcoming_more">
         <item quantity="one">+ %d más en la agenda</item>

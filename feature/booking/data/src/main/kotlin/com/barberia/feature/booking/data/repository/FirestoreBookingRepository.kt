@@ -161,7 +161,7 @@ internal class FirestoreBookingRepository(
         gateway.announceLate(appointment.tenantId, appointment.id, minutes)
     }
 
-    override suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double) = attempt {
+    override suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double?) = attempt {
         gateway.announceOnTheWay(appointment.tenantId, appointment.id, etaMinutes, distanceKm)
     }
 

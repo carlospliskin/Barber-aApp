@@ -70,7 +70,7 @@ internal object AppointmentMapper {
                 // NS-4
                 val at = ot["at"] as? Instant ?: return@let null
                 val eta = (ot["etaMinutes"] as? Number)?.toInt() ?: return@let null
-                val km = (ot["distanceKm"] as? Number)?.toDouble() ?: return@let null
+                val km = (ot["distanceKm"] as? Number)?.toDouble() // ETA-1: sin GPS no hay
                 OnTheWay(at, eta, km)
             },
             late = (m["late"] as? Map<*, *>)?.let { l ->

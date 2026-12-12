@@ -57,7 +57,7 @@ class OnTheWayTest {
         assertEquals(AppResult.Success(Unit), r)
         val saved = repo.created.single().onTheWay!!
         assertEquals(10, saved.etaMinutes)
-        assertEquals(3.3, saved.distanceKm, 0.0) // un decimal: no delata la ubicación exacta
+        assertEquals(3.3, saved.distanceKm!!, 0.0) // un decimal: no delata la ubicación exacta
     }
 
     @Test fun `sin la ubicacion de la barberia, de otro o fuera de tiempo no se avisa`() = runTest {
@@ -76,5 +76,19 @@ class OnTheWayTest {
         assertEquals(12, ot.minutesLeft(now))
         assertEquals(7, ot.minutesLeft(now.plusSeconds(300)))
         assertEquals(0, ot.minutesLeft(now.plusSeconds(3600)))
+    }
+
+    @Test fun `ETA-1 sin ubicacion elige 5, 10, 15 o 20 min, aunque la barberia no tenga mapa`() = runTest {
+        val repo = FakeBookingRepository()
+        val a = appt(Duration.ofMinutes(30))
+        repo.book(a)
+        val use = com.barberia.feature.booking.domain.usecase.AnnounceEtaUseCase(repo, clock)
+        assertEquals(AppResult.Failure(BookingFailure.AlreadyClosed), use(a, "cli", 7))
+        assertEquals(AppResult.Failure(BookingFailure.NotYours), use(a, "otro", 10))
+        assertEquals(AppResult.Success(Unit), use(a, "cli", 15))
+        val ot = (repo.appointment("t1", "a1") as AppResult.Success).value!!.onTheWay!!
+        assertEquals(15, ot.etaMinutes)
+        assertEquals(null, ot.distanceKm)
+        assertEquals(listOf(5, 10, 15, 20), OnTheWay.MANUAL_OPTIONS)
     }
 }

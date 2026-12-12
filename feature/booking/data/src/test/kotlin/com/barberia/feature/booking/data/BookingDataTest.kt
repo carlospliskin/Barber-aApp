@@ -142,8 +142,8 @@ class BookingDataTest {
         var addedExtras: Triple<String, List<Map<String, Any>>, Long>? = null
         var confirmed: Pair<String, String>? = null
         var approved: String? = null
-        var onTheWay: Triple<String, Int, Double>? = null
-        override suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double) {
+        var onTheWay: Triple<String, Int, Double?>? = null
+        override suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double?) {
             onTheWay = Triple(apptId, etaMinutes, distanceKm)
         }
         var maxActive: Int? = null

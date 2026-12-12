@@ -72,7 +72,7 @@ interface BookingRepository {
     ): BookingResult<Unit>
 
     /** NS-4: el cliente avisa que va en camino ([OnTheWay.at] lo pone el servidor). */
-    suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double): BookingResult<Unit>
+    suspend fun announceOnTheWay(appointment: Appointment, etaMinutes: Int, distanceKm: Double?): BookingResult<Unit>
 
     /** LATE-1: el cliente avisa que llega [minutes] min tarde (la hora la pone el servidor). */
     suspend fun announceLate(appointment: Appointment, minutes: Int): BookingResult<Unit>

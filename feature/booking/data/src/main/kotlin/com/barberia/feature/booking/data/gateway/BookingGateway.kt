@@ -49,7 +49,7 @@ internal interface BookingGateway {
     suspend fun restore(tenantId: String, apptId: String, dayId: String, keys: Set<String>)
 
     /** NS-4: `onTheWay {at (servidor), etaMinutes, distanceKm}` y `updatedAt`. */
-    suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double)
+    suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double?)
 
     /** LATE-1: `late {at (servidor), minutes}` y `updatedAt`. */
     suspend fun announceLate(tenantId: String, apptId: String, minutes: Int)

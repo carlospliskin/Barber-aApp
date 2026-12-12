@@ -409,6 +409,17 @@ class AnnounceOnTheWayUseCase(private val bookings: BookingRepository, private v
     }
 }
 
+/** ETA-1: «¿En cuánto llegas?» sin ubicación: 5, 10, 15 o 20 min. No necesita el mapa de la barbería. */
+class AnnounceEtaUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+    suspend operator fun invoke(appointment: Appointment, byUid: String, minutes: Int): BookingResult<Unit> {
+        if (appointment.clientUid != byUid) return AppResult.Failure(BookingFailure.NotYours)
+        if (minutes !in OnTheWay.MANUAL_OPTIONS || !appointment.canAnnounce(clock.instant())) {
+            return AppResult.Failure(BookingFailure.AlreadyClosed)
+        }
+        return bookings.announceOnTheWay(appointment, minutes, null)
+    }
+}
+
 /** LATE-1: «Llego 10 / 20 min tarde». Minutos fuera de [LateNotice.OPTIONS], menores a lo ya avisado o fuera de tiempo = AlreadyClosed. */
 class AnnounceLateUseCase(private val bookings: BookingRepository, private val clock: Clock) {
     suspend operator fun invoke(appointment: Appointment, byUid: String, minutes: Int): BookingResult<Unit> {

@@ -557,7 +557,8 @@ service cloud.firestore {
           && ot is map && ot.keys().hasOnly(['at', 'etaMinutes', 'distanceKm'])
           && ot.at == request.time
           && ot.etaMinutes is int && ot.etaMinutes >= 0 && ot.etaMinutes <= 600
-          && ot.distanceKm is number && ot.distanceKm >= 0 && ot.distanceKm <= 1000
+          // ETA-1: sin GPS, solo los minutos que eligió (sin distancia)
+          && (!('distanceKm' in ot) || (ot.distanceKm is number && ot.distanceKm >= 0 && ot.distanceKm <= 1000))
           && request.time >= resource.data.startsAt - duration.value(90, 'm')
           && request.time < resource.data.startsAt + duration.value(15, 'm');
       }

@@ -10,6 +10,7 @@ import com.barberia.feature.booking.domain.model.AppointmentStatus
 import com.barberia.feature.catalog.domain.model.Money
 import java.time.LocalDate
 import java.time.ZoneId
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -53,5 +54,22 @@ class BookedDialogTest {
     @Test fun `al cambiar la hora dice que la cita se cambio`() {
         show(rescheduled = true)
         compose.onNodeWithText("Cambiamos tu cita").assertIsDisplayed()
+    }
+
+    @Test fun `CAL-1 agregar al calendario con servicio, barbero, barberia, hora y direccion`() {
+        val a = appt(AppointmentStatus.BOOKED)
+        val e = calendarEvent(a, "Gold", "Av. Juárez 10")
+        assertEquals("Corte · Mid Fade · Gold", e.title)
+        assertEquals("con Luis", e.description)
+        assertEquals(a.startsAt.toEpochMilli(), e.beginMillis)
+        assertEquals(a.endsAt.toEpochMilli(), e.endMillis)
+        assertEquals("Av. Juárez 10", e.location)
+        show()
+        compose.onNodeWithText("Agregar a mi calendario").assertIsDisplayed()
+    }
+
+    @Test fun `CAL-1 una solicitud aun no se agrega al calendario`() {
+        show(AppointmentStatus.PENDING)
+        compose.onNodeWithText("Agregar a mi calendario").assertDoesNotExist()
     }
 }

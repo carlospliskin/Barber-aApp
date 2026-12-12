@@ -599,16 +599,30 @@ private fun OnTheWayButton(a: Appointment, state: ClientHomeState, onIntent: (Cl
             color = MaterialTheme.colorScheme.primary
         )
 
-        state.canAnnounce(a) -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // ETA-1: «¿En cuánto llegas?» con un toque (sin GPS); con mapa de la barbería, también calcularlo.
+        state.canSayEta(a) -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val busy = state.announcingId == a.id
-            OutlinedButton(
-                onClick = {
-                    if (hasLocationPermission(context)) locate() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-                },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(if (busy) R.string.client_on_the_way_locating else R.string.client_on_the_way))
+            Text(stringResource(R.string.client_eta_ask), style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.barberia.feature.booking.domain.model.OnTheWay.MANUAL_OPTIONS.forEach { m ->
+                    OutlinedButton(
+                        onClick = { onIntent(ClientHomeIntent.AnnounceEta(a.id, m)) },
+                        enabled = !busy,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) { Text(stringResource(R.string.client_eta_option, m), maxLines = 1) }
+                }
+            }
+            if (state.canAnnounce(a)) {
+                OutlinedButton(
+                    onClick = {
+                        if (hasLocationPermission(context)) locate() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(if (busy) R.string.client_on_the_way_locating else R.string.client_eta_gps))
+                }
             }
             Text(
                 stringResource(if (state.noLocation) R.string.client_on_the_way_no_fix else R.string.client_on_the_way_hint),

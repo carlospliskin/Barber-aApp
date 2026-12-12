@@ -231,7 +231,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 27,
-      "unitTests": 260
+      "unitTests": 261
     },
     {
       "path": ":feature:booking:data",
@@ -258,7 +258,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 92
+      "unitTests": 95
     },
     {
       "path": ":feature:agenda:presentation",
@@ -862,6 +862,7 @@
         "AddServiceStyle",
         "AllDaysEndChanged",
         "AllDaysStartChanged",
+        "AnnounceEta",
         "AnnounceLate",
         "AnnounceOnTheWay",
         "Approve",
@@ -1464,6 +1465,13 @@
     },
     {
       "name": "AddTipUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
+      "name": "AnnounceEtaUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
         "BookingRepository"
@@ -2378,5 +2386,5 @@
       ]
     }
   ],
-  "rulesTests": 317
+  "rulesTests": 318
 }

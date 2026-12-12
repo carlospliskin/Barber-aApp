@@ -91,7 +91,15 @@ fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill
     if (confirming) {
         val booked = state.booked
         if (booked != null) {
-            BookedDialog(booked, state.bookedWasReschedule, onDone, celebrating) { celebrating = false }
+            BookedDialog(
+                booked,
+                state.bookedWasReschedule,
+                onDone,
+                celebrating,
+                { celebrating = false },
+                state.shop?.name,
+                state.shop?.location?.address
+            )
         } else {
             LaunchedEffect(Unit) { onDone() }
         }
@@ -100,6 +108,35 @@ fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill
 
 private val WEEKDAY_SHORT = java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.forLanguageTag("es-MX"))
 
+/** CAL-1: lo que va al calendario del teléfono (sin coordenadas: solo la dirección que escribió el dueño). */
+internal data class CalendarEvent(
+    val title: String,
+    val description: String,
+    val beginMillis: Long,
+    val endMillis: Long,
+    val location: String?
+)
+
+internal fun calendarEvent(a: com.barberia.feature.booking.domain.model.Appointment, shopName: String?, address: String?) = CalendarEvent(
+    title = listOfNotNull(a.serviceLabel, shopName).joinToString(" · "),
+    description = "con ${a.barberName}",
+    beginMillis = a.startsAt.toEpochMilli(),
+    endMillis = a.endsAt.toEpochMilli(),
+    location = address?.takeIf { it.isNotBlank() }
+)
+
+/** CAL-1: abre la app de calendario con el evento ya lleno; el cliente solo guarda. Sin permisos. */
+private fun addToCalendar(context: android.content.Context, e: CalendarEvent) {
+    val intent = android.content.Intent(android.content.Intent.ACTION_INSERT)
+        .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, e.beginMillis)
+        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, e.endMillis)
+        .putExtra(android.provider.CalendarContract.Events.TITLE, e.title)
+        .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, e.description)
+    e.location?.let { intent.putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, it) }
+    runCatching { context.startActivity(intent) } // sin app de calendario no pasa nada
+}
+
 /** CONF-2: la cita que quedó (o la solicitud enviada): día, hora, corte, barbero y total. */
 @Composable
 internal fun BookedDialog(
@@ -107,8 +144,11 @@ internal fun BookedDialog(
     rescheduled: Boolean,
     onDone: () -> Unit,
     celebrate: Boolean = false,
-    onCelebrated: () -> Unit = {}
+    onCelebrated: () -> Unit = {},
+    shopName: String? = null,
+    address: String? = null
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val (title, body) = when {
         a.isPending -> R.string.booking_done_pending_title to R.string.booking_done_pending_body
         rescheduled -> R.string.booking_done_moved_title to R.string.booking_done_moved_body
@@ -134,6 +174,12 @@ internal fun BookedDialog(
                 subtitle = stringResource(R.string.booking_done_with, a.barberName, a.price.label)
             )
             Text(stringResource(body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // CAL-1: una solicitud todavía no es cita: hasta que la aprueben.
+            if (!a.isPending) {
+                com.barberia.core.designsystem.tap.TextButton(onClick = { addToCalendar(context, calendarEvent(a, shopName, address)) }) {
+                    Text(stringResource(R.string.booking_add_calendar))
+                }
+            }
         }
     }
 }

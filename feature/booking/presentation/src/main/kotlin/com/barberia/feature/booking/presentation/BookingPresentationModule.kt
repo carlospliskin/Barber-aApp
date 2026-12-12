@@ -4,6 +4,7 @@ import com.barberia.feature.booking.domain.model.BookingPolicy
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.usecase.AddExtrasUseCase
 import com.barberia.feature.booking.domain.usecase.AddTipUseCase
+import com.barberia.feature.booking.domain.usecase.AnnounceEtaUseCase
 import com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase
 import com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase
 import com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase
@@ -93,6 +94,7 @@ val bookingPresentationModule = module {
     factoryOf(::ApproveRequestUseCase)
     factoryOf(::AnnounceOnTheWayUseCase)
     factoryOf(::AnnounceLateUseCase)
+    factoryOf(::AnnounceEtaUseCase)
     factoryOf(::ChangeMaxActiveUseCase) // MAX-1
     factoryOf(::ObserveMyAppointmentsUseCase)
     factoryOf(::JoinBarbershopUseCase)

@@ -97,6 +97,7 @@ class BookingPresentationTest {
         com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase(bookings, clock),
+        com.barberia.feature.booking.domain.usecase.AnnounceEtaUseCase(bookings, clock),
         com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(lastVisits, bookings)
     )
 
@@ -538,6 +539,23 @@ class BookingPresentationTest {
         val ot = vm2.state.value.appointments.single().onTheWay!!
         assertEquals(10, ot.etaMinutes)
         assertFalse(vm2.state.value.canAnnounce(vm2.state.value.appointments.single()))
+    }
+
+    @Test fun `ETA-1 sin mapa de la barberia el cliente elige en cuanto llega`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600)) // 10:00
+        b.onIntent(BookingIntent.Confirm)
+        val vm = clientHome(Clock.fixed(Instant.parse("2026-11-16T15:30:00Z"), ZoneId.of("UTC"))) // 09:30
+        val cita = vm.state.value.appointments.single()
+        assertFalse(vm.state.value.canAnnounce(cita)) // sin coordenadas no hay GPS
+        assertTrue(vm.state.value.canSayEta(cita))
+        vm.onIntent(ClientHomeIntent.AnnounceEta(cita.id, 15))
+        assertEquals(15, vm.state.value.appointments.single().onTheWay?.etaMinutes)
+        assertFalse(vm.state.value.canSayEta(vm.state.value.appointments.single()))
     }
 
     @Test fun `LATE-1 el cliente avisa que llega 10 y luego 20 min tarde`() = runTest {

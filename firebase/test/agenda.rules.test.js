@@ -362,6 +362,13 @@ describe("NS-4: «Voy en camino» (solo distancia y minutos, nunca coordenadas)"
     await assertFails(go("cli"));
   });
 
+  test("ETA-1: sin GPS, solo los minutos que eligió (sin distancia)", async () => {
+    await world({ startsAt: inMin(30) });
+    await assertSucceeds(updateDoc(doc(db("cli"), "tenants/ana/appointments/a1"), {
+      onTheWay: { at: serverTimestamp(), etaMinutes: 15 }, updatedAt: serverTimestamp(),
+    }));
+  });
+
   test("no se guardan coordenadas ni datos raros", async () => {
     await world({ startsAt: inMin(30) });
     await assertFails(go("cli", { lat: 19.4, lng: -99.1 }));

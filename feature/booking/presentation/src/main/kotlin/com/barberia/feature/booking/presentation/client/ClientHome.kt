@@ -113,6 +113,9 @@ data class ClientHomeState(
     /** NS-4: «Voy en camino» si la barbería puso su ubicación en el mapa. */
     fun canAnnounce(a: Appointment) = shop?.location?.hasCoordinates == true && a.canAnnounce(now)
 
+    /** ETA-1: «¿En cuánto llegas?» (5–20 min) aunque la barbería no tenga mapa. */
+    fun canSayEta(a: Appointment) = a.canAnnounce(now)
+
     /** LATE-1: «Llego 10 / 20 min tarde» que todavía puede avisar. */
     fun lateOptions(a: Appointment) = a.lateOptions(now)
 
@@ -179,6 +182,9 @@ sealed interface ClientHomeIntent : UiIntent {
     data class AnnounceOnTheWay(val appointmentId: String, val lat: Double, val lng: Double) : ClientHomeIntent
     data object NoLocation : ClientHomeIntent
 
+    /** ETA-1: «Llego en [minutes] min» sin ubicación. */
+    data class AnnounceEta(val appointmentId: String, val minutes: Int) : ClientHomeIntent
+
     /** LATE-1: «Llego [minutes] min tarde». */
     data class AnnounceLate(val appointmentId: String, val minutes: Int) : ClientHomeIntent
 
@@ -207,6 +213,7 @@ class ClientHomeViewModel(
     private val confirmAttendance: ConfirmAttendanceUseCase,
     private val announceOnTheWay: AnnounceOnTheWayUseCase,
     private val announceLate: com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase,
+    private val announceEta: com.barberia.feature.booking.domain.usecase.AnnounceEtaUseCase,
     /** SUG-1-c */
     private val restoreLastVisit: com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
@@ -314,6 +321,14 @@ class ClientHomeViewModel(
                 val uid = currentState.uid ?: return
                 setState { copy(announcingId = appt.id, noLocation = false, now = clock.instant()) }
                 val r = announceOnTheWay(appt, uid, currentState.shop?.location, intent.lat, intent.lng)
+                setState { copy(announcingId = null, failure = (r as? AppResult.Failure)?.error) }
+            }
+
+            is ClientHomeIntent.AnnounceEta -> {
+                val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return
+                val uid = currentState.uid ?: return
+                setState { copy(announcingId = appt.id, noLocation = false, now = clock.instant()) }
+                val r = announceEta(appt, uid, intent.minutes)
                 setState { copy(announcingId = null, failure = (r as? AppResult.Failure)?.error) }
             }
 

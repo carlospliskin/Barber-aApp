@@ -184,11 +184,12 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
-    override suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double) {
+    override suspend fun announceOnTheWay(tenantId: String, apptId: String, etaMinutes: Int, distanceKm: Double?) {
         firebaseCall {
             val now = FieldValue.serverTimestamp()
             // NS-4: solo minutos y distancia (las reglas no aceptan otros campos: nunca coordenadas).
-            val onTheWay = mapOf("at" to now, "etaMinutes" to etaMinutes, "distanceKm" to distanceKm)
+            // ETA-1: sin GPS no va la distancia
+            val onTheWay = mapOf("at" to now, "etaMinutes" to etaMinutes) + (distanceKm?.let { mapOf("distanceKm" to it) } ?: emptyMap())
             tenantRef(tenantId).collection("appointments").document(apptId)
                 .update(mapOf("onTheWay" to onTheWay, "updatedAt" to now))
                 .await()
