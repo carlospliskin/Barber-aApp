@@ -34,4 +34,4 @@ name: 04_dueno_agenda
 - assertVisible: "Sin app"
 - assertVisible: "Ana E2E"
 - assertVisible: "2"
-- assertVisible: "citas"
+- assertVisible: "Citas"

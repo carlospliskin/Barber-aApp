@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.common.AppResult
+import com.barberia.core.designsystem.component.BarberAvatar
 import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberNotice
@@ -358,8 +359,14 @@ fun ClientsRoute(onBack: () -> Unit, viewModel: ClientsViewModel = koinViewModel
             val busy = state.busyUid == c.uid
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(c.name, style = MaterialTheme.typography.titleSmall)
-                    TrustTag(c.trust(state.now))
+                    // DS-3: avatar con iniciales, como en el lienzo.
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        BarberAvatar(c.name)
+                        Column(Modifier.weight(1f)) {
+                            Text(c.name, style = MaterialTheme.typography.titleSmall)
+                            TrustTag(c.trust(state.now))
+                        }
+                    }
                     Text(
                         stringResource(R.string.clients_line, c.completed, c.noShows, state.rewards(c)),
                         color = MaterialTheme.colorScheme.onSurfaceVariant

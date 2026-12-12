@@ -80,6 +80,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.BarberAvatar
 import com.barberia.core.designsystem.component.BarberBackButton
 import com.barberia.core.designsystem.component.BarberButton
 import com.barberia.core.designsystem.component.BarberChip
@@ -647,12 +648,7 @@ internal fun BarberCard(b: Barber, canEdit: Boolean, onIntent: (CatalogIntent) -
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(
-                    Modifier.size(44.dp).background(cs.primary.copy(alpha = 0.16f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(b.name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = cs.primary)
-                }
+                BarberAvatar(b.name, size = 44.dp) // DS-3
                 Column(Modifier.weight(1f)) {
                     Text(
                         if (b.owner) stringResource(R.string.catalog_owner_name, b.name) else b.name,
@@ -1300,7 +1296,7 @@ internal fun String.toMinutesOrNull(): Int? {
     val parts = split(':')
     val h = parts.getOrNull(0)?.trim()?.toIntOrNull() ?: return null
     val m = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: return null
-    return if (h in 0..24 && m in 0..59) h * 60 + m else null
+    return (h * 60 + m).takeIf { h >= 0 && m in 0..59 && it <= 24 * 60 }
 }
 
 internal fun Int.hhmm(): String = "%02d:%02d".format(this / 60, this % 60)

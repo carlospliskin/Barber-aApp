@@ -150,10 +150,11 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
-| 12 dic | DS-2 | (este) | Segmento, Aviso y BarraTurno en Compose y en Registro, «Hoy» y el horario. MODE-2 no se reproduce en el emulador (anotado). |
-| 12 dic | R3-TZ | (este) | Test de reglas con fecha fija que coincidía con la cita de prueba; ahora relativa. |
-| 12 dic | DS-1-b | (este) | Huecos de DS-1: contraste del rojo de Rojo navaja en tarjetas, pastillas con transparencia → acento suave, colores viejos borrados. |
-| 12 dic | DS-1 | (este) | Sistema de diseño del lienzo en 3 módulos (theme, components, icons); 6 temas nuevos con las claves de siempre; piezas Estado, Avatar, FilaCita, Métrica y Progreso. |
+| 12 dic | DS-2-b, DS-3 | (este) | Huecos de DS-2 (segmento, comida rayada, 24:30) y piezas en Agenda, barberos y clientes. |
+| 12 dic | DS-2 | 6691cd1 | Segmento, Aviso y BarraTurno en Compose y en Registro, «Hoy» y el horario. MODE-2 no se reproduce en el emulador (anotado). |
+| 12 dic | R3-TZ | aa2ce00 | Test de reglas con fecha fija que coincidía con la cita de prueba; ahora relativa. |
+| 12 dic | DS-1-b | 304fdd4 | Huecos de DS-1: contraste del rojo de Rojo navaja en tarjetas, pastillas con transparencia → acento suave, colores viejos borrados. |
+| 12 dic | DS-1 | a6c88a1 | Sistema de diseño del lienzo en 3 módulos (theme, components, icons); 6 temas nuevos con las claves de siempre; piezas Estado, Avatar, FilaCita, Métrica y Progreso. |
 | 2026-12-12 | CLI-1 | (ver git) | «Por atender hoy» en Clientes (lo que cuenta el badge) |
 | 2026-12-12 | HOY-1-b · SWP-2 · PROX-1 | (ver git) | Horario en hoja sobre «Hoy»; sin rojo detrás de filas; próximas citas y cambio de día |
 | 2026-12-12 | HORA-2 · HOY-1 | (ver git) | Ruedas de hora en la misma hoja; desde «Hoy» directo al horario del barbero |

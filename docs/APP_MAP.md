@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 26 | 17 | 105 | 4 | 18 | 1081 | 310 |
+| 26 | 17 | 105 | 4 | 18 | 1083 | 310 |
 
 ## 1. Módulos y dependencias
 
@@ -141,7 +141,7 @@ graph LR
 | [`:core:firebase-testing`](../core/firebase-testing) | Android | 2 | 0 | `:core:firebase` |
 | [`:core:designsystem:theme`](../core/designsystem/theme) | Android + Compose | 5 | 9 | — |
 | [`:core:designsystem:icons`](../core/designsystem/icons) | Android + Compose | 3 | 0 | — |
-| [`:core:designsystem:components`](../core/designsystem/components) | Android + Compose | 24 | 34 | `:core:designsystem:theme` |
+| [`:core:designsystem:components`](../core/designsystem/components) | Android + Compose | 24 | 35 | `:core:designsystem:theme` |
 | [`:core:ui-testing`](../core/ui-testing) | Android | 1 | 0 | — |
 | [`:feature:license:domain`](../feature/license/domain) | Kotlin puro | 3 | 29 | — |
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 22 | `:core:common`, `:feature:license:domain` |
@@ -156,7 +156,7 @@ graph LR
 | [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 26 | 249 | `:core:common`, `:feature:catalog:domain` |
 | [`:feature:booking:data`](../feature/booking/data) | Android | 15 | 81 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
 | [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 18 | 71 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
-| [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 81 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
+| [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 82 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
 | [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 74 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
 | [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 5 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
 

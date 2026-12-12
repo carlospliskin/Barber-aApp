@@ -162,9 +162,9 @@
         <item quantity="other">%1$d citas</item>
     </plurals>
     <string name="agenda_summary">atendidas %1$d · no llegaron %2$d</string>
-    <string name="agenda_stat_appointments">citas</string>
-    <string name="agenda_stat_earned">cobrado</string>
-    <string name="agenda_stat_to_collect">por cobrar</string>
+    <string name="agenda_stat_appointments">Citas</string>
+    <string name="agenda_stat_earned">Cobrado</string>
+    <string name="agenda_stat_to_collect">Por cobrar</string>
     <string name="agenda_section_now">Ahora</string>
     <string name="agenda_section_next">Después</string>
     <!-- R-2: tableta -->
@@ -575,7 +575,6 @@
         <item quantity="one">%1$d cita de días pasados sin marcar</item>
         <item quantity="other">%1$d citas de días pasados sin marcar</item>
     </plurals>
-    <string name="today_unmarked_body">La más antigua: %1$s a las %2$s, %3$s. Márcalas como «Atendida» o «No vino» para que cuenten tus ventas y los sellos de tus clientes.</string>
     <string name="today_unmarked_review">Revisar</string>
     <!-- DS-2: el «Aviso» del lienzo lleva una línea corta -->
     <string name="today_unmarked_detail">La más antigua: %1$s, %2$s · %3$s</string>

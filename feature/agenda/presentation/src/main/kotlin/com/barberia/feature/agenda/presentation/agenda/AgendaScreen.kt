@@ -57,11 +57,13 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.barberia.core.designsystem.component.BarberAppointmentRow
 import com.barberia.core.designsystem.component.BarberChip
 import com.barberia.core.designsystem.component.BarberDayTile
 import com.barberia.core.designsystem.component.BarberFailureDialog
 import com.barberia.core.designsystem.component.BarberFormDialog
 import com.barberia.core.designsystem.component.BarberHaircutBadge
+import com.barberia.core.designsystem.component.BarberMetricCard
 import com.barberia.core.designsystem.component.BarberNotice
 import com.barberia.core.designsystem.component.BarberReceipt
 import com.barberia.core.designsystem.component.BarberStatus
@@ -209,41 +211,19 @@ private fun FullCard(a: Appointment, state: AgendaState, highlight: Boolean, onI
     )
 }
 
-/** R-2: una línea por cita en la lista de la tableta; tocarla la muestra en el detalle. */
+/** R-2: una línea por cita en la lista de la tableta; tocarla la muestra en el detalle. DS-3: es la «FilaCita». */
 @Composable
 private fun AgendaListRow(a: Appointment, selected: Boolean, highlight: Boolean, onSelect: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Card(
-        onClick = onSelect,
-        modifier = Modifier.fillMaxWidth().semantics { this.selected = selected },
-        colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant, contentColor = cs.onSurface),
-        border = when {
-            selected -> BorderStroke(2.dp, cs.primary)
-            highlight -> BorderStroke(1.dp, cs.primary.copy(alpha = 0.5f))
-            else -> null
-        }
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                TimeRange.label(a.startMinute),
-                Modifier.width(56.dp),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
-            Column(Modifier.weight(1f)) {
-                val who = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName
-                Text(who, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    "${a.serviceLabel} · ${a.barberName}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Text(statusText(a), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
-        }
-    }
+    BarberAppointmentRow(
+        time = TimeRange.label(a.startMinute),
+        title = if (a.isFromDeletedAccount) stringResource(R.string.agenda_deleted_account) else a.clientName,
+        detail = "${a.serviceLabel} · ${a.barberName}",
+        status = statusText(a),
+        tone = statusTone(a.status),
+        selected = selected,
+        highlight = highlight,
+        onClick = onSelect
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -286,10 +266,12 @@ private fun AgendaContent(
         TipDialog(state, onIntent)
         val s = state.summary
         // AG-1: tres números del día de un vistazo.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(s.total.toString(), stringResource(R.string.agenda_stat_appointments), Modifier.weight(1f))
-            StatTile(s.earned.label, stringResource(R.string.agenda_stat_earned), Modifier.weight(1f))
-            StatTile(s.toCollect.label, stringResource(R.string.agenda_stat_to_collect), Modifier.weight(1f))
+        // DS-3: «TarjetaMetrica» del lienzo, en tamaño compacto para que quepan tres.
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val m = Modifier.weight(1f).fillMaxHeight()
+            BarberMetricCard(stringResource(R.string.agenda_stat_appointments), s.total.toString(), m, compact = true)
+            BarberMetricCard(stringResource(R.string.agenda_stat_earned), s.earned.label, m, compact = true)
+            BarberMetricCard(stringResource(R.string.agenda_stat_to_collect), s.toCollect.label, m, compact = true)
         }
         if (s.completed + s.noShows > 0) {
             Text(
@@ -516,16 +498,6 @@ private fun EmptyDay() {
 }
 
 private val MONTH = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.forLanguageTag("es-MX"))
-
-@Composable
-private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
-    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, style = MaterialTheme.typography.titleMedium)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
 
 /**
  * AG-3: tarjeta de cita compacta. Hora grande a la izquierda (con una barra del color del estado), quién y qué
@@ -960,13 +932,15 @@ private fun StatusPill(status: AppointmentStatus) {
         AppointmentStatus.CANCELLED -> stringResource(R.string.booking_cancelled)
         AppointmentStatus.PENDING -> stringResource(R.string.agenda_status_pending)
     }
-    val tone = when (status) {
-        AppointmentStatus.COMPLETED -> StatusTone.OK
-        AppointmentStatus.PENDING -> StatusTone.ACCENT
-        AppointmentStatus.NO_SHOW -> StatusTone.DANGER
-        AppointmentStatus.BOOKED, AppointmentStatus.CANCELLED -> StatusTone.NEUTRAL
-    }
-    BarberStatus(text, tone, Modifier.padding(top = 4.dp))
+    BarberStatus(text, statusTone(status), Modifier.padding(top = 4.dp))
+}
+
+/** DS-1: el color de cada estado (verde atendida, acento por aprobar, rojo no vino; lo demás neutro). */
+internal fun statusTone(status: AppointmentStatus) = when (status) {
+    AppointmentStatus.COMPLETED -> StatusTone.OK
+    AppointmentStatus.PENDING -> StatusTone.ACCENT
+    AppointmentStatus.NO_SHOW -> StatusTone.DANGER
+    AppointmentStatus.BOOKED, AppointmentStatus.CANCELLED -> StatusTone.NEUTRAL
 }
 
 /** N1-b: abre WhatsApp con el recordatorio escrito; lo envía el personal (gratis, sin servidor). */

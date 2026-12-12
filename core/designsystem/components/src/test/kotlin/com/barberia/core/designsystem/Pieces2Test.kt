@@ -5,11 +5,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import com.barberia.core.designsystem.component.BarberAlert
+import com.barberia.core.designsystem.component.BarberAppointmentRow
 import com.barberia.core.designsystem.component.BarberSegmented
 import com.barberia.core.designsystem.component.BarberShiftBar
 import com.barberia.core.designsystem.component.snapMinutes
@@ -76,6 +78,25 @@ class Pieces2Test {
         val thumbs = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
         thumbs[0].performSemanticsAction(SemanticsActions.SetProgress) { it(547f) }
         assertEquals(540 to 1080, range)
+        compose.assertAccessible()
+    }
+
+    @Test fun `la fila de cita dice si esta elegida (lista de la tableta)`() {
+        compose.setContent {
+            BarberTheme {
+                androidx.compose.foundation.layout.Column {
+                    BarberAppointmentRow("10:00", "Ana", "Corte · Luis", selected = true, onClick = {})
+                    BarberAppointmentRow("11:00", "Beto", "Barba · Luis", selected = false, onClick = {})
+                }
+            }
+        }
+        compose.onNode(
+            hasText("Ana", substring = true).and(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)),
+            useUnmergedTree = false
+        )
+            .assertIsSelected()
+        compose.onNode(hasText("Beto", substring = true).and(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)))
+            .assertIsNotSelected()
         compose.assertAccessible()
     }
 }

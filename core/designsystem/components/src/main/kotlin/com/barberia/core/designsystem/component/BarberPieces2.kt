@@ -2,6 +2,7 @@ package com.barberia.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +63,8 @@ fun <T> BarberSegmented(
             Box(
                 Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp))
                     .background(if (on) t.acentoSuave else t.superficie2)
+                    // El fondo suave casi no se distingue en los temas oscuros: el borde dice cuál está elegida.
+                    .then(if (on) Modifier.border(1.dp, t.acento, RoundedCornerShape(10.dp)) else Modifier)
                     .selectable(selected = on, enabled = enabled, role = Role.Tab) { if (!on) onSelect(option) },
                 contentAlignment = Alignment.Center
             ) {
@@ -171,14 +175,16 @@ fun BarberShiftBar(
             )
             // La comida, rayada encima de la barra (solo se ve; no se toca).
             if (breakStart != null && breakEnd != null && breakEnd > breakStart) {
-                Canvas(Modifier.fillMaxWidth().height(12.dp).padding(horizontal = 14.dp)) {
+                Canvas(Modifier.fillMaxWidth().height(16.dp).padding(horizontal = 16.dp)) {
                     val x0 = size.width * (breakStart - dayStart) / span
                     val x1 = size.width * (breakEnd - dayStart) / span
-                    drawRect(t.superficie2, Offset(x0, 0f), androidx.compose.ui.geometry.Size(x1 - x0, size.height))
-                    var x = x0
-                    while (x < x1) {
-                        drawLine(t.acentoSuave, Offset(x, size.height), Offset(minOf(x + size.height, x1), 0f), strokeWidth = 3f)
-                        x += 6.dp.toPx()
+                    // Rayas diagonales del color de la tarjeta sobre la barra: «aquí no se atiende».
+                    clipRect(left = x0, right = x1) {
+                        var x = x0 - size.height
+                        while (x < x1) {
+                            drawLine(t.superficie, Offset(x, size.height), Offset(x + size.height, 0f), strokeWidth = 2.dp.toPx())
+                            x += 5.dp.toPx()
+                        }
                     }
                 }
             }

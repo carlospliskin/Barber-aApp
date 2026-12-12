@@ -26,4 +26,4 @@ name: 02_dueno_cobra
     timeout: 10000
 - assertVisible:
     text: "\\$150"
-    above: "cobrado"
+    below: "Cobrado"

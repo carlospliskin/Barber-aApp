@@ -12,6 +12,8 @@ class ShiftBarTimeTest {
         assertNull("".toMinutesOrNull())
         assertNull("25:00".toMinutesOrNull())
         assertNull("10".toMinutesOrNull())
+        assertNull("24:30".toMinutesOrNull())
+        assertEquals(1440, "24:00".toMinutesOrNull())
     }
 
     @Test fun `escribe con dos digitos`() {

@@ -96,7 +96,7 @@
         ":core:designsystem:theme"
       ],
       "kotlinFiles": 24,
-      "unitTests": 34
+      "unitTests": 35
     },
     {
       "path": ":core:ui-testing",
@@ -274,7 +274,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 81
+      "unitTests": 82
     },
     {
       "path": ":feature:shop:presentation",

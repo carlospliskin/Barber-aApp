@@ -1,5 +1,6 @@
 package com.barberia.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -90,7 +92,11 @@ fun BarberAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp) 
     }
 }
 
-/** DS-1 «FilaCita»: hora, cliente, servicio con barbero y su estado (Hoy, Agenda, barbero). */
+/**
+ * DS-1 «FilaCita»: hora, cliente, servicio con barbero y su estado (Hoy, Agenda, barbero).
+ * [selected] solo en listas donde se elige una (la de la tableta, DS-3): borde de 2 dp en el acento; [highlight] la
+ * marca con 1 dp (la cita recién abierta desde un aviso).
+ */
 @Composable
 fun BarberAppointmentRow(
     time: String,
@@ -99,13 +105,26 @@ fun BarberAppointmentRow(
     modifier: Modifier = Modifier,
     status: String? = null,
     tone: StatusTone = StatusTone.NEUTRAL,
+    selected: Boolean? = null,
+    highlight: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
     val t = BarberTheme.tokens
     val shape = RoundedCornerShape(BarberRadius.Row)
+    val border = when {
+        selected == true -> BorderStroke(2.dp, t.acento)
+        highlight -> BorderStroke(1.dp, t.acento)
+        else -> BorderStroke(1.dp, t.linea)
+    }
     Row(
-        modifier.fillMaxWidth().clip(shape).background(t.superficie).border(1.dp, t.linea, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+        modifier.fillMaxWidth().clip(shape).background(t.superficie).border(border, shape)
+            .then(
+                when {
+                    onClick == null -> Modifier
+                    selected != null -> Modifier.selectable(selected = selected, onClick = onClick)
+                    else -> Modifier.clickable(onClick = onClick)
+                }
+            )
             .heightIn(min = 56.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +141,7 @@ fun BarberAppointmentRow(
 
 /** DS-1 «TarjetaMetrica»: un número grande con su nombre y una línea de detalle (Resumen de Hoy, Ventas). */
 @Composable
-fun BarberMetricCard(label: String, value: String, modifier: Modifier = Modifier, sub: String? = null) {
+fun BarberMetricCard(label: String, value: String, modifier: Modifier = Modifier, sub: String? = null, compact: Boolean = false) {
     val t = BarberTheme.tokens
     val shape = RoundedCornerShape(BarberRadius.Row)
     Column(
@@ -130,7 +149,15 @@ fun BarberMetricCard(label: String, value: String, modifier: Modifier = Modifier
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(label, color = t.texto2, fontSize = 12.sp)
-        Text(value, color = t.texto, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        // compact: tres por renglón (Agenda); el número baja a titleLarge y no se parte en dos líneas.
+        Text(
+            value,
+            color = t.texto,
+            style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         if (sub != null) Text(sub, color = t.texto2, fontSize = 12.sp)
     }
 }
