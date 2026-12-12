@@ -56,6 +56,7 @@ import com.barberia.feature.booking.presentation.common.ShopHoursSheet
 import com.barberia.feature.booking.presentation.common.Until
 import com.barberia.feature.booking.presentation.common.greeting
 import com.barberia.feature.booking.presentation.common.headerStatus
+import com.barberia.feature.booking.presentation.common.shortLabel
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.OpenStatus
 import com.barberia.feature.catalog.domain.model.WeeklySchedule
@@ -78,6 +79,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.koin.androidx.compose.koinViewModel
 
@@ -94,7 +96,9 @@ data class TodayState(
     /** OWN-2: ubicación del local (LOC-1); null = el dueño aún no la escribe. MAP-1: se abre en el mapa. */
     val location: com.barberia.feature.booking.domain.model.ShopLocation? = null,
     /** OWN-2: tope de barberos del plan (null = aún no carga). */
-    val maxBarbers: Int? = null
+    val maxBarbers: Int? = null,
+    /** PEND-1: citas de días pasados que nadie marcó (solo el dueño), la más vieja primero. */
+    val unmarked: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList()
 ) : UiState {
     val address: String? get() = location?.address?.takeIf { it.isNotBlank() }
 
@@ -133,7 +137,8 @@ class TodayViewModel(
     private val getBarbershop: GetBarbershopUseCase,
     observeAgenda: ObserveAgendaUseCase,
     private val clock: Clock,
-    observeCatalog: ObserveCatalogUseCase
+    observeCatalog: ObserveCatalogUseCase,
+    observeUnmarked: com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase
 ) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState(now = clock.instant())) {
 
     private val who = MutableStateFlow<Pair<Who, LocalDate>?>(null)
@@ -167,6 +172,15 @@ class TodayViewModel(
             who.filterNotNull().map { it.first.tenantId }.distinctUntilChanged()
                 .flatMapLatest { getBarbershop.observe(it).catch { } }
                 .collect { shop -> if (shop != null) setState { copy(shopName = shop.name, location = shop.location) } }
+        }
+        // PEND-1: el dueño ve las citas de días pasados que siguen sin marcar (un listener, máx. 30 citas).
+        launchInScope {
+            who.map { w -> w?.takeIf { it.first.barberId == null }?.let { it.first.tenantId to it.second } }
+                .distinctUntilChanged()
+                .flatMapLatest { w ->
+                    if (w == null) flowOf(emptyList()) else observeUnmarked(w.first, w.second).catch { emit(emptyList()) }
+                }
+                .collect { list -> setState { copy(unmarked = list) } }
         }
         launchInScope {
             while (true) {
@@ -215,6 +229,8 @@ fun TodayPanel(
     onEditHours: (() -> Unit)? = null,
     /** OWN-2: el dueño sin dirección la escribe desde el encabezado (Ajustes). */
     onAddAddress: (() -> Unit)? = null,
+    /** PEND-1: abre la agenda en el día de la cita sin marcar más vieja. */
+    onOpenAgendaAt: (LocalDate) -> Unit = { onOpenAgenda() },
     extraTiles: @Composable (TodayState) -> Unit = {}
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
@@ -251,6 +267,7 @@ fun TodayPanel(
             action = headerAction
         )
         afterHeader()
+        UnmarkedCard(s.unmarked, onOpenAgendaAt)
         NextCard(s, onOpenAgenda)
         val overview = s.overview
         val summary = overview?.summary
@@ -449,6 +466,33 @@ private fun HistorySheet(done: List<Appointment>, earned: String, showBarber: Bo
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
+        }
+    }
+}
+
+/**
+ * PEND-1: citas de días pasados que siguen «agendadas»: nadie dijo si el cliente vino. Antes no había aviso y
+ * el dueño no sabía qué pasó con ellas. «Revisar» abre la agenda en el día de la más vieja para marcarlas.
+ */
+@Composable
+private fun UnmarkedCard(unmarked: List<com.barberia.feature.booking.domain.model.Appointment>, onOpen: (LocalDate) -> Unit) {
+    val first = unmarked.firstOrNull() ?: return
+    com.barberia.core.designsystem.component.BarberNoticeCard {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                pluralStringResource(R.plurals.today_unmarked_title, unmarked.size, unmarked.size),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                stringResource(
+                    R.string.today_unmarked_body,
+                    first.date.shortLabel(),
+                    "%d:%02d".format(first.startMinute / 60, first.startMinute % 60),
+                    first.clientName
+                ),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            BarberButton(stringResource(R.string.today_unmarked_review), { onOpen(first.date) }, Modifier.fillMaxWidth())
         }
     }
 }

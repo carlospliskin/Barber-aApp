@@ -68,7 +68,8 @@ import org.koin.compose.koinInject
     val rescheduleId: String? = null
 )
 
-@Serializable data object AgendaDest
+/** PEND-1: [date] (yyyy-MM-dd) abre la agenda en ese día; null = hoy. */
+@Serializable data class AgendaDest(val date: String? = null)
 
 /** AG-5: desde un hueco de la agenda llega con el día (ISO), el barbero y la hora; vacío = agendar normal. */
 @Serializable data class WalkInDest(
@@ -143,7 +144,8 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
                 onBookPopular = { p -> navController.navigate(BookingDest(p.serviceId, p.style)) }, // SUG-1-b
                 onReschedule = { a -> navController.navigate(BookingDest(a.serviceId, a.style, a.barberId, a.id)) },
-                onOpenAgenda = { navController.navigate(AgendaDest) },
+                onOpenAgenda = { navController.navigate(AgendaDest()) },
+                onOpenAgendaAt = { d -> navController.navigate(AgendaDest(d.toString())) },
                 onOpenClients = { navController.navigate(ClientsDest) },
                 onOpenSales = { navController.navigate(SalesDest) },
                 onOpenVendor = { navController.navigate(VendorDest) },
@@ -155,8 +157,9 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         composable<ClientsDest> { ClientsRoute(onBack = { navController.popBackStack() }) }
         composable<SalesDest> { SalesRoute(onBack = { navController.popBackStack() }) }
         composable<VendorDest> { VendorRoute(onBack = { navController.popBackStack() }) } // bloque 11
-        composable<AgendaDest> {
+        composable<AgendaDest> { entry ->
             AgendaRoute(
+                initialDate = entry.toRoute<AgendaDest>().date?.let(java.time.LocalDate::parse),
                 onBack = { navController.popBackStack() },
                 onAddWalkIn = { navController.navigate(WalkInDest()) },
                 onAddInGap = { date, barberId, minute -> navController.navigate(WalkInDest(date.toString(), barberId, minute)) },

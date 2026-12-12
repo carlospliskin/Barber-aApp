@@ -219,6 +219,11 @@ internal class FirestoreBookingRepository(
             docs.mapNotNull { (id, data) -> AppointmentMapper.fromMap(id, tenantId, data) }
         }.asBookingFlow()
 
+    override fun observeUnmarked(tenantId: String, from: LocalDate, before: LocalDate): Flow<List<Appointment>> =
+        gateway.observeUnmarked(tenantId, from.toString(), before.toString()).map { docs ->
+            docs.mapNotNull { (id, data) -> AppointmentMapper.fromMap(id, tenantId, data) }
+        }.asBookingFlow()
+
     override suspend fun setStatus(appointment: Appointment, status: AppointmentStatus, updateClient: ((ClientRecord?) -> ClientRecord)?) =
         attempt(onDenied = BookingFailure.TooEarly) {
             val uid = appointment.clientUid

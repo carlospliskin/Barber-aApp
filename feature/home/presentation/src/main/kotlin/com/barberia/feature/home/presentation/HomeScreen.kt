@@ -93,6 +93,7 @@ fun HomeRoute(
     onReschedule: (com.barberia.feature.booking.domain.model.Appointment) -> Unit = {},
     onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
+    onOpenAgendaAt: (java.time.LocalDate) -> Unit = { onOpenAgenda() },
     onOpenSales: () -> Unit = {},
     onOpenVendor: () -> Unit = {},
     onAddWalkIn: () -> Unit,
@@ -210,7 +211,8 @@ fun HomeRoute(
                     onOpenSales,
                     onOpenClients,
                     onOpenBarbers,
-                    onAddAddress = { tab = tabs.indexOf(HomeTab.SETTINGS) } // OWN-2: la dirección se escribe en Ajustes
+                    onAddAddress = { tab = tabs.indexOf(HomeTab.SETTINGS) }, // OWN-2: la dirección se escribe en Ajustes
+                    onOpenAgendaAt = onOpenAgendaAt
                 )
             }
         }
@@ -227,7 +229,8 @@ private fun Today(
     onOpenSales: () -> Unit,
     onOpenClients: () -> Unit,
     onOpenBarbers: () -> Unit,
-    onAddAddress: () -> Unit
+    onAddAddress: () -> Unit,
+    onOpenAgendaAt: (java.time.LocalDate) -> Unit
 ) {
     // NT-1: el personal también recibe avisos (citas nuevas); se pide el permiso una vez.
     com.barberia.feature.booking.presentation.client.AskNotificationPermissionOnce()
@@ -245,7 +248,8 @@ private fun Today(
         },
         onOpenSales = onOpenSales,
         onEditHours = if (isOwner) onOpenBarbers else null,
-        onAddAddress = if (isOwner) onAddAddress else null
+        onAddAddress = if (isOwner) onAddAddress else null,
+        onOpenAgendaAt = onOpenAgendaAt
     ) { today ->
         // HOME-1: acciones en cuadrícula de 2 columnas, todas del mismo alto en cualquier pantalla.
         BarberTileRow {

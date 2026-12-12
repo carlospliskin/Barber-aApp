@@ -282,6 +282,19 @@ class LoyaltyPresentationTest {
         assertTrue(vm.state.value.saved)
     }
 
+    @Test fun `LOC-3 si escribe otra direccion despues de usar su ubicacion el mapa usa lo escrito`() {
+        repo.barbershops["t1"] = repo.barbershops["t1"]!!.copy(
+            location = com.barberia.feature.booking.domain.model.ShopLocation("Mi casa, Calle 1", 19.1, -99.1)
+        )
+        val vm = locationVm()
+        assertEquals(19.1, vm.state.value.lat)
+        vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopLocationIntent.AddressChanged("Av. Reforma 50, Centro"))
+        assertEquals(null, vm.state.value.lat)
+        assertTrue(vm.state.value.pinDropped)
+        vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopLocationIntent.Save)
+        assertEquals(com.barberia.feature.booking.domain.model.ShopLocation("Av. Reforma 50, Centro"), repo.barbershops["t1"]!!.location)
+    }
+
     @Test fun `LOC-1 usar mi ubicacion pone coordenadas y si no hay direccion la propone`() {
         val vm = locationVm()
         vm.onIntent(com.barberia.feature.shop.presentation.owner.ShopLocationIntent.GotPosition(19.43, -99.13, "Av. Juárez 12, Centro"))

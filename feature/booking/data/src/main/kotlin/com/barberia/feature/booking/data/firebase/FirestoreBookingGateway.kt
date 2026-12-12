@@ -279,6 +279,25 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
             awaitClose { registration.remove() }
         }
 
+    override fun observeUnmarked(tenantId: String, from: String, before: String): Flow<List<Pair<String, Map<String, Any?>>>> =
+        callbackFlow {
+            val registration = tenantRef(tenantId).collection("appointments")
+                .whereIn("status", ACTIVE)
+                .whereGreaterThanOrEqualTo("date", from)
+                .whereLessThan("date", before)
+                .orderBy("date")
+                .limit(MAX_UNMARKED)
+                .addSnapshotListener { snapshot, error ->
+                    ReadMeter.listened(snapshot)
+                    if (error != null) {
+                        close(error.toGatewayError())
+                    } else {
+                        trySend(snapshot?.documents.orEmpty().map { it.id to it.data.orEmpty().fromFirestore() })
+                    }
+                }
+            awaitClose { registration.remove() }
+        }
+
     override fun observeDay(tenantId: String, date: String, barberId: String?): Flow<List<Pair<String, Map<String, Any?>>>> = callbackFlow {
         var q = tenantRef(tenantId).collection("appointments").whereEqualTo("date", date)
         if (barberId != null) q = q.whereEqualTo("barberId", barberId) // las reglas exigen este filtro al barbero
@@ -555,6 +574,7 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         const val WALK_IN_LIMIT = 50L
 
         const val MAX_LISTED = 20L
+        const val MAX_UNMARKED = 30L
 
         /** NS-3: estados que apartan horario. */
         val ACTIVE = listOf("BOOKED", "PENDING")

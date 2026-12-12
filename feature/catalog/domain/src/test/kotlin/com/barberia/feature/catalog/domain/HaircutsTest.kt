@@ -80,4 +80,14 @@ class HaircutsTest {
         assertEquals(8, beards.size)
         assertTrue(beards.all { it.id in Haircuts.beardIds })
     }
+
+    @Test fun `STY-1 mascarilla, tinte, cejas y afeitado no llevan cortes ni barbas`() {
+        listOf("Mascarilla facial", "Tinte de barba", "Tinte", "Cejas", "Afeitado con toalla caliente", "Diseño o líneas")
+            .forEach { assertTrue(it, Haircuts.categoriesFor(it).isEmpty()) }
+        // con «corte» en el nombre sí lleva cortes
+        assertEquals("fade", Haircuts.categoriesFor("Corte y tinte").first().id)
+        assertEquals("fade", Haircuts.categoriesFor("Corte de niño").first().id)
+        assertTrue(Haircuts.offersStyles("Corte"))
+        assertTrue(!Haircuts.offersStyles("Mascarilla facial"))
+    }
 }

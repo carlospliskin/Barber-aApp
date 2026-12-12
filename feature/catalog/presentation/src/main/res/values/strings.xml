@@ -178,4 +178,7 @@
     <string name="first_steps_barbers">Agrega a tus barberos</string>
     <string name="first_steps_schedules">Pon tu horario de atención (en cada barbero, botón Horario)</string>
     <string name="first_steps_go">Continuar</string>
+    <!-- MARK-1 -->
+    <string name="catalog_mark_all">Marcar todos los de %1$s</string>
+    <string name="catalog_unmark_all">Quitar todos los de %1$s</string>
 </resources>

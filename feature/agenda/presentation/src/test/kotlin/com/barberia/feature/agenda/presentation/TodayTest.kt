@@ -74,7 +74,8 @@ class TodayTest {
         GetBarbershopUseCase(bookings),
         ObserveAgendaUseCase(bookings),
         clock,
-        ObserveCatalogUseCase(catalog)
+        ObserveCatalogUseCase(catalog),
+        com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase(bookings)
     )
 
     @Test fun `HR-1 el inicio del personal dice si esta abierto y a que hora cierra`() {
@@ -132,5 +133,18 @@ class TodayTest {
         assertNull(vm.state.value.address)
         bookings.updateLocation("t1", com.barberia.feature.booking.domain.model.ShopLocation("Av. Juárez 12"))
         assertEquals("Av. Juárez 12", vm.state.value.address)
+    }
+
+    @Test fun `PEND-1 el duenio ve las citas de dias pasados que nadie marco, la mas vieja primero`() = runBlocking {
+        fun old(id: String, day: LocalDate, status: AppointmentStatus) = appt(id, "b1", 600, "2026-11-01T16:00:00Z")
+            .copy(date = day, status = status)
+        bookings.book(old("p1", monday.minusDays(2), AppointmentStatus.BOOKED))
+        bookings.book(old("p2", monday.minusDays(5), AppointmentStatus.PENDING))
+        bookings.book(old("p3", monday.minusDays(1), AppointmentStatus.COMPLETED)) // ya marcada
+        bookings.book(old("p4", monday.minusDays(40), AppointmentStatus.BOOKED)) // más de 30 días: ya no
+        val owner = vm(StaffRole.OWNER)
+        assertEquals(listOf("p2", "p1"), owner.state.value.unmarked.map { it.id })
+        // el barbero no lo ve (lo revisa el dueño)
+        assertEquals(emptyList<Appointment>(), vm(StaffRole.BARBER, "b1").state.value.unmarked)
     }
 }

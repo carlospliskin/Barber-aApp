@@ -798,7 +798,8 @@ private fun ServiceDialog(form: ServiceForm, isSaving: Boolean, onIntent: (Catal
                     )
                 }
             }
-            ServiceStyles(form, onIntent)
+            // STY-1: mascarilla, tinte, cejas… no llevan cortes.
+            if (Haircuts.offersStyles(form.name)) ServiceStyles(form, onIntent)
         }
     }
 }
@@ -859,6 +860,11 @@ private fun ServiceStyles(form: ServiceForm, onIntent: (CatalogIntent) -> Unit) 
         }
     }
     categories.getOrNull(category)?.let { cat ->
+        // MARK-1: marcar todos los cortes de la categoría de un toque (o quitarlos si ya están todos).
+        val all = Haircuts.cutsOf(cat).all { cut -> form.styles.any { it.equals(cut.name, ignoreCase = true) } }
+        TextButton({ onIntent(CatalogIntent.ToggleCategoryStyles(cat.id)) }) {
+            Text(stringResource(if (all) R.string.catalog_unmark_all else R.string.catalog_mark_all, cat.name))
+        }
         BarberTileGrid(Haircuts.cutsOf(cat)) { cut, modifier ->
             BarberHaircutTile(
                 cut.name,

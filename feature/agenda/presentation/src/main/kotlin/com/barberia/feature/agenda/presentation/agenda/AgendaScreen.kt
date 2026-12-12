@@ -90,9 +90,19 @@ fun AgendaRoute(
     onAddWalkIn: () -> Unit,
     onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> },
     onMove: (Appointment) -> Unit = {},
+    /** PEND-1: desde «Hoy» la agenda abre en el día de la cita sin marcar. */
+    initialDate: LocalDate? = null,
     viewModel: AgendaViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var jumped by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val loaded = state.date != null
+    androidx.compose.runtime.LaunchedEffect(loaded) {
+        if (loaded && !jumped && initialDate != null) {
+            jumped = true
+            viewModel.onIntent(AgendaIntent.SelectDate(initialDate))
+        }
+    }
     AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn, onAddInGap, onMove)
 }
 

@@ -42,6 +42,7 @@ import com.barberia.feature.booking.domain.usecase.ObserveMyAppointmentsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMyLoyaltyUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveReferralsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveShopThemeUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase
 import com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase
 import com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
@@ -104,6 +105,7 @@ val bookingPresentationModule = module {
     // Fase 6: agenda e invitaciones
     factoryOf(::GetBarbershopUseCase)
     factoryOf(::ObserveAgendaUseCase)
+    factoryOf(::ObserveUnmarkedUseCase) // PEND-1
     factoryOf(::MarkCompletedUseCase)
     factory { MarkNoShowUseCase(get(), get(), get()) }
     factoryOf(::CancelByStaffUseCase)

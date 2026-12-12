@@ -225,6 +225,17 @@ class FakeBookingRepository : BookingRepository {
         return all.map { list -> list.filter { it.date == date && (barberId == null || it.barberId == barberId) } }
     }
 
+    override fun observeUnmarked(tenantId: String, from: LocalDate, before: LocalDate): Flow<List<Appointment>> = all.map { list ->
+        list.filter {
+            it.tenantId == tenantId && it.date >= from && it.date < before &&
+                it.status in
+                setOf(
+                    com.barberia.feature.booking.domain.model.AppointmentStatus.BOOKED,
+                    com.barberia.feature.booking.domain.model.AppointmentStatus.PENDING
+                )
+        }
+    }
+
     val clients = mutableMapOf<String, ClientRecord>()
     private val clientsFlow = MutableStateFlow<Map<String, ClientRecord>>(emptyMap())
     private fun publishClients() {

@@ -162,6 +162,9 @@ sealed interface CatalogIntent : UiIntent {
 
     /** Sugerencia o chip: lo agrega si no está y lo quita si ya está. */
     data class ToggleServiceStyle(val style: String) : CatalogIntent
+
+    /** MARK-1: «Marcar todos» los cortes de una categoría; si ya estaban todos, los quita. */
+    data class ToggleCategoryStyles(val categoryId: String) : CatalogIntent
     data class SetServiceActive(val id: String, val active: Boolean) : CatalogIntent
 
     data object OpenNewExtra : CatalogIntent

@@ -261,7 +261,11 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
                     onIntent(BookingIntent.SelectService(s.id))
                 }
             )
-            if (selected && s.styles.isNotEmpty()) ServiceStylePicker(s.styles, state.selectedStyle, onIntent)
+            if (selected && s.styles.isNotEmpty() &&
+                com.barberia.feature.catalog.domain.model.Haircuts.offersStyles(s.name)
+            ) {
+                ServiceStylePicker(s.styles, state.selectedStyle, onIntent)
+            }
         }
         if (collapsed && state.services.size > 1) {
             com.barberia.core.designsystem.tap.TextButton(onClick = { showAll = true }) {

@@ -77,6 +77,20 @@ class ObserveAgendaUseCase(private val bookings: BookingRepository) {
         bookings.observeDay(tenantId, date, barberId).map { list -> list.sortedBy { it.startMinute } }
 }
 
+/**
+ * PEND-1: citas de los últimos [DAYS] días que siguen «agendadas» o «pedidas»: nadie dijo si vino o no.
+ * La más vieja primero, para que el dueño las marque y no se pierdan las ventas ni los sellos.
+ */
+class ObserveUnmarkedUseCase(private val bookings: BookingRepository) {
+    operator fun invoke(tenantId: String, today: LocalDate): Flow<List<Appointment>> =
+        bookings.observeUnmarked(tenantId, today.minusDays(DAYS), today)
+            .map { list -> list.sortedWith(compareBy({ it.date }, { it.startMinute })) }
+
+    companion object {
+        const val DAYS = 30L
+    }
+}
+
 class MarkCompletedUseCase(private val bookings: BookingRepository, private val clock: Clock) {
     suspend operator fun invoke(appointment: Appointment): BookingResult<Unit> = markStatus(
         bookings,

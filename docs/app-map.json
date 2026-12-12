@@ -175,7 +175,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 13,
-      "unitTests": 100
+      "unitTests": 101
     },
     {
       "path": ":feature:catalog:data",
@@ -200,7 +200,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 7,
-      "unitTests": 67
+      "unitTests": 70
     },
     {
       "path": ":feature:booking:domain",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 76
+      "unitTests": 77
     },
     {
       "path": ":feature:shop:presentation",
@@ -268,7 +268,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 10,
-      "unitTests": 64
+      "unitTests": 65
     },
     {
       "path": ":feature:home:presentation",
@@ -377,11 +377,6 @@
       {
         "from": "HomeDest",
         "to": "CatalogBarbersDest",
-        "trigger": "botón en pantalla"
-      },
-      {
-        "from": "HomeDest",
-        "to": "AgendaDest",
         "trigger": "botón en pantalla"
       },
       {
@@ -603,16 +598,7 @@
     },
     {
       "route": "AgendaDest",
-      "steps": [
-        {
-          "to": "HomeDest",
-          "how": "la sesión resuelve **OwnerHome**"
-        },
-        {
-          "to": "AgendaDest",
-          "how": "tocar el botón que navega"
-        }
-      ]
+      "steps": null
     },
     {
       "route": "WalkInDest",
@@ -870,6 +856,7 @@
         "TimeOffEndChanged",
         "TimeOffStartChanged",
         "TimeOffWholeDayToggled",
+        "ToggleCategoryStyles",
         "ToggleServiceStyle"
       ],
       "useCases": [
@@ -1186,6 +1173,7 @@
         "TimeOffEndChanged",
         "TimeOffStartChanged",
         "TimeOffWholeDayToggled",
+        "ToggleCategoryStyles",
         "ToggleServiceStyle"
       ],
       "useCases": [
@@ -1259,6 +1247,7 @@
         "TimeOffEndChanged",
         "TimeOffStartChanged",
         "TimeOffWholeDayToggled",
+        "ToggleCategoryStyles",
         "ToggleServiceStyle"
       ],
       "useCases": [
@@ -1732,6 +1721,13 @@
     },
     {
       "name": "ObserveShopThemeUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
+      "name": "ObserveUnmarkedUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
       "uses": [
         "BookingRepository"

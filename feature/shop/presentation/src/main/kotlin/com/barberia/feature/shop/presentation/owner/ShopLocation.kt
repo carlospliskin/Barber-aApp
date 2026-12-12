@@ -71,7 +71,9 @@ data class ShopLocationState(
     val lng: Double? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
-    val failure: BookingFailure? = null
+    val failure: BookingFailure? = null,
+    /** LOC-3: el punto se quitó porque el dueño escribió otra dirección (el mapa buscará lo escrito). */
+    val pinDropped: Boolean = false
 ) : UiState {
     val draft: ShopLocation get() = ShopLocation(address.trim(), lat, lng)
     val dirty: Boolean get() = loaded && draft != current && !(current == null && address.isBlank() && lat == null)
@@ -125,10 +127,20 @@ class ShopLocationViewModel(
 
     override suspend fun handleIntent(intent: ShopLocationIntent) {
         when (intent) {
-            is ShopLocationIntent.AddressChanged -> edit { copy(address = intent.text.take(ShopLocation.MAX_ADDRESS)) }
+            // LOC-3: el punto de «Usar mi ubicación» era de donde estaba el teléfono; si escribe otra dirección, el
+            // mapa debe buscar lo escrito (antes el punto ganaba y «Cómo llegar» llevaba a donde estuvo el dueño).
+            is ShopLocationIntent.AddressChanged -> edit {
+                val text = intent.text.take(ShopLocation.MAX_ADDRESS)
+                if (lat != null && text.trim() != address.trim()) {
+                    copy(address = text, lat = null, lng = null, pinDropped = true)
+                } else {
+                    copy(address = text)
+                }
+            }
 
             is ShopLocationIntent.GotPosition -> edit {
                 copy(
+                    pinDropped = false,
                     lat = intent.lat,
                     lng = intent.lng,
                     // No pisa lo que el dueño ya escribió.
@@ -211,6 +223,9 @@ fun ShopLocationCard(modifier: Modifier = Modifier, viewModel: ShopLocationViewM
                 )
             }
             if (noFix) Text(stringResource(R.string.location_no_fix), color = MaterialTheme.colorScheme.error)
+            if (state.pinDropped && state.lat == null) {
+                Text(stringResource(R.string.location_pin_dropped), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (state.lat != null && state.lng != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

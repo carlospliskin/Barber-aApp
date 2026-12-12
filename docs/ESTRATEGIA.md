@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 2026-12-11 | PEND-1 · STY-1 · MARK-1 · LOC-3 | (ver git) | Citas pasadas sin marcar en Hoy; sin cortes en mascarilla/tinte; marcar todos; la dirección escrita gana al punto |
 | 2026-12-11 | MODE-1 | (ver git) | Cambiar de modo (dueño / cliente) sin cerrar sesión; flecha en «Encuentra tu barbería» |
 | 2026-12-11 | REM-2 | (ver git) | Correo recordado y contraseña guardada en Google (entra con huella) al volver a iniciar sesión |
 | 2026-12-11 | LOC-2, SVC-2, CB-2, BACK-1, DEL-1, SOP-2, RW-3 | (ver git) | Ubicación rápida y en «Hoy», servicios uno por uno con precio sugerido, combo con cortes ya elegidos, gesto de regresar, eliminar cuenta aparte, soporte por WhatsApp, premios rediseñados |

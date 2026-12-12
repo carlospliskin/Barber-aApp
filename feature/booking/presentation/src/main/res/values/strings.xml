@@ -561,4 +561,13 @@
         <item quantity="other">+ %d más en la agenda</item>
     </plurals>
     <string name="client_cancelling">Cancelando tu cita…</string>
+    <!-- LOC-3 -->
+    <string name="location_pin_dropped">Cambiaste la dirección: el mapa buscará lo que escribiste. Si estás en tu barbería, toca «Usar mi ubicación».</string>
+    <!-- PEND-1 -->
+    <plurals name="today_unmarked_title">
+        <item quantity="one">%1$d cita de días pasados sin marcar</item>
+        <item quantity="other">%1$d citas de días pasados sin marcar</item>
+    </plurals>
+    <string name="today_unmarked_body">La más antigua: %1$s a las %2$s, %3$s. Márcalas como «Atendida» o «No vino» para que cuenten tus ventas y los sellos de tus clientes.</string>
+    <string name="today_unmarked_review">Revisar</string>
 </resources>

@@ -285,6 +285,41 @@ class CatalogViewModelTest {
         assertTrue((vm.state.value.dialog as ServiceForm).errors.isEmpty())
     }
 
+    @Test fun `STY-1 una mascarilla se guarda sin cortes aunque los tuviera`() {
+        catalogRepo.stored.value = Catalog(
+            listOf(Service("s", "Mascarilla facial", 15, Money(8_000), styles = listOf("Taper", "Mid Fade"))),
+            emptyList(),
+            1
+        )
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenEditService("s"))
+        vm.onIntent(CatalogIntent.SaveDialog)
+        assertEquals(emptyList<String>(), catalogRepo.stored.value.services.single().styles)
+    }
+
+    @Test fun `MARK-1 marcar todos los cortes de una categoria y volver a tocar los quita`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewService)
+        vm.onIntent(CatalogIntent.ServiceNameChanged("Corte"))
+        val cat = Haircuts.categoriesFor("Corte").first()
+        val names = Haircuts.cutsOf(cat).map { it.name }
+        vm.onIntent(CatalogIntent.ToggleServiceStyle(names.first()))
+        vm.onIntent(CatalogIntent.ToggleCategoryStyles(cat.id))
+        assertEquals(names, (vm.state.value.dialog as ServiceForm).styles)
+        vm.onIntent(CatalogIntent.ToggleCategoryStyles(cat.id))
+        assertEquals(emptyList<String>(), (vm.state.value.dialog as ServiceForm).styles)
+    }
+
+    @Test fun `MARK-1 marcar todos respeta el tope de 60 estilos`() {
+        val vm = vm()
+        vm.onIntent(CatalogIntent.OpenNewService)
+        vm.onIntent(CatalogIntent.ServiceNameChanged("Corte"))
+        Haircuts.categoriesFor("Corte").forEach { vm.onIntent(CatalogIntent.ToggleCategoryStyles(it.id)) }
+        val form = vm.state.value.dialog as ServiceForm
+        assertEquals(60, form.styles.size)
+        assertTrue(CatalogError.STYLES_INVALID in form.errors)
+    }
+
     @Test fun `R-14 editar servicio precarga sus estilos`() {
         catalogRepo.stored.value = Catalog(listOf(Service("s", "Corte", 30, Money(100), styles = listOf("Taper"))), emptyList(), 1)
         val vm = vm()

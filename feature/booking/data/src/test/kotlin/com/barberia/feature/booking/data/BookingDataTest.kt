@@ -227,6 +227,15 @@ class BookingDataTest {
         var dayQuery: Triple<String, String, String?>? = null
         var dayError: GatewayError? = null
         var status: Pair<String, String>? = null
+        var unmarkedQuery: Triple<String, String, String>? = null
+        override fun observeUnmarked(
+            tenantId: String,
+            from: String,
+            before: String
+        ): kotlinx.coroutines.flow.Flow<List<Pair<String, Map<String, Any?>>>> {
+            unmarkedQuery = Triple(tenantId, from, before)
+            return live
+        }
         override fun observeDay(
             tenantId: String,
             date: String,

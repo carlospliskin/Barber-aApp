@@ -70,6 +70,12 @@ internal interface BookingGateway {
     /** R4: citas del cliente con `date >= fromDate` (yyyy-MM-dd), ordenadas por fecha, máx. 20. */
     fun observeUpcoming(tenantId: String, clientUid: String, fromDate: String): Flow<List<Pair<String, Map<String, Any?>>>>
 
+    /**
+     * PEND-1: citas activas (agendadas o pedidas) con `from <= date < before`, ordenadas por fecha, máx. 30.
+     * Usa el índice (status, date) que ya existe; solo el dueño (las reglas no le piden filtro de barbero).
+     */
+    fun observeUnmarked(tenantId: String, from: String, before: String): Flow<List<Pair<String, Map<String, Any?>>>>
+
     /** A3: citas de un día (`date ==`, y `barberId ==` si se da). Solo igualdades: sin índice compuesto. */
     fun observeDay(tenantId: String, date: String, barberId: String?): Flow<List<Pair<String, Map<String, Any?>>>>
 

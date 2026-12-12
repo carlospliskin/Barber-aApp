@@ -1678,6 +1678,13 @@ object Haircuts {
     private val beardWords = listOf("barba", "bigote", "beard", "perfilado")
     private val hairWords = listOf("corte", "cabello", "pelo", "fade", "hair", "cut")
 
+    /** STY-1: lo que no es corte ni barba (mascarilla, tinte, cejas…) no lleva estilos, salvo que diga «corte». */
+    private val noStyleWords = listOf(
+        "mascarilla", "facial", "tinte", "color", "ceja", "afeitado", "diseño", "linea", "línea",
+        "exfolia", "masaje", "lavado", "tratamiento", "keratina", "decolora", "mechas", "depila",
+        "limpieza", "hidrata", "manicure", "pedicure", "mask"
+    )
+
     private fun isBeard(name: String) = beardWords.any { it in name }
 
     /** ST-2: con barba y corte en el nombre ("Corte y barba") es un combo: ve los dos. */
@@ -1686,11 +1693,15 @@ object Haircuts {
     /** R-18 / ST-2: un corte solo ve cortes; una barba solo barbas (bigote primero si lo dice); un combo, ambos. */
     fun categoriesFor(serviceName: String): List<HaircutCategory> {
         val name = serviceName.lowercase()
+        if (hairWords.none { it in name } && noStyleWords.any { it in name }) return emptyList()
         val (beard, hair) = categories.partition { it.id in beardCategoryIds }
         if (isCombo(name)) return hair + beard
         if (!isBeard(name)) return hair
         return if ("bigote" in name) beard.sortedBy { if (it.id == "bigote") 0 else 1 } else beard
     }
+
+    /** STY-1: el servicio deja elegir estilo (corte o barba); una mascarilla o un tinte no. */
+    fun offersStyles(serviceName: String): Boolean = categoriesFor(serviceName).isNotEmpty()
 
     val beardIds: Set<String> = setOf(
         "full_beard",

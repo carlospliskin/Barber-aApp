@@ -11,6 +11,7 @@ import com.barberia.feature.catalog.domain.model.CatalogException
 import com.barberia.feature.catalog.domain.model.CatalogFailure
 import com.barberia.feature.catalog.domain.model.ComboStyle
 import com.barberia.feature.catalog.domain.model.ExtraDraft
+import com.barberia.feature.catalog.domain.model.Haircuts
 import com.barberia.feature.catalog.domain.model.LunchBreak
 import com.barberia.feature.catalog.domain.model.ServiceDraft
 import com.barberia.feature.catalog.domain.model.ServiceSuggestions
@@ -139,6 +140,25 @@ class CatalogViewModel(
                     styles.size >= ServiceDraft.MAX_STYLES -> copy(errors = errors + CatalogError.STYLES_INVALID)
 
                     else -> copy(styles = styles + intent.style)
+                }
+            }
+
+            is CatalogIntent.ToggleCategoryStyles -> editService {
+                val cuts = Haircuts.categories.find { it.id == intent.categoryId }?.let(Haircuts::cutsOf).orEmpty().map { it.name }
+                fun has(name: String) = styles.any { it.equals(name, ignoreCase = true) }
+                if (cuts.isNotEmpty() && cuts.all(::has)) {
+                    copy(
+                        styles = styles.filterNot { s -> cuts.any { it.equals(s, ignoreCase = true) } },
+                        errors =
+                            errors - CatalogError.STYLES_INVALID
+                    )
+                } else {
+                    val added = styles + cuts.filterNot(::has)
+                    val full = added.size > ServiceDraft.MAX_STYLES
+                    copy(
+                        styles = added.take(ServiceDraft.MAX_STYLES),
+                        errors = if (full) errors + CatalogError.STYLES_INVALID else errors - CatalogError.STYLES_INVALID
+                    )
                 }
             }
 
@@ -340,7 +360,9 @@ class CatalogViewModel(
                     if (price == null) add(CatalogError.PRICE_INVALID)
                 }
                 if (formErrors.isNotEmpty()) return setState { copy(dialog = d.copy(errors = formErrors)) }
-                val draft = ServiceDraft(d.name, minutes!!, price!!, d.styles)
+                // STY-1: una mascarilla o un tinte no llevan cortes (aunque se los hubieran puesto antes).
+                val styles = if (Haircuts.offersStyles(d.name)) d.styles else emptyList()
+                val draft = ServiceDraft(d.name, minutes!!, price!!, styles)
                 save { t -> d.editingId?.let { updateService(t, it, draft) } ?: addService(t, draft) }
                 if (currentState.dialog == null && currentState.failure == null) openNextQueued()
             }

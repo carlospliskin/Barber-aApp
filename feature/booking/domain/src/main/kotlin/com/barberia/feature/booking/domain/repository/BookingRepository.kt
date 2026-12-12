@@ -120,6 +120,9 @@ interface BookingRepository {
     /** A3: citas de un día (de un barbero, o de todos si [barberId] es null). Nunca todo el historial. */
     fun observeDay(tenantId: String, date: LocalDate, barberId: String?): Flow<List<Appointment>>
 
+    /** PEND-1: citas agendadas o pedidas de días pasados (`from <= fecha < before`) que nadie marcó. */
+    fun observeUnmarked(tenantId: String, from: LocalDate, before: LocalDate): Flow<List<Appointment>>
+
     /**
      * A4/P7: cambia el estado de una cita BOOKED a COMPLETED o NO_SHOW y actualiza la ficha del cliente
      * en la MISMA transacción ([updateClient] recibe la ficha actual o null si es su primera vez).
