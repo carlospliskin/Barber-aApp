@@ -1,6 +1,8 @@
 package com.barberia.feature.agenda.presentation.agenda
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import com.barberia.core.designsystem.theme.BarberTheme
 import com.barberia.core.uitesting.assertAccessible
 import com.barberia.feature.booking.domain.model.Appointment
@@ -46,5 +48,14 @@ class AgendaScreenTest {
         )
         compose.setContent { BarberTheme { AgendaScreen(state, {}, onBack = {}) } }
         compose.assertAccessible()
+    }
+
+    @Test fun `como pestana del barbero se titula Mi agenda y no lleva flecha (NAV-4)`() {
+        val day = LocalDate.of(2026, 12, 12)
+        compose.setContent {
+            BarberTheme { AgendaScreen(AgendaState(date = day, today = day), {}, onBack = null, title = "Mi agenda") }
+        }
+        compose.onNodeWithText("Mi agenda").assertExists()
+        compose.onNodeWithContentDescription("Volver").assertDoesNotExist()
     }
 }

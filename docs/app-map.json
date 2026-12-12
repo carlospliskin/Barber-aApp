@@ -274,7 +274,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 82
+      "unitTests": 83
     },
     {
       "path": ":feature:shop:presentation",

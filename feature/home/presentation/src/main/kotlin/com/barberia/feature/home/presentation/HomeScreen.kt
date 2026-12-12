@@ -81,18 +81,19 @@ import com.barberia.feature.shop.presentation.owner.ShopSettingsSection
 import com.barberia.feature.vendor.presentation.VendorEntryCard
 import org.koin.androidx.compose.koinViewModel
 
-/** NAV-3: la barra del lienzo. El dueño: Hoy · Agenda · Catálogo · Clientes · Más; el barbero: Hoy · Ajustes. */
+/** NAV-3/NAV-4: la barra del lienzo. El dueño: Hoy · Agenda · Catálogo · Clientes · Más; el barbero: Hoy · Mi agenda · Perfil. */
 internal enum class HomeTab { TODAY, AGENDA, SERVICES, CLIENTS, SETTINGS }
 
-internal fun homeTabs(isOwner: Boolean): List<HomeTab> = if (isOwner) HomeTab.entries else listOf(HomeTab.TODAY, HomeTab.SETTINGS)
+internal fun homeTabs(isOwner: Boolean): List<HomeTab> =
+    if (isOwner) HomeTab.entries else listOf(HomeTab.TODAY, HomeTab.AGENDA, HomeTab.SETTINGS)
 
 /** «Ajustes» del dueño es «Más» (ahí también están Ventas e Inventario); «Mis servicios» es «Catálogo». */
 internal fun tabLabel(tab: HomeTab, isOwner: Boolean): Int = when (tab) {
     HomeTab.TODAY -> R.string.home_tab_today
-    HomeTab.AGENDA -> R.string.home_tab_agenda
+    HomeTab.AGENDA -> if (isOwner) R.string.home_tab_agenda else R.string.home_tab_my_agenda
     HomeTab.SERVICES -> if (isOwner) R.string.home_tab_catalog else R.string.home_services
     HomeTab.CLIENTS -> R.string.home_tab_clients
-    HomeTab.SETTINGS -> if (isOwner) R.string.home_tab_more else R.string.home_tab_settings
+    HomeTab.SETTINGS -> if (isOwner) R.string.home_tab_more else R.string.home_tab_profile
 }
 
 /**
@@ -111,9 +112,7 @@ fun HomeRoute(
     onBookAgain: (com.barberia.feature.booking.domain.model.LastVisit) -> Unit,
     onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
     onReschedule: (com.barberia.feature.booking.domain.model.Appointment) -> Unit = {},
-    onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
-    onOpenAgendaAt: (java.time.LocalDate) -> Unit = { onOpenAgenda() },
     onOpenInventory: () -> Unit = {},
     onOpenSales: () -> Unit = {},
     onOpenVendor: () -> Unit = {},
@@ -134,7 +133,7 @@ fun HomeRoute(
         ) {
             ProfileHeader(mode, state)
             VerifyEmailCard()
-            AccountActions(viewModel, onDeleteAccount)
+            AccountActions(mode, viewModel, onDeleteAccount)
         }
         return
     }
@@ -157,18 +156,21 @@ fun HomeRoute(
     // A14: el dueño opera solo con el correo verificado (las reglas también lo exigen).
     val ownerLocked = isOwner && !state.emailVerified
     val tabs = homeTabs(isOwner)
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    if (tab >= tabs.size) tab = 0 // cambió de dueño a barbero con otra pestaña abierta
-    // NAV-3: «Revisar» en Hoy abre la pestaña Agenda en el día de la cita; al tocar la pestaña, en hoy.
+    var tabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val tab = tabIndex.takeIf { it in tabs.indices } ?: 0 // cambió de dueño a barbero con otra pestaña abierta
+    // NAV-3: «Revisar» en Hoy abre la pestaña Agenda en el día de la cita; cualquier otro camino, en hoy.
     var agendaAt by rememberSaveable { mutableStateOf<String?>(null) }
-    val openTab: (HomeTab) -> Unit = { t -> tabs.indexOf(t).takeIf { it >= 0 }?.let { tab = it } }
+    val openTab: (HomeTab) -> Unit = { t ->
+        if (t == HomeTab.AGENDA) agendaAt = null
+        tabs.indexOf(t).takeIf { it >= 0 }?.let { tabIndex = it }
+    }
     // NAV-2: «atrás» en otra pestaña regresa a Hoy en vez de salir de la app.
     // BACK-1: con el gesto de deslizar la pestaña se va hacia atrás siguiendo el dedo (predictive back).
     var backProgress by remember { mutableFloatStateOf(0f) }
     PredictiveBackHandler(enabled = tab != 0) { events ->
         try {
             events.collect { backProgress = it.progress }
-            tab = 0
+            tabIndex = 0
         } finally {
             backProgress = 0f
         }
@@ -198,16 +200,13 @@ fun HomeRoute(
                                 HomeTab.CLIENTS -> com.barberia.core.designsystem.icon.BarberIcons.Group
 
                                 HomeTab.SETTINGS ->
-                                    if (isOwner) com.barberia.core.designsystem.icon.BarberIcons.MoreHoriz else Icons.Filled.Settings
+                                    if (isOwner) com.barberia.core.designsystem.icon.BarberIcons.MoreHoriz else Icons.Filled.Person
                             }
                         )
                     },
                     selected = tab,
                     // NAV-2: «Mis servicios» se abre aquí mismo, con la barra visible.
-                    onSelect = { i ->
-                        if (tabs[i] == HomeTab.AGENDA) agendaAt = null
-                        tab = i
-                    }
+                    onSelect = { i -> openTab(tabs[i]) }
                 )
             }
         },
@@ -232,7 +231,8 @@ fun HomeRoute(
                                 onAddInGap = onAddInGap,
                                 onMove = onMove,
                                 initialDate = agendaAt?.let(java.time.LocalDate::parse),
-                                openToday = true
+                                openToday = true,
+                                title = labels[tab]
                             )
                         }
                     }
@@ -256,7 +256,7 @@ fun HomeRoute(
                 ownerLocked -> {
                     ProfileHeader(mode, state)
                     VerifyEmailCard()
-                    AccountActions(viewModel, onDeleteAccount)
+                    AccountActions(mode, viewModel, onDeleteAccount)
                 }
 
                 tabs[tab] == HomeTab.SETTINGS -> Settings(
@@ -272,21 +272,17 @@ fun HomeRoute(
                 else -> Today(
                     isOwner,
                     state.displayName,
-                    // NAV-3: el dueño ya tiene Agenda y Clientes abajo: los mosaicos cambian de pestaña.
-                    if (isOwner) ({ openTab(HomeTab.AGENDA) }) else onOpenAgenda,
+                    // NAV-3/NAV-4: la agenda ya está abajo (dueño y barbero): el mosaico cambia de pestaña.
+                    { openTab(HomeTab.AGENDA) },
                     onAddWalkIn,
                     onOpenCatalog,
                     onOpenSales,
                     if (isOwner) ({ openTab(HomeTab.CLIENTS) }) else onOpenClients,
                     onOpenBarbers,
-                    onAddAddress = { tab = tabs.indexOf(HomeTab.SETTINGS) }, // OWN-2: la dirección se escribe en Ajustes
-                    onOpenAgendaAt = if (isOwner) {
-                        { d ->
-                            agendaAt = d.toString()
-                            openTab(HomeTab.AGENDA)
-                        }
-                    } else {
-                        onOpenAgendaAt
+                    onAddAddress = { openTab(HomeTab.SETTINGS) }, // OWN-2: la dirección se escribe en Ajustes
+                    onOpenAgendaAt = { d ->
+                        openTab(HomeTab.AGENDA)
+                        agendaAt = d.toString()
                     },
                     onOpenInventory = onOpenInventory
                 )
@@ -428,11 +424,11 @@ private fun Settings(
     if (mode == AppMode.OWNER) ShopSettingsSection(stringResource(R.string.home_section_shop)) // plan, premios, colores, zona
     SectionTitle(stringResource(R.string.home_section_account))
     AppLockRow() // BIO-1
-    AccountActions(viewModel, onDeleteAccount)
+    AccountActions(mode, viewModel, onDeleteAccount)
 }
 
 @Composable
-private fun AccountActions(viewModel: HomeViewModel, onDeleteAccount: () -> Unit) {
+private fun AccountActions(mode: AppMode, viewModel: HomeViewModel, onDeleteAccount: () -> Unit) {
     // MODE-1: dueño (o barbero) que también es cliente: cambia sin cerrar sesión.
     if (viewModel.state.collectAsStateWithLifecycle().value.canSwitchMode) {
         OutlinedButton(
@@ -440,7 +436,11 @@ private fun AccountActions(viewModel: HomeViewModel, onDeleteAccount: () -> Unit
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
-            Text(stringResource(R.string.home_switch_mode), style = MaterialTheme.typography.titleMedium)
+            // El barbero cambia entre barbero y cliente, no dueño.
+            Text(
+                stringResource(if (mode == AppMode.BARBER) R.string.home_switch_mode_staff else R.string.home_switch_mode),
+                style = MaterialTheme.typography.titleMedium
+            )
         }
     }
     OutlinedButton(

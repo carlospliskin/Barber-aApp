@@ -99,6 +99,7 @@ fun AgendaRoute(
     initialDate: LocalDate? = null,
     /** NAV-3: como pestaña, sin [initialDate] vuelve a hoy (su ViewModel recuerda el último día visto). */
     openToday: Boolean = false,
+    title: String? = null,
     viewModel: AgendaViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -110,7 +111,7 @@ fun AgendaRoute(
             viewModel.onIntent(initialDate?.let { AgendaIntent.SelectDate(it) } ?: AgendaIntent.Today)
         }
     }
-    AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn, onAddInGap, onMove)
+    AgendaScreen(state, viewModel::onIntent, onBack, onAddWalkIn, onAddInGap, onMove, title)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -122,12 +123,14 @@ fun AgendaScreen(
     onBack: (() -> Unit)?,
     onAddWalkIn: () -> Unit = {},
     onAddInGap: (date: LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> },
-    onMove: (Appointment) -> Unit = {}
+    onMove: (Appointment) -> Unit = {},
+    /** NAV-4: el título sigue a la pestaña («Mi agenda» del barbero); sin él, «Agenda». */
+    title: String? = null
 ) {
     val canAdd = !state.noAccess && state.tenantId != null // A16-d
     Scaffold(
         topBar = {
-            BarberTopBar(stringResource(R.string.agenda_title), onBack) {
+            BarberTopBar(title ?: stringResource(R.string.agenda_title), onBack) {
                 if (state.date != state.today) {
                     TextButton(onClick = { onIntent(AgendaIntent.Today) }) { Text(stringResource(R.string.agenda_today)) }
                 }
