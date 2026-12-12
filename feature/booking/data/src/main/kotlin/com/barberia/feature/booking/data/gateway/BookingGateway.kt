@@ -90,20 +90,43 @@ internal interface BookingGateway {
         clientUid: String?,
         updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?,
         /** VT-1: (mes `yyyy-MM`, lo que se suma al resumen) en la misma transacción; null = no cambia. */
-        sales: Pair<String, Map<String, Any?>>? = null
+        sales: Pair<String, Map<String, Any?>>? = null,
+        /** INV-1: piezas que cambian en la misma transacción (id del producto → +/-). */
+        stock: Map<String, Long> = emptyMap()
     )
+
+    /** INV-1: el documento del inventario (`stock`, `tracked`); null si no existe. */
+    fun observeInventory(tenantId: String): Flow<Map<String, Any?>?>
+
+    /** INV-1: pone las piezas y marca el producto como controlado; null lo deja de controlar. */
+    suspend fun setStock(tenantId: String, productId: String, count: Long?)
+
+    /** INV-1: suma o resta piezas (FieldValue.increment). */
+    suspend fun addStock(tenantId: String, productId: String, delta: Long)
 
     /**
      * PRD-2: en un batch, crea `sales/{id}` con [sale] (+ `createdAt`) y suma [increments] a `stats/{monthId}` con
      * `lastSale` = ese id (las reglas comprueban que la suma sea exactamente la de la venta).
      */
-    suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>): String
+    suspend fun sellAtCounter(
+        tenantId: String,
+        sale: Map<String, Any?>,
+        monthId: String,
+        increments: Map<String, Any?>,
+        stock: Map<String, Long> = emptyMap()
+    ): String
 
     /**
      * PRD-2-c: en un batch marca la venta (`undoneAt`) y resta del mes [decrements] con `lastUndo` = ese id
      * (las reglas comprueban que la resta sea exactamente la de la venta).
      */
-    suspend fun undoCounterSale(tenantId: String, saleId: String, monthId: String, decrements: Map<String, Any?>)
+    suspend fun undoCounterSale(
+        tenantId: String,
+        saleId: String,
+        monthId: String,
+        decrements: Map<String, Any?>,
+        stock: Map<String, Long> = emptyMap()
+    )
 
     /** PRD-2-d: ventas de mostrador de un día (`date ==`, máx. 100): (id, datos). */
     fun observeDaySales(tenantId: String, date: String): Flow<List<Pair<String, Map<String, Any?>>>>

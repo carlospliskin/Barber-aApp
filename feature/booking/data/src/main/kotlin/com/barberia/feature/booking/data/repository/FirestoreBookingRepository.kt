@@ -224,24 +224,29 @@ internal class FirestoreBookingRepository(
             docs.mapNotNull { (id, data) -> AppointmentMapper.fromMap(id, tenantId, data) }
         }.asBookingFlow()
 
-    override suspend fun setStatus(appointment: Appointment, status: AppointmentStatus, updateClient: ((ClientRecord?) -> ClientRecord)?) =
-        attempt(onDenied = BookingFailure.TooEarly) {
-            val uid = appointment.clientUid
-            val change: ((Map<String, Any?>?) -> Map<String, Any?>)? = if (uid == null || updateClient == null) {
-                null
-            } else {
-                { raw -> ClientMapper.toMap(updateClient(ClientMapper.fromMap(uid, raw)), lastAppointmentId = appointment.id) }
-            }
-            val sales = salesDelta(appointment, status)?.let { SalesMapper.monthId(it.month) to SalesMapper.increments(it) }
-            gateway.setStatus(appointment.tenantId, appointment.id, status.name, uid, change, sales)
+    override suspend fun setStatus(
+        appointment: Appointment,
+        status: AppointmentStatus,
+        updateClient: ((ClientRecord?) -> ClientRecord)?,
+        stock: Map<String, Int>
+    ) = attempt(onDenied = BookingFailure.TooEarly) {
+        val uid = appointment.clientUid
+        val change: ((Map<String, Any?>?) -> Map<String, Any?>)? = if (uid == null || updateClient == null) {
+            null
+        } else {
+            { raw -> ClientMapper.toMap(updateClient(ClientMapper.fromMap(uid, raw)), lastAppointmentId = appointment.id) }
         }
+        val sales = salesDelta(appointment, status)?.let { SalesMapper.monthId(it.month) to SalesMapper.increments(it) }
+        gateway.setStatus(appointment.tenantId, appointment.id, status.name, uid, change, sales, stock.mapValues { it.value.toLong() })
+    }
 
     override suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale) = attempt {
         gateway.sellAtCounter(
             sale.tenantId,
             SalesMapper.counterSale(sale),
             SalesMapper.monthId(java.time.YearMonth.from(sale.date)),
-            SalesMapper.counterIncrements(sale)
+            SalesMapper.counterIncrements(sale),
+            mapOf(sale.productId to -sale.quantity.toLong()) // INV-1
         )
     }
 
@@ -250,8 +255,26 @@ internal class FirestoreBookingRepository(
             sale.tenantId,
             sale.id,
             SalesMapper.monthId(java.time.YearMonth.from(sale.date)),
-            SalesMapper.counterDecrements(sale)
+            SalesMapper.counterDecrements(sale),
+            mapOf(sale.productId to sale.quantity.toLong()) // INV-1
         )
+    }
+
+    override fun observeInventory(tenantId: String): Flow<com.barberia.feature.booking.domain.model.Inventory> =
+        gateway.observeInventory(tenantId).map { doc ->
+            com.barberia.feature.booking.domain.model.Inventory(
+                stock = (doc?.get("stock") as? Map<*, *>).orEmpty()
+                    .mapNotNull { (k, v) -> (k as? String)?.let { id -> (v as? Number)?.let { id to it.toInt() } } }.toMap(),
+                tracked = (doc?.get("tracked") as? Map<*, *>).orEmpty().filterValues { it == true }.keys.filterIsInstance<String>().toSet()
+            )
+        }.asBookingFlow()
+
+    override suspend fun setStock(tenantId: String, productId: String, count: Int?) = attempt {
+        gateway.setStock(tenantId, productId, count?.toLong())
+    }
+
+    override suspend fun addStock(tenantId: String, productId: String, delta: Int) = attempt {
+        gateway.addStock(tenantId, productId, delta.toLong())
     }
 
     override fun observeDayCounterSales(tenantId: String, date: java.time.LocalDate) = gateway.observeDaySales(tenantId, date.toString())

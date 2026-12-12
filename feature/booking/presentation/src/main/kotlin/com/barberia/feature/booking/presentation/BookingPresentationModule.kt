@@ -35,6 +35,7 @@ import com.barberia.feature.booking.domain.usecase.MoveAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveClientsUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase
+import com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveJoinedBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ObserveMonthSalesUseCase
@@ -53,6 +54,7 @@ import com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.RestorePenaltyCancellationsUseCase
 import com.barberia.feature.booking.domain.usecase.SearchClientsUseCase
 import com.barberia.feature.booking.domain.usecase.SellAtCounterUseCase
+import com.barberia.feature.booking.domain.usecase.SetStockUseCase
 import com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
@@ -106,10 +108,12 @@ val bookingPresentationModule = module {
     factoryOf(::GetBarbershopUseCase)
     factoryOf(::ObserveAgendaUseCase)
     factoryOf(::ObserveUnmarkedUseCase) // PEND-1
-    factoryOf(::MarkCompletedUseCase)
+    factory { MarkCompletedUseCase(get(), get(), get()) } // INV-1: con el catálogo, descuenta los productos
     factory { MarkNoShowUseCase(get(), get(), get()) }
     factoryOf(::CancelByStaffUseCase)
-    factoryOf(::UndoMarkUseCase) // F7-2
+    factory { UndoMarkUseCase(get(), get(), get(), get()) } // F7-2, INV-1
+    factoryOf(::ObserveInventoryUseCase) // INV-1
+    factoryOf(::SetStockUseCase) // INV-1
     factoryOf(::RestorePenaltyCancellationsUseCase) // F7-2-b
     factoryOf(::FindWalkInVisitsUseCase) // N1-c
     factoryOf(::LinkWalkInVisitsUseCase)

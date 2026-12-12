@@ -242,14 +242,46 @@ class FakeBookingRepository : BookingRepository {
         clientsFlow.value = clients.toMap()
     }
 
+    /** INV-1: piezas por barbería. */
+    val inventories = MutableStateFlow<Map<String, com.barberia.feature.booking.domain.model.Inventory>>(emptyMap())
+
+    private fun changeStock(tenantId: String, delta: Map<String, Int>) {
+        if (delta.isEmpty()) return
+        val inv = inventories.value[tenantId] ?: com.barberia.feature.booking.domain.model.Inventory.EMPTY
+        val stock = inv.stock.toMutableMap()
+        delta.forEach { (id, d) -> stock[id] = (stock[id] ?: 0) + d }
+        inventories.value = inventories.value + (tenantId to inv.copy(stock = stock))
+    }
+
+    override fun observeInventory(tenantId: String) =
+        inventories.map { it[tenantId] ?: com.barberia.feature.booking.domain.model.Inventory.EMPTY }
+
+    override suspend fun setStock(tenantId: String, productId: String, count: Int?): BookingResult<Unit> {
+        val inv = inventories.value[tenantId] ?: com.barberia.feature.booking.domain.model.Inventory.EMPTY
+        val next = if (count == null) {
+            inv.copy(tracked = inv.tracked - productId)
+        } else {
+            inv.copy(stock = inv.stock + (productId to count), tracked = inv.tracked + productId)
+        }
+        inventories.value = inventories.value + (tenantId to next)
+        return AppResult.Success(Unit)
+    }
+
+    override suspend fun addStock(tenantId: String, productId: String, delta: Int): BookingResult<Unit> {
+        changeStock(tenantId, mapOf(productId to delta))
+        return AppResult.Success(Unit)
+    }
+
     override suspend fun setStatus(
         appointment: Appointment,
         status: AppointmentStatus,
-        updateClient: ((ClientRecord?) -> ClientRecord)?
+        updateClient: ((ClientRecord?) -> ClientRecord)?,
+        stock: Map<String, Int>
     ): BookingResult<Unit> {
         statusCrash?.let { throw it }
         statusFailure?.let { return AppResult.Failure(it) }
         lastStatus = status
+        changeStock(appointment.tenantId, stock)
         // VT-1: como el real, el resumen del mes se suma en el mismo cambio.
         com.barberia.feature.booking.domain.model.salesDelta(appointment, status)?.let { d ->
             val key = appointment.tenantId to d.month
@@ -288,6 +320,7 @@ class FakeBookingRepository : BookingRepository {
     override suspend fun undoCounterSale(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<Unit> {
         counterFailure?.let { return AppResult.Failure(it) }
         undoneSales += sale
+        changeStock(sale.tenantId, mapOf(sale.productId to sale.quantity))
         counterTick.value++
         val key = sale.tenantId to java.time.YearMonth.from(sale.date)
         with(com.barberia.feature.booking.domain.model.MonthSales) {
@@ -300,6 +333,7 @@ class FakeBookingRepository : BookingRepository {
     override suspend fun sellAtCounter(sale: com.barberia.feature.booking.domain.model.CounterSale): BookingResult<String> {
         counterFailure?.let { return AppResult.Failure(it) }
         counterSales += sale
+        changeStock(sale.tenantId, mapOf(sale.productId to -sale.quantity))
         counterTick.value++
         val key = sale.tenantId to java.time.YearMonth.from(sale.date)
         with(com.barberia.feature.booking.domain.model.MonthSales) {

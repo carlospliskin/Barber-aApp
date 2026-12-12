@@ -71,6 +71,9 @@ import org.koin.compose.koinInject
 /** PEND-1: [date] (yyyy-MM-dd) abre la agenda en ese día; null = hoy. */
 @Serializable data class AgendaDest(val date: String? = null)
 
+/** INV-1: piezas de los productos (dueño). */
+@Serializable data object InventoryDest
+
 /** AG-5: desde un hueco de la agenda llega con el día (ISO), el barbero y la hora; vacío = agendar normal. */
 @Serializable data class WalkInDest(
     val date: String? = null,
@@ -146,6 +149,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onReschedule = { a -> navController.navigate(BookingDest(a.serviceId, a.style, a.barberId, a.id)) },
                 onOpenAgenda = { navController.navigate(AgendaDest()) },
                 onOpenAgendaAt = { d -> navController.navigate(AgendaDest(d.toString())) },
+                onOpenInventory = { navController.navigate(InventoryDest) },
                 onOpenClients = { navController.navigate(ClientsDest) },
                 onOpenSales = { navController.navigate(SalesDest) },
                 onOpenVendor = { navController.navigate(VendorDest) },
@@ -155,7 +159,12 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         }
         composable<DeleteAccountDest> { DeleteAccountRoute(onBack = { navController.popBackStack() }) }
         composable<ClientsDest> { ClientsRoute(onBack = { navController.popBackStack() }) }
-        composable<SalesDest> { SalesRoute(onBack = { navController.popBackStack() }) }
+        composable<SalesDest> {
+            SalesRoute(onBack = { navController.popBackStack() }, onOpenInventory = { navController.navigate(InventoryDest) })
+        }
+        composable<InventoryDest> {
+            com.barberia.feature.shop.presentation.inventory.InventoryRoute(onBack = { navController.popBackStack() })
+        }
         composable<VendorDest> { VendorRoute(onBack = { navController.popBackStack() }) } // bloque 11
         composable<AgendaDest> { entry ->
             AgendaRoute(

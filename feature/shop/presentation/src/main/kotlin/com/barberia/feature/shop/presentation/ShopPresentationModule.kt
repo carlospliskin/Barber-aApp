@@ -1,6 +1,7 @@
 package com.barberia.feature.shop.presentation
 
 import com.barberia.feature.shop.presentation.clients.ClientsViewModel
+import com.barberia.feature.shop.presentation.inventory.InventoryViewModel
 import com.barberia.feature.shop.presentation.owner.ShareCodeViewModel
 import com.barberia.feature.shop.presentation.owner.ShopLicenseViewModel
 import com.barberia.feature.shop.presentation.owner.ShopLocationViewModel
@@ -21,4 +22,5 @@ val shopPresentationModule = module {
     viewModelOf(::ShopThemeViewModel)
     viewModelOf(::ShopZoneViewModel)
     viewModelOf(::SalesViewModel)
+    viewModelOf(::InventoryViewModel) // INV-1
 }

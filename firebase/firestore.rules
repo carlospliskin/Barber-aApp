@@ -800,6 +800,30 @@ service cloud.firestore {
     }
 
     // PRD-2: venta de mostrador (un producto sin cita). Se crea junto con el resumen del mes y no se edita.
+    // INV-1: piezas de cada producto (un documento por barbería). El personal lo lee y, al vender o al atender una
+    // cita con productos, descuenta (o regresa al deshacer) solo «stock». Qué productos se controlan («tracked») lo
+    // decide el dueño. Sin tope por venta: los conteos reales se corrigen a mano.
+    match /tenants/{tenantId}/inventory/{docId} {
+      function validInventory(d) {
+        return docId == 'stock'
+          && d.keys().hasOnly(['stock', 'tracked', 'updatedAt'])
+          && (!('stock' in d) || (d.stock is map && d.stock.size() <= 60))
+          && (!('tracked' in d) || (d.tracked is map && d.tracked.size() <= 60))
+          && d.updatedAt == request.time;
+      }
+
+      function onlyStock() {
+        return resource == null
+          ? request.resource.data.keys().hasOnly(['stock', 'updatedAt'])
+          : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock', 'updatedAt']);
+      }
+
+      allow get: if isStaffOfTenant(tenantId);
+      allow create, update: if isStaffOfTenant(tenantId)
+        && validInventory(request.resource.data)
+        && (isSelf(tenantId) || onlyStock());
+    }
+
     match /tenants/{tenantId}/sales/{saleId} {
       function statsAfter(d) {
         return getAfter(/databases/$(database)/documents/tenants/$(tenantId)/stats/$(d.date.split('-')[0] + '-' + d.date.split('-')[1])).data;

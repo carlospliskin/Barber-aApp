@@ -101,6 +101,8 @@ data class SalesState(
     /** PRD-2: productos que se pueden vender en mostrador (extras de 0 min activos). */
     val products: List<Extra> = emptyList(),
     val counter: CounterForm? = null,
+    /** INV-1: piezas de los productos que se controlan. */
+    val inventory: com.barberia.feature.booking.domain.model.Inventory = com.barberia.feature.booking.domain.model.Inventory.EMPTY,
     /** PRD-2: la última venta de mostrador (para el aviso «Vendido»). */
     val sold: CounterSale? = null,
     /** PRD-2-c: la venta que se acaba de deshacer (aviso) y si se está deshaciendo. */
@@ -163,7 +165,8 @@ class SalesViewModel(
     observeDayCounterSales: com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase,
     private val clock: Clock,
     private val publishPopular: com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase,
-    observeAgenda: com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase
+    observeAgenda: com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase,
+    observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
     private val query = MutableStateFlow<SalesQuery?>(null)
@@ -240,6 +243,11 @@ class SalesViewModel(
             shop.flatMapLatest { t ->
                 if (t == null) emptyFlow() else observeCatalog(t).catch { }
             }.collect { c -> setState { copy(products = c.bookableExtras.filter { it.isProduct }) } }
+        }
+        // INV-1: piezas que quedan de cada producto (1 documento; se ven al vender).
+        launchInScope {
+            shop.flatMapLatest { t -> if (t == null) emptyFlow() else observeInventory(t).catch { } }
+                .collect { inv -> setState { copy(inventory = inv) } }
         }
     }
 
@@ -322,7 +330,7 @@ class SalesViewModel(
 }
 
 @Composable
-fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) {
+fun SalesRoute(onBack: () -> Unit, onOpenInventory: () -> Unit = {}, viewModel: SalesViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val title = stringResource(if (state.sellOnly) R.string.sales_counter_title else R.string.sales_title)
     Scaffold(topBar = { BarberTopBar(title, onBack) }) { padding ->
@@ -348,6 +356,12 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
             BarberButton(stringResource(R.string.sales_counter_open), {
                 viewModel.onIntent(SalesIntent.OpenCounterSale)
             }, Modifier.fillMaxWidth())
+            // INV-1: el dueño revisa y ajusta sus piezas desde Ventas.
+            if (!state.sellOnly) {
+                com.barberia.core.designsystem.tap.OutlinedButton(onClick = onOpenInventory, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.inventory_open))
+                }
+            }
             state.sold?.let { s ->
                 BarberNoticeCard(tone = Tone.INFO) {
                     Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 4.dp)) {
@@ -397,7 +411,9 @@ fun SalesRoute(onBack: () -> Unit, viewModel: SalesViewModel = koinViewModel()) 
             Spacer(Modifier.height(16.dp))
         }
     }
-    state.counter?.let { CounterSaleDialog(it, state.products, canEditCatalog = !state.sellOnly, onIntent = viewModel::onIntent) }
+    state.counter?.let {
+        CounterSaleDialog(it, state.products, canEditCatalog = !state.sellOnly, inventory = state.inventory, onIntent = viewModel::onIntent)
+    }
 }
 
 /** PRD-2-d: las ventas de mostrador de hoy; el dueño deshace la que se hizo por error, aunque no sea la última. */
@@ -435,7 +451,13 @@ private fun TodayCounterSales(state: SalesState, onIntent: (SalesIntent) -> Unit
 /** PRD-2: elegir el producto (fichas con precio), la cantidad (− n +) y vender. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, canEditCatalog: Boolean = true, onIntent: (SalesIntent) -> Unit) {
+internal fun CounterSaleDialog(
+    form: CounterForm,
+    products: List<Extra>,
+    canEditCatalog: Boolean = true,
+    inventory: com.barberia.feature.booking.domain.model.Inventory = com.barberia.feature.booking.domain.model.Inventory.EMPTY,
+    onIntent: (SalesIntent) -> Unit
+) {
     val product = products.find { it.id == form.productId }
     BarberFormDialog(
         title = stringResource(R.string.sales_counter_title),
@@ -458,9 +480,21 @@ internal fun CounterSaleDialog(form: CounterForm, products: List<Extra>, canEdit
             Text(stringResource(R.string.sales_counter_product), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 products.forEach { p ->
-                    BarberChip("${p.name} · ${p.price.label}", p.id == form.productId, {
-                        onIntent(SalesIntent.CounterProductSelected(p.id))
-                    })
+                    val left = inventory.count(p.id) // INV-1
+                    val label = "${p.name} · ${p.price.label}"
+                    BarberChip(
+                        if (left ==
+                            null
+                        ) {
+                            label
+                        } else {
+                            stringResource(R.string.sales_counter_left, label, left.coerceAtLeast(0))
+                        },
+                        p.id == form.productId,
+                        {
+                            onIntent(SalesIntent.CounterProductSelected(p.id))
+                        }
+                    )
                 }
             }
             Text(stringResource(R.string.sales_counter_quantity), style = MaterialTheme.typography.titleSmall)

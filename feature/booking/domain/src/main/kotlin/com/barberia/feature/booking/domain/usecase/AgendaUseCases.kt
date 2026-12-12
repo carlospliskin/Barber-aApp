@@ -14,6 +14,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
@@ -91,7 +92,11 @@ class ObserveUnmarkedUseCase(private val bookings: BookingRepository) {
     }
 }
 
-class MarkCompletedUseCase(private val bookings: BookingRepository, private val clock: Clock) {
+class MarkCompletedUseCase(
+    private val bookings: BookingRepository,
+    private val clock: Clock,
+    private val catalog: com.barberia.feature.catalog.domain.repository.CatalogRepository? = null
+) {
     suspend operator fun invoke(appointment: Appointment): BookingResult<Unit> = markStatus(
         bookings,
         appointment,
@@ -101,8 +106,20 @@ class MarkCompletedUseCase(private val bookings: BookingRepository, private val 
         updateClient = appointment.clientUid?.let { uid ->
             // P3, F7-7
             { c: ClientRecord? -> (c ?: ClientRecord.new(uid, appointment.clientName)).withName(appointment.clientName).afterCompleted() }
-        }
+        },
+        // INV-1: los productos de la cita salen del inventario al atenderla.
+        stock = taken(catalog, appointment).mapValues { -it.value }
     )
+}
+
+/** INV-1: productos de la cita (por nombre en el catálogo, que ya está en caché). Sin catálogo no se descuenta nada. */
+private suspend fun taken(
+    catalog: com.barberia.feature.catalog.domain.repository.CatalogRepository?,
+    appointment: Appointment
+): Map<String, Int> {
+    if (catalog == null || appointment.extras.isEmpty()) return emptyMap()
+    val products = runCatching { catalog.observe(appointment.tenantId).first().extras }.getOrNull() ?: return emptyMap()
+    return com.barberia.feature.booking.domain.model.productsTaken(appointment.extras, products)
 }
 
 /** Resultado de marcar un no-show: si penalizó y cuántas citas futuras canceló (F7-3). */
@@ -181,11 +198,12 @@ private suspend fun markStatus(
     status: AppointmentStatus,
     earliest: java.time.Instant,
     clock: Clock,
-    updateClient: ((ClientRecord?) -> ClientRecord)?
+    updateClient: ((ClientRecord?) -> ClientRecord)?,
+    stock: Map<String, Int> = emptyMap()
 ): BookingResult<Unit> {
     if (appointment.status != AppointmentStatus.BOOKED) return AppResult.Failure(BookingFailure.AlreadyClosed) // A6
     if (clock.instant().isBefore(earliest)) return AppResult.Failure(BookingFailure.TooEarly) // A4
-    return bookings.setStatus(appointment, status, updateClient)
+    return bookings.setStatus(appointment, status, updateClient, stock)
 }
 
 /** NS-3: el personal aprueba una cita pedida, antes de la hora (el horario ya estaba apartado). */
@@ -298,7 +316,12 @@ class RestorePenaltyCancellationsUseCase(private val bookings: BookingRepository
  * en la misma transacción. Las citas que una penalización canceló (F7-3) las devuelve
  * [RestorePenaltyCancellationsUseCase] (F7-2-b).
  */
-class UndoMarkUseCase(private val bookings: BookingRepository, private val policy: LoyaltyPolicy, private val clock: Clock) {
+class UndoMarkUseCase(
+    private val bookings: BookingRepository,
+    private val policy: LoyaltyPolicy,
+    private val clock: Clock,
+    private val catalog: com.barberia.feature.catalog.domain.repository.CatalogRepository? = null
+) {
     suspend operator fun invoke(appointment: Appointment): BookingResult<Unit> {
         val status = appointment.status
         if (status != AppointmentStatus.COMPLETED && status != AppointmentStatus.NO_SHOW) {
@@ -320,7 +343,9 @@ class UndoMarkUseCase(private val bookings: BookingRepository, private val polic
                 if (status == AppointmentStatus.COMPLETED) current.undoCompleted() else current.undoNoShow(policy)
             }
         }
-        return when (val r = bookings.setStatus(appointment, AppointmentStatus.BOOKED, update)) {
+        // INV-1: deshacer «atendida» regresa sus productos al inventario.
+        val stock = if (status == AppointmentStatus.COMPLETED) taken(catalog, appointment) else emptyMap()
+        return when (val r = bookings.setStatus(appointment, AppointmentStatus.BOOKED, update, stock)) {
             // Reloj del teléfono adelantado: el servidor ya cerró el plazo.
             is AppResult.Failure -> if (r.error == BookingFailure.TooEarly) AppResult.Failure(BookingFailure.UndoExpired) else r
 

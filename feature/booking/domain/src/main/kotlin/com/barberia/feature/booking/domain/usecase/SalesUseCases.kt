@@ -60,3 +60,28 @@ class ObserveDayCounterSalesUseCase(private val bookings: BookingRepository) {
     operator fun invoke(tenantId: String, date: LocalDate): Flow<List<CounterSale>> =
         bookings.observeDayCounterSales(tenantId, date).map { list -> list.sortedByDescending { it.soldAt } }
 }
+
+/** INV-1: piezas de los productos. */
+class ObserveInventoryUseCase(private val bookings: BookingRepository) {
+    operator fun invoke(tenantId: String): Flow<com.barberia.feature.booking.domain.model.Inventory> = bookings.observeInventory(tenantId)
+}
+
+/**
+ * INV-1: el dueño anota cuántas piezas tiene (0 a 9,999) o deja de controlar el producto (null). [receive]: llegó
+ * mercancía (1 a 999 piezas), se suma sin pisar lo que se vende al mismo tiempo.
+ */
+class SetStockUseCase(private val bookings: BookingRepository) {
+    suspend operator fun invoke(tenantId: String, productId: String, count: Int?): BookingResult<Unit> {
+        if (count != null && count !in 0..com.barberia.feature.booking.domain.model.Inventory.MAX) {
+            return AppResult.Failure(BookingFailure.InvalidQuantity)
+        }
+        return bookings.setStock(tenantId, productId, count)
+    }
+
+    suspend fun receive(tenantId: String, productId: String, quantity: Int): BookingResult<Unit> {
+        if (quantity !in 1..com.barberia.feature.booking.domain.model.Inventory.MAX_RECEIVED) {
+            return AppResult.Failure(BookingFailure.InvalidQuantity)
+        }
+        return bookings.addStock(tenantId, productId, quantity)
+    }
+}

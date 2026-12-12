@@ -253,8 +253,10 @@ class BookingDataTest {
             status: String,
             clientUid: String?,
             updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?,
-            sales: Pair<String, Map<String, Any?>>?
+            sales: Pair<String, Map<String, Any?>>?,
+            stock: Map<String, Long>
         ) {
+            statusStock = stock
             this.status = apptId to status
             this.sales = sales
             clientWritten = updateClient?.invoke(client)
@@ -288,14 +290,35 @@ class BookingDataTest {
             tenantId: String,
             sale: Map<String, Any?>,
             monthId: String,
-            increments: Map<String, Any?>
+            increments: Map<String, Any?>,
+            stock: Map<String, Long>
         ): String {
+            counterStock = stock
             counterSale = Triple(sale, monthId, increments)
             return "v9"
         }
         var undone: Triple<String, String, Map<String, Any?>>? = null
-        override suspend fun undoCounterSale(tenantId: String, saleId: String, monthId: String, decrements: Map<String, Any?>) {
+        override suspend fun undoCounterSale(
+            tenantId: String,
+            saleId: String,
+            monthId: String,
+            decrements: Map<String, Any?>,
+            stock: Map<String, Long>
+        ) {
+            counterStock = stock
             undone = Triple(saleId, monthId, decrements)
+        }
+        var statusStock: Map<String, Long>? = null
+        var counterStock: Map<String, Long>? = null
+        var inventoryDoc: Map<String, Any?>? = null
+        var stockSet: Triple<String, String, Long?>? = null
+        var stockAdded: Triple<String, String, Long>? = null
+        override fun observeInventory(tenantId: String) = kotlinx.coroutines.flow.flowOf(inventoryDoc)
+        override suspend fun setStock(tenantId: String, productId: String, count: Long?) {
+            stockSet = Triple(tenantId, productId, count)
+        }
+        override suspend fun addStock(tenantId: String, productId: String, delta: Long) {
+            stockAdded = Triple(tenantId, productId, delta)
         }
         override fun observeSales(tenantId: String, monthId: String) = kotlinx.coroutines.flow.flowOf(salesDoc)
 
@@ -453,6 +476,37 @@ class BookingDataTest {
         )
     }
 
+    @Test fun `INV-1 vender descuenta piezas, deshacer las regresa y atender pasa las de la cita`() = runTest {
+        val sale = com.barberia.feature.booking.domain.model.CounterSale(
+            "t1",
+            "p1",
+            "Cera",
+            Money(12_000),
+            2,
+            java.time.LocalDate.of(2026, 11, 30),
+            "ana",
+            id = "v9"
+        )
+        repo.sellAtCounter(sale)
+        assertEquals(mapOf("p1" to -2L), gw.counterStock)
+        repo.undoCounterSale(sale)
+        assertEquals(mapOf("p1" to 2L), gw.counterStock)
+        repo.setStatus(cita, AppointmentStatus.COMPLETED, null, mapOf("p1" to -1))
+        assertEquals(mapOf("p1" to -1L), gw.statusStock)
+    }
+
+    @Test fun `INV-1 el inventario se lee del documento y el duenio pone o suma piezas`() = runTest {
+        gw.inventoryDoc = mapOf("stock" to mapOf("p1" to 7L, "p2" to -1L), "tracked" to mapOf("p1" to true, "p3" to false))
+        val inv = repo.observeInventory("t1").first()
+        assertEquals(7, inv.count("p1"))
+        assertEquals(null, inv.count("p2"))
+        assertEquals(null, inv.count("p3"))
+        assertEquals(AppResult.Success(Unit), repo.setStock("t1", "p1", 12))
+        assertEquals(Triple("t1", "p1", 12L), gw.stockSet)
+        assertEquals(AppResult.Success(Unit), repo.addStock("t1", "p1", 6))
+        assertEquals(Triple("t1", "p1", 6L), gw.stockAdded)
+    }
+
     @Test fun `PRD-2-c deshacer resta justo lo de la venta en su mes`() = runTest {
         val sale = com.barberia.feature.booking.domain.model.CounterSale(
             "t1",
@@ -535,7 +589,7 @@ class BookingDataTest {
     }
 
     @Test fun `F7-5 la ficha guarda su nombre para buscar`() = runTest {
-        repo.setStatus(cita, AppointmentStatus.COMPLETED) { ClientRecord.new("cli", "José Pérez").afterCompleted() }
+        repo.setStatus(cita, AppointmentStatus.COMPLETED, updateClient = { ClientRecord.new("cli", "José Pérez").afterCompleted() })
         assertEquals("jose perez", gw.clientWritten!!["nameKey"])
     }
 
@@ -700,7 +754,9 @@ class BookingDataTest {
     }
 
     @Test fun `A4 P7 cambiar estado escribe la ficha con lo que exigen las reglas`() = runTest {
-        val r = repo.setStatus(cita, AppointmentStatus.COMPLETED) { (it ?: ClientRecord.new("cli", "Ana")).afterCompleted() }
+        val r = repo.setStatus(cita, AppointmentStatus.COMPLETED, updateClient = {
+            (it ?: ClientRecord.new("cli", "Ana")).afterCompleted()
+        })
         assertEquals(AppResult.Success(Unit), r)
         assertEquals("a1" to "COMPLETED", gw.status)
         assertEquals(

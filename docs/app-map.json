@@ -210,8 +210,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 25,
-      "unitTests": 243
+      "kotlinFiles": 26,
+      "unitTests": 249
     },
     {
       "path": ":feature:booking:data",
@@ -223,7 +223,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 15,
-      "unitTests": 79
+      "unitTests": 81
     },
     {
       "path": ":feature:booking:presentation",
@@ -252,7 +252,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 5,
-      "unitTests": 77
+      "unitTests": 78
     },
     {
       "path": ":feature:shop:presentation",
@@ -267,8 +267,8 @@
         ":feature:catalog:domain",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 10,
-      "unitTests": 65
+      "kotlinFiles": 11,
+      "unitTests": 71
     },
     {
       "path": ":feature:home:presentation",
@@ -334,6 +334,10 @@
         "screen": "SalesRoute"
       },
       {
+        "route": "InventoryDest",
+        "screen": "InventoryRoute"
+      },
+      {
         "route": "VendorDest",
         "screen": "VendorRoute"
       },
@@ -381,6 +385,11 @@
       },
       {
         "from": "HomeDest",
+        "to": "InventoryDest",
+        "trigger": "botón en pantalla"
+      },
+      {
+        "from": "HomeDest",
         "to": "ClientsDest",
         "trigger": "botón en pantalla"
       },
@@ -411,6 +420,16 @@
       },
       {
         "from": "SalesDest",
+        "to": "InventoryDest",
+        "trigger": "botón en pantalla"
+      },
+      {
+        "from": "SalesDest",
+        "to": "(atrás)",
+        "trigger": "volver"
+      },
+      {
+        "from": "InventoryDest",
         "to": "(atrás)",
         "trigger": "volver"
       },
@@ -579,6 +598,19 @@
         },
         {
           "to": "SalesDest",
+          "how": "tocar el botón que navega"
+        }
+      ]
+    },
+    {
+      "route": "InventoryDest",
+      "steps": [
+        {
+          "to": "HomeDest",
+          "how": "la sesión resuelve **OwnerHome**"
+        },
+        {
+          "to": "InventoryDest",
           "how": "tocar el botón que navega"
         }
       ]
@@ -969,6 +1001,29 @@
         "ObserveMonthSalesUseCase",
         "ObserveSessionUserUseCase",
         "SellAtCounterUseCase"
+      ]
+    },
+    {
+      "route": "InventoryDest",
+      "screen": "InventoryRoute",
+      "file": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/inventory/Inventory.kt",
+      "viewModel": "InventoryViewModel",
+      "viewModelFile": "feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/inventory/Inventory.kt",
+      "embedded": [],
+      "intents": [
+        "CountChanged",
+        "DismissFailure",
+        "DismissForm",
+        "EditCount",
+        "Receive",
+        "SaveCount",
+        "StopTracking"
+      ],
+      "useCases": [
+        "ObserveCatalogUseCase",
+        "ObserveInventoryUseCase",
+        "ObserveSessionUserUseCase",
+        "SetStockUseCase"
       ]
     },
     {
@@ -1661,6 +1716,13 @@
       ]
     },
     {
+      "name": "ObserveInventoryUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/SalesUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "ObserveJoinedBarbershopUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1925,6 +1987,13 @@
       ]
     },
     {
+      "name": "SetStockUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/SalesUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
+    },
+    {
       "name": "ShiftFollowingUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": []
@@ -2107,6 +2176,14 @@
       ]
     },
     {
+      "path": "/tenants/{tenantId}/inventory/{docId}",
+      "ops": [
+        "get",
+        "create",
+        "update"
+      ]
+    },
+    {
       "path": "/tenants/{tenantId}/sales/{saleId}",
       "ops": [
         "create",
@@ -2183,5 +2260,5 @@
       ]
     }
   ],
-  "rulesTests": 306
+  "rulesTests": 310
 }

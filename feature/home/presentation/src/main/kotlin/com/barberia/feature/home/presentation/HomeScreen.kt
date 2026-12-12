@@ -94,6 +94,7 @@ fun HomeRoute(
     onOpenAgenda: () -> Unit,
     onOpenClients: () -> Unit,
     onOpenAgendaAt: (java.time.LocalDate) -> Unit = { onOpenAgenda() },
+    onOpenInventory: () -> Unit = {},
     onOpenSales: () -> Unit = {},
     onOpenVendor: () -> Unit = {},
     onAddWalkIn: () -> Unit,
@@ -212,7 +213,8 @@ fun HomeRoute(
                     onOpenClients,
                     onOpenBarbers,
                     onAddAddress = { tab = tabs.indexOf(HomeTab.SETTINGS) }, // OWN-2: la dirección se escribe en Ajustes
-                    onOpenAgendaAt = onOpenAgendaAt
+                    onOpenAgendaAt = onOpenAgendaAt,
+                    onOpenInventory = onOpenInventory
                 )
             }
         }
@@ -230,7 +232,8 @@ private fun Today(
     onOpenClients: () -> Unit,
     onOpenBarbers: () -> Unit,
     onAddAddress: () -> Unit,
-    onOpenAgendaAt: (java.time.LocalDate) -> Unit
+    onOpenAgendaAt: (java.time.LocalDate) -> Unit,
+    onOpenInventory: () -> Unit
 ) {
     // NT-1: el personal también recibe avisos (citas nuevas); se pide el permiso una vez.
     com.barberia.feature.booking.presentation.client.AskNotificationPermissionOnce()
@@ -249,7 +252,8 @@ private fun Today(
         onOpenSales = onOpenSales,
         onEditHours = if (isOwner) onOpenBarbers else null,
         onAddAddress = if (isOwner) onAddAddress else null,
-        onOpenAgendaAt = onOpenAgendaAt
+        onOpenAgendaAt = onOpenAgendaAt,
+        onOpenInventory = if (isOwner) onOpenInventory else null
     ) { today ->
         // HOME-1: acciones en cuadrícula de 2 columnas, todas del mismo alto en cualquier pantalla.
         BarberTileRow {

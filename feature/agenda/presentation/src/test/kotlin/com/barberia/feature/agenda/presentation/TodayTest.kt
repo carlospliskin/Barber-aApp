@@ -75,7 +75,8 @@ class TodayTest {
         ObserveAgendaUseCase(bookings),
         clock,
         ObserveCatalogUseCase(catalog),
-        com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase(bookings)
+        com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase(bookings),
+        com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings)
     )
 
     @Test fun `HR-1 el inicio del personal dice si esta abierto y a que hora cierra`() {
@@ -146,5 +147,18 @@ class TodayTest {
         assertEquals(listOf("p2", "p1"), owner.state.value.unmarked.map { it.id })
         // el barbero no lo ve (lo revisa el dueño)
         assertEquals(emptyList<Appointment>(), vm(StaffRole.BARBER, "b1").state.value.unmarked)
+    }
+
+    @Test fun `INV-1 el duenio ve los productos con pocas piezas`() = runBlocking {
+        catalog.stored.value = catalog.stored.value.copy(
+            extras = listOf(
+                com.barberia.feature.catalog.domain.model.Extra("x1", "Cera", Money(18_000)),
+                com.barberia.feature.catalog.domain.model.Extra("x2", "Gel", Money(9_000))
+            )
+        )
+        bookings.setStock("t1", "x1", 2)
+        bookings.setStock("t1", "x2", 20)
+        assertEquals(listOf("Cera"), vm(StaffRole.OWNER).state.value.lowStock.map { it.first.name })
+        assertEquals(emptyList<Any>(), vm(StaffRole.BARBER, "b1").state.value.lowStock)
     }
 }

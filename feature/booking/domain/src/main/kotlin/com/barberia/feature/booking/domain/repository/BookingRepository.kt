@@ -131,8 +131,19 @@ interface BookingRepository {
     suspend fun setStatus(
         appointment: Appointment,
         status: AppointmentStatus,
-        updateClient: ((ClientRecord?) -> ClientRecord)?
+        updateClient: ((ClientRecord?) -> ClientRecord)?,
+        /** INV-1: piezas que cambian en el mismo cambio (id del producto → +/-). */
+        stock: Map<String, Int> = emptyMap()
     ): BookingResult<Unit>
+
+    /** INV-1: piezas de los productos (un documento; el personal lo lee). */
+    fun observeInventory(tenantId: String): Flow<com.barberia.feature.booking.domain.model.Inventory>
+
+    /** INV-1: el dueño pone las piezas de un producto (empieza a controlarlo); null deja de controlarlo. */
+    suspend fun setStock(tenantId: String, productId: String, count: Int?): BookingResult<Unit>
+
+    /** INV-1: suma (o resta) piezas sin pisar las ventas que pasen al mismo tiempo (llegó mercancía). */
+    suspend fun addStock(tenantId: String, productId: String, delta: Int): BookingResult<Unit>
 
     /**
      * VT-1: [setStatus] también suma al resumen del mes ([com.barberia.feature.booking.domain.model.salesDelta])

@@ -570,4 +570,33 @@
     </plurals>
     <string name="today_unmarked_body">La más antigua: %1$s a las %2$s, %3$s. Márcalas como «Atendida» o «No vino» para que cuenten tus ventas y los sellos de tus clientes.</string>
     <string name="today_unmarked_review">Revisar</string>
+    <!-- INV-1 -->
+    <string name="inventory_title">Inventario</string>
+    <string name="inventory_hint">Cuántas piezas tienes de cada producto. Al vender en mostrador o al marcar «Atendida» una cita con productos se descuentan solas.</string>
+    <string name="inventory_empty">Aún no tienes productos. Agrégalos en Mis servicios → Extras con 0 minutos (cera, gel…).</string>
+    <string name="inventory_inactive">Apagado (no se vende)</string>
+    <string name="inventory_low">Quedan pocas</string>
+    <plurals name="inventory_pieces">
+        <item quantity="one">pieza</item>
+        <item quantity="other">piezas</item>
+    </plurals>
+    <string name="inventory_untracked">Sin conteo</string>
+    <string name="inventory_track">Contar piezas</string>
+    <string name="inventory_receive">Llegó mercancía</string>
+    <string name="inventory_fix">Corregir</string>
+    <string name="inventory_stop">Dejar de contar este producto</string>
+    <string name="inventory_count_title">Piezas de %1$s</string>
+    <string name="inventory_count_subtitle">Cuéntalas en tu anaquel y escribe cuántas hay ahora.</string>
+    <string name="inventory_count_label">Piezas que tienes</string>
+    <string name="inventory_save">Guardar</string>
+    <string name="inventory_receive_title">Llegó %1$s</string>
+    <string name="inventory_receive_subtitle">Se suman a las que ya tienes.</string>
+    <string name="inventory_receive_label">Piezas que llegaron</string>
+    <string name="inventory_receive_confirm">Sumar</string>
+    <string name="inventory_open">Inventario</string>
+    <string name="sales_counter_left">%1$s · quedan %2$d</string>
+    <plurals name="today_low_stock_title">
+        <item quantity="one">%1$d producto con pocas piezas</item>
+        <item quantity="other">%1$d productos con pocas piezas</item>
+    </plurals>
 </resources>

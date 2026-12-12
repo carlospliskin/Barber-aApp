@@ -98,8 +98,14 @@ data class TodayState(
     /** OWN-2: tope de barberos del plan (null = aún no carga). */
     val maxBarbers: Int? = null,
     /** PEND-1: citas de días pasados que nadie marcó (solo el dueño), la más vieja primero. */
-    val unmarked: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList()
+    val unmarked: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList(),
+    /** INV-1: piezas de los productos (solo el dueño la carga). */
+    val inventory: com.barberia.feature.booking.domain.model.Inventory = com.barberia.feature.booking.domain.model.Inventory.EMPTY
 ) : UiState {
+    /** INV-1: productos con 3 piezas o menos (solo el dueño los ve). */
+    val lowStock: List<Pair<com.barberia.feature.catalog.domain.model.Extra, Int>>
+        get() = if (isOwner) inventory.low(catalog?.extras.orEmpty()) else emptyList()
+
     val address: String? get() = location?.address?.takeIf { it.isNotBlank() }
 
     /** OWN-2: servicios que hoy se pueden reservar. */
@@ -138,7 +144,8 @@ class TodayViewModel(
     observeAgenda: ObserveAgendaUseCase,
     private val clock: Clock,
     observeCatalog: ObserveCatalogUseCase,
-    observeUnmarked: com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase
+    observeUnmarked: com.barberia.feature.booking.domain.usecase.ObserveUnmarkedUseCase,
+    observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase
 ) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState(now = clock.instant())) {
 
     private val who = MutableStateFlow<Pair<Who, LocalDate>?>(null)
@@ -181,6 +188,20 @@ class TodayViewModel(
                     if (w == null) flowOf(emptyList()) else observeUnmarked(w.first, w.second).catch { emit(emptyList()) }
                 }
                 .collect { list -> setState { copy(unmarked = list) } }
+        }
+        // INV-1: el dueño ve si se le acaban productos (1 documento).
+        launchInScope {
+            who.map { w -> w?.takeIf { it.first.barberId == null }?.first?.tenantId }.distinctUntilChanged()
+                .flatMapLatest { t ->
+                    if (t ==
+                        null
+                    ) {
+                        flowOf(com.barberia.feature.booking.domain.model.Inventory.EMPTY)
+                    } else {
+                        observeInventory(t).catch { }
+                    }
+                }
+                .collect { inv -> setState { copy(inventory = inv) } }
         }
         launchInScope {
             while (true) {
@@ -231,6 +252,8 @@ fun TodayPanel(
     onAddAddress: (() -> Unit)? = null,
     /** PEND-1: abre la agenda en el día de la cita sin marcar más vieja. */
     onOpenAgendaAt: (LocalDate) -> Unit = { onOpenAgenda() },
+    /** INV-1: abre el inventario desde el aviso de pocas piezas (null = no se muestra). */
+    onOpenInventory: (() -> Unit)? = null,
     extraTiles: @Composable (TodayState) -> Unit = {}
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
@@ -268,6 +291,7 @@ fun TodayPanel(
         )
         afterHeader()
         UnmarkedCard(s.unmarked, onOpenAgendaAt)
+        onOpenInventory?.let { LowStockCard(s.lowStock, it) }
         NextCard(s, onOpenAgenda)
         val overview = s.overview
         val summary = overview?.summary
@@ -493,6 +517,22 @@ private fun UnmarkedCard(unmarked: List<com.barberia.feature.booking.domain.mode
                 style = MaterialTheme.typography.bodyMedium
             )
             BarberButton(stringResource(R.string.today_unmarked_review), { onOpen(first.date) }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** INV-1: productos que se están acabando (3 piezas o menos); «Inventario» lleva a sumar lo que llegue. */
+@Composable
+private fun LowStockCard(low: List<Pair<com.barberia.feature.catalog.domain.model.Extra, Int>>, onOpen: () -> Unit) {
+    if (low.isEmpty()) return
+    com.barberia.core.designsystem.component.BarberNoticeCard {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(pluralStringResource(R.plurals.today_low_stock_title, low.size, low.size), style = MaterialTheme.typography.titleMedium)
+            Text(
+                low.take(4).joinToString(" · ") { (p, n) -> "${p.name}: ${n.coerceAtLeast(0)}" },
+                style = MaterialTheme.typography.bodyMedium
+            )
+            BarberButton(stringResource(R.string.inventory_open), onOpen, Modifier.fillMaxWidth())
         }
     }
 }

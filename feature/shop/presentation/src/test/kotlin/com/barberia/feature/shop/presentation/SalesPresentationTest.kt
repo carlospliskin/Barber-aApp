@@ -72,8 +72,21 @@ class SalesPresentationTest {
         com.barberia.feature.booking.domain.usecase.ObserveDayCounterSalesUseCase(bookings),
         clock,
         com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase(bookings),
-        com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase(bookings)
+        com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase(bookings),
+        com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings)
     )
+
+    @Test fun `INV-1 al vender se ven las piezas que quedan y bajan con la venta`() = kotlinx.coroutines.runBlocking {
+        bookings.setStock("t1", "p2", 5)
+        val vm = vm()
+        assertEquals(5, vm.state.value.inventory.count("p2"))
+        assertEquals(null, vm.state.value.inventory.count("p1"))
+        vm.onIntent(SalesIntent.OpenCounterSale)
+        vm.onIntent(SalesIntent.CounterProductSelected("p2"))
+        vm.onIntent(SalesIntent.CounterQuantityChanged(+1))
+        vm.onIntent(SalesIntent.ConfirmCounterSale)
+        assertEquals(3, vm.state.value.inventory.count("p2"))
+    }
 
     @Test fun `PROP-1-b el duenio ve el cierre de hoy con lo cobrado y las propinas`() = kotlinx.coroutines.runBlocking {
         val today = LocalDate.of(2026, 11, 30) // hoy en la barbería (CDMX)

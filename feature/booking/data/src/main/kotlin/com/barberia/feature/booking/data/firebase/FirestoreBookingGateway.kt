@@ -318,7 +318,8 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         status: String,
         clientUid: String?,
         updateClient: ((Map<String, Any?>?) -> Map<String, Any?>)?,
-        sales: Pair<String, Map<String, Any?>>?
+        sales: Pair<String, Map<String, Any?>>?,
+        stock: Map<String, Long>
     ) {
         firebaseCall(requiresServer = true) {
             val apptRef = tenantRef(tenantId).collection("appointments").document(apptId)
@@ -341,29 +342,100 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
                         com.google.firebase.firestore.SetOptions.merge()
                     )
                 }
+                // INV-1: los productos de la cita salen (o regresan) del inventario en el mismo cambio.
+                if (stock.isNotEmpty()) {
+                    tx.set(
+                        inventoryRef(tenantId),
+                        stockIncrements(stock),
+                        com.google.firebase.firestore.SetOptions.merge()
+                    )
+                }
             }.await()
         }
     }
 
-    override suspend fun sellAtCounter(tenantId: String, sale: Map<String, Any?>, monthId: String, increments: Map<String, Any?>): String =
-        firebaseCall {
-            val saleRef = tenantRef(tenantId).collection("sales").document()
-            val statsRef = tenantRef(tenantId).collection("stats").document(monthId)
-            db.batch()
-                .set(saleRef, sale + ("createdAt" to FieldValue.serverTimestamp()))
-                .set(
-                    statsRef,
-                    increments.asIncrements() + ("lastSale" to saleRef.id) + ("updatedAt" to FieldValue.serverTimestamp()),
-                    com.google.firebase.firestore.SetOptions.merge()
-                )
-                .commit()
-                .await()
-            saleRef.id
-        }
+    private fun inventoryRef(tenantId: String) = tenantRef(tenantId).collection("inventory").document("stock")
 
-    override suspend fun undoCounterSale(tenantId: String, saleId: String, monthId: String, decrements: Map<String, Any?>) {
+    private fun stockIncrements(stock: Map<String, Long>): Map<String, Any?> = mapOf(
+        "stock" to stock.mapValues { FieldValue.increment(it.value) },
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    override fun observeInventory(tenantId: String): Flow<Map<String, Any?>?> = callbackFlow {
+        val registration = inventoryRef(tenantId).addSnapshotListener { snapshot, error ->
+            ReadMeter.listened(snapshot)
+            if (error != null) close(error.toGatewayError()) else trySend(snapshot?.data)
+        }
+        awaitClose { registration.remove() }
+    }
+
+    override suspend fun setStock(tenantId: String, productId: String, count: Long?) = firebaseCall {
+        val data: Map<String, Any?> = if (count == null) {
+            mapOf("tracked" to mapOf(productId to FieldValue.delete()), "updatedAt" to FieldValue.serverTimestamp())
+        } else {
+            mapOf(
+                "stock" to mapOf(productId to count),
+                "tracked" to mapOf(productId to true),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+        }
+        inventoryRef(tenantId).set(data, com.google.firebase.firestore.SetOptions.merge()).await()
+        Unit
+    }
+
+    override suspend fun addStock(tenantId: String, productId: String, delta: Long) = firebaseCall {
+        inventoryRef(tenantId).set(stockIncrements(mapOf(productId to delta)), com.google.firebase.firestore.SetOptions.merge()).await()
+        Unit
+    }
+
+    override suspend fun sellAtCounter(
+        tenantId: String,
+        sale: Map<String, Any?>,
+        monthId: String,
+        increments: Map<String, Any?>,
+        stock: Map<String, Long>
+    ): String = firebaseCall {
+        val saleRef = tenantRef(tenantId).collection("sales").document()
+        val statsRef = tenantRef(tenantId).collection("stats").document(monthId)
+        db.batch()
+            .apply {
+                if (stock.isNotEmpty()) {
+                    set(
+                        inventoryRef(tenantId),
+                        stockIncrements(stock),
+                        com.google.firebase.firestore.SetOptions.merge()
+                    )
+                }
+            }
+            .set(saleRef, sale + ("createdAt" to FieldValue.serverTimestamp()))
+            .set(
+                statsRef,
+                increments.asIncrements() + ("lastSale" to saleRef.id) + ("updatedAt" to FieldValue.serverTimestamp()),
+                com.google.firebase.firestore.SetOptions.merge()
+            )
+            .commit()
+            .await()
+        saleRef.id
+    }
+
+    override suspend fun undoCounterSale(
+        tenantId: String,
+        saleId: String,
+        monthId: String,
+        decrements: Map<String, Any?>,
+        stock: Map<String, Long>
+    ) {
         firebaseCall {
             db.batch()
+                .apply {
+                    if (stock.isNotEmpty()) {
+                        set(
+                            inventoryRef(tenantId),
+                            stockIncrements(stock),
+                            com.google.firebase.firestore.SetOptions.merge()
+                        )
+                    }
+                }
                 .update(tenantRef(tenantId).collection("sales").document(saleId), "undoneAt", FieldValue.serverTimestamp())
                 .set(
                     tenantRef(tenantId).collection("stats").document(monthId),
