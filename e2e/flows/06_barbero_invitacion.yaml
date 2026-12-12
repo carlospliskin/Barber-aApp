@@ -4,6 +4,9 @@ appId: com.barberiashop.app.qa
 name: 06_barbero_invitacion
 ---
 - runFlow: ../common/dueno.yaml
+- scrollUntilVisible: # DS-3-c: la tarjeta quedó abajo de «Cortes de hoy»
+    element: "Mis barberos"
+    direction: DOWN
 - tapOn: "Mis barberos" # OWN-2: abre directo en la pestaña Barberos
 - tapOn: "Darle la app"
 - extendedWaitUntil:

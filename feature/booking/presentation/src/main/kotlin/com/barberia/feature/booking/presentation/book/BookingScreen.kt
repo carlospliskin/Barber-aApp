@@ -252,6 +252,8 @@ private fun Summary(state: BookingState, onIntent: (BookingIntent) -> Unit) {
             }
             val slot = state.selectedSlot
             val date = state.selectedDate
+            // NOTE-1 / CITA-1-b: la nota va aquí, siempre a la vista (abajo de muchas horas no se veía).
+            if (slot != null && state.rescheduling == null) NoteRow(state.note) { onIntent(BookingIntent.NoteChanged(it)) }
             BarberButton(
                 if (slot != null && date != null) {
                     stringResource(
@@ -359,7 +361,6 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
                 }
             }
         }
-        if (state.selectedSlot != null && state.rescheduling == null) NoteForBarber(state.note) { onIntent(BookingIntent.NoteChanged(it)) }
         // Sin servicio elegido no hay barra de abajo: el aviso (p. ej. el catálogo no cargó) se queda aquí.
         if (state.selectedService == null) {
         }
@@ -370,10 +371,31 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
  * NOTE-1: nota opcional para el barbero, rápida: un toque en un chip la escribe (otro toque la quita) y se
  * puede escribir algo corto. No es un paso: reservar sigue siendo igual de rápido.
  */
+@Composable
+private fun NoteRow(note: String, onChange: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    com.barberia.core.designsystem.tap.TextButton(onClick = { open = true }) {
+        Text(
+            if (note.isBlank()) stringResource(R.string.booking_note_add) else stringResource(R.string.booking_note_line, note),
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
+    }
+    if (open) {
+        com.barberia.core.designsystem.component.BarberFormDialog(
+            title = stringResource(R.string.booking_note_title),
+            onDismiss = { open = false },
+            confirmText = stringResource(R.string.booking_done_ok),
+            onConfirm = { open = false }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { NoteForBarber(note, onChange) }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NoteForBarber(note: String, onChange: (String) -> Unit) {
-    Text(stringResource(R.string.booking_note_title), style = MaterialTheme.typography.titleSmall)
     val quick = listOf(R.string.booking_note_hurry, R.string.booking_note_photo, R.string.booking_note_first).map { stringResource(it) }
     val parts = note.split(", ").filter { it.isNotBlank() }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

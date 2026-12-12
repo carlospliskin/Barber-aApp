@@ -60,4 +60,16 @@ class LateNoticeTest {
         )
         assertEquals(AppResult.Failure(BookingFailure.AlreadyClosed), use(appt(Duration.ofHours(3)), "cli", 10))
     }
+
+    @Test fun `CITA-1-b con su aviso de en camino se sugiere cuanto tarde avisar`() {
+        val start = Duration.ofMinutes(15)
+        fun withEta(eta: Int, at: Instant = now) =
+            appt(start).copy(onTheWay = com.barberia.feature.booking.domain.model.OnTheWay(at, eta, 3.0))
+        assertEquals(null, appt(start).suggestedLate(now)) // sin aviso, nada
+        assertEquals(null, withEta(15).suggestedLate(now)) // llega a tiempo
+        assertEquals(10, withEta(22).suggestedLate(now)) // 7 min tarde → 10
+        assertEquals(20, withEta(28).suggestedLate(now)) // 13 min tarde → 20
+        assertEquals(20, withEta(60).suggestedLate(now)) // más de 20: lo más que se puede avisar
+        assertEquals(null, withEta(28).copy(late = LateNotice(now, 20)).suggestedLate(now)) // ya avisó 20
+    }
 }

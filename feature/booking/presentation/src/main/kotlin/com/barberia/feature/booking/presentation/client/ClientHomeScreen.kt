@@ -645,6 +645,15 @@ private fun LateButtons(a: Appointment, state: ClientHomeState, onIntent: (Clien
     }
     val options = state.lateOptions(a)
     if (options.isEmpty()) return
+    // CITA-1-b: con su «Voy en camino» se sabe si va tarde: se resalta lo que conviene avisar.
+    val suggested = a.suggestedLate(state.now)
+    if (suggested != null) {
+        Text(
+            stringResource(R.string.client_late_suggest, suggested),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.client_late_ask),
@@ -653,12 +662,21 @@ private fun LateButtons(a: Appointment, state: ClientHomeState, onIntent: (Clien
             modifier = Modifier.weight(1.4f)
         )
         options.forEach { m ->
-            OutlinedButton(
-                onClick = { onIntent(ClientHomeIntent.AnnounceLate(a.id, m)) },
-                enabled = state.lateSendingId != a.id,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(stringResource(R.string.client_late, m), maxLines = 1)
+            if (m == suggested) {
+                BarberButton(
+                    stringResource(R.string.client_late, m),
+                    { onIntent(ClientHomeIntent.AnnounceLate(a.id, m)) },
+                    modifier = Modifier.weight(1f),
+                    isLoading = state.lateSendingId == a.id
+                )
+            } else {
+                OutlinedButton(
+                    onClick = { onIntent(ClientHomeIntent.AnnounceLate(a.id, m)) },
+                    enabled = state.lateSendingId != a.id,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(stringResource(R.string.client_late, m), maxLines = 1)
+                }
             }
         }
     }

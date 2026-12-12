@@ -96,7 +96,7 @@
         ":core:designsystem:theme"
       ],
       "kotlinFiles": 24,
-      "unitTests": 36
+      "unitTests": 37
     },
     {
       "path": ":core:ui-testing",
@@ -231,7 +231,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 27,
-      "unitTests": 261
+      "unitTests": 262
     },
     {
       "path": ":feature:booking:data",

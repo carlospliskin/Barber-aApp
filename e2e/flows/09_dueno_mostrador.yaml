@@ -25,5 +25,9 @@ name: 09_dueno_mostrador
 - extendedWaitUntil:
     visible: "Deshecha"
     timeout: 15000
-# La segunda sigue en pie: su aviso «Vendido» no se fue.
-- assertVisible: "Vendido: 1 × Cera E2E.*"
+# La segunda sigue en pie: aún se puede deshacer y el mes cuenta una venta.
+- assertVisible:
+    text: "Deshacer venta"
+    below: "Mostrador hoy"
+- scrollUntilVisible:
+    element: "De mostrador · 1 venta"

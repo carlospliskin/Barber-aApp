@@ -85,6 +85,18 @@ data class Appointment(
 
     fun canSayLate(now: Instant): Boolean = lateOptions(now).isNotEmpty()
 
+    /**
+     * CITA-1-b: con su «Voy en camino» se sabe a qué hora llega; si es más de [LATE_GRACE_MIN] min después del
+     * inicio, se sugiere el retraso a avisar (el primero que lo cubre, o el mayor). Sin aviso o a tiempo: null.
+     */
+    fun suggestedLate(now: Instant): Int? {
+        val ot = onTheWay ?: return null
+        val lateBy = java.time.Duration.between(startsAt, ot.at.plusSeconds(ot.etaMinutes * 60L)).toMinutes()
+        if (lateBy <= LATE_GRACE_MIN) return null
+        val options = lateOptions(now).ifEmpty { return null }
+        return options.firstOrNull { it >= lateBy } ?: options.last()
+    }
+
     /** NS-3: reservada o pedida: aparta su horario y todavía puede cancelarse. */
     val isActive: Boolean get() = status == AppointmentStatus.BOOKED || status == AppointmentStatus.PENDING
 
@@ -114,6 +126,9 @@ data class Appointment(
 
     companion object {
         val UNDO_WINDOW: java.time.Duration = java.time.Duration.ofMinutes(15)
+
+        /** CITA-1-b: minutos de tolerancia antes de sugerir «llego tarde». */
+        const val LATE_GRACE_MIN = 5L
 
         /** CONF-1: 3 h (antes 24 h): cerca de la hora, pero con tiempo para llenar el hueco si no confirma. */
         val CONFIRM_WINDOW: java.time.Duration = java.time.Duration.ofHours(3)

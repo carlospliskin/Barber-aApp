@@ -96,7 +96,9 @@ fun BarberTimeField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isError: Boolean = false
+    isError: Boolean = false,
+    /** MOD-1: horas de un toque bajo las ruedas ("HH:mm"), como en el lienzo. */
+    shortcuts: List<String> = emptyList()
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val (h, m) = value.hourMinute()
@@ -110,6 +112,13 @@ fun BarberTimeField(
                     emit("%02d:%02d".format(h, it * MINUTE_STEP))
                 }, Modifier.weight(1f).testTag("wheel-minute"))
             }
+            if (shortcuts.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    shortcuts.forEach { t ->
+                        BarberChip(t.removePrefix("0"), t == value, { emit(t) }, Modifier.weight(1f)) // "9:00", como el lienzo
+                    }
+                }
+            }
         }
     }
 }
@@ -121,6 +130,10 @@ private fun Wheel(items: List<String>, selected: Int, onSelect: (Int) -> Unit, m
     val scope = rememberCoroutineScope()
     val select by rememberUpdatedState(onSelect)
     val itemPx = with(LocalDensity.current) { WHEEL_ROW.toPx() }
+    // MOD-1: si la hora cambia desde fuera (un atajo), la rueda se mueve a ella.
+    LaunchedEffect(selected) {
+        if (!state.isScrollInProgress && state.firstVisibleItemIndex != selected) state.scrollToItem(selected)
+    }
     LaunchedEffect(state) {
         snapshotFlow {
             if (state.isScrollInProgress) {

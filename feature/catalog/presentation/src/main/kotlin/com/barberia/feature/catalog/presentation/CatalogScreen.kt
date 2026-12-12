@@ -1057,14 +1057,16 @@ private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (Catalog
                     stringResource(R.string.catalog_from),
                     first.start,
                     { onIntent(CatalogIntent.AllDaysStartChanged(it)) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    shortcuts = listOf("09:00", "10:00")
                 )
                 Spacer(Modifier.width(8.dp))
                 BarberTimeField(
                     stringResource(R.string.catalog_to),
                     first.end,
                     { onIntent(CatalogIntent.AllDaysEndChanged(it)) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    shortcuts = listOf("19:00", "20:00")
                 )
             }
             TextButton(onClick = { perDay = true }) { Text(stringResource(R.string.catalog_schedule_per_day)) }
@@ -1076,14 +1078,16 @@ private fun ScheduleDialog(form: Schedule, isSaving: Boolean, onIntent: (Catalog
                         stringResource(R.string.catalog_from),
                         draft.start,
                         { onIntent(CatalogIntent.DayStartChanged(day, it)) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        shortcuts = listOf("09:00", "10:00")
                     )
                     Spacer(Modifier.width(8.dp))
                     BarberTimeField(
                         stringResource(R.string.catalog_to),
                         draft.end,
                         { onIntent(CatalogIntent.DayEndChanged(day, it)) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        shortcuts = listOf("19:00", "20:00")
                     )
                 }
                 // DS-3-b: la misma barra, un día por renglón.
@@ -1138,14 +1142,16 @@ private fun LunchRow(form: Schedule, onIntent: (CatalogIntent) -> Unit) {
                 stringResource(R.string.catalog_lunch_from),
                 form.lunchStart,
                 { onIntent(CatalogIntent.LunchStartChanged(it)) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                shortcuts = listOf("14:00", "15:00")
             )
             Spacer(Modifier.width(8.dp))
             BarberTimeField(
                 stringResource(R.string.catalog_lunch_to),
                 form.lunchEnd,
                 { onIntent(CatalogIntent.LunchEndChanged(it)) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                shortcuts = listOf("15:00", "16:00")
             )
         }
     }
@@ -1199,14 +1205,16 @@ private fun TimeOffDialog(form: CatalogDialog.TimeOffForm, isSaving: Boolean, on
                         stringResource(R.string.catalog_from),
                         form.start,
                         { onIntent(CatalogIntent.TimeOffStartChanged(it)) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        shortcuts = listOf("09:00", "10:00")
                     )
                     Spacer(Modifier.width(8.dp))
                     BarberTimeField(
                         stringResource(R.string.catalog_to),
                         form.end,
                         { onIntent(CatalogIntent.TimeOffEndChanged(it)) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        shortcuts = listOf("19:00", "20:00")
                     )
                 }
             }

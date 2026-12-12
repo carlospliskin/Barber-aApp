@@ -56,6 +56,15 @@ class QuickPickTest {
         assertTrue(value != "09:00" && value.endsWith(":00"))
     }
 
+    @Test fun `MOD-1 los atajos ponen la hora de un toque`() {
+        var value by mutableStateOf("08:35")
+        compose.setContent { BarberTheme { BarberTimeField("Abre", value, { value = it }, shortcuts = listOf("09:00", "10:00")) } }
+        compose.onNodeWithText("08:35").performClick()
+        compose.onNodeWithText("10:00").performClick()
+        compose.waitForIdle()
+        assertEquals("10:00", value)
+    }
+
     @Test fun `HORA-2 tocar el campo otra vez cierra las ruedas`() {
         compose.setContent { BarberTheme { BarberTimeField("Abre", "09:00", {}) } }
         compose.onNodeWithText("09:00").performClick()

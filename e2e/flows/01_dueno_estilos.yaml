@@ -8,9 +8,15 @@ name: 01_dueno_estilos
 - extendedWaitUntil:
     visible: "Cortes que ofreces · 0 de 60"
     timeout: 10000
+- scrollUntilVisible: # E2E-1: el diálogo creció (duración en chips) y la fila de cortes queda abajo
+    element: "Low Fade"
+    direction: DOWN
 - tapOn: "Low Fade"
-- tapOn: "Mid Fade" # primera fila: en pantallas más bajas la segunda queda fuera del diálogo
-- assertVisible: "Cortes que ofreces · 2 de 60"
+- scrollUntilVisible:
+    element: "Mid Fade"
+    direction: DOWN
+- tapOn: "Mid Fade"
+- assertVisible: "Cortes Fade · 2" # el encabezado «Cortes que ofreces» ya quedó arriba del scroll
 - tapOn: "Guardar"
 - extendedWaitUntil:
     visible: "30 min · \\$150"

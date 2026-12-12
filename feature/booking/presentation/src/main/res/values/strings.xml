@@ -149,11 +149,14 @@
     </plurals>
     <string name="booking_note_title">Nota para el barbero (opcional)</string>
     <string name="booking_note_hint">Escribe algo corto</string>
+    <string name="booking_note_add">📝 Agregar nota para el barbero (opcional)</string>
+    <string name="booking_note_line">📝 Nota: %1$s</string>
     <string name="booking_note_hurry">Voy con prisa</string>
     <string name="booking_note_photo">Traigo foto del corte</string>
     <string name="booking_note_first">Es mi primera vez</string>
     <string name="agenda_note">Nota: %1$s</string>
     <string name="client_late">+%1$d min</string>
+    <string name="client_late_suggest">Según tu aviso, llegas tarde: avísale «+%1$d min».</string>
     <string name="client_late_ask">¿Vas tarde? Avísale a tu barbero:</string>
     <string name="client_late_sent">Avisaste que llegas %1$d min tarde.</string>
     <string name="agenda_late">Llega %1$d min tarde</string>

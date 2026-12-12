@@ -42,9 +42,8 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta | Qué necesito de ti |
 |---|---|---|---|---|
 | MODE-2 | P1 | S | El dueño que se une como cliente a su propia barbería ve «Sin conexión» en el teléfono real. En el emulador funciona, así que la causa está en prod (red o App Check). | El Samsung conectado para sacar `adb logcat` con un QA contra prod. |
-| REF-1-b | P1 | S | `unirse.html` (sitio de Ordo) pasa solo el código `c`, no quién invitó `r`: la invitación se pierde si el amigo entra por la web (`barberia://unirse?c=…&r=…` y `referrer=c%3D…%26r%3D…`). | Nada (es el repo del sitio de Ordo). |
+| REF-1-b | P1 | S | Ya está el cambio en `pos-farmacia/sitio-ordo/barberia/unirse.html` (pasa `r` a la app y a Play), sin commit ni publicar. | Tu sí para hacer commit y push en `pos-farmacia` y publicarlo en `medikapp-descargas` (Pages). |
 | Q-R-a | P1 | S | Probar el escáner del QR en un teléfono real (`unirse.html` ya está publicado). | El teléfono. |
-| E2E-1 (OWN-3, DS-3-c, NAV-5) | P1 | S | Correr los 12 flujos de Maestro: 01, 02, 04, 05, 06, 07 y 08 cambiaron y no se han corrido. | Permiso para **resembrar**: `e2e/seed.mjs` borra los datos de los emuladores. |
 | PLN-5 | P2 | S | Publicar `web/planes.html` junto con las páginas de Play. Si cambian los precios, cambiar también `PlanPrices.kt`. | Que la barbería tenga su página en el sitio de Ordo. |
 
 ## 3. Por decidir (tú)
