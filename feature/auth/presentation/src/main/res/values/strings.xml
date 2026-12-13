@@ -87,4 +87,8 @@
     <string name="auth_reset_sending">Enviando correo…</string>
     <string name="auth_session_expired_title">Tu sesión expiró</string>
     <string name="auth_session_expired_body">Vuelve a entrar con tu correo y contraseña. Tus datos siguen guardados.</string>
+    <!-- BIO-2 -->
+    <string name="auth_quick_sign_in">Entrar con huella</string>
+    <string name="auth_quick_account">Como %1$s</string>
+    <string name="auth_quick_prompt">Entrar a The Room</string>
 </resources>

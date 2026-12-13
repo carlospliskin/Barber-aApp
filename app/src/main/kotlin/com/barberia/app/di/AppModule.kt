@@ -55,6 +55,9 @@ val appModule = module {
     viewModelOf(::AppThemeViewModel)
     single<AppLockStore> { PrefsAppLockStore(androidContext()) } // BIO-1
     single { AppLock(get()) }
+    single<com.barberia.feature.auth.presentation.login.QuickSignIn> {
+        com.barberia.app.lock.KeystoreQuickSignIn(androidContext(), get(), get())
+    } // BIO-2
     factory<ShopCalendar> { barbershopCalendar(get(), get()) } // N2-c
     factory<ShopLicenses> { bookingLicenses(get()) } // Bloque 10
     factory<TimeOffAppointments> { BookingTimeOffAppointments(get(), get()) } // N2-b

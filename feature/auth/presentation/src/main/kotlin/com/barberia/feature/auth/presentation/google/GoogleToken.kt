@@ -26,6 +26,9 @@ sealed interface GoogleToken {
 fun interface GoogleTokenSource {
     /** `context` debe ser el de la Activity (Credential Manager muestra su hoja encima). */
     suspend fun request(context: Context): GoogleToken
+
+    /** BIO-2: tras la huella, la cuenta de Google que ya usó, sin hoja para elegir (si no se puede, la hoja normal). */
+    suspend fun requestSilent(context: Context): GoogleToken = request(context)
 }
 
 /**
@@ -33,11 +36,21 @@ fun interface GoogleTokenSource {
  * `webClientId` es el "ID de cliente web" del proyecto de Firebase (L1); vacío = no disponible.
  */
 class CredentialManagerTokenSource(private val webClientId: String) : GoogleTokenSource {
-    override suspend fun request(context: Context): GoogleToken {
-        if (webClientId.isBlank()) return GoogleToken.Unavailable
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build())
+    override suspend fun request(context: Context): GoogleToken =
+        ask(context, GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build())
+
+    override suspend fun requestSilent(context: Context): GoogleToken {
+        val silent = com.google.android.libraries.identity.googleid.GetGoogleIdOption.Builder()
+            .setServerClientId(webClientId)
+            .setFilterByAuthorizedAccounts(true)
+            .setAutoSelectEnabled(true)
             .build()
+        return ask(context, silent).takeUnless { it == GoogleToken.Unavailable } ?: request(context)
+    }
+
+    private suspend fun ask(context: Context, option: androidx.credentials.CredentialOption): GoogleToken {
+        if (webClientId.isBlank()) return GoogleToken.Unavailable
+        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
         return try {
             val credential = CredentialManager.create(context).getCredential(context, request).credential
             if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {

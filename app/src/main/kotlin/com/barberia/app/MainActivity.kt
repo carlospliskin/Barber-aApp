@@ -45,6 +45,7 @@ class MainActivity : FragmentActivity() {
     private val pendingShareCode: PendingShareCode by inject()
     private val appLock: AppLock by inject()
     private val sessions: SessionRepository by inject()
+    private val quickSignIn: com.barberia.feature.auth.presentation.login.QuickSignIn by inject()
     private val starts = mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +90,10 @@ class MainActivity : FragmentActivity() {
                 }
                 .distinctUntilChanged()
                 .collect { appLock.onUser(it.ifEmpty { null }) }
+        }
+        // BIO-2: con qué entró cada cuenta, para «Entrar con huella» después de cerrar sesión.
+        lifecycleScope.launch {
+            sessions.session.collect { s -> if (s is SessionState.SignedIn) quickSignIn.onUser(s.user) }
         }
     }
 

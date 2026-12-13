@@ -52,15 +52,34 @@ fun LoginRoute(
     onOpenRegister: () -> Unit,
     buildLabel: String = "",
     viewModel: LoginViewModel = koinViewModel(),
-    vault: PasswordVault = org.koin.compose.koinInject()
+    vault: PasswordVault = org.koin.compose.koinInject(),
+    quickSignIn: QuickSignIn = org.koin.compose.koinInject(),
+    google: com.barberia.feature.auth.presentation.google.GoogleSignInViewModel = koinViewModel(),
+    googleSource: com.barberia.feature.auth.presentation.google.GoogleTokenSource = org.koin.compose.koinInject()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // BIO-2: la cuenta que puede entrar con huella (si la hay, no se abre además la hoja de Google).
+    val quick = remember { quickSignIn.account() }
+    val onQuick: () -> Unit = {
+        scope.launch {
+            val q = quick ?: return@launch
+            val secret = quickSignIn.unlock(context) ?: return@launch
+            if (q.method == com.barberia.feature.auth.domain.model.SignInMethod.PASSWORD) {
+                viewModel.onIntent(LoginIntent.CredentialPicked(q.email, secret))
+            } else {
+                google.onIntent(com.barberia.feature.auth.presentation.google.GoogleSignInIntent.Started)
+                google.onIntent(
+                    com.barberia.feature.auth.presentation.google.GoogleSignInIntent.Result(googleSource.requestSilent(context))
+                )
+            }
+        }
+    }
     // REM-2: al llegar, si hay una contraseña guardada en Google, Android la ofrece (con huella) y entra solo.
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        if (state.password.isEmpty()) {
+        if (state.password.isEmpty() && quick == null) {
             vault.pick(context)?.let { (email, password) ->
                 viewModel.onIntent(LoginIntent.CredentialPicked(email, password))
             }
@@ -74,19 +93,29 @@ fun LoginRoute(
                 scope.launch { snackbar.showSnackbar(context.getString(R.string.auth_reset_sent)) }
 
             // La sesión ya cambió y esta pantalla se va: la hoja de Android va en la Activity, no aquí.
-            is LoginEffect.OfferSavePassword -> (context.findActivity() as? androidx.lifecycle.LifecycleOwner)
-                ?.lifecycleScope?.launch { vault.save(context, effect.email, effect.password) }
+            is LoginEffect.OfferSavePassword -> {
+                quickSignIn.rememberPassword(effect.email, effect.password) // BIO-2
+                (context.findActivity() as? androidx.lifecycle.LifecycleOwner)
+                    ?.lifecycleScope?.launch { vault.save(context, effect.email, effect.password) }
+            }
         }
     }
     Box(Modifier.fillMaxSize()) {
-        LoginScreen(state, viewModel::onIntent, { GoogleSignInSection(enabled = !state.isLoading) }, buildLabel)
+        LoginScreen(state, viewModel::onIntent, { GoogleSignInSection(enabled = !state.isLoading) }, buildLabel, quick, onQuick)
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
     }
 }
 
-/** [google]: la sección "Continuar con Google" (N6); vacía en previews. */
+/** [google]: la sección "Continuar con Google" (N6); vacía en previews. [quick]: «Entrar con huella» (BIO-2). */
 @Composable
-fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Composable () -> Unit = {}, buildLabel: String = "") {
+fun LoginScreen(
+    state: LoginState,
+    onIntent: (LoginIntent) -> Unit,
+    google: @Composable () -> Unit = {},
+    buildLabel: String = "",
+    quick: QuickAccount? = null,
+    onQuick: () -> Unit = {}
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -107,6 +136,16 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, google: @Com
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(40.dp))
+        // BIO-2: con huella, de un toque (la cuenta de la última vez).
+        quick?.let { q ->
+            BarberButton(text = stringResource(R.string.auth_quick_sign_in), onClick = onQuick, isLoading = state.isLoading)
+            Text(
+                stringResource(R.string.auth_quick_account, q.email),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp, bottom = 20.dp)
+            )
+        }
         BarberTextField(
             value = state.email,
             onValueChange = { onIntent(LoginIntent.EmailChanged(it)) },

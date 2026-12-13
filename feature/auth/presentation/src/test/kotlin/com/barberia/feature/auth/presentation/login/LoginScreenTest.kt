@@ -111,4 +111,30 @@ class LoginScreenTest {
         show()
         compose.assertAccessible()
     }
+
+    @Test fun `BIO-2 con una cuenta para huella se ve el boton arriba y tocarlo pide entrar`() {
+        var tapped = false
+        compose.setContent {
+            BarberTheme {
+                val state by vm.state.collectAsState()
+                LoginScreen(
+                    state,
+                    vm::onIntent,
+                    quick = QuickAccount(
+                        "ana@mail.com",
+                        com.barberia.feature.auth.domain.model.SignInMethod.PASSWORD
+                    ),
+                    onQuick = {
+                        tapped =
+                            true
+                    }
+                )
+            }
+        }
+        compose.onNodeWithText("Entrar con huella").assertIsDisplayed()
+        compose.onNodeWithText("ana@mail.com", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Entrar con huella").performClick()
+        assertEquals(true, tapped)
+        compose.assertAccessible()
+    }
 }
