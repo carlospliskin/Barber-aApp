@@ -447,10 +447,9 @@
     <string name="client_popular_book">Reservar este corte</string>
     <string name="client_next_none">Aún no tienes cita.</string>
     <string name="client_next_none_hint">Elige servicio, barbero y hora en un minuto.</string>
-    <plurals name="client_more_appointments">
-        <item quantity="one">Tienes %1$d cita más en Mis citas.</item>
-        <item quantity="other">Tienes %1$d citas más en Mis citas.</item>
-    </plurals>
+    <string name="client_also_title">También tienes</string>
+    <string name="client_also_when">%1$s · %2$s</string>
+    <string name="client_also_what">%1$s · con %2$s</string>
     <string name="booking_total">Total</string>
     <string name="booking_summary_with">con %1$s</string>
     <string name="booking_pick_time">Elige día y hora</string>

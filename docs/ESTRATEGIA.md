@@ -282,3 +282,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-08 | PRD-2-c | (ver git) | Deshacer una venta de mostrador hecha por error (reglas en prod) |
 | 2026-12-08 | PRD-2-b | (ver git) | El barbero vende en mostrador desde su inicio (sin ver el resumen del mes) |
 | 2026-12-12 | PLAY-0 | (ver git) | Cuenta de Play (personal, regla de 12 personas × 14 días) y ficha al día con lo nuevo |
+| 2026-12-12 | MC-2 · ETA-2 | (ver git) | El cliente ve todas sus citas en el inicio; en cuánto llega y llego tarde, hasta que confirma |

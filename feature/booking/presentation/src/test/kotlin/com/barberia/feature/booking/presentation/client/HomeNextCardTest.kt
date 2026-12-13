@@ -75,4 +75,53 @@ class HomeNextCardTest {
         compose.onNodeWithText("Ya no puedo ir").performClick()
         assertEquals(ClientHomeIntent.AskCancel("a1"), intent)
     }
+
+    @Test fun `MC-2 con dos citas se ven las dos en el inicio y la otra lleva a Mis citas`() {
+        var opened = false
+        val start = { d: LocalDate, m: Int -> d.atStartOfDay(zone).plusMinutes(m.toLong()).toInstant() }
+        val first = Appointment(
+            "a1", "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), date, 720, 750,
+            AppointmentStatus.BOOKED, start(date, 720)
+        )
+        val second = first.copy(
+            id = "a2",
+            serviceName = "Barba",
+            date = date.plusDays(2),
+            startMinute = 1020,
+            endMinute = 1050,
+            startsAt = start(date.plusDays(2), 1020)
+        )
+        val state = ClientHomeState(
+            uid = "cli",
+            shop = Barbershop(id = "t1", name = "Gold", zone = zone, shareCode = "ABC234"),
+            loading = false,
+            appointments = listOf(second, first),
+            now = date.atStartOfDay(zone).plusHours(8).toInstant()
+        )
+        compose.setContent { BarberTheme { NextAppointmentCard(state, {}, {}, onOpenAppointments = { opened = true }) } }
+        compose.onNodeWithText("También tienes").assertIsDisplayed()
+        compose.onNodeWithText("Barba · con Luis", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Barba · con Luis", substring = true).performClick()
+        assertTrue(opened)
+        compose.assertAccessible()
+    }
+
+    @Test fun `ETA-2 sin confirmar no pregunta en cuanto llega ni ofrece llego tarde`() {
+        val a = Appointment(
+            "a1", "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), date, 720, 750,
+            AppointmentStatus.BOOKED, date.atStartOfDay(zone).plusMinutes(720).toInstant()
+        )
+        val now = date.atStartOfDay(zone).plusHours(11).plusMinutes(30).toInstant() // 30 min antes
+        val state = ClientHomeState(
+            uid = "cli",
+            shop = Barbershop(id = "t1", name = "Gold", zone = zone, shareCode = "ABC234"),
+            loading = false,
+            appointments = listOf(a),
+            now = now
+        )
+        compose.setContent { BarberTheme { NextAppointmentCard(state, {}, {}) } }
+        compose.onNodeWithText("Confirmo que voy").assertIsDisplayed()
+        compose.onNodeWithText("¿En cuánto llegas?", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("¿Vas tarde?", substring = true).assertDoesNotExist()
+    }
 }

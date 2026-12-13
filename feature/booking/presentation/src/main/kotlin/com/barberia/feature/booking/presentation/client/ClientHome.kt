@@ -115,14 +115,14 @@ data class ClientHomeState(
                 now.isBefore(a.startsAt.minus(cancelWindow))
     }
 
-    /** NS-4: «Voy en camino» si la barbería puso su ubicación en el mapa. */
-    fun canAnnounce(a: Appointment) = shop?.location?.hasCoordinates == true && a.canAnnounce(now)
+    /** NS-4: «Voy en camino» si la barbería puso su ubicación en el mapa (ETA-2: ya confirmó que va). */
+    fun canAnnounce(a: Appointment) = shop?.location?.hasCoordinates == true && a.isConfirmed && a.canAnnounce(now)
 
-    /** ETA-1: «¿En cuánto llegas?» (5–20 min) aunque la barbería no tenga mapa. */
-    fun canSayEta(a: Appointment) = a.canAnnounce(now)
+    /** ETA-1: «¿En cuánto llegas?» (5–20 min) aunque la barbería no tenga mapa. ETA-2: solo si ya confirmó que va. */
+    fun canSayEta(a: Appointment) = a.isConfirmed && a.canAnnounce(now)
 
-    /** LATE-1: «Llego 10 / 20 min tarde» que todavía puede avisar. */
-    fun lateOptions(a: Appointment) = a.lateOptions(now)
+    /** LATE-1: «Llego 10 / 20 min tarde» que todavía puede avisar. ETA-2: solo si ya confirmó que va. */
+    fun lateOptions(a: Appointment) = if (a.isConfirmed) a.lateOptions(now) else emptyList()
 
     /** NS-2: «Confirmo que voy» en las 3 h previas, una vez. */
     fun canConfirm(a: Appointment) = a.canConfirm(now)
@@ -139,6 +139,12 @@ data class ClientHomeState(
 
     /** R-1: el resto de "Mis citas", en el orden en que llegan. */
     val others: List<Appointment> get() = next.let { n -> appointments.filter { it.id != n?.id } }
+
+    /** MC-2: las demás citas que siguen en pie (reservadas o pedidas), de la más cercana a la más lejana. */
+    val alsoUpcoming: List<Appointment>
+        get() = next.let { n ->
+            appointments.filter { it.isActive && it.id != n?.id && now.isBefore(it.endsAt) }.sortedBy { it.startsAt }
+        }
 
     /** R-1: minutos que faltan para la próxima (redondeado hacia arriba); 0 si ya empezó. */
     fun minutesToNext(): Long? = next?.let(::minutesTo)

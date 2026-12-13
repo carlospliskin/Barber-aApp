@@ -207,6 +207,9 @@ class BookingPresentationTest {
 
         val sinCurso = state.copy(appointments = listOf(base, luego))
         assertEquals("luego", sinCurso.next?.id)
+        // MC-2: las demás que siguen activas se ven en el inicio (no las canceladas ni las que ya terminaron).
+        assertEquals(listOf("luego", "a1"), state.alsoUpcoming.map { it.id }) // de la más cercana a la más lejana
+        assertEquals(emptyList<String>(), sinCurso.copy(appointments = listOf(luego)).alsoUpcoming.map { it.id })
         assertEquals(300L, sinCurso.minutesToNext())
         assertNull(state.copy(appointments = listOf(terminada, cancelada)).next)
         assertNull(state.copy(appointments = emptyList()).minutesToNext())
@@ -537,7 +540,9 @@ class BookingPresentationTest {
             gold.copy(location = com.barberia.feature.booking.domain.model.ShopLocation("Centro", 19.4326, -99.1332))
         store.save("uid-1", "t1")
         val vm2 = clientHome(Clock.fixed(Instant.parse("2026-11-16T15:00:00Z"), ZoneId.of("UTC"))) // 09:00
-        assertTrue(vm2.state.value.canAnnounce(cita))
+        assertFalse(vm2.state.value.canAnnounce(cita)) // ETA-2: todavía no confirma que va
+        vm2.onIntent(ClientHomeIntent.ConfirmAttendance(cita.id))
+        assertTrue(vm2.state.value.canAnnounce(vm2.state.value.appointments.single()))
         vm2.onIntent(ClientHomeIntent.AnnounceOnTheWay(cita.id, 19.4026, -99.1332))
         val ot = vm2.state.value.appointments.single().onTheWay!!
         assertEquals(10, ot.etaMinutes)
@@ -584,6 +589,9 @@ class BookingPresentationTest {
         b.onIntent(BookingIntent.SelectSlot(600)) // 10:00
         b.onIntent(BookingIntent.Confirm)
         val vm = clientHome(Clock.fixed(Instant.parse("2026-11-16T15:30:00Z"), ZoneId.of("UTC"))) // 09:30
+        // ETA-2: primero confirma que va; antes no se le pregunta en cuánto llega.
+        assertFalse(vm.state.value.canSayEta(vm.state.value.appointments.single()))
+        vm.onIntent(ClientHomeIntent.ConfirmAttendance(vm.state.value.appointments.single().id))
         val cita = vm.state.value.appointments.single()
         assertFalse(vm.state.value.canAnnounce(cita)) // sin coordenadas no hay GPS
         assertTrue(vm.state.value.canSayEta(cita))
@@ -601,6 +609,9 @@ class BookingPresentationTest {
         b.onIntent(BookingIntent.SelectSlot(600)) // 10:00
         b.onIntent(BookingIntent.Confirm)
         val vm = clientHome(Clock.fixed(Instant.parse("2026-11-16T15:30:00Z"), ZoneId.of("UTC"))) // 09:30
+        // ETA-2: «Llego tarde» también aparece hasta que confirma que va.
+        assertEquals(emptyList<Int>(), vm.state.value.lateOptions(vm.state.value.appointments.single()))
+        vm.onIntent(ClientHomeIntent.ConfirmAttendance(vm.state.value.appointments.single().id))
         val cita = vm.state.value.appointments.single()
         assertEquals(listOf(10, 20), vm.state.value.lateOptions(cita))
         vm.onIntent(ClientHomeIntent.AnnounceLate(cita.id, 10))

@@ -258,7 +258,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 99
+      "unitTests": 101
     },
     {
       "path": ":feature:agenda:presentation",

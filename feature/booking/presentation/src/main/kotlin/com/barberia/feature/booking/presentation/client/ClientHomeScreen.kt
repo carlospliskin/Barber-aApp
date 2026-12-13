@@ -3,6 +3,7 @@ package com.barberia.feature.booking.presentation.client
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -44,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -400,12 +403,6 @@ private fun HomeTab(
         }
     }
     LoyaltyCard(viewModel = loyalty)
-    val more = state.others.count { it.status == AppointmentStatus.BOOKED && !state.hasStarted(it) }
-    if (more > 0) {
-        TextButton(onClick = onOpenAppointments) {
-            Text(pluralStringResource(R.plurals.client_more_appointments, more, more))
-        }
-    }
 }
 
 /** RATE-1: «¿Cómo te fue con Luis?» con 5 estrellas de un toque; luego, «¡Gracias!». */
@@ -500,6 +497,45 @@ internal fun NextAppointmentCard(
                 return@Column
             }
             HomeAppointmentDetails(next, state, onIntent, onOpenAppointments)
+            AlsoUpcoming(state, onOpenAppointments)
+        }
+    }
+}
+
+/** MC-2: «También tienes»: las demás citas, una por renglón; tocar una lleva a «Mis citas» (ahí se cambia o cancela). */
+@Composable
+private fun AlsoUpcoming(state: ClientHomeState, onOpenAppointments: () -> Unit) {
+    val others = state.alsoUpcoming
+    if (others.isEmpty()) return
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Text(
+        stringResource(R.string.client_also_title),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    others.forEach { a ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onOpenAppointments)
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.client_also_when, a.date.shortLabel(), TimeRange.label(a.startMinute)),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    stringResource(R.string.client_also_what, a.serviceLabel, a.barberName),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            StatusLabel(a, state)
         }
     }
 }
