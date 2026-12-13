@@ -66,3 +66,11 @@ class NewsTest {
         assertEquals(3, observe("otro", NewsAudience.CLIENTS).first().unread) // cada usuario lleva su cuenta
     }
 }
+
+/** NEWS-2: el aviso al teléfono va por un tema de FCM por público (se manda desde la consola de Firebase). */
+class NewsPushTest {
+    @Test fun `un tema por publico`() {
+        assertEquals("news_clients", NewsAudience.CLIENTS.topic)
+        assertEquals("news_owners", NewsAudience.OWNERS.topic)
+    }
+}

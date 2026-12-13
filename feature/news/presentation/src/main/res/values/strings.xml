@@ -11,7 +11,7 @@
     <string name="news_from">De The Room · %1$s</string>
     <!-- Panel del CEO -->
     <string name="news_vendor_title">Noticias</string>
-    <string name="news_vendor_hint">Les llega a la campanita del inicio la próxima vez que abran la app (no es una notificación al teléfono).</string>
+    <string name="news_vendor_hint">Les llega a la campanita del inicio. Para que además suene en su teléfono, manda el mismo aviso desde la consola de Firebase → Messaging, al tema news_clients (clientes) o news_owners (dueños).</string>
     <string name="news_vendor_field_title">Título</string>
     <string name="news_vendor_field_body">Texto</string>
     <string name="news_vendor_to">¿A quién?</string>

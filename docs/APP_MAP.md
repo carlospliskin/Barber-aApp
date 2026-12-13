@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 29 | 19 | 117 | 4 | 19 | 1198 | 327 |
+| 29 | 19 | 117 | 4 | 19 | 1204 | 327 |
 
 ## 1. Módulos y dependencias
 
@@ -149,11 +149,11 @@ graph LR
 
 | Módulo | Capa | Archivos Kotlin | Tests | Depende de |
 |---|---|---|---|---|
-| [`:app`](../app) | App (Android) | 16 | 37 | `:core:common`, `:core:designsystem:components`, `:core:designsystem:icons`, `:core:firebase`, `:core:mvi`, `:core:session`, `:feature:agenda:presentation`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:home:presentation`, `:feature:news:data`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
+| [`:app`](../app) | App (Android) | 16 | 38 | `:core:common`, `:core:designsystem:components`, `:core:designsystem:icons`, `:core:firebase`, `:core:mvi`, `:core:session`, `:feature:agenda:presentation`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:home:presentation`, `:feature:news:data`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
 | [`:core:common`](../core/common) | Kotlin puro | 5 | 6 | — |
 | [`:core:session`](../core/session) | Kotlin puro | 1 | 0 | — |
 | [`:core:mvi`](../core/mvi) | Android + Compose | 2 | 7 | — |
-| [`:core:firebase`](../core/firebase) | Android | 5 | 11 | — |
+| [`:core:firebase`](../core/firebase) | Android | 5 | 13 | — |
 | [`:core:firebase-testing`](../core/firebase-testing) | Android | 2 | 0 | `:core:firebase` |
 | [`:core:designsystem:theme`](../core/designsystem/theme) | Android + Compose | 5 | 9 | — |
 | [`:core:designsystem:icons`](../core/designsystem/icons) | Android + Compose | 3 | 0 | — |
@@ -175,8 +175,8 @@ graph LR
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 95 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
 | [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 75 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
 | [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 8 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
-| [`:feature:news:domain`](../feature/news/domain) | Kotlin puro | 3 | 5 | `:core:common` |
-| [`:feature:news:data`](../feature/news/data) | Android | 1 | 3 | `:core:firebase`, `:feature:news:domain` |
+| [`:feature:news:domain`](../feature/news/domain) | Kotlin puro | 3 | 6 | `:core:common` |
+| [`:feature:news:data`](../feature/news/data) | Android | 2 | 5 | `:core:firebase`, `:feature:news:domain` |
 | [`:feature:news:presentation`](../feature/news/presentation) | Android + Compose | 3 | 9 | `:core:designsystem:components`, `:core:mvi`, `:core:session`, `:feature:news:domain` |
 
 ## 2. Navegación

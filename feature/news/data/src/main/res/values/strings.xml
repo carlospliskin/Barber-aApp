@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NEWS-2: canal de los avisos del CEO -->
+    <string name="news_channel">Noticias</string>
+</resources>

@@ -2,6 +2,7 @@ package com.barberia.app.alerts
 
 import com.barberia.core.session.StaffRole
 import com.barberia.feature.auth.domain.testing.user
+import com.barberia.feature.news.domain.NewsAudience
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -24,5 +25,12 @@ class StaffAlertTargetTest {
         assertEquals("t1", ownerNightTarget(user(StaffRole.OWNER).copy(staffTenantId = "t1", staffBarberId = "b1")))
         assertEquals(null, ownerNightTarget(user(StaffRole.BARBER).copy(staffTenantId = "t1", staffBarberId = "b1")))
         assertEquals(null, ownerNightTarget(null))
+    }
+
+    @Test fun `NEWS-2 el duenio sigue el tema de duenios, cliente y barbero el de clientes, sin sesion ninguno`() {
+        assertEquals(NewsAudience.OWNERS, newsPushTarget(user(StaffRole.OWNER).copy(staffTenantId = "t1")))
+        assertEquals(NewsAudience.CLIENTS, newsPushTarget(user(StaffRole.BARBER).copy(staffTenantId = "t1", staffBarberId = "b1")))
+        assertEquals(NewsAudience.CLIENTS, newsPushTarget(user()))
+        assertNull(newsPushTarget(null))
     }
 }

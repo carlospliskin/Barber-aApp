@@ -54,7 +54,12 @@ fun firebaseModule(config: FirebaseConfig) = module {
         }
     }
     single { CachePurge(SharedPrefsPurgeFlag(androidContext())) }
+    single { config } // NEWS-2: los avisos de FCM solo con el proyecto real (no con el emulador)
 }
+
+/** NEWS-2: el número del proyecto va en el appId («1:NÚMERO:android:…»); el demo (todo ceros) no tiene. */
+fun senderIdOf(appId: String): String? =
+    appId.split(":").getOrNull(1)?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) && it.any { c -> c != '0' } }
 
 private const val CACHE_BYTES = 50L * 1024 * 1024
 
@@ -67,6 +72,7 @@ private fun initFirebase(context: Context, config: FirebaseConfig): FirebaseApp 
         .setProjectId(config.projectId)
         .setApplicationId(config.applicationId)
         .setApiKey(config.apiKey)
+        .apply { senderIdOf(config.applicationId)?.let(::setGcmSenderId) } // NEWS-2: FCM
         .build()
     return FirebaseApp.initializeApp(context, options)
 }

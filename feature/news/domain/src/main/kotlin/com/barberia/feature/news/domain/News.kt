@@ -6,7 +6,10 @@ import java.time.Instant
 /** NEWS-1: a quién va una noticia. Cada público es un documento (`news/clients`, `news/owners`). */
 enum class NewsAudience(val docId: String) {
     CLIENTS("clients"),
-    OWNERS("owners")
+    OWNERS("owners");
+
+    /** NEWS-2: tema de FCM al que se suscribe el teléfono; el CEO manda el aviso a este tema desde la consola. */
+    val topic: String get() = "news_$docId"
 }
 
 /** NEWS-1: una noticia del CEO. */

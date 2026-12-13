@@ -20,3 +20,8 @@ interface NewsSeenStore {
     fun lastSeen(uid: String, audience: NewsAudience): Flow<Instant?>
     suspend fun markSeen(uid: String, audience: NewsAudience, at: Instant)
 }
+
+/** NEWS-2: el teléfono sigue el tema de su público (o ninguno sin sesión) para recibir los avisos del CEO. */
+interface NewsPush {
+    suspend fun follow(audience: NewsAudience?)
+}

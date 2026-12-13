@@ -43,6 +43,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta | Qué necesito de ti |
 |---|---|---|---|---|
 | MODE-2 | P1 | S | El dueño que se une como cliente a su propia barbería ve «Sin conexión» en el teléfono real. En el emulador funciona, así que la causa está en prod (red o App Check). | El Samsung conectado para sacar `adb logcat` con un QA contra prod. |
+| NEWS-2 | P2 | S | Ver llegar un aviso de noticias por FCM: en la consola de Firebase → Messaging, mandar uno al tema `news_clients` o `news_owners` y revisar que suene con la app cerrada y abierta. | Un teléfono con el build de release (en el emulador no hay FCM). |
 | Q-R-a | P1 | S | Probar el escáner del QR en un teléfono real (`unirse.html` ya está publicado). | El teléfono. |
 | PLN-5 | P2 | S | Publicar `web/planes.html` junto con las páginas de Play. Si cambian los precios, cambiar también `PlanPrices.kt`. | Que la barbería tenga su página en el sitio de Ordo. |
 

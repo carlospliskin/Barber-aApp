@@ -54,6 +54,7 @@ class KoinGraphTest {
                 FirebaseAuth::class,
                 FirebaseFirestore::class,
                 com.barberia.core.firebase.CachePurge::class,
+                com.barberia.core.firebase.FirebaseConfig::class, // NEWS-2: lo registra firebaseModule
                 Function0::class // NEWS-1: el id de la noticia se pasa en la fábrica (lambda)
             )
         )

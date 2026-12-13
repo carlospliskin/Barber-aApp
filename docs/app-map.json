@@ -31,7 +31,7 @@
         ":feature:vendor:presentation"
       ],
       "kotlinFiles": 16,
-      "unitTests": 37
+      "unitTests": 38
     },
     {
       "path": ":core:common",
@@ -63,7 +63,7 @@
       "layer": "Android",
       "dependsOn": [],
       "kotlinFiles": 5,
-      "unitTests": 11
+      "unitTests": 13
     },
     {
       "path": ":core:firebase-testing",
@@ -327,7 +327,7 @@
         ":core:common"
       ],
       "kotlinFiles": 3,
-      "unitTests": 5
+      "unitTests": 6
     },
     {
       "path": ":feature:news:data",
@@ -337,8 +337,8 @@
         ":core:firebase",
         ":feature:news:domain"
       ],
-      "kotlinFiles": 1,
-      "unitTests": 3
+      "kotlinFiles": 2,
+      "unitTests": 5
     },
     {
       "path": ":feature:news:presentation",

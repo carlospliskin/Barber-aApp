@@ -290,3 +290,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-13 | Pruebas en emulador | (ver git) | 13/13 flujos de Maestro (nuevo: dos servicios); la hora grande del inicio ya no se parte en dos; huella probada en emulador y aviso si cambian las huellas |
 | 2026-12-13 | RATE-2 · BIO-2 | (ver git) | Estrellas por barbero en Ventas (índice en prod); login con huella muestra solo «Entrar con huella» y «Entrar con otra cuenta» |
 | 2026-12-13 | NEWS-1 | (ver git) | Campanita de noticias del CEO para clientes y dueños (módulo `feature:news`); reglas en prod; probada en emulador |
+| 2026-12-13 | NEWS-2 | (ver git) | Avisos de noticias por temas de FCM (`news_clients` / `news_owners`) mandados desde la consola de Firebase; falta verlo en teléfono con release |

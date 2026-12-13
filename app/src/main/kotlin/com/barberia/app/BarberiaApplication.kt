@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
+import com.barberia.app.alerts.newsPushTarget
 import com.barberia.app.alerts.ownerNightTarget
 import com.barberia.app.alerts.staffAlertTarget
 import com.barberia.app.di.appModule
@@ -96,6 +97,11 @@ class BarberiaApplication : Application() {
             koin.get<ObserveCurrentUserUseCase>()().map(::staffAlertTarget).distinctUntilChanged().collect { t ->
                 if (t == null) alerts.stop() else alerts.start(t.tenantId, t.barberId)
             }
+        }
+        // NEWS-2: el teléfono sigue el tema de avisos de su público (el CEO los manda desde la consola de Firebase).
+        MainScope().launch {
+            val push = koin.get<com.barberia.feature.news.domain.NewsPush>()
+            koin.get<ObserveCurrentUserUseCase>()().map(::newsPushTarget).distinctUntilChanged().collect { push.follow(it) }
         }
         // PROX-2: al dueño, a las 10 p.m. el resumen de mañana (al cliente se le programa con sus citas).
         MainScope().launch {
