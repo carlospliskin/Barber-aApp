@@ -25,7 +25,7 @@ import com.barberia.core.designsystem.component.BarberSheet
 import com.barberia.feature.booking.presentation.R
 import org.koin.androidx.compose.koinViewModel
 
-private enum class ShopSetting { PLAN, LOCATION, REWARDS, LIMIT, THEME, ZONE, RECOMMEND }
+private enum class ShopSetting { PLAN, LOCATION, REWARDS, LIMIT, THEME, RECOMMEND }
 
 /**
  * R-9: "Tu barbería" en Ajustes como lista: cada renglón dice cómo está (plan, premios, colores, zona) y abre su
@@ -37,7 +37,6 @@ fun ShopSettingsSection(
     licenseVm: ShopLicenseViewModel = koinViewModel(),
     rewardsVm: ShopRewardsViewModel = koinViewModel(),
     themeVm: ShopThemeViewModel = koinViewModel(),
-    zoneVm: ShopZoneViewModel = koinViewModel(),
     locationVm: ShopLocationViewModel = koinViewModel(),
     limitVm: ShopBookingLimitViewModel = koinViewModel(),
     shareVm: ShareCodeViewModel = koinViewModel()
@@ -46,7 +45,6 @@ fun ShopSettingsSection(
     val license by licenseVm.state.collectAsStateWithLifecycle()
     val rewards by rewardsVm.state.collectAsStateWithLifecycle()
     val theme by themeVm.state.collectAsStateWithLifecycle()
-    val zone by zoneVm.state.collectAsStateWithLifecycle()
     val location by locationVm.state.collectAsStateWithLifecycle()
     val limit by limitVm.state.collectAsStateWithLifecycle()
     val share by shareVm.state.collectAsStateWithLifecycle()
@@ -99,10 +97,6 @@ fun ShopSettingsSection(
             { open = ShopSetting.THEME },
             theme.theme?.let { stringResource(it.nameRes()) }
         )
-        BarberSettingsDivider()
-        BarberSettingsRow(Icons.Filled.DateRange, stringResource(R.string.shop_settings_zone), {
-            open = ShopSetting.ZONE
-        }, zone.zone?.label())
         // SOP-2: soporte por WhatsApp a la mano (antes solo dentro de «Tu plan»).
         if (license.status != null) {
             BarberSettingsDivider()
@@ -127,7 +121,6 @@ fun ShopSettingsSection(
                 ShopSetting.REWARDS -> ShopRewardsCard(viewModel = rewardsVm)
                 ShopSetting.LIMIT -> ShopBookingLimitCard(viewModel = limitVm)
                 ShopSetting.THEME -> ShopThemeCard(viewModel = themeVm)
-                ShopSetting.ZONE -> ShopZoneCard(viewModel = zoneVm)
                 ShopSetting.RECOMMEND -> share.code?.let { RecommendAppCard(it) }
             }
         }

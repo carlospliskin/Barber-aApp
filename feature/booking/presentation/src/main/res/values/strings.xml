@@ -63,7 +63,7 @@
     <string name="walkin_title">Agendar cliente</string>
     <!-- MOV-1: mover una cita desde la agenda -->
     <string name="walkin_move_title">Mover cita</string>
-    <string name="walkin_move_now">Ahora: %1$s a las %2$s. Elige la nueva hora, barbero o servicio.</string>
+    <string name="walkin_move_now">Ahora: %1$s a las %2$s; elige la nueva hora, barbero o servicio.</string>
     <string name="walkin_move_confirm">Mover a %1$s a las %2$s</string>
     <string name="walkin_move_same">Elige otra hora, día, barbero o servicio</string>
     <string name="agenda_move">Mover</string>
@@ -324,10 +324,6 @@
     <string name="shop_theme_whisky">Concreto y nogal</string>
     <string name="shop_theme_british_green">Petróleo y madera</string>
     <string name="shop_theme_wine">Rojo navaja</string>
-    <string name="shop_zone_title">Zona horaria de la barbería</string>
-    <string name="shop_zone_change">Cambiar zona</string>
-    <string name="shop_zone_has_upcoming">Hay citas por venir con la zona actual. Cambia la zona cuando ya no haya citas agendadas.</string>
-    <string name="booking_error_invalid_zone">Esa zona horaria no está disponible.</string>
     <string name="booking_error_daily_limit">La app llegó a su límite de hoy. Intenta de nuevo mañana.</string>
     <!-- Bloque 10: licencias -->
     <string name="booking_error_not_taking">Esta barbería no está recibiendo reservas en la app por ahora. Llámales o visítalos.</string>
@@ -478,7 +474,6 @@
     <string name="rewards_summary">%1$d visitas · %2$s</string>
     <string name="rewards_summary_off">Apagados</string>
     <string name="shop_settings_theme">Colores</string>
-    <string name="shop_settings_zone">Zona horaria</string>
     <string name="rewards_on">Tus clientes juntan visitas para un premio.</string>
     <string name="rewards_off">Apagado: tus clientes no juntan visitas.</string>
     <string name="rewards_visits_label">Cada cuántas visitas</string>
@@ -503,7 +498,7 @@
     <string name="agenda_retry">Reintentar</string>
     <!-- N4 -->
     <string name="booking_reschedule">Cambiar hora</string>
-    <string name="booking_rescheduling">Cambiando tu cita del %1$s. Elige la nueva hora; la anterior se cancela sola.</string>
+    <string name="booking_rescheduling">Cambiando tu cita del %1$s; elige la nueva hora y la anterior se cancela sola.</string>
     <string name="booking_reschedule_confirm">Cambiar a %1$s · %2$s</string>
     <string name="booking_error_old_not_cancelled">Tu nueva cita quedó, pero no pudimos cancelar la anterior. Cancélala en Mis citas.</string>
     <string name="booking_error_invalid_location">Escribe la dirección completa (de 5 a 160 letras).</string>
@@ -692,7 +687,7 @@
     <string name="follow_arrived_yes">Sí, ya está aquí</string>
     <string name="follow_done_yes">Sí, atendido · %1$s</string>
     <string name="follow_no_show">No vino</string>
-    <string name="follow_no_show_from">«No vino» se puede marcar desde las %1$s.</string>
+    <string name="follow_no_show_from">Desde las %1$s se puede marcar «No vino».</string>
     <string name="follow_later">Luego</string>
     <string name="follow_after_done">Listo: %1$s atendido</string>
     <string name="follow_after_no_show">%1$s no vino</string>

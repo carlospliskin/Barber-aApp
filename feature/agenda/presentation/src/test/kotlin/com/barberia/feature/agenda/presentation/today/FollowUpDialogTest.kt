@@ -38,7 +38,7 @@ class FollowUpDialogTest {
         compose.onNodeWithText("¿Ya llegó Ana?").assertExists()
         compose.onNodeWithText("10:30 a.m. · Corte · con Luis").assertExists()
         compose.onNodeWithText("No vino").assertIsNotEnabled()
-        compose.onNodeWithText("«No vino» se puede marcar desde las 10:40 a.m.").assertExists()
+        compose.onNodeWithText("Desde las 10:40 a.m. se puede marcar «No vino».").assertExists()
         compose.onNodeWithText("Sí, ya está aquí").performClick()
         assertEquals(listOf<TodayIntent>(TodayIntent.FollowArrived("a1")), sent)
     }

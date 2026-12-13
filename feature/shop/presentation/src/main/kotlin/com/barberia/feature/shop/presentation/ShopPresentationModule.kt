@@ -8,7 +8,6 @@ import com.barberia.feature.shop.presentation.owner.ShopLicenseViewModel
 import com.barberia.feature.shop.presentation.owner.ShopLocationViewModel
 import com.barberia.feature.shop.presentation.owner.ShopRewardsViewModel
 import com.barberia.feature.shop.presentation.owner.ShopThemeViewModel
-import com.barberia.feature.shop.presentation.owner.ShopZoneViewModel
 import com.barberia.feature.shop.presentation.sales.SalesViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -21,7 +20,6 @@ val shopPresentationModule = module {
     viewModelOf(::ShopLocationViewModel)
     viewModelOf(::ShopRewardsViewModel)
     viewModelOf(::ShopThemeViewModel)
-    viewModelOf(::ShopZoneViewModel)
     viewModelOf(::ShopBookingLimitViewModel) // MAX-1
     viewModelOf(::SalesViewModel)
     viewModelOf(::InventoryViewModel) // INV-1

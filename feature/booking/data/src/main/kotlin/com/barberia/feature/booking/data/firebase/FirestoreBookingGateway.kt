@@ -669,11 +669,6 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         Unit
     }
 
-    override suspend fun updateTimezone(tenantId: String, timezone: String) = firebaseCall {
-        tenantRef(tenantId).update("timezone", timezone).await()
-        Unit
-    }
-
     override suspend fun claimShareCode(tenantId: String, code: String): Boolean = firebaseCall {
         val ref = db.collection("shareCodes").document(code)
         if (ref.read().exists()) return@firebaseCall false

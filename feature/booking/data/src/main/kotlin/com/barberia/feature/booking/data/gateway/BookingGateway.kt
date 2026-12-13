@@ -181,9 +181,6 @@ internal interface BookingGateway {
     /** N5: ¿alguna cita BOOKED con `date >= fromDate`? Límite 1 (índice compuesto status + date). */
     suspend fun hasBookedFrom(tenantId: String, fromDate: String): Boolean
 
-    /** N5: cambia `timezone` de la barbería (las reglas validan la lista). */
-    suspend fun updateTimezone(tenantId: String, timezone: String)
-
     /** RW-1: cambia `rewards` (enabled, visits, reward); las reglas validan los límites. */
 
     // LOC-1: reemplaza el mapa completo (si ya no hay coordenadas, se van).

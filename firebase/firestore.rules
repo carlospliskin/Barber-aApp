@@ -256,7 +256,7 @@ service cloud.firestore {
             && request.resource.data.referralYear is int))
         && (!('referralRewarded' in request.resource.data) || request.resource.data.referralRewarded is bool);
       allow update: if isSelf(tenantId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'timezone', 'shareCode', 'theme', 'rewards', 'location', 'popular', 'maxActive'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'shareCode', 'theme', 'rewards', 'location', 'popular', 'maxActive']) // ZONA-1: la zona ya no se cambia
         && validTenant(request.resource.data)
         // R7: solo un código que apunte a esta barbería
         && (!('shareCode' in request.resource.data.diff(resource.data).affectedKeys())

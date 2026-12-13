@@ -543,11 +543,6 @@ internal class FirestoreBookingRepository(
         gateway.hasBookedFrom(tenantId, from.toString())
     }
 
-    override suspend fun updateZone(tenantId: String, zone: ZoneId) = attempt {
-        gateway.updateTimezone(tenantId, zone.id)
-        edited(tenantId)
-    }
-
     override suspend fun claimShareCode(tenantId: String, code: String) = attempt {
         forget(tenantId)
         gateway.claimShareCode(tenantId, code)

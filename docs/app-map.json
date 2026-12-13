@@ -232,7 +232,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 28,
-      "unitTests": 265
+      "unitTests": 258
     },
     {
       "path": ":feature:booking:data",
@@ -291,8 +291,8 @@
         ":feature:catalog:domain",
         ":feature:license:domain"
       ],
-      "kotlinFiles": 12,
-      "unitTests": 76
+      "kotlinFiles": 11,
+      "unitTests": 73
     },
     {
       "path": ":feature:home:presentation",
@@ -1573,13 +1573,6 @@
       ]
     },
     {
-      "name": "ChangeShopZoneUseCase",
-      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
-      "uses": [
-        "BookingRepository"
-      ]
-    },
-    {
       "name": "CheckEmailVerifiedUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
@@ -2402,5 +2395,5 @@
       ]
     }
   ],
-  "rulesTests": 320
+  "rulesTests": 319
 }

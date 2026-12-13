@@ -1,4 +1,4 @@
-// N5: el dueño elige la zona horaria de su barbería, solo de la lista (igual que ShopZones.ALLOWED).
+// N5 / ZONA-1: la barbería nace con una zona de la lista y ya no se cambia (todas en hora del centro).
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
@@ -26,15 +26,11 @@ async function world() {
 }
 
 describe("N5 zona horaria", () => {
-  test("el dueño cambia a una zona de la lista", async () => {
+  test("ZONA-1: el dueño ya no cambia la zona (todas en hora del centro, Guadalajara/CDMX)", async () => {
     await world();
-    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { timezone: "America/Tijuana" }));
-  });
-
-  test("una zona fuera de la lista no", async () => {
-    await world();
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { timezone: "America/Tijuana" }));
     await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { timezone: "Asia/Tokyo" }));
-    await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { timezone: "cualquier cosa" }));
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { name: "Gold 2" })); // lo demás sí
   });
 
   test("al registrarse, la barbería nace con una zona de la lista", async () => {

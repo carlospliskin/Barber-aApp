@@ -142,7 +142,10 @@ data class Appointment(
     val isFromDeletedAccount: Boolean get() = clientUid == null && clientName.isBlank()
 }
 
-/** N5: zonas que el dueño puede elegir. La primera es la de alta. Las reglas de Firestore repiten esta lista. */
+/**
+ * N5: zonas válidas al leer una barbería; las reglas de Firestore repiten esta lista. ZONA-1: ya no se elige; toda
+ * barbería nace con la primera (hora del centro: Guadalajara / CDMX) y no se cambia.
+ */
 object ShopZones {
     val ALLOWED: List<ZoneId> = listOf(
         "America/Mexico_City", "America/Monterrey", "America/Merida", "America/Cancun", "America/Chihuahua",
@@ -279,9 +282,6 @@ sealed interface BookingFailure {
 
     /** A7-d: Spark llegó a su límite del día (p. ej. 20 000 borrados). Mañana se reintenta y sigue donde quedó. */
     data object DailyLimit : BookingFailure
-
-    /** N5: zona horaria fuera de [ShopZones.ALLOWED]. */
-    data object InvalidZone : BookingFailure
 
     /** RW-1: visitas fuera de 3–30 o premio de más de 40 letras. */
     data object InvalidRewards : BookingFailure

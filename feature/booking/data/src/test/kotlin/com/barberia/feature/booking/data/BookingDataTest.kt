@@ -200,13 +200,9 @@ class BookingDataTest {
             return tenant
         }
         var upcomingQuery: String? = null
-        var zoneWritten: String? = null
         override suspend fun hasBookedFrom(tenantId: String, fromDate: String): Boolean {
             upcomingQuery = fromDate
             return active.any { (it.second["date"] as String) >= fromDate }
-        }
-        override suspend fun updateTimezone(tenantId: String, timezone: String) {
-            zoneWritten = timezone
         }
         var themeWritten: String? = null
         var rewardsWritten: Map<String, Any?>? = null
@@ -907,11 +903,9 @@ class BookingDataTest {
         assertEquals(AppResult.Success(null), fresh().barbershop("t"))
     }
 
-    @Test fun `N5 citas por venir desde una fecha y guardar la zona por su id`() = runTest {
+    @Test fun `N5 citas por venir desde una fecha`() = runTest {
         assertEquals(AppResult.Success(false), repo.hasUpcoming("t", java.time.LocalDate.of(2026, 11, 16)))
         assertEquals("2026-11-16", gw.upcomingQuery)
-        assertEquals(AppResult.Success(Unit), repo.updateZone("t", java.time.ZoneId.of("America/Tijuana")))
-        assertEquals("America/Tijuana", gw.zoneWritten)
     }
 
     @Test fun `T1 el tema se lee del documento y uno desconocido cae en el de por defecto`() = runTest {
@@ -1135,7 +1129,7 @@ class BookingDataTest {
     @Test fun `ESC-2 cambiar la barberia desde la app la vuelve a leer y la licencia siempre va al servidor`() = runTest {
         gw.tenant = mapOf("name" to "Gold", "timezone" to "America/Mexico_City")
         repo.barbershop("t")
-        repo.updateZone("t", java.time.ZoneId.of("America/Tijuana"))
+        repo.updateMaxActive("t", 3)
         repo.barbershop("t")
         assertEquals(2, gw.tenantReads)
         repo.license("t")

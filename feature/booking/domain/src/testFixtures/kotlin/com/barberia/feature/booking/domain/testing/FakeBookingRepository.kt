@@ -445,18 +445,9 @@ class FakeBookingRepository : BookingRepository {
 
     override fun observeBarbershop(tenantId: String): kotlinx.coroutines.flow.Flow<Barbershop?> = shopEdits.map { barbershops[tenantId] }
 
-    var zoneWrites = 0
-
     override suspend fun hasUpcoming(tenantId: String, from: LocalDate): BookingResult<Boolean> = AppResult.Success(
         all.value.any { it.tenantId == tenantId && it.status == AppointmentStatus.BOOKED && !it.date.isBefore(from) }
     )
-
-    override suspend fun updateZone(tenantId: String, zone: java.time.ZoneId): BookingResult<Unit> {
-        failure?.let { return AppResult.Failure(it) }
-        zoneWrites++
-        barbershops[tenantId] = barbershops.getValue(tenantId).copy(zone = zone)
-        return AppResult.Success(Unit)
-    }
 
     var locationWrites = 0
 

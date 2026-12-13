@@ -104,9 +104,6 @@ interface BookingRepository {
     /** N5: ¿hay alguna cita BOOKED desde [from]? (1 lectura: límite 1). */
     suspend fun hasUpcoming(tenantId: String, from: LocalDate): BookingResult<Boolean>
 
-    /** N5: guarda la zona horaria de la barbería. */
-    suspend fun updateZone(tenantId: String, zone: java.time.ZoneId): BookingResult<Unit>
-
     /** RW-1: el dueño cambia su programa de lealtad. */
 
     // LOC-1

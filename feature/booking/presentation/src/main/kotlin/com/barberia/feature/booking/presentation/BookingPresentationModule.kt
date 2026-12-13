@@ -17,7 +17,6 @@ import com.barberia.feature.booking.domain.usecase.ChangeMaxActiveUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopLocationUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopRewardsUseCase
 import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
-import com.barberia.feature.booking.domain.usecase.ChangeShopZoneUseCase
 import com.barberia.feature.booking.domain.usecase.CheckNewBookingsUseCase
 import com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase
 import com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase
@@ -109,7 +108,6 @@ val bookingPresentationModule = module {
     factoryOf(::EnsureShareCodeUseCase)
     viewModelOf(::ClientHomeViewModel)
     viewModelOf(::BookingViewModel)
-    factoryOf(::ChangeShopZoneUseCase) // N5
     factoryOf(::ChangeShopThemeUseCase) // T1
     factoryOf(::ObserveShopThemeUseCase)
     factoryOf(::ChangeShopRewardsUseCase) // RW-1
