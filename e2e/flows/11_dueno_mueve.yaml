@@ -34,6 +34,6 @@ name: 11_dueno_mueve
 - tapOn: "Mover a .* a las 12:00 p.m."
 # Pedro quedó de 12:00 a 12:30: el hueco libre empieza a las 12:30 y su cita de las 11:00 pasa a «Hecho».
 - extendedWaitUntil:
-    visible: "Libre · 12:30 – .*"
+    visible: "Libre · 12:30 p.m. – .*"
     timeout: 20000
 - assertVisible: "Pedro Mostrador"

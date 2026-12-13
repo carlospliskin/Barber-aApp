@@ -55,6 +55,25 @@ class HomeNextCardTest {
         compose.assertAccessible()
     }
 
+    @Test fun `HORA-12 la hora grande cabe en una sola linea con su a m`() {
+        val a = Appointment(
+            "a1", "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte E2E", Money(15_000), date, 600, 630,
+            AppointmentStatus.BOOKED, date.atStartOfDay(zone).plusMinutes(600).toInstant(), style = "Low Fade"
+        )
+        val state = ClientHomeState(
+            uid = "cli",
+            shop = Barbershop(id = "t1", name = "Gold", zone = zone, shareCode = "ABC234"),
+            loading = false,
+            appointments = listOf(a),
+            now = date.atStartOfDay(zone).minusHours(20).toInstant()
+        )
+        compose.setContent { BarberTheme { NextAppointmentCard(state, {}, {}) } }
+        val node = compose.onNodeWithText("10:00 a.m.").fetchSemanticsNode()
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertEquals(1, layouts.single().lineCount)
+    }
+
     @Test fun `ya confirmada no ofrece cambiar, solo «Ya no puedo ir» (CONF-2)`() {
         val a = Appointment(
             "a1", "t1", "cli", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), date, 720, 750,

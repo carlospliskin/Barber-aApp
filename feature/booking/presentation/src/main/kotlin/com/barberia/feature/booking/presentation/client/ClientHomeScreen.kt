@@ -557,7 +557,22 @@ private fun HomeAppointmentDetails(
     Row(verticalAlignment = Alignment.CenterVertically) {
         BarberDateBadge(parts.weekdayLabel(), parts.day, parts.month)
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(TimeRange.label(a.startMinute), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            // HORA-12: «10:00» grande y «a.m.» chico al lado, siempre en una línea (con la letra ancha se partía en dos).
+            val clock = TimeRange.label(a.startMinute)
+            val cut = clock.lastIndexOf(' ')
+            val small = MaterialTheme.typography.titleLarge.fontSize
+            Text(
+                androidx.compose.ui.text.buildAnnotatedString {
+                    append(clock.take(cut))
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = small))
+                    append(clock.drop(cut))
+                    pop()
+                },
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false
+            )
             Text(a.serviceLabel, style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.client_next_with_price, a.barberName, durationLabel(a.endMinute - a.startMinute), a.price.label),

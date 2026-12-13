@@ -24,3 +24,4 @@ executionOrder:
     - 10_dueno_hueco
     - 11_dueno_mueve
     - 12_dueno_premio
+    - 13_cliente_dos_servicios

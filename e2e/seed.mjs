@@ -93,7 +93,11 @@ await set(`tenants/${owner}`, {
 });
 await set(`tenants/${owner}/catalog/main`, {
   version: 1,
-  services: [{ id: "s1", name: "Corte E2E", durationMinutes: 30, priceCents: 15000, active: true, styles: [] }],
+  services: [
+    { id: "s1", name: "Corte E2E", durationMinutes: 30, priceCents: 15000, active: true, styles: [] },
+    // SRV-2: segundo servicio para la cita de dos (13_cliente_dos_servicios)
+    { id: "s2", name: "Barba E2E", durationMinutes: 30, priceCents: 10000, active: true, styles: [] },
+  ],
   // PRD-2-d: un producto (extra de 0 min) para vender en mostrador
   extras: [{ id: "x1", name: "Cera E2E", priceCents: 12000, minutes: 0, occupiesBarber: false, active: true }],
   barbers: [{ id: "b1", name: "Luis E2E", active: true, schedule: allDay, timeOff: [] }],

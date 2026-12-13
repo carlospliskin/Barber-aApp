@@ -27,7 +27,8 @@ name: 10_dueno_hueco
 - tapOn: "Nombre del cliente"
 - inputText: "Rosa Hueco"
 - hideKeyboard
-# Sin elegir nada más: el botón ya trae la hora del hueco.
+# Con varios servicios se elige uno (SRV-2: la semilla tiene dos); la hora del hueco se elige sola.
+- tapOn: "Corte E2E · 30 min"
 - scrollUntilVisible:
     element: "Agendar .* a las 11:30 a.m."
 - tapOn: "Agendar .* a las 11:30 a.m."

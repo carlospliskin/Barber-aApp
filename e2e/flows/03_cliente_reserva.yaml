@@ -25,6 +25,9 @@ name: 03_cliente_reserva
 # Los estilos que eligió el dueño en 01_dueno_estilos
 - assertVisible: "¿Qué estilo?"
 - tapOn: "Low Fade"
+- scrollUntilVisible: # SRV-2: «¿Otro servicio…?» lo empuja hacia abajo
+    element: "Luis E2E"
+    centerElement: true
 - tapOn: "Luis E2E"
 - scrollUntilVisible: # en pantallas bajas los días quedan bajo la barra del total
     element: "Mañana"
@@ -47,4 +50,5 @@ name: 03_cliente_reserva
 - assertVisible: "10:00 a.m."
 - assertVisible: "Corte E2E · Low Fade"
 # HC-1: en el inicio, cambiar o cancelar lleva a «Mis citas»
-- assertVisible: "Cambiar o cancelar"
+- scrollUntilVisible:
+    element: "Cambiar o cancelar"

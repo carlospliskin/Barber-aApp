@@ -1,0 +1,56 @@
+# SRV-2 · Dos servicios: Ana reserva corte + barba en una cita (se suman tiempo y precio) y la cancela.
+appId: com.barberiashop.app.qa
+name: 13_cliente_dos_servicios
+---
+- runFlow:
+    file: ../common/login.yaml
+    env:
+      EMAIL: cliente@e2e.test
+- extendedWaitUntil:
+    visible: "Encuentra tu barbería"
+    timeout: 20000
+- tapOn: "Código de la barbería"
+- inputText: "ABC234"
+- hideKeyboard
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Inicio"
+    timeout: 20000
+# pestaña de abajo (con cita activa el botón del inicio dice «Reservar otra»)
+- tapOn: "Reservar"
+- tapOn: "Corte E2E"
+- assertVisible: "¿Otro servicio en la misma cita?"
+- tapOn: "\\+ Barba E2E · .*"
+- scrollUntilVisible: # SRV-2: «¿Otro servicio…?» lo empuja hacia abajo
+    element: "Luis E2E"
+    centerElement: true
+- tapOn: "Luis E2E"
+- scrollUntilVisible:
+    element: "Mañana"
+    centerElement: true
+- tapOn: "Mañana"
+- scrollUntilVisible:
+    element: "3:00 p.m."
+- tapOn: "3:00 p.m."
+- tapOn: "Confirmar .* a las 3:00 p.m."
+- extendedWaitUntil:
+    visible: "¡Tu cita quedó!"
+    timeout: 20000
+- assertVisible: ".*Corte E2E \\+ Barba E2E.*"
+- tapOn: "Listo"
+- extendedWaitUntil:
+    visible: "TU PRÓXIMA CITA"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Corte E2E \\+ Barba E2E.*"
+# deja el horario libre para la siguiente corrida
+- tapOn: "Cambiar o cancelar"
+- scrollUntilVisible:
+    element: "Cancelar cita"
+- tapOn: "Cancelar cita"
+- tapOn:
+    text: "Cancelar cita"
+    below: "El horario se libera.*"
+- extendedWaitUntil:
+    visible: "No tienes citas próximas."
+    timeout: 20000
