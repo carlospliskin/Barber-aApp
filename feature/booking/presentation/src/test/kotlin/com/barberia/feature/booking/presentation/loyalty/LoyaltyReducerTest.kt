@@ -51,6 +51,15 @@ class LoyaltyReducerTest {
         assertNotNull(s.inviteLink)
     }
 
+    @Test fun `REF-1-c amigos que vinieron y cuantos faltan para el corte gratis`() {
+        val r = ClientRecord("u1", "Ana", 4, 0, 0, null, referred = 4)
+        val s = LoyaltyState().reduce(r, shop(), "u1", policy, now)
+        assertEquals(4, s.friendsReferred)
+        assertEquals(2, s.friendsLeft) // 4 vinieron: 1 corte ganado, faltan 2 para el siguiente
+        assertEquals(1, s.rewardsAvailable)
+        assertEquals(3, LoyaltyState().reduce(record(4), shop(), "u1", policy, now).friendsLeft)
+    }
+
     @Test fun `la meta es la de la barberia`() {
         val s = LoyaltyState().reduce(record(4), shop(ShopRewards(visits = 5, reward = "Barba gratis")), "u1", policy, now)
         assertEquals(5, s.visitsPerReward)

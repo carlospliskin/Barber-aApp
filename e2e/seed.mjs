@@ -129,4 +129,13 @@ await set(`tenants/${owner}/clients/leo-e2e`, {
   name: "Leo E2E", nameKey: "leo e2e", completed: 10, noShows: 0, rewardsUsed: 0, penaltyUntil: null, updatedAt: now,
 });
 
+// REF-1-c: Max ya trajo 2 amigos; Eva (la tercera) ya fue a su primera cita y espera que el dueño lo confirme.
+await set(`tenants/${owner}/clients/max-e2e`, {
+  name: "Max E2E", nameKey: "max e2e", completed: 1, noShows: 0, rewardsUsed: 0, penaltyUntil: null, referred: 2, lastAppointmentId: "max1", updatedAt: now,
+});
+await set(`tenants/${owner}/clients/eva-e2e`, {
+  name: "Eva E2E", nameKey: "eva e2e", completed: 1, noShows: 0, rewardsUsed: 0, penaltyUntil: null, lastAppointmentId: "eva1", updatedAt: now,
+});
+await set(`tenants/${owner}/referrals/eva-e2e`, { by: "max-e2e", createdAt: now });
+
 console.log(`Semilla lista: dueño ${owner}, cliente ${client}, barbero ${barber}, código ${SHARE_CODE}`);

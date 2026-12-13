@@ -239,7 +239,7 @@ Hecho el 9 dic (ver PLAN). Pendiente: REF-1-b (`unirse.html` debe pasar `r`) y R
 
 **Cliente recomienda a otro cliente**
 - Cada cliente tiene un enlace o código para invitar a un amigo a **su misma barbería**.
-- Premio: un sello extra a cada uno (por confirmar con Carlos), solo cuando el amigo **va a su primera cita** y queda como atendida.
+- Premio (REF-1-c, hecho 13 dic): el amigo gana **un sello** y quien invitó suma un amigo; **cada 3 amigos, un corte gratis** (se canjea como cualquier premio). Solo cuando el amigo **va a su primera cita** y el dueño lo confirma en Clientes («Ya vino: dar premio»).
 - **Cada dueño lo puede apagar** en Ajustes → Premios; apagado, no se ve el botón de invitar en su barbería.
 
 **Reglas contra trampas**

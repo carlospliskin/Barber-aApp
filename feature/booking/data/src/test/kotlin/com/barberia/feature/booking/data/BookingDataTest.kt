@@ -1012,6 +1012,20 @@ class BookingDataTest {
         assertEquals(2L, com.barberia.feature.booking.data.mapper.ClientMapper.toMap(c, "a1")["bonus"])
     }
 
+    @Test fun `REF-1-c los amigos que vinieron se leen y se conservan al escribir la ficha`() {
+        val c = com.barberia.feature.booking.data.mapper.ClientMapper.fromMap(
+            "u",
+            mapOf(
+                "name" to "Ana",
+                "completed" to 3L,
+                "referred" to 4L
+            )
+        )!!
+        assertEquals(4, c.referred)
+        assertEquals(4L, com.barberia.feature.booking.data.mapper.ClientMapper.toMap(c, "a1")["referred"])
+        assertEquals(null, com.barberia.feature.booking.data.mapper.ClientMapper.toMap(c.copy(referred = 0), "a1")["referred"])
+    }
+
     @Test fun `REF-1 invitaciones se anotan, se leen y el sello va a los dos`() = runTest {
         assertEquals(AppResult.Success(Unit), repo.recordReferral("t", "eva", "cli"))
         assertEquals(Triple("t", "eva", "cli"), gw.referralWritten)

@@ -136,7 +136,7 @@ class ObserveReferralsUseCase(private val bookings: BookingRepository) {
     operator fun invoke(tenantId: String): Flow<List<ClientReferral>> = bookings.observeReferrals(tenantId)
 }
 
-/** REF-1: el dueño da un sello extra al amigo y a quien lo invitó, cuando el amigo ya fue a su primera cita. */
+/** REF-1-c: el dueño da el sello al amigo y le cuenta un amigo a quien lo invitó, cuando el amigo ya fue a su primera cita. */
 class GiveReferralStampUseCase(private val bookings: BookingRepository) {
     suspend operator fun invoke(tenantId: String, referral: ClientReferral, rewards: ShopRewards): BookingResult<Unit> {
         if (!rewards.enabled) return AppResult.Failure(BookingFailure.NoRewardAvailable)

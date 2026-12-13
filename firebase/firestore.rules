@@ -1035,9 +1035,10 @@ service cloud.firestore {
 
       function validShape(d) {
         return d.keys().hasOnly(['name', 'nameKey', 'completed', 'noShows', 'rewardsUsed', 'penaltyUntil', 'lastAppointmentId', 'updatedAt',
-            'bonus', 'lastReferral'])
-          // REF-1: sellos extra por invitar (o ser invitado)
+            'bonus', 'lastReferral', 'referred'])
+          // REF-1: sello de bienvenida del amigo invitado; REF-1-c: amigos que invitó y ya vinieron (cada 3, un premio)
           && (!('bonus' in d) || d.bonus is int)
+          && (!('referred' in d) || d.referred is int)
           && isText(d.name, 1, 80)
           // F7-5: el nombre sin acentos ni mayúsculas, para buscar por el principio (opcional: fichas viejas).
           && (!('nameKey' in d) || isText(d.nameKey, 0, 80))
@@ -1102,7 +1103,7 @@ service cloud.firestore {
               && d.completed == prev('completed') - 1
               && d.noShows == prev('noShows')
               && d.penaltyUntil == prevPenalty()
-              && d.rewardsUsed * shopRewards().visits <= d.completed + d.get('bonus', 0)) // no si ya canjeó un premio con esa visita
+              && d.rewardsUsed <= earnedRewards(d)) // no si ya canjeó un premio con esa visita
             ||
             (before.status == 'NO_SHOW'
               && d.completed == prev('completed')
@@ -1132,17 +1133,29 @@ service cloud.firestore {
           && d.completed == prev('completed') && d.noShows == prev('noShows') && d.penaltyUntil == prevPenalty()
           && d.rewardsUsed == prev('rewardsUsed') + 1
           && shopRewards().enabled == true
-          && d.rewardsUsed * shopRewards().visits <= d.completed + d.get('bonus', 0);
+          && d.rewardsUsed <= earnedRewards(d);
       }
 
-      // REF-1: el dueño da un sello extra; en el mismo batch se marca la invitación (una sola vez, ver referrals).
+      // Premios ganados: uno cada N sellos (visitas + bienvenida) y REF-1-c uno cada 3 amigos que vinieron.
+      function earnedRewards(d) {
+        return math.floor((d.completed + d.get('bonus', 0)) / shopRewards().visits) + math.floor(d.get('referred', 0) / 3);
+      }
+
+      // REF-1: en el mismo batch en que se marca la invitación (una sola vez, ver referrals) el amigo gana su sello
+      // y REF-1-c a quien lo invitó se le cuenta un amigo (no un sello).
       function grantsReferralStamp(d) {
         let r = getAfter(/databases/$(database)/documents/tenants/$(tenantId)/referrals/$(d.lastReferral)).data;
         return resource != null && isSelf(tenantId)
-          && d.diff(resource.data).affectedKeys().hasOnly(['bonus', 'lastReferral', 'updatedAt'])
-          && d.bonus == prev('bonus') + 1
           && r.get('rewardedAt', null) == request.time
-          && (clientUid == d.lastReferral || clientUid == r.by);
+          && (
+            (clientUid == d.lastReferral
+              && d.diff(resource.data).affectedKeys().hasOnly(['bonus', 'lastReferral', 'updatedAt'])
+              && d.bonus == prev('bonus') + 1)
+            ||
+            (clientUid == r.by
+              && d.diff(resource.data).affectedKeys().hasOnly(['referred', 'lastReferral', 'updatedAt'])
+              && d.get('referred', 0) == prev('referred') + 1)
+          );
       }
 
       // P5: solo el dueño perdona: quita la penalización y reinicia los no-shows.
@@ -1165,7 +1178,7 @@ service cloud.firestore {
       allow get: if (signedIn() && request.auth.uid == clientUid) || isTenantStaff();
       allow list: if isSelf(tenantId);
       allow create, update: if validShape(request.resource.data) && (grantsReferralStamp(request.resource.data) || (
-        request.resource.data.get('bonus', 0) == prev('bonus') && (
+        request.resource.data.get('bonus', 0) == prev('bonus') && request.resource.data.get('referred', 0) == prev('referred') && (
         addsSearchKey(request.resource.data) ||
         createdAtFirstBooking(request.resource.data) ||
         redeemsReward(request.resource.data)
@@ -1190,6 +1203,10 @@ service cloud.firestore {
         return getAfter(clientPath(uid)).data.get('bonus', 0) == get(clientPath(uid)).data.get('bonus', 0) + 1;
       }
 
+      function referredUp(uid) {
+        return getAfter(clientPath(uid)).data.get('referred', 0) == get(clientPath(uid)).data.get('referred', 0) + 1;
+      }
+
       allow get: if (signedIn() && request.auth.uid == friendUid) || isSelf(tenantId);
       // NAV-5-b: quien invita lista las suyas (la consulta filtra by == su uid) para «amigos que ya vinieron».
       allow list: if isSelf(tenantId) || (signedIn() && resource.data.by == request.auth.uid);
@@ -1205,7 +1222,7 @@ service cloud.firestore {
         && !('rewardedAt' in resource.data)
         && request.resource.data.rewardedAt == request.time
         && get(clientPath(friendUid)).data.completed >= 1
-        && bonusUp(friendUid) && bonusUp(resource.data.by);
+        && bonusUp(friendUid) && referredUp(resource.data.by); // REF-1-c
       // A7: el amigo al borrar su cuenta; el dueño al cerrar la barbería.
       allow delete: if isSelf(tenantId) || (signedIn() && request.auth.uid == friendUid);
     }

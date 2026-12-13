@@ -153,7 +153,7 @@ sealed interface ClientsIntent : UiIntent {
     data object ConfirmLink : ClientsIntent
     data object CancelLink : ClientsIntent
 
-    /** REF-1: un sello extra al amigo y a quien lo invitó. */
+    /** REF-1-c: sello de bienvenida al amigo y un amigo más a quien lo invitó. */
     data class GiveReferralStamp(val friendUid: String) : ClientsIntent
 }
 

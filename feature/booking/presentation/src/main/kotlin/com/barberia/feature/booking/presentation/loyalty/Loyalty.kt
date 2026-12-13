@@ -35,6 +35,7 @@ import com.barberia.core.mvi.UiState
 import com.barberia.core.session.ObserveSessionUserUseCase
 import com.barberia.feature.booking.domain.model.Barbershop
 import com.barberia.feature.booking.domain.model.ClientRecord
+import com.barberia.feature.booking.domain.model.ClientReferral
 import com.barberia.feature.booking.domain.model.LoyaltyPolicy
 import com.barberia.feature.booking.domain.model.ShopRewards
 import com.barberia.feature.booking.domain.model.StampEntry
@@ -75,7 +76,10 @@ data class LoyaltyState(
     val bonusStamps: Int = 0,
     /** NAV-5-b: «Tus sellos» (null = todavía no se pide; se pide al abrir Premios) y amigos que ya vinieron. */
     val history: List<StampEntry>? = null,
-    val friendsCame: Int = 0
+    val friendsCame: Int = 0,
+    /** REF-1-c: amigos que invitó y ya vinieron (de la ficha) y cuántos faltan para el siguiente corte gratis. */
+    val friendsReferred: Int = 0,
+    val friendsLeft: Int = ClientReferral.FRIENDS_PER_REWARD
 ) : UiState {
     /** Visitas que faltan para el siguiente premio. */
     val visitsLeft: Int get() = visitsPerReward - visitsTowardNext
@@ -190,7 +194,9 @@ internal fun LoyaltyState.reduce(
         shopName = shop?.name.orEmpty(),
         totalVisits = record?.completed ?: 0,
         rewardsUsed = record?.rewardsUsed ?: 0,
-        bonusStamps = record?.bonus ?: 0
+        bonusStamps = record?.bonus ?: 0,
+        friendsReferred = record?.referred ?: 0,
+        friendsLeft = ClientReferral.FRIENDS_PER_REWARD - (record?.friendsTowardNext ?: 0)
     )
 }
 

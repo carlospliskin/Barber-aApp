@@ -667,11 +667,19 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
     }
 
     override suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String) = firebaseCall {
-        val stamp = mapOf("bonus" to FieldValue.increment(1), "lastReferral" to friendUid, "updatedAt" to FieldValue.serverTimestamp())
+        val now = FieldValue.serverTimestamp()
+        // REF-1-c: el amigo gana su sello de bienvenida; a quien lo invitó se le cuenta un amigo (cada 3, un premio).
         db.batch()
-            .update(referralRef(tenantId, friendUid), "rewardedAt", FieldValue.serverTimestamp())
-            .update(clientRef(tenantId, friendUid), stamp)
-            .update(clientRef(tenantId, by), stamp)
+            .update(referralRef(tenantId, friendUid), "rewardedAt", now)
+            .update(
+                clientRef(tenantId, friendUid),
+                mapOf(
+                    "bonus" to FieldValue.increment(1),
+                    "lastReferral" to friendUid,
+                    "updatedAt" to now
+                )
+            )
+            .update(clientRef(tenantId, by), mapOf("referred" to FieldValue.increment(1), "lastReferral" to friendUid, "updatedAt" to now))
             .commit().await()
         Unit
     }

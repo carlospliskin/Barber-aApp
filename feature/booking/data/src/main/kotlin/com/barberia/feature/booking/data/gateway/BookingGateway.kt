@@ -212,7 +212,7 @@ internal interface BookingGateway {
     /** NAV-5-b: invitaciones hechas por [by] (las reglas exigen ese filtro). */
     suspend fun referralsBy(tenantId: String, by: String, limit: Int): List<Pair<String, Map<String, Any?>>>
 
-    /** REF-1: batch: `rewardedAt` en la invitación y `bonus` +1 en las dos fichas (con `lastReferral`). */
+    /** REF-1-c: batch: `rewardedAt` en la invitación, `bonus` +1 al amigo y `referred` +1 a quien invitó (con `lastReferral`). */
     suspend fun giveReferralStamp(tenantId: String, friendUid: String, by: String)
 
     /** Crea `shareCodes/{code}` y lo guarda en la barbería. `false` si el código ya existe. */

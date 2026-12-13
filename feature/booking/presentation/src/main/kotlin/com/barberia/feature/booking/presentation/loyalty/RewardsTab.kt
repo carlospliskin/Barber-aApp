@@ -81,7 +81,7 @@ fun RewardsTab(viewModel: LoyaltyViewModel = koinViewModel()) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-    s.inviteLink?.let { InviteCard(it, s.friendsCame) }
+    s.inviteLink?.let { InviteCard(it, s.friendsReferred, s.friendsLeft) }
     s.history?.takeIf { it.isNotEmpty() }?.let { StampHistoryList(it) }
 }
 
@@ -179,9 +179,12 @@ private fun RewardStamps(done: Int, total: Int) {
 
 private const val MAX_ROW_STAMPS = 12
 
-/** REF-1 en el lienzo: «Recomienda y gana sellos». El enlace ya lleva el código de la barbería y quién invita. */
+/**
+ * REF-1 en el lienzo: «Invita amigos y gana un corte» (REF-1-c: cada 3 amigos que vienen, un corte gratis). El enlace ya
+ * lleva el código de la barbería y quién invita.
+ */
 @Composable
-private fun InviteCard(link: String, friendsCame: Int) {
+private fun InviteCard(link: String, friendsCame: Int, friendsLeft: Int) {
     val context = LocalContext.current
     val message = stringResource(R.string.loyalty_invite_message, link)
     OutlinedCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
@@ -197,6 +200,11 @@ private fun InviteCard(link: String, friendsCame: Int) {
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            Text(
+                pluralStringResource(R.plurals.rewards_friends_left, friendsLeft, friendsLeft),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             BarberButton(stringResource(R.string.rewards_invite_share), { shareWhatsApp(context, message) })
         }
     }

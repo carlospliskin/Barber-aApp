@@ -34,6 +34,17 @@ class ClientReferralTest {
         assertEquals(1, client("a", 0, bonus = 1).visitsTowardNext(p))
     }
 
+    @Test fun `REF-1-c cada 3 amigos que vinieron, un premio mas (aparte de los sellos)`() {
+        val p = LoyaltyPolicy(visitsPerReward = 10)
+        assertEquals(0, ClientRecord("a", "a", 4, 0, 0, null, referred = 2).availableRewards(p))
+        assertEquals(1, ClientRecord("a", "a", 4, 0, 0, null, referred = 3).availableRewards(p))
+        assertEquals(2, ClientRecord("a", "a", 10, 0, 0, null, referred = 5).availableRewards(p))
+        assertEquals(1, ClientRecord("a", "a", 10, 0, 1, null, referred = 5).availableRewards(p))
+        assertEquals(4, ClientRecord("a", "a", 4, 0, 0, null, referred = 3).visitsTowardNext(p)) // los amigos no son sellos
+        assertEquals(2, ClientRecord("a", "a", 0, 0, 0, null, referred = 5).friendsTowardNext)
+        assertEquals(3, ClientReferral.FRIENDS_PER_REWARD)
+    }
+
     @Test fun `el enlace de invitacion lleva el codigo y quien invita`() {
         val link = ShareCodes.inviteLink("ABC234", "cli")
         assertEquals("ABC234", ShareCodes.fromScan(link))

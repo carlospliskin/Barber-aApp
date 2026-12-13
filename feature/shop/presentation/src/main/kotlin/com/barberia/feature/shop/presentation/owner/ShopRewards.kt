@@ -66,7 +66,7 @@ sealed interface ShopRewardsIntent : UiIntent {
     /** REM-1-b: días para el aviso «¿Ya te toca?» (una de [ShopRewards.REVISIT_OPTIONS]). */
     data class RevisitDaysChanged(val days: Int) : ShopRewardsIntent
 
-    /** REF-1: los clientes pueden invitar a un amigo (sello extra a los dos). */
+    /** REF-1: los clientes pueden invitar a un amigo (REF-1-c: sello al amigo; cada 3 amigos, un corte a quien invita). */
     data class ReferralsChanged(val on: Boolean) : ShopRewardsIntent
     data object Save : ShopRewardsIntent
 }

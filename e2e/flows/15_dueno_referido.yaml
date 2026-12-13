@@ -1,0 +1,17 @@
+# REF-1-c · Referidos: Eva (invitada por Max) ya fue a su primera cita. El dueño lo confirma en Clientes: Eva gana su
+# sello y Max llega a 3 amigos, que valen un corte gratis.
+appId: com.barberiashop.app.qa
+name: 15_dueno_referido
+---
+- runFlow: ../common/dueno.yaml
+- tapOn: "Clientes"
+- extendedWaitUntil:
+    visible: "Eva E2E, invitado por Max E2E"
+    timeout: 20000
+- tapOn: "Ya vino: dar premio"
+- extendedWaitUntil:
+    notVisible: "Eva E2E, invitado por Max E2E"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Max E2E"
+- assertVisible: "Visitas: 1 · Faltas: 0 · Premios: 1"

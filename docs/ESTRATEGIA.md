@@ -293,3 +293,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-13 | NEWS-2 | (ver git) | Avisos de noticias por temas de FCM (`news_clients` / `news_owners`) mandados desde la consola de Firebase; falta verlo en teléfono con release |
 | 2026-12-13 | NEWS-3 | (ver git) | Las noticias del panel también llegan como aviso: revisión cada 4 h en el teléfono; probado en emulador |
 | 2026-12-13 | GAME-1 | (ver git) | Memorama de cortes para el cliente (3 niveles, récord en el teléfono, 0 lecturas); flujo de Maestro 14 |
+| 2026-12-13 | REF-1-c (cliente) | (ver git) | Cada 3 amigos que vienen, un corte gratis para quien invitó; el amigo gana un sello. Reglas en prod; flujo de Maestro 15 |

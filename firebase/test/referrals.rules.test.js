@@ -1,6 +1,6 @@
 // REF-1: recomendaciones (segunda versión). Dueño→dueño: «recomendado por» al registrarse y el mes gratis lo da el CEO
-// (tope 6 al año). Cliente→cliente: el amigo nuevo anota quién lo invitó; el dueño da un sello a cada uno cuando el
-// amigo ya fue a su primera cita.
+// (tope 4 al año). Cliente→cliente: el amigo nuevo anota quién lo invitó; cuando ya fue a su primera cita, el dueño
+// le da su sello de bienvenida y a quien lo invitó le cuenta un amigo (REF-1-c: cada 3 amigos, un corte gratis).
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
@@ -97,11 +97,11 @@ describe("REF-1 cliente→cliente", () => {
     const b = writeBatch(d);
     b.update(doc(d, "tenants/ana/referrals/eva"), { rewardedAt: serverTimestamp() });
     b.update(doc(d, "tenants/ana/clients/eva"), { bonus: 1, lastReferral: "eva", updatedAt: serverTimestamp() });
-    b.update(doc(d, "tenants/ana/clients/cli"), { bonus: 1, lastReferral: "eva", updatedAt: serverTimestamp() });
+    b.update(doc(d, "tenants/ana/clients/cli"), { referred: 1, lastReferral: "eva", updatedAt: serverTimestamp() });
     return b.commit();
   }
 
-  test("el dueño da un sello a cada uno cuando el amigo ya fue a su primera cita, una sola vez", async () => {
+  test("REF-1-c el amigo gana su sello y a quien invitó se le cuenta un amigo, cuando ya fue, una sola vez", async () => {
     await world();
     await seed("tenants/ana/clients/cli", ficha({ completed: 3 }));
     await seed("tenants/ana/referrals/eva", { by: "cli", createdAt: new Date() });
@@ -113,12 +113,45 @@ describe("REF-1 cliente→cliente", () => {
     await assertFails(reward("ana")); // ya se dio
   });
 
-  test("el sello no se da sin la invitación ni al marcar una cita; sí cuenta para canjear", async () => {
+  test("REF-1-c a quien invitó no se le da sello (se le cuenta el amigo), y al amigo no se le cuenta amigo", async () => {
+    await world();
+    await seed("tenants/ana/clients/cli", ficha({ completed: 3 }));
+    await seed("tenants/ana/referrals/eva", { by: "cli", createdAt: new Date() });
+    await seed("tenants/ana/clients/eva", ficha({ name: "Eva", completed: 1 }));
+    const d = db("ana");
+    const both = (friend, by) => {
+      const b = writeBatch(d);
+      b.update(doc(d, "tenants/ana/referrals/eva"), { rewardedAt: serverTimestamp() });
+      b.update(doc(d, "tenants/ana/clients/eva"), { ...friend, lastReferral: "eva", updatedAt: serverTimestamp() });
+      b.update(doc(d, "tenants/ana/clients/cli"), { ...by, lastReferral: "eva", updatedAt: serverTimestamp() });
+      return b.commit();
+    };
+    await assertFails(both({ bonus: 1 }, { bonus: 1 })); // la versión anterior: sello a los dos
+    await assertFails(both({ referred: 1 }, { referred: 1 }));
+    await assertFails(both({ bonus: 1 }, { referred: 2 }));
+    await assertSucceeds(both({ bonus: 1 }, { referred: 1 }));
+  });
+
+  test("ni sellos ni amigos sin la invitación; el sello cuenta para canjear", async () => {
     await world();
     await seed("tenants/ana/clients/cli", ficha({ completed: 9 }));
     await assertFails(updateDoc(doc(db("ana"), "tenants/ana/clients/cli"), { bonus: 1, lastReferral: "eva", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana/clients/cli"), { referred: 3, lastReferral: "eva", updatedAt: serverTimestamp() }));
     await seed("tenants/ana/clients/cli", ficha({ completed: 9, bonus: 1 }));
     await assertSucceeds(setDoc(doc(db("ana"), "tenants/ana/clients/cli"), { ...ficha({ completed: 9, bonus: 1, rewardsUsed: 1 }), updatedAt: serverTimestamp() }));
+  });
+
+  test("REF-1-c cada 3 amigos que vinieron, un corte gratis (se canjea como un premio)", async () => {
+    await world();
+    const redeem = (used) => setDoc(doc(db("ana"), "tenants/ana/clients/cli"), { ...ficha({ completed: 4, referred: 3, rewardsUsed: used }), updatedAt: serverTimestamp() });
+    await seed("tenants/ana/clients/cli", ficha({ completed: 4, referred: 2 }));
+    await seed("tenants/ana/clients/cli", ficha({ completed: 4, referred: 2 }));
+    await assertFails(setDoc(doc(db("ana"), "tenants/ana/clients/cli"), { ...ficha({ completed: 4, referred: 2, rewardsUsed: 1 }), updatedAt: serverTimestamp() }));
+    await seed("tenants/ana/clients/cli", ficha({ completed: 4, referred: 3 }));
+    await assertSucceeds(redeem(1));
+    await assertFails(redeem(2)); // ya no le queda
+    await seed("tenants/ana/clients/cli", ficha({ completed: 10, referred: 3, rewardsUsed: 1 }));
+    await assertSucceeds(setDoc(doc(db("ana"), "tenants/ana/clients/cli"), { ...ficha({ completed: 10, referred: 3, rewardsUsed: 2 }), updatedAt: serverTimestamp() }));
   });
 
   test("solo el amigo y el dueño la leen", async () => {

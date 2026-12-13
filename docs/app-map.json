@@ -238,7 +238,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 29,
-      "unitTests": 271
+      "unitTests": 272
     },
     {
       "path": ":feature:booking:data",
@@ -250,7 +250,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 16,
-      "unitTests": 89
+      "unitTests": 90
     },
     {
       "path": ":feature:booking:presentation",
@@ -265,7 +265,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 108
+      "unitTests": 109
     },
     {
       "path": ":feature:agenda:presentation",
@@ -2669,5 +2669,5 @@
       ]
     }
   ],
-  "rulesTests": 327
+  "rulesTests": 329
 }

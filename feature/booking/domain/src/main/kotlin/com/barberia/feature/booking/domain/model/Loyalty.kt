@@ -52,12 +52,18 @@ data class ClientRecord(
     val penaltyUntil: Instant?,
     /** SUG-1-c: la última cita que tocó la ficha (solo se lee; al escribir la pone la operación). */
     val lastAppointmentId: String? = null,
-    /** REF-1: sellos extra por invitar a un amigo (o por ser el invitado); cuentan como visitas para el premio. */
-    val bonus: Int = 0
+    /** REF-1: sello de bienvenida por ser el amigo invitado; cuenta como visita para el premio. */
+    val bonus: Int = 0,
+    /** REF-1-c: amigos que invitó y ya vinieron; cada [ClientReferral.FRIENDS_PER_REWARD], un premio (aparte de los sellos). */
+    val referred: Int = 0
 ) {
     private val stamps: Int get() = completed + bonus
 
-    fun availableRewards(p: LoyaltyPolicy): Int = (stamps / p.visitsPerReward - rewardsUsed).coerceAtLeast(0)
+    fun availableRewards(p: LoyaltyPolicy): Int =
+        (stamps / p.visitsPerReward + referred / ClientReferral.FRIENDS_PER_REWARD - rewardsUsed).coerceAtLeast(0)
+
+    /** REF-1-c: amigos que ya vinieron hacia el siguiente corte gratis (0, 1 o 2). */
+    val friendsTowardNext: Int get() = referred % ClientReferral.FRIENDS_PER_REWARD
 
     fun visitsTowardNext(p: LoyaltyPolicy): Int = stamps % p.visitsPerReward
 
@@ -112,7 +118,7 @@ fun String.searchKey(): String = java.text.Normalizer.normalize(trim().lowercase
 
 /**
  * REF-1: invitación de un cliente a un amigo nuevo (`tenants/{t}/referrals/{friendUid}`). Cuando el amigo ya fue a su
- * primera cita, el dueño da un sello extra a cada uno (una vez).
+ * primera cita, el dueño le da un sello y a quien invitó le cuenta un amigo (una vez; REF-1-c).
  */
 data class ClientReferral(
     val friendUid: String,
@@ -122,6 +128,11 @@ data class ClientReferral(
     val rewardedAt: Instant? = null
 ) {
     fun readyWith(friend: ClientRecord?): Boolean = !rewarded && (friend?.completed ?: 0) >= 1
+
+    companion object {
+        /** REF-1-c (decidido 13 dic): 1 corte gratis por cada 3 amigos que reserven y asistan. Igual en firestore.rules. */
+        const val FRIENDS_PER_REWARD = 3
+    }
 }
 
 /** NAV-5-b: un renglón de «Tus sellos» en Premios. */
