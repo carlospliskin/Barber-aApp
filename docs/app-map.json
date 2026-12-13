@@ -102,8 +102,8 @@
         ":core:common",
         ":core:designsystem:theme"
       ],
-      "kotlinFiles": 24,
-      "unitTests": 38
+      "kotlinFiles": 25,
+      "unitTests": 42
     },
     {
       "path": ":core:ui-testing",
@@ -265,7 +265,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 109
+      "unitTests": 110
     },
     {
       "path": ":feature:agenda:presentation",
@@ -387,7 +387,7 @@
         ":feature:game:domain"
       ],
       "kotlinFiles": 3,
-      "unitTests": 11
+      "unitTests": 12
     }
   ],
   "navigation": {

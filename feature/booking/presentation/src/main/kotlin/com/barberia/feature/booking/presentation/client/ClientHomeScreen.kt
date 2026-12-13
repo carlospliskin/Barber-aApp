@@ -54,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.barberia.core.designsystem.component.AppLockRow
@@ -571,22 +572,7 @@ private fun HomeAppointmentDetails(
     Row(verticalAlignment = Alignment.CenterVertically) {
         BarberDateBadge(parts.weekdayLabel(), parts.day, parts.month)
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            // HORA-12: «10:00» grande y «a.m.» chico al lado, siempre en una línea (con la letra ancha se partía en dos).
-            val clock = TimeRange.label(a.startMinute)
-            val cut = clock.lastIndexOf(' ')
-            val small = MaterialTheme.typography.titleLarge.fontSize
-            Text(
-                androidx.compose.ui.text.buildAnnotatedString {
-                    append(clock.take(cut))
-                    pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = small))
-                    append(clock.drop(cut))
-                    pop()
-                },
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                softWrap = false
-            )
+            BigClock(a.startMinute)
             Text(a.serviceLabel, style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.client_next_with_price, a.barberName, durationLabel(a.endMinute - a.startMinute), a.price.label),
@@ -641,6 +627,31 @@ private fun HomeAppointmentDetails(
     }
 }
 
+/**
+ * HORA-12: «10:00» grande y «a.m.» chico al lado, siempre en un renglón. SMALL-1: en un teléfono chico o con la letra
+ * grande del sistema baja de tamaño en vez de cortarse («3:05 p.r») o partirse en dos (Inicio y Mis citas).
+ */
+@Composable
+internal fun BigClock(minute: Int) {
+    val clock = TimeRange.label(minute)
+    val cut = clock.lastIndexOf(' ')
+    val big = MaterialTheme.typography.displaySmall.fontSize
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(clock.take(cut))
+            // en em (no en sp) para que «a.m.» se encoja junto con la hora
+            pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = (MaterialTheme.typography.titleLarge.fontSize.value / big.value).em))
+            append(clock.drop(cut))
+            pop()
+        },
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = big, stepSize = 1.sp)
+    )
+}
+
 /** MC-1: lo de una cita (día, hora, servicio, barbero, total, confirmar, en camino, cambiar/cancelar). Inicio y «Mis citas». */
 @Composable
 private fun AppointmentDetails(a: Appointment, state: ClientHomeState, onIntent: (ClientHomeIntent) -> Unit) {
@@ -649,11 +660,7 @@ private fun AppointmentDetails(a: Appointment, state: ClientHomeState, onIntent:
     Row(verticalAlignment = Alignment.CenterVertically) {
         BarberDateBadge(parts.weekdayLabel(), parts.day, parts.month)
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(
-                TimeRange.label(a.startMinute),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold
-            )
+            BigClock(a.startMinute)
             Text(a.serviceLabel, style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.client_next_with, a.barberName, a.endMinute - a.startMinute),

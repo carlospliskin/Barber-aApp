@@ -113,13 +113,14 @@ private fun NavTab(item: BarberNavItem, active: Boolean, modifier: Modifier, onC
         ) {
             Icon(item.icon, contentDescription = null, tint = icon, modifier = Modifier.size(20.dp))
         }
-        Text(
+        // SMALL-1: con letra grande en 360 dp, «Catálogo» o «Mis citas» bajan de tamaño en vez de cortarse o pegarse.
+        BarberFitText(
             item.label,
+            Modifier.padding(horizontal = 2.dp),
             color = if (active) cs.onSurface else cs.onSurfaceVariant,
             fontSize = 11.sp,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            minSize = 7.sp
         )
     }
 }

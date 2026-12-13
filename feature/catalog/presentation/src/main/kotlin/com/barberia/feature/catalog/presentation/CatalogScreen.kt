@@ -191,7 +191,8 @@ fun CatalogScreen(state: CatalogState, onIntent: (CatalogIntent) -> Unit, onBack
                         selected = state.tab == tab,
                         onClick = { onIntent(CatalogIntent.TabSelected(tab)) },
                         text = {
-                            Text(
+                            // SMALL-1: con letra grande «Productos» se partía («Producto / s»): un renglón que se encoge.
+                            com.barberia.core.designsystem.component.BarberFitText(
                                 stringResource(
                                     when (tab) {
                                         CatalogTab.SERVICES -> R.string.catalog_tab_services

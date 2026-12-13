@@ -68,51 +68,61 @@ fun MemoryScreen(state: MemoryState, onIntent: (MemoryIntent) -> Unit, onBack: (
     val back = if (game == null) onBack else ({ onIntent(MemoryIntent.ChooseLevel) })
     androidx.activity.compose.BackHandler(enabled = game != null) { onIntent(MemoryIntent.ChooseLevel) }
     Scaffold(topBar = { BarberTopBar(stringResource(R.string.memory_title), back) }) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            if (game == null) {
-                LevelMenu(state.best, onIntent)
-            } else {
-                val haptic = LocalHapticFeedback.current
-                LaunchedEffect(game.lastMatch) {
-                    if (game.lastMatch !=
-                        null
-                    ) {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        // SMALL-1: alto que queda para el tablero (menos márgenes y el renglón de movimientos), para que quepa sin bajar.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
+            val boardHeight = maxHeight - BOARD_RESERVED
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                if (game == null) {
+                    LevelMenu(state.best, onIntent)
+                } else {
+                    val haptic = LocalHapticFeedback.current
+                    LaunchedEffect(game.lastMatch) {
+                        if (game.lastMatch !=
+                            null
+                        ) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
                     }
-                }
-                Text(
-                    pluralStringResource(R.plurals.memory_status, game.moves, game.moves, clock(state.elapsedMs)),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Board(game.level, game.cards) { onIntent(MemoryIntent.Flip(it)) }
-                state.result?.let { r ->
                     Text(
-                        pluralStringResource(
-                            R.plurals.memory_done,
-                            r.score.moves,
-                            r.score.moves,
-                            clock(r.score.millis),
-                            "★".repeat(r.stars)
-                        ),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
+                        pluralStringResource(R.plurals.memory_status, game.moves, game.moves, clock(state.elapsedMs)),
+                        style = MaterialTheme.typography.titleMedium
                     )
-                    if (r.newRecord) Text(stringResource(R.string.memory_new_record), color = MaterialTheme.colorScheme.primary)
-                    BarberButton(stringResource(R.string.memory_again), { onIntent(MemoryIntent.PlayAgain) }, Modifier.fillMaxWidth())
-                    OutlinedButton(onClick = { onIntent(MemoryIntent.ChooseLevel) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.memory_change_level))
+                    Board(game.level, game.cards, boardHeight) { onIntent(MemoryIntent.Flip(it)) }
+                    state.result?.let { r ->
+                        Text(
+                            pluralStringResource(
+                                R.plurals.memory_done,
+                                r.score.moves,
+                                r.score.moves,
+                                clock(r.score.millis),
+                                "★".repeat(r.stars)
+                            ),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                        if (r.newRecord) Text(stringResource(R.string.memory_new_record), color = MaterialTheme.colorScheme.primary)
+                        BarberButton(stringResource(R.string.memory_again), { onIntent(MemoryIntent.PlayAgain) }, Modifier.fillMaxWidth())
+                        OutlinedButton(onClick = { onIntent(MemoryIntent.ChooseLevel) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.memory_change_level))
+                        }
+                        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.memory_exit)) }
                     }
-                    OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.memory_exit)) }
                 }
             }
         }
     }
 }
+
+/** Márgenes de arriba y abajo (16 + 16), el renglón de movimientos con letra grande y su separación. */
+private val BOARD_RESERVED = 96.dp
+
+/** Ancho entre alto de cada carta. */
+private const val CARD_RATIO = 0.8f
 
 @Composable
 private fun LevelMenu(best: Map<MemoryLevel, MemoryScore>, onIntent: (MemoryIntent) -> Unit) {
@@ -136,9 +146,16 @@ private fun LevelMenu(best: Map<MemoryLevel, MemoryScore>, onIntent: (MemoryInte
 }
 
 @Composable
-private fun Board(level: MemoryLevel, cards: List<MemoryCard>, onFlip: (Int) -> Unit) {
-    // Centrado y con ancho máximo (en tableta no se estira); cada carta mide al menos 64 dp.
-    Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Board(level: MemoryLevel, cards: List<MemoryCard>, maxHeight: androidx.compose.ui.unit.Dp, onFlip: (Int) -> Unit) {
+    // Centrado y con ancho máximo (en tableta no se estira); cada carta mide al menos 64 dp. SMALL-1: el ancho también
+    // se limita por el alto, para que las filas quepan en un teléfono chico (4 × 5 en 360 × 640 dp).
+    val gap = 8.dp
+    val cardHeight = (maxHeight - gap * (level.rows - 1)) / level.rows
+    val byHeight = cardHeight * CARD_RATIO * level.columns + gap * (level.columns - 1)
+    Column(
+        Modifier.widthIn(max = minOf(480.dp, byHeight)).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(gap)
+    ) {
         cards.chunked(level.columns).forEachIndexed { row, line ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 line.forEachIndexed { col, card ->
@@ -160,7 +177,7 @@ private fun CardTile(index: Int, card: MemoryCard, modifier: Modifier, onClick: 
     }
     val cs = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier.sizeIn(minWidth = 64.dp, minHeight = 64.dp).aspectRatio(0.8f)
+        modifier = modifier.sizeIn(minWidth = 64.dp, minHeight = 64.dp).aspectRatio(CARD_RATIO)
             .clearAndSetSemantics {
                 contentDescription = label
                 role = Role.Button

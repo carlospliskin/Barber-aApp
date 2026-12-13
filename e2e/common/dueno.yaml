@@ -10,8 +10,9 @@ appId: com.barberiashop.app.qa
     timeout: 20000
 - tapOn: "Dueño"
 # FOL-1: si hay una cita que ya empezó sin marcar, primero sale «¿Ya llegó…?»; los flujos la marcan desde la agenda.
+# SMALL-1: se espera la barra de abajo («Clientes»): en un teléfono chico «+ Agendar cliente» queda más abajo.
 - extendedWaitUntil:
-    visible: "(\\+ Agendar cliente|Luego)"
+    visible: "(Clientes|Luego)"
     timeout: 20000
 - runFlow:
     when:
@@ -19,5 +20,5 @@ appId: com.barberiashop.app.qa
     commands:
       - tapOn: "Luego"
 - extendedWaitUntil:
-    visible: "\\+ Agendar cliente"
+    visible: "Clientes"
     timeout: 20000

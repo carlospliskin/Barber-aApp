@@ -65,21 +65,30 @@ fun BarberTile(
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 8.dp).size(22.dp)
                 )
             }
-            if (badge != null && badge > 0) {
-                Text(
-                    if (badge > 99) "99+" else badge.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 34.dp)
-                        .clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                )
-            }
             Column(Modifier.fillMaxWidth().fillMaxHeight().padding(start = 14.dp, end = 30.dp, top = 12.dp, bottom = 14.dp)) {
                 value?.let {
                     Text(it, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                 }
-                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // SMALL-1: la pastilla va junto al título (antes flotaba encima y lo tapaba con letra grande).
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (badge != null && badge > 0) {
+                        Text(
+                            if (badge > 99) "99+" else badge.toString(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            maxLines = 1,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary)
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                }
                 subtitle?.let {
                     Text(
                         it,

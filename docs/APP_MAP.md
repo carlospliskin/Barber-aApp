@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 32 | 20 | 119 | 4 | 19 | 1233 | 329 |
+| 32 | 20 | 119 | 4 | 19 | 1239 | 329 |
 
 ## 1. Módulos y dependencias
 
@@ -170,7 +170,7 @@ graph LR
 | [`:core:firebase-testing`](../core/firebase-testing) | Android | 2 | 0 | `:core:firebase` |
 | [`:core:designsystem:theme`](../core/designsystem/theme) | Android + Compose | 5 | 9 | — |
 | [`:core:designsystem:icons`](../core/designsystem/icons) | Android + Compose | 3 | 0 | — |
-| [`:core:designsystem:components`](../core/designsystem/components) | Android + Compose | 24 | 38 | `:core:common`, `:core:designsystem:theme` |
+| [`:core:designsystem:components`](../core/designsystem/components) | Android + Compose | 25 | 42 | `:core:common`, `:core:designsystem:theme` |
 | [`:core:ui-testing`](../core/ui-testing) | Android | 1 | 0 | — |
 | [`:feature:license:domain`](../feature/license/domain) | Kotlin puro | 3 | 29 | — |
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 24 | `:core:common`, `:feature:license:domain` |
@@ -184,7 +184,7 @@ graph LR
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 76 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
 | [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 29 | 272 | `:core:common`, `:feature:catalog:domain` |
 | [`:feature:booking:data`](../feature/booking/data) | Android | 16 | 90 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
-| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 19 | 109 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
+| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 19 | 110 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 95 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
 | [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 75 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
 | [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 8 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:game:presentation`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
@@ -193,7 +193,7 @@ graph LR
 | [`:feature:news:presentation`](../feature/news/presentation) | Android + Compose | 3 | 9 | `:core:designsystem:components`, `:core:mvi`, `:core:session`, `:feature:news:domain` |
 | [`:feature:game:domain`](../feature/game/domain) | Kotlin puro | 1 | 7 | — |
 | [`:feature:game:data`](../feature/game/data) | Android | 1 | 1 | `:feature:game:domain` |
-| [`:feature:game:presentation`](../feature/game/presentation) | Android + Compose | 3 | 11 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:catalog:domain`, `:feature:game:domain` |
+| [`:feature:game:presentation`](../feature/game/presentation) | Android + Compose | 3 | 12 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:catalog:domain`, `:feature:game:domain` |
 
 ## 2. Navegación
 

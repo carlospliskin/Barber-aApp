@@ -148,15 +148,15 @@ fun BarberMetricCard(label: String, value: String, modifier: Modifier = Modifier
         modifier.clip(shape).background(t.superficie).border(1.dp, t.linea, shape).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(label, color = t.texto2, fontSize = 12.sp)
+        // SMALL-1: la etiqueta y el número se encogen si no caben («Canjeados» ya no se parte en «Canjead / os»).
+        BarberFitText(label, color = t.texto2, fontSize = 12.sp)
         // compact: tres por renglón (Agenda); el número baja a titleLarge y no se parte en dos líneas.
-        Text(
+        BarberFitText(
             value,
             color = t.texto,
             style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            minSize = 12.sp
         )
         if (sub != null) Text(sub, color = t.texto2, fontSize = 12.sp)
     }

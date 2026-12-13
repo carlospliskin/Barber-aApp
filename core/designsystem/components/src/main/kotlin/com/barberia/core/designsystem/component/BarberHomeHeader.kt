@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,74 +65,100 @@ fun BarberHomeHeader(
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Image(
-                    painterResource(R.drawable.brand_pole),
-                    contentDescription = null,
-                    modifier = Modifier.size(width = 19.dp, height = 40.dp)
-                )
-                Column(Modifier.weight(1f)) {
-                    // HOME-5: el nombre completo, sin «…»: hasta dos renglones y, si no cabe, letra más chica.
-                    val title = MaterialTheme.typography.titleLarge
-                    Text(
-                        shopName.orEmpty(),
-                        style = title,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 2,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = title.fontSize, stepSize = 1.sp)
+        // SMALL-1: en un teléfono angosto (o con letra grande) la campanita y el código bajan al renglón del estado, para
+        // que el nombre y «Ver en el mapa» tengan todo el ancho.
+        androidx.compose.foundation.layout.BoxWithConstraints {
+            val narrow = headerIsNarrow(maxWidth, LocalDensity.current.fontScale)
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Image(
+                        painterResource(R.drawable.brand_pole),
+                        contentDescription = null,
+                        modifier = Modifier.size(width = 19.dp, height = 40.dp)
                     )
-                    val place = address ?: addressHint
-                    if (place != null) {
-                        val clickable = if (onAddressClick != null) Modifier.clickable(onClick = onAddressClick) else Modifier
-                        Row(clickable.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.Place,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                place,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (address !=
-                                    null
-                                ) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                },
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
+                    Column(Modifier.weight(1f)) {
+                        // HOME-5: el nombre completo, sin «…»: hasta dos renglones y, si no cabe, letra más chica.
+                        val title = MaterialTheme.typography.titleLarge
+                        Text(
+                            shopName.orEmpty(),
+                            style = title,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 2,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = title.fontSize, stepSize = 1.sp)
+                        )
+                        val place = address ?: addressHint
+                        if (place != null) {
+                            val clickable = if (onAddressClick != null) Modifier.clickable(onClick = onAddressClick) else Modifier
+                            Row(clickable.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Filled.Place,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    place,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (address !=
+                                        null
+                                    ) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(start = 4.dp)
+                                )
+                            }
+                            if (address != null && addressAction != null && onAddressClick != null) {
+                                Text(
+                                    addressAction,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.clickable(onClick = onAddressClick).padding(start = 18.dp, top = 2.dp)
+                                )
+                            }
                         }
-                        if (address != null && addressAction != null && onAddressClick != null) {
-                            Text(
-                                addressAction,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.clickable(onClick = onAddressClick).padding(start = 18.dp, top = 2.dp)
-                            )
+                    }
+                    if (!narrow) {
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            role?.let { RoleChip(it) }
+                            action()
                         }
                     }
                 }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    role?.let { RoleChip(it) }
-                    action()
+                if (narrow) {
+                    // Estado, quién usa la app y las acciones (campanita, código); bajan de renglón si no caben.
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        status?.let { StatusPill(it, onStatusClick) }
+                        role?.let { RoleChip(it) }
+                        action()
+                    }
+                } else {
+                    status?.let { StatusPill(it, onStatusClick) }
                 }
-            }
-            status?.let { StatusPill(it, onStatusClick) }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            Column {
-                Text(greeting, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                date?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                Column {
+                    Text(greeting, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    date?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
             }
         }
     }
 }
+
+/** SMALL-1: ancho (a letra normal) por debajo del cual la cabecera pasa las acciones abajo; crece con la letra. */
+private val NARROW_HEADER = 340.dp
+
+/** SMALL-1: ¿la cabecera de [width] con la letra del sistema a [fontScale] debe bajar la campanita y el código? */
+internal fun headerIsNarrow(width: androidx.compose.ui.unit.Dp, fontScale: Float): Boolean = width < NARROW_HEADER * fontScale
 
 /** OWN-2: etiqueta de quién está usando la app, para no confundirse entre teléfonos o cuentas. */
 @Composable
