@@ -74,6 +74,8 @@ import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.catalog.presentation.FirstStepsCard
 import com.barberia.feature.catalog.presentation.FirstStepsViewModel
 import com.barberia.feature.home.presentation.R
+import com.barberia.feature.news.domain.NewsAudience
+import com.barberia.feature.news.presentation.NewsBell
 import com.barberia.feature.shop.presentation.clients.ClientsRoute
 import com.barberia.feature.shop.presentation.owner.ShareCodeButton
 import com.barberia.feature.shop.presentation.owner.ShopLicenseCard
@@ -121,6 +123,8 @@ fun HomeRoute(
     /** NAV-3: la agenda como pestaña agenda en un hueco o mueve una cita (las mismas rutas que la pantalla suelta). */
     onAddInGap: (date: java.time.LocalDate, barberId: String, minute: Int) -> Unit = { _, _, _ -> onAddWalkIn() },
     onMove: (com.barberia.feature.booking.domain.model.Appointment) -> Unit = {},
+    /** NEWS-1: la campanita abre las noticias del CEO (clientes o dueños). */
+    onOpenNews: (NewsAudience) -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -147,7 +151,8 @@ fun HomeRoute(
             onDeleteAccount = onDeleteAccount,
             onSwitchMode = if (state.canSwitchMode) ({ viewModel.onIntent(HomeIntent.SwitchMode) }) else null,
             displayName = state.displayName,
-            extraSettings = { VendorEntryCard(onOpen = onOpenVendor) } // VEN-1: proveedor que solo es cliente
+            extraSettings = { VendorEntryCard(onOpen = onOpenVendor) }, // VEN-1: proveedor que solo es cliente
+            headerAction = { NewsBell(NewsAudience.CLIENTS, { onOpenNews(NewsAudience.CLIENTS) }) } // NEWS-1
         )
         return
     }
@@ -284,7 +289,8 @@ fun HomeRoute(
                         openTab(HomeTab.AGENDA)
                         agendaAt = d.toString()
                     },
-                    onOpenInventory = onOpenInventory
+                    onOpenInventory = onOpenInventory,
+                    onOpenNews = onOpenNews
                 )
             }
         }
@@ -303,7 +309,8 @@ private fun Today(
     onOpenBarbers: () -> Unit,
     onAddAddress: () -> Unit,
     onOpenAgendaAt: (java.time.LocalDate) -> Unit,
-    onOpenInventory: () -> Unit
+    onOpenInventory: () -> Unit,
+    onOpenNews: (NewsAudience) -> Unit
 ) {
     // HOY-1: el horario de un barbero se cambia en una hoja encima de «Hoy», sin ir al catálogo.
     var hoursOf by rememberSaveable { mutableStateOf<String?>(null) }
@@ -318,7 +325,12 @@ private fun Today(
     TodayPanel(
         displayName = displayName,
         onOpenAgenda = onOpenAgenda,
-        headerAction = { if (isOwner) ShareCodeButton() }, // QR-1: el código siempre a la mano
+        headerAction = {
+            // NEWS-1: el dueño ve las noticias de dueños; el barbero, las de clientes. QR-1: el código siempre a la mano.
+            val audience = if (isOwner) NewsAudience.OWNERS else NewsAudience.CLIENTS
+            NewsBell(audience, { onOpenNews(audience) })
+            if (isOwner) ShareCodeButton()
+        },
         afterHeader = {
             if (needsSetup) FirstStepsCard(onOpenCatalog = onOpenCatalog, viewModel = steps, onOpenBarbers = onOpenBarbers)
         },

@@ -34,6 +34,9 @@ import com.barberia.feature.booking.presentation.book.BookingRoute
 import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.catalog.presentation.CatalogTab
 import com.barberia.feature.home.presentation.HomeRoute
+import com.barberia.feature.news.domain.NewsAudience
+import com.barberia.feature.news.presentation.NewsRoute
+import com.barberia.feature.news.presentation.VendorNewsRoute
 import com.barberia.feature.shop.presentation.clients.ClientsRoute
 import com.barberia.feature.shop.presentation.sales.SalesRoute
 import com.barberia.feature.vendor.presentation.VendorRoute
@@ -93,6 +96,10 @@ import org.koin.compose.koinInject
 @Serializable data object SalesDest // VT-1
 
 @Serializable data object VendorDest
+
+@Serializable data class NewsDest(val audience: NewsAudience) // NEWS-1
+
+@Serializable data object VendorNewsDest // NEWS-1
 
 @Serializable data object DeleteAccountDest
 
@@ -163,9 +170,12 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                     navController.navigate(
                         WalkInDest(a.date.toString(), a.barberId, a.startMinute, a.id, a.clientName, a.serviceId, a.endMinute)
                     )
-                }
+                },
+                onOpenNews = { a -> navController.navigate(NewsDest(a)) }
             )
         }
+        composable<NewsDest> { entry -> NewsRoute(entry.toRoute<NewsDest>().audience, onBack = { navController.popBackStack() }) }
+        composable<VendorNewsDest> { VendorNewsRoute(onBack = { navController.popBackStack() }) }
         composable<DeleteAccountDest> { DeleteAccountRoute(onBack = { navController.popBackStack() }) }
         composable<ClientsDest> {
             ClientsRoute(onBack = { navController.popBackStack() }, onOpenAgenda = { navController.navigate(AgendaDest()) })
@@ -176,7 +186,9 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
         composable<InventoryDest> {
             com.barberia.feature.shop.presentation.inventory.InventoryRoute(onBack = { navController.popBackStack() })
         }
-        composable<VendorDest> { VendorRoute(onBack = { navController.popBackStack() }) } // bloque 11
+        composable<VendorDest> {
+            VendorRoute(onBack = { navController.popBackStack() }, onNews = { navController.navigate(VendorNewsDest) })
+        } // bloque 11
         composable<AgendaDest> { entry ->
             AgendaRoute(
                 initialDate = entry.toRoute<AgendaDest>().date?.let(java.time.LocalDate::parse),

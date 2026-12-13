@@ -142,6 +142,9 @@ dependencies {
     implementation(project(":feature:vendor:data"))
     implementation(project(":feature:vendor:presentation"))
     implementation(project(":feature:home:presentation")) // AR2
+    implementation(project(":feature:news:domain")) // NEWS-1
+    implementation(project(":feature:news:data"))
+    implementation(project(":feature:news:presentation"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

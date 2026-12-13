@@ -25,6 +25,8 @@ import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
 import com.barberia.feature.home.presentation.homePresentationModule
+import com.barberia.feature.news.data.newsDataModule
+import com.barberia.feature.news.presentation.newsPresentationModule
 import com.barberia.feature.shop.presentation.shopPresentationModule
 import com.barberia.feature.vendor.data.vendorDataModule
 import com.barberia.feature.vendor.presentation.vendorPresentationModule
@@ -74,6 +76,8 @@ class BarberiaApplication : Application() {
                 bookingPresentationModule,
                 vendorDataModule,
                 vendorPresentationModule,
+                newsDataModule, // NEWS-1
+                newsPresentationModule,
                 homePresentationModule,
                 agendaPresentationModule,
                 shopPresentationModule

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NEWS-1: noticias del CEO (campanita) -->
+    <string name="news_title">Noticias</string>
+    <string name="news_bell">Noticias</string>
+    <plurals name="news_bell_unread">
+        <item quantity="one">Noticias: %1$d nueva</item>
+        <item quantity="other">Noticias: %1$d nuevas</item>
+    </plurals>
+    <string name="news_empty">Aún no hay noticias.</string>
+    <string name="news_from">De The Room · %1$s</string>
+    <!-- Panel del CEO -->
+    <string name="news_vendor_title">Noticias</string>
+    <string name="news_vendor_hint">Les llega a la campanita del inicio la próxima vez que abran la app (no es una notificación al teléfono).</string>
+    <string name="news_vendor_field_title">Título</string>
+    <string name="news_vendor_field_body">Texto</string>
+    <string name="news_vendor_to">¿A quién?</string>
+    <string name="news_audience_clients">Clientes</string>
+    <string name="news_audience_owners">Dueños</string>
+    <string name="news_vendor_send">Mandar noticia</string>
+    <string name="news_vendor_sent">Listo: ya la ven en su campanita.</string>
+    <string name="news_vendor_count">%1$d / %2$d</string>
+    <string name="news_vendor_sent_to">Enviadas a %1$s</string>
+    <string name="news_vendor_none">Ninguna todavía.</string>
+    <string name="news_vendor_delete">Borrar «%1$s»</string>
+    <string name="news_error_title">El título va de 1 a 60 letras.</string>
+    <string name="news_error_body">El texto va de 1 a 300 letras.</string>
+    <string name="news_error_audience">Elige a quién mandarla.</string>
+    <string name="news_error_access">Solo el proveedor puede mandar noticias.</string>
+    <string name="news_error_network">No se pudo mandar. Revisa tu conexión e inténtalo otra vez.</string>
+</resources>

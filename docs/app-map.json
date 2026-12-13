@@ -22,6 +22,9 @@
         ":feature:catalog:domain",
         ":feature:catalog:presentation",
         ":feature:home:presentation",
+        ":feature:news:data",
+        ":feature:news:domain",
+        ":feature:news:presentation",
         ":feature:shop:presentation",
         ":feature:vendor:data",
         ":feature:vendor:domain",
@@ -308,11 +311,47 @@
         ":feature:booking:domain",
         ":feature:booking:presentation",
         ":feature:catalog:presentation",
+        ":feature:news:domain",
+        ":feature:news:presentation",
         ":feature:shop:presentation",
         ":feature:vendor:presentation"
       ],
       "kotlinFiles": 3,
       "unitTests": 8
+    },
+    {
+      "path": ":feature:news:domain",
+      "folder": "feature/news/domain",
+      "layer": "Kotlin puro",
+      "dependsOn": [
+        ":core:common"
+      ],
+      "kotlinFiles": 3,
+      "unitTests": 5
+    },
+    {
+      "path": ":feature:news:data",
+      "folder": "feature/news/data",
+      "layer": "Android",
+      "dependsOn": [
+        ":core:firebase",
+        ":feature:news:domain"
+      ],
+      "kotlinFiles": 1,
+      "unitTests": 3
+    },
+    {
+      "path": ":feature:news:presentation",
+      "folder": "feature/news/presentation",
+      "layer": "Android + Compose",
+      "dependsOn": [
+        ":core:designsystem:components",
+        ":core:mvi",
+        ":core:session",
+        ":feature:news:domain"
+      ],
+      "kotlinFiles": 3,
+      "unitTests": 9
     }
   ],
   "navigation": {
@@ -345,6 +384,14 @@
       {
         "route": "HomeDest",
         "screen": "HomeRoute"
+      },
+      {
+        "route": "NewsDest",
+        "screen": "NewsRoute"
+      },
+      {
+        "route": "VendorNewsDest",
+        "screen": "VendorNewsRoute"
       },
       {
         "route": "DeleteAccountDest",
@@ -434,6 +481,16 @@
         "trigger": "botón en pantalla"
       },
       {
+        "from": "NewsDest",
+        "to": "(atrás)",
+        "trigger": "volver"
+      },
+      {
+        "from": "VendorNewsDest",
+        "to": "(atrás)",
+        "trigger": "volver"
+      },
+      {
         "from": "DeleteAccountDest",
         "to": "(atrás)",
         "trigger": "volver"
@@ -457,6 +514,11 @@
         "from": "InventoryDest",
         "to": "(atrás)",
         "trigger": "volver"
+      },
+      {
+        "from": "VendorDest",
+        "to": "VendorNewsDest",
+        "trigger": "botón en pantalla"
       },
       {
         "from": "VendorDest",
@@ -585,6 +647,27 @@
         {
           "to": "HomeDest",
           "how": "la sesión resuelve **OwnerHome**"
+        }
+      ]
+    },
+    {
+      "route": "NewsDest",
+      "steps": null
+    },
+    {
+      "route": "VendorNewsDest",
+      "steps": [
+        {
+          "to": "HomeDest",
+          "how": "la sesión resuelve **OwnerHome**"
+        },
+        {
+          "to": "VendorDest",
+          "how": "tocar el botón que navega"
+        },
+        {
+          "to": "VendorNewsDest",
+          "how": "tocar el botón que navega"
         }
       ]
     },
@@ -1016,6 +1099,45 @@
         "SyncRevisitReminderUseCase",
         "UndoMarkUseCase",
         "UpdateServiceUseCase"
+      ]
+    },
+    {
+      "route": "NewsDest",
+      "screen": "NewsRoute",
+      "file": "feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsScreens.kt",
+      "viewModel": "NewsViewModel",
+      "viewModelFile": "feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsViewModels.kt",
+      "embedded": [],
+      "intents": [
+        "MarkSeen",
+        "Watch"
+      ],
+      "useCases": [
+        "MarkNewsSeenUseCase",
+        "ObserveNewsUseCase",
+        "ObserveSessionUserUseCase"
+      ]
+    },
+    {
+      "route": "VendorNewsDest",
+      "screen": "VendorNewsRoute",
+      "file": "feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsScreens.kt",
+      "viewModel": "VendorNewsViewModel",
+      "viewModelFile": "feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsViewModels.kt",
+      "embedded": [],
+      "intents": [
+        "BodyChanged",
+        "Delete",
+        "DismissFailure",
+        "Send",
+        "TitleChanged",
+        "ToggleAudience"
+      ],
+      "useCases": [
+        "DeleteNewsUseCase",
+        "ObserveNewsUseCase",
+        "ObserveSessionUserUseCase",
+        "PublishNewsUseCase"
       ]
     },
     {
@@ -1634,6 +1756,13 @@
       ]
     },
     {
+      "name": "DeleteNewsUseCase",
+      "file": "feature/news/domain/src/main/kotlin/com/barberia/feature/news/domain/NewsUseCases.kt",
+      "uses": [
+        "NewsRepository"
+      ]
+    },
+    {
       "name": "EnsureShareCodeUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1790,6 +1919,11 @@
       ]
     },
     {
+      "name": "MarkNewsSeenUseCase",
+      "file": "feature/news/domain/src/main/kotlin/com/barberia/feature/news/domain/NewsUseCases.kt",
+      "uses": []
+    },
+    {
       "name": "MarkNoShowUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt",
       "uses": [
@@ -1887,6 +2021,13 @@
       ]
     },
     {
+      "name": "ObserveNewsUseCase",
+      "file": "feature/news/domain/src/main/kotlin/com/barberia/feature/news/domain/NewsUseCases.kt",
+      "uses": [
+        "NewsRepository"
+      ]
+    },
+    {
       "name": "ObservePendingProfileUseCase",
       "file": "feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt",
       "uses": [
@@ -1931,6 +2072,13 @@
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RatingUseCases.kt",
       "uses": [
         "BookingRepository"
+      ]
+    },
+    {
+      "name": "PublishNewsUseCase",
+      "file": "feature/news/domain/src/main/kotlin/com/barberia/feature/news/domain/NewsUseCases.kt",
+      "uses": [
+        "NewsRepository"
       ]
     },
     {
@@ -2233,6 +2381,13 @@
       "file": "feature/catalog/data/src/main/kotlin/com/barberia/feature/catalog/data/repository/FirestoreInviteRepository.kt"
     },
     {
+      "implementation": "FirestoreNewsRepository",
+      "implements": [
+        "NewsRepository"
+      ],
+      "file": "feature/news/data/src/main/kotlin/com/barberia/feature/news/data/NewsData.kt"
+    },
+    {
       "implementation": "FirestoreVendorRepository",
       "implements": [
         "VendorRepository"
@@ -2251,6 +2406,16 @@
     },
     {
       "path": "/config/{id}",
+      "ops": [
+        "get",
+        "list ✗",
+        "delete ✗",
+        "create",
+        "update"
+      ]
+    },
+    {
+      "path": "/news/{audience}",
       "ops": [
         "get",
         "list ✗",
@@ -2410,5 +2575,5 @@
       ]
     }
   ],
-  "rulesTests": 323
+  "rulesTests": 327
 }

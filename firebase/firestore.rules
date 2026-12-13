@@ -114,6 +114,26 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // NEWS-1: noticias del CEO (campanita). Un documento por público con las últimas 20; lo lee cualquiera con
+    // sesión (1 lectura y caché) y solo el CEO lo escribe. Se revisa la más nueva (las demás ya pasaron por aquí).
+    match /news/{audience} {
+      allow get: if signedIn() && audience in ['clients', 'owners'];
+      allow list, delete: if false;
+      allow create, update: if isVendor() && audience in ['clients', 'owners']
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.items is list && request.resource.data.items.size() <= 20
+        && (request.resource.data.items.size() == 0 || validNews(request.resource.data.items[0]));
+    }
+
+    function validNews(n) {
+      return n is map && n.keys().hasOnly(['id', 'title', 'body', 'at'])
+        && n.id is string && n.id.size() > 0 && n.id.size() <= 40
+        && n.title is string && n.title.size() > 0 && n.title.size() <= 60
+        && n.body is string && n.body.size() > 0 && n.body.size() <= 300
+        && n.at is timestamp;
+    }
+
     // Bloque 11: el panel del CEO suma lo cobrado con una sola consulta de grupo (licenseHistory de todas las barberías).
     match /{path=**}/licenseHistory/{id} {
       allow list: if isVendor();

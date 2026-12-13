@@ -56,17 +56,19 @@ import java.util.Locale
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun VendorRoute(onBack: () -> Unit, viewModel: VendorViewModel = koinViewModel()) {
+fun VendorRoute(onBack: () -> Unit, onNews: (() -> Unit)? = null, viewModel: VendorViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    VendorScreen(state, viewModel::onIntent, onBack)
+    VendorScreen(state, viewModel::onIntent, onBack, onNews)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun VendorScreen(state: VendorState, onIntent: (VendorIntent) -> Unit, onBack: () -> Unit) {
+fun VendorScreen(state: VendorState, onIntent: (VendorIntent) -> Unit, onBack: () -> Unit, onNews: (() -> Unit)? = null) {
     Scaffold(
         topBar = {
             BarberTopBar(stringResource(R.string.vendor_title), onBack) {
+                // NEWS-1: escribir noticias para la campanita de clientes y dueños.
+                if (state.isVendor && onNews != null) TextButton(onClick = onNews) { Text(stringResource(R.string.vendor_news)) }
                 TextButton(onClick = { onIntent(VendorIntent.Refresh) }, enabled = !state.loading) {
                     Text(stringResource(R.string.vendor_refresh))
                 }

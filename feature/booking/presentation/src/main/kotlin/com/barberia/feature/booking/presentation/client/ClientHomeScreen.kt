@@ -129,6 +129,8 @@ fun ClientHomeRoute(
     displayName: String = "",
     onReschedule: (Appointment) -> Unit = {},
     extraSettings: @Composable () -> Unit = {},
+    /** NEWS-1: la campanita de noticias en el encabezado; la pone otro módulo (booking no la conoce). */
+    headerAction: @Composable () -> Unit = {},
     viewModel: ClientHomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -173,7 +175,8 @@ fun ClientHomeRoute(
             onBookAgain = onBookAgain,
             onBookPopular = onBookPopular,
             extraSettings = extraSettings,
-            onSwitchMode = onSwitchMode
+            onSwitchMode = onSwitchMode,
+            headerAction = headerAction
         )
     }
 }
@@ -225,7 +228,8 @@ fun ClientHomeScreen(
     onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit = {},
     // VEN-1: lo que otro módulo agrega a Ajustes (la entrada al panel del proveedor); booking no lo conoce.
     extraSettings: @Composable () -> Unit = {},
-    onSwitchMode: (() -> Unit)? = null
+    onSwitchMode: (() -> Unit)? = null,
+    headerAction: @Composable () -> Unit = {}
 ) {
     val shop = state.shop
     if (shop == null) {
@@ -280,7 +284,8 @@ fun ClientHomeScreen(
                     onIntent,
                     onBook,
                     onBookAgain,
-                    onBookPopular
+                    onBookPopular,
+                    headerAction
                 ) {
                     tab = ClientTab.APPOINTMENTS
                 }
@@ -363,6 +368,7 @@ private fun HomeTab(
     onBook: () -> Unit,
     onBookAgain: (LastVisit) -> Unit,
     onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit,
+    headerAction: @Composable () -> Unit,
     onOpenAppointments: () -> Unit
 ) {
     // HOME-4: la barbería, si está abierta (toca para ver el horario) y el saludo según la hora.
@@ -379,7 +385,8 @@ private fun HomeTab(
         address = state.shop?.location?.address,
         // Con cita, «Cómo llegar» ya está en su tarjeta: aquí no se repite.
         addressAction = state.shop?.location?.takeIf { state.next == null }?.let { stringResource(R.string.location_directions) },
-        onAddressClick = state.shop?.location?.let { loc -> { openDirections(context, loc) } }
+        onAddressClick = state.shop?.location?.let { loc -> { openDirections(context, loc) } },
+        action = headerAction
     )
     if (showHours) ShopHoursSheet(state.hours ?: WeeklySchedule.EMPTY, local.toLocalDate(), { showHours = false })
     RateVisitCard(state, onIntent)

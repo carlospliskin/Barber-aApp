@@ -41,7 +41,9 @@ class KoinGraphTest {
                 bookingPresentationModule,
                 homePresentationModule,
                 agendaPresentationModule,
-                shopPresentationModule
+                shopPresentationModule,
+                com.barberia.feature.news.data.newsDataModule, // NEWS-1
+                com.barberia.feature.news.presentation.newsPresentationModule
             )
         }.verify(
             extraTypes = listOf(
@@ -51,7 +53,8 @@ class KoinGraphTest {
                 // Los provee core:firebase con las fábricas del SDK (no se revisan aquí).
                 FirebaseAuth::class,
                 FirebaseFirestore::class,
-                com.barberia.core.firebase.CachePurge::class
+                com.barberia.core.firebase.CachePurge::class,
+                Function0::class // NEWS-1: el id de la noticia se pasa en la fábrica (lambda)
             )
         )
     }

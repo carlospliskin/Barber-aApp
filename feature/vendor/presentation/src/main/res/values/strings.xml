@@ -70,4 +70,5 @@
     <string name="vendor_error_payment">Monto de 0 a 1,000,000 pesos (solo números) y nota de hasta 200 letras.</string>
     <string name="vendor_error_resume">No se puede reanudar: ya venció. Actívala con un plan.</string>
     <string name="vendor_error_unknown">Algo falló. Intenta de nuevo.</string>
+    <string name="vendor_news">Noticias</string>
 </resources>
