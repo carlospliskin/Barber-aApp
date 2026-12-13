@@ -73,7 +73,7 @@ class ReassignScreenTest {
         val r = ReassignResult("Pepe", 1, listOf(appt("a2", 720)))
         compose.setContent { BarberTheme { AgendaScreen(state().copy(reassignResult = r), {}, onBack = {}) } }
         compose.onNodeWithText("Se pasó 1 cita a Pepe", substring = true).assertExists()
-        compose.onNodeWithText("No cupo con Pepe: 12:00 Cliente a2", substring = true).assertExists()
+        compose.onNodeWithText("No cupo con Pepe: 12:00 p.m. Cliente a2", substring = true).assertExists()
     }
 
     @Test fun `la que se movio dice Movida y no Cancelada`() {
@@ -96,10 +96,10 @@ class ReassignScreenTest {
         val s = state().copy(barberFilter = null, appointments = listOf(appt("a1", 630), appt("a2", 660)))
         compose.setContent { BarberTheme { AgendaScreen(s.copy(delaying = s.appointments[0]), { sent += it }, onBack = {}) } }
         // 15 min por omisión: la de 10:30 pasa a 10:45 y empuja a la de 11:00.
-        compose.onNodeWithText("10:30 → 10:45 · Cliente a1", substring = true).assertExists()
-        compose.onNodeWithText("11:00 → 11:15 · Cliente a2", substring = true).assertExists()
+        compose.onNodeWithText("10:30 a.m. → 10:45 a.m. · Cliente a1", substring = true).assertExists()
+        compose.onNodeWithText("11:00 a.m. → 11:15 a.m. · Cliente a2", substring = true).assertExists()
         compose.onNode(hasText("30 min") and hasAnyAncestor(androidx.compose.ui.test.isDialog())).performClick()
-        compose.onNodeWithText("10:30 → 11:00 · Cliente a1", substring = true).assertExists()
+        compose.onNodeWithText("10:30 a.m. → 11:00 a.m. · Cliente a1", substring = true).assertExists()
         compose.onNodeWithText("Recorrer 2 citas").performClick()
         assertEquals(AgendaIntent.DelayBy(30), sent.last())
     }

@@ -419,7 +419,6 @@ fun SalesRoute(onBack: () -> Unit, onOpenInventory: () -> Unit = {}, viewModel: 
 /** PRD-2-d: las ventas de mostrador de hoy; el dueño deshace la que se hizo por error, aunque no sea la última. */
 @Composable
 private fun TodayCounterSales(state: SalesState, onIntent: (SalesIntent) -> Unit) {
-    val hour = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
     Section(stringResource(R.string.sales_today_title), stringResource(R.string.sales_today_hint)) {
         state.today.forEach { sale ->
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -429,7 +428,7 @@ private fun TodayCounterSales(state: SalesState, onIntent: (SalesIntent) -> Unit
                         stringResource(R.string.sales_today_line, sale.quantity, sale.productName),
                         color = if (sale.undone) muted else MaterialTheme.colorScheme.onSurface
                     )
-                    val time = sale.soldAt?.atZone(state.zone)?.format(hour).orEmpty()
+                    val time = sale.soldAt?.atZone(state.zone)?.let { com.barberia.core.common.clock12(it.hour * 60 + it.minute) }.orEmpty()
                     Text(
                         listOf(sale.total.label, time).filter { it.isNotBlank() }.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
@@ -668,7 +667,9 @@ private fun PeakHours(s: MonthSales) {
     val from = minOf(used.keys.minOf { it.hour }, DEFAULT_OPEN)
     val to = maxOf(used.keys.maxOf { it.hour }, DEFAULT_CLOSE)
     val peak = s.peak
-    val subtitle = peak?.let { stringResource(R.string.sales_peak, it.dayLabel(TextStyle.FULL), it.hour, used.getValue(it)) }
+    val subtitle = peak?.let {
+        stringResource(R.string.sales_peak, it.dayLabel(TextStyle.FULL), com.barberia.core.common.hour12(it.hour), used.getValue(it))
+    }
     Section(stringResource(R.string.sales_peak_hours), subtitle) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             DayOfWeek.entries.forEach { day ->
@@ -699,7 +700,11 @@ private fun PeakHours(s: MonthSales) {
             }
             Row(Modifier.fillMaxWidth().padding(start = 37.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 listOf(from, (from + to) / 2, to).forEach {
-                    Text("${it}h", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        com.barberia.core.common.hour12(it),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

@@ -103,13 +103,13 @@ class Pieces2Test {
         compose.assertAccessible()
     }
 
-    @Test fun `la barra dice 24 00 al cerrar a medianoche y puede ocultar las horas`() {
+    @Test fun `la barra dice 12 00 a m al cerrar a medianoche (HORA-12) y puede ocultar las horas`() {
         var show by mutableStateOf(true)
         compose.setContent {
             BarberTheme { BarberShiftBar(0, 1440, { _, _ -> }, "Entra", "Sale", dayStart = 0, showTimes = show) }
         }
-        compose.onNodeWithText("Sale 24:00").assertExists()
+        compose.onNodeWithText("Sale 12:00 a.m.").assertExists()
         show = false
-        compose.onNodeWithText("Sale 24:00").assertDoesNotExist()
+        compose.onNodeWithText("Sale 12:00 a.m.").assertDoesNotExist()
     }
 }

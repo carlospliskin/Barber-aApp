@@ -626,7 +626,7 @@ internal fun NextCard(s: TodayState, onOpenAgenda: () -> Unit) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(shape = RoundedCornerShape(12.dp), color = cs.primary) {
                 Text(
-                    "%02d:%02d".format(next.startMinute / 60, next.startMinute % 60),
+                    com.barberia.feature.catalog.domain.model.TimeRange.label(next.startMinute),
                     Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
@@ -723,7 +723,7 @@ private fun HistoryCard(done: List<Appointment>, total: Int, showBarber: Boolean
 @Composable
 private fun DoneRow(a: Appointment, showBarber: Boolean) {
     BarberAppointmentRow(
-        time = "%02d:%02d".format(a.startMinute / 60, a.startMinute % 60),
+        time = com.barberia.feature.catalog.domain.model.TimeRange.label(a.startMinute),
         title = a.clientName,
         detail = if (showBarber) "${a.serviceLabel} · ${a.barberName}" else a.serviceLabel,
         status = a.price.label,
@@ -736,7 +736,7 @@ private fun HistoryRow(a: Appointment, showBarber: Boolean) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "%02d:%02d".format(a.startMinute / 60, a.startMinute % 60),
+            com.barberia.feature.catalog.domain.model.TimeRange.label(a.startMinute),
             Modifier.width(52.dp),
             style = MaterialTheme.typography.labelLarge,
             color = cs.onSurfaceVariant

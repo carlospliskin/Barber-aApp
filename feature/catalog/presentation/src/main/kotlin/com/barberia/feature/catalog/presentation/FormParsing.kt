@@ -28,7 +28,8 @@ fun parseHour(text: String): Int? {
 
 fun Money.toInput(): String = "%d.%02d".format(cents / 100, cents % 100).removeSuffix(".00")
 
-fun minuteLabel(minute: Int) = TimeRange.label(minute)
+/** Valor de un campo de hora (24 h, lo que lee [parseHour]); se muestra a 12 h en el campo. */
+fun minuteLabel(minute: Int) = TimeRange.hhmm(minute)
 
 private val DATE_FORMAT = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu")
     .withResolverStyle(java.time.format.ResolverStyle.STRICT)

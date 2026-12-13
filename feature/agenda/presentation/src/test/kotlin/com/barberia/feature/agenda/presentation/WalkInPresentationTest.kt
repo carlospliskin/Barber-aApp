@@ -99,7 +99,7 @@ class WalkInPresentationTest {
     @Test fun `N1 las horas incluyen el turno actual (el cliente ya esta en el local)`() {
         val vm = vm(StaffRole.BARBER, barberId = "b1")
         vm.onIntent(WalkInIntent.SelectService("s1"))
-        assertEquals("10:00", TimeRange.label(vm.state.value.slots.first()))
+        assertEquals("10:00", TimeRange.hhmm(vm.state.value.slots.first()))
     }
 
     @Test fun `N1 confirmar crea la cita sin cuenta y vuelve a la agenda`() = runTest {

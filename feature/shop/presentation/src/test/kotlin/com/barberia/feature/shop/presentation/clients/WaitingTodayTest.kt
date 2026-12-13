@@ -31,7 +31,7 @@ class WaitingTodayTest {
         var opened = false
         compose.setContent { BarberTheme { Column { WaitingToday(listOf(joel)) { opened = true } } } }
         compose.onNodeWithText("Por atender hoy (1)").assertExists()
-        compose.onNodeWithText("10:00").assertExists()
+        compose.onNodeWithText("10:00 a.m.").assertExists()
         compose.onNodeWithText("joel").performClick()
         assertTrue(opened)
     }

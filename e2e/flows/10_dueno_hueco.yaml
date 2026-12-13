@@ -18,7 +18,7 @@ name: 10_dueno_hueco
 # AG-6: lo libre va arriba, con cuántos cortes caben.
 - assertVisible: "Libre · caben .* cortes más"
 - scrollUntilVisible:
-    element: "Libre · 11:30 – 24:00"
+    element: "Libre · 11:30 a.m. – 12:00 a.m."
     centerElement: true
 # Los huecos van en orden: 0 = 00:00–11:00, 1 = 11:30–24:00 (el que deja la cita de Pedro).
 - tapOn:
@@ -29,8 +29,8 @@ name: 10_dueno_hueco
 - hideKeyboard
 # Sin elegir nada más: el botón ya trae la hora del hueco.
 - scrollUntilVisible:
-    element: "Agendar .* a las 11:30"
-- tapOn: "Agendar .* a las 11:30"
+    element: "Agendar .* a las 11:30 a.m."
+- tapOn: "Agendar .* a las 11:30 a.m."
 - extendedWaitUntil:
     visible: "Rosa Hueco"
     timeout: 20000

@@ -30,7 +30,7 @@ class BarberHoursTodayTest {
             BarberTheme { androidx.compose.foundation.layout.Column { BarberHoursToday(listOf(luis), monday) { opened = it } } }
         }
         compose.onNodeWithText("Luis").assertExists()
-        compose.onNodeWithText("11:00–21:00").performClick()
+        compose.onNodeWithText("11:00 a.m.–9:00 p.m.").performClick()
         assertEquals("b2", opened)
     }
 }

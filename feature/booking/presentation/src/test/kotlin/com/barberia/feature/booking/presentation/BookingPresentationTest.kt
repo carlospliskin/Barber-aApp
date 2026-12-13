@@ -686,7 +686,10 @@ class BookingPresentationTest {
         vm.onIntent(BookingIntent.SelectService("s1"))
         vm.onIntent(BookingIntent.SelectBarber("b1"))
         vm.onIntent(BookingIntent.SelectDate(monday))
-        assertEquals(listOf("10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30"), vm.state.value.slots.map(TimeRange::label))
+        assertEquals(
+            listOf("10:00 a.m.", "10:15 a.m.", "10:30 a.m.", "10:45 a.m.", "11:00 a.m.", "11:15 a.m.", "11:30 a.m."),
+            vm.state.value.slots.map(TimeRange::label)
+        )
     }
 
     @Test fun `B16 cambiar de servicio limpia la hora y recalcula`() {

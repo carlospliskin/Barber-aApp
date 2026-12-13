@@ -27,11 +27,11 @@ name: 11_dueno_mueve
     timeout: 10000
 - assertVisible: "Pedro Mostrador"
 - scrollUntilVisible:
-    element: "12:00"
-- tapOn: "12:00"
+    element: "12:00 p.m."
+- tapOn: "12:00 p.m."
 - scrollUntilVisible:
-    element: "Mover a .* a las 12:00"
-- tapOn: "Mover a .* a las 12:00"
+    element: "Mover a .* a las 12:00 p.m."
+- tapOn: "Mover a .* a las 12:00 p.m."
 # Pedro quedó de 12:00 a 12:30: el hueco libre empieza a las 12:30 y su cita de las 11:00 pasa a «Hecho».
 - extendedWaitUntil:
     visible: "Libre · 12:30 – .*"

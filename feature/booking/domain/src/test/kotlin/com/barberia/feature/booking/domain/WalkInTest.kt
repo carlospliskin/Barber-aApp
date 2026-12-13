@@ -74,7 +74,7 @@ class WalkInTest {
                 clockAt("10:07")
             )("t1", zone, "b1", "s1", monday, forStaff = true) as AppResult.Success
             ).value
-        assertEquals("10:00", TimeRange.label(slots.first()))
+        assertEquals("10:00", TimeRange.hhmm(slots.first()))
         val client = (
             GetAvailableSlotsUseCase(
                 catalogRepo,
@@ -83,7 +83,7 @@ class WalkInTest {
                 clockAt("10:07")
             )("t1", zone, "b1", "s1", monday) as AppResult.Success
             ).value
-        assertEquals("10:45", TimeRange.label(client.first())) // al cliente: 30 min de anticipación
+        assertEquals("10:45", TimeRange.hhmm(client.first())) // al cliente: 30 min de anticipación
     }
 
     @Test fun `N1 el nombre es obligatorio y el telefono opcional pero valido`() = runTest {

@@ -60,13 +60,13 @@ class BookingScreenTest {
     @Test fun `sin hora el boton pide elegirla y no confirma`() {
         show(base.copy(selectedServiceId = "s1", selectedBarberId = "b1", selectedDate = monday, slots = listOf(630)))
         compose.onNodeWithText(text(R.string.booking_pick_time)).assertIsNotEnabled()
-        compose.onNodeWithText("10:30").performScrollTo().performClick()
+        compose.onNodeWithText("10:30 a.m.").performScrollTo().performClick()
         assertEquals(listOf<BookingIntent>(BookingIntent.SelectSlot(630)), sent)
     }
 
     @Test fun `con todo elegido se confirma con dia y hora en el boton`() {
         show(base.copy(selectedServiceId = "s1", selectedBarberId = "b1", selectedDate = monday, slots = listOf(630), selectedSlot = 630))
-        compose.onNodeWithText(text(R.string.booking_confirm, monday.shortLabel(), "10:30")).assertIsEnabled().performClick()
+        compose.onNodeWithText(text(R.string.booking_confirm, monday.shortLabel(), "10:30 a.m.")).assertIsEnabled().performClick()
         assertEquals(listOf<BookingIntent>(BookingIntent.Confirm), sent)
     }
 

@@ -252,12 +252,24 @@ class CatalogViewModel(
                     val ranges = b.schedule.days[day].orEmpty()
                     when {
                         ranges.isEmpty() -> DayDraft()
-                        lunch != null -> DayDraft(true, ranges.first().startLabel, ranges.last().endLabel)
-                        else -> DayDraft(true, ranges.first().startLabel, ranges.first().endLabel, extra = ranges.drop(1))
+
+                        lunch != null -> DayDraft(true, TimeRange.hhmm(ranges.first().startMinute), TimeRange.hhmm(ranges.last().endMinute))
+
+                        else -> DayDraft(
+                            true,
+                            TimeRange.hhmm(ranges.first().startMinute),
+                            TimeRange.hhmm(ranges.first().endMinute),
+                            extra = ranges.drop(1)
+                        )
                     }
                 }
                 val form = Schedule(b.id, b.name, days)
-                openIfEditable(lunch?.let { form.copy(lunch = true, lunchStart = it.startLabel, lunchEnd = it.endLabel) } ?: form)
+                openIfEditable(
+                    lunch?.let {
+                        form.copy(lunch = true, lunchStart = TimeRange.hhmm(it.startMinute), lunchEnd = TimeRange.hhmm(it.endMinute))
+                    }
+                        ?: form
+                )
             }
 
             is CatalogIntent.LunchToggled -> editSchedule { copy(lunch = intent.on) }

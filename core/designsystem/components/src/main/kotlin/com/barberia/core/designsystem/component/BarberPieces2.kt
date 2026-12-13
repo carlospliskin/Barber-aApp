@@ -126,8 +126,8 @@ fun snapMinutes(value: Float, step: Int): Int = ((value / step).roundToInt() * s
 
 private const val MINUTES_IN_DAY = 1440
 
-// 1440 es «24:00» (cierra a medianoche), no «00:00».
-private fun hhmm(m: Int) = "%02d:%02d".format(m / 60, m % 60)
+// HORA-12: a 12 horas; 1440 (cierra a medianoche) sale «12:00 a.m.».
+private fun hhmm(m: Int) = com.barberia.core.common.clock12(m)
 
 /**
  * DS-2 «BarraTurno»: el turno de un barbero como una barra con dos extremos que se arrastran (cada [step] minutos).

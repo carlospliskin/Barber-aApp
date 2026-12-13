@@ -36,9 +36,9 @@ class FollowUpDialogTest {
         val sent = mutableListOf<TodayIntent>()
         compose.setContent { BarberTheme { FollowUpDialog(s) { sent += it } } }
         compose.onNodeWithText("¿Ya llegó Ana?").assertExists()
-        compose.onNodeWithText("10:30 · Corte · con Luis").assertExists()
+        compose.onNodeWithText("10:30 a.m. · Corte · con Luis").assertExists()
         compose.onNodeWithText("No vino").assertIsNotEnabled()
-        compose.onNodeWithText("«No vino» se puede marcar desde las 10:40.").assertExists()
+        compose.onNodeWithText("«No vino» se puede marcar desde las 10:40 a.m.").assertExists()
         compose.onNodeWithText("Sí, ya está aquí").performClick()
         assertEquals(listOf<TodayIntent>(TodayIntent.FollowArrived("a1")), sent)
     }
@@ -62,7 +62,7 @@ class FollowUpDialogTest {
         val sent = mutableListOf<TodayIntent>()
         compose.setContent { BarberTheme { FollowUpDialog(s) { sent += it } } }
         compose.onNodeWithText("Ana no vino").assertExists()
-        compose.onNodeWithText("Hola Ana, te esperábamos hoy a las 10:30 en Gold. ¿Quieres que te apartemos otra hora?").assertExists()
+        compose.onNodeWithText("Hola Ana, te esperábamos hoy a las 10:30 a.m. en Gold. ¿Quieres que te apartemos otra hora?").assertExists()
         compose.onNodeWithText("No, gracias").performClick()
         assertEquals(listOf<TodayIntent>(TodayIntent.DismissFollowAfter), sent)
     }

@@ -57,7 +57,7 @@ class BookingUseCasesTest {
                 clock
             )("t1", zone, "b1", "s1", monday) as AppResult.Success
             ).value
-        assertEquals("10:00", TimeRange.label(slots.first()))
+        assertEquals("10:00", TimeRange.hhmm(slots.first()))
     }
 
     @Test fun `MAX-1 el duenio decide cuantas citas activas (1 a 5)`() = runTest {

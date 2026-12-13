@@ -39,7 +39,7 @@ class BookedDialogTest {
         var done = false
         show(onDone = { done = true })
         compose.onNodeWithText("¡Tu cita quedó!").assertIsDisplayed()
-        compose.onNodeWithText("11:30 · Corte · Mid Fade", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("11:30 a.m. · Corte · Mid Fade", substring = true).assertIsDisplayed()
         compose.onNodeWithText("con Luis · $180", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Listo").performClick()
         assertTrue(done)

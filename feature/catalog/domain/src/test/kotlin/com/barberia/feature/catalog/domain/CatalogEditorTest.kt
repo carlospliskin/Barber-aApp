@@ -194,7 +194,8 @@ class CatalogEditorTest {
     }
 
     @Test fun `formato de hora y dinero`() {
-        assertEquals("09:05", TimeRange.of("09:05", "10:00").startLabel)
+        assertEquals("9:05 a.m.", TimeRange.of("09:05", "10:00").startLabel) // HORA-12
+        assertEquals("17:30", TimeRange.hhmm(17 * 60 + 30))
         assertEquals("$150.50", Money(15_050).label)
         assertEquals("$0", Money(0).label)
     }

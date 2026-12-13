@@ -14,9 +14,9 @@ name: 04_dueno_agenda
     centerElement: true
 - tapOn: "Mañana"
 - scrollUntilVisible:
-    element: "11:00"
-- tapOn: "11:00"
-- tapOn: "Agendar .* a las 11:00"
+    element: "11:00 a.m."
+- tapOn: "11:00 a.m."
+- tapOn: "Agendar .* a las 11:00 a.m."
 - extendedWaitUntil:
     visible: "Agenda"
     timeout: 20000

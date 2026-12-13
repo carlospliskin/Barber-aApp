@@ -85,9 +85,13 @@ private fun String.hourMinute(): Pair<Int, Int> =
     split(':').mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 2 && it[0] in 0..23 && it[1] in 0..59 }
         ?.let { it[0] to it[1] } ?: (9 to 0)
 
+/** HORA-12: "HH:mm" → «9:30 a.m.» para mostrar; lo que no se entiende se muestra tal cual. */
+private fun String.as12h(): String = split(':').mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 2 }
+    ?.let { com.barberia.core.common.clock12(it[0] * 60 + it[1]) } ?: this
+
 /**
- * HORA-2: tocar el campo abre DOS RUEDAS ahí mismo (hora 00–23 y minutos de 5 en 5), sin ventana encima.
- * Girar o tocar un número guarda al momento; tocar el campo otra vez las cierra. Devuelve "HH:mm".
+ * HORA-2: tocar el campo abre RUEDAS ahí mismo (HORA-12: hora 1–12, minutos de 5 en 5 y a.m./p.m.), sin ventana
+ * encima. Girar o tocar guarda al momento; tocar el campo otra vez las cierra. Se ve a 12 h y devuelve "HH:mm" (24 h).
  * (HORA-1 eran fichas en un diálogo; a Carlos le gustaron más las ruedas.)
  */
 @Composable
@@ -104,18 +108,21 @@ fun BarberTimeField(
     val (h, m) = value.hourMinute()
     val emit by rememberUpdatedState(onValueChange)
     Column(modifier) {
-        PickerField(label, value, isError, Modifier.fillMaxWidth()) { open = !open }
+        PickerField(label, value.as12h(), isError, Modifier.fillMaxWidth()) { open = !open }
         if (open) {
+            // HORA-12: rueda 0 = «12»; la tarde suma 12 al guardar.
+            val pm = h >= 12
+            val h12Index = h % 12
+            val emitHm = { hour24: Int, minute: Int -> emit("%02d:%02d".format(hour24, minute)) }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Wheel(HOURS, h, { emit("%02d:%02d".format(it, m - m % MINUTE_STEP)) }, Modifier.weight(1f).testTag("wheel-hour"))
-                Wheel(MINUTES, m / MINUTE_STEP, {
-                    emit("%02d:%02d".format(h, it * MINUTE_STEP))
-                }, Modifier.weight(1f).testTag("wheel-minute"))
+                Wheel(HOURS, h12Index, { emitHm(it + if (pm) 12 else 0, m - m % MINUTE_STEP) }, Modifier.weight(1f).testTag("wheel-hour"))
+                Wheel(MINUTES, m / MINUTE_STEP, { emitHm(h, it * MINUTE_STEP) }, Modifier.weight(1f).testTag("wheel-minute"))
+                Wheel(AM_PM, if (pm) 1 else 0, { emitHm(h12Index + if (it == 1) 12 else 0, m) }, Modifier.weight(1f).testTag("wheel-ampm"))
             }
             if (shortcuts.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     shortcuts.forEach { t ->
-                        BarberChip(t.removePrefix("0"), t == value, { emit(t) }, Modifier.weight(1f)) // "9:00", como el lienzo
+                        BarberChip(t.as12h(), t == value, { emit(t) }, Modifier.weight(1f)) // HORA-12: «9:00 a.m.»
                     }
                 }
             }
@@ -185,7 +192,8 @@ private fun Wheel(items: List<String>, selected: Int, onSelect: (Int) -> Unit, m
 private const val MINUTE_STEP = 5
 private const val WHEEL_ROWS = 5
 private val WHEEL_ROW = 40.dp
-private val HOURS = (0..23).map { "%02d".format(it) }
+private val HOURS = (0..11).map { if (it == 0) "12" else it.toString() }
+private val AM_PM = listOf("a.m.", "p.m.")
 private val MINUTES = (0 until 60 step MINUTE_STEP).map { ":%02d".format(it) }
 
 /**

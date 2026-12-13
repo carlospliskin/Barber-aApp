@@ -38,7 +38,7 @@ class AvailabilityTest {
         booked: Set<Int> = emptySet(),
         barber: Barber = luis,
         service: Service = corte
-    ) = calc.slots(barber, service, date, booked, now).map { TimeRange.label(it) }
+    ) = calc.slots(barber, service, date, booked, now).map { TimeRange.hhmm(it) }
 
     @Test fun `ofrece cada 15 minutos y el servicio cabe completo en el turno (B2)`() = assertEquals(
         listOf("10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "13:00", "13:15"),

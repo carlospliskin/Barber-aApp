@@ -63,7 +63,11 @@ data class TimeRange(val startMinute: Int, val endMinute: Int) {
             return h * 60 + m
         }
 
-        fun label(minute: Int) = "%02d:%02d".format(minute / 60, minute % 60)
+        /** HORA-12: para mostrar, a 12 horas («5:30 p.m.»). */
+        fun label(minute: Int) = com.barberia.core.common.clock12(minute)
+
+        /** HORA-12: «17:30» (24 h) para los formularios: es lo que lee [parse]. */
+        fun hhmm(minute: Int) = com.barberia.core.common.hhmm24(minute)
     }
 }
 

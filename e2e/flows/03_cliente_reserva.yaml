@@ -31,20 +31,20 @@ name: 03_cliente_reserva
     centerElement: true
 - tapOn: "Mañana"
 - scrollUntilVisible:
-    element: "10:00"
-- tapOn: "10:00"
-- tapOn: "Confirmar .* a las 10:00"
+    element: "10:00 a.m."
+- tapOn: "10:00 a.m."
+- tapOn: "Confirmar .* a las 10:00 a.m."
 # CONF-2: después del confeti, qué cita quedó; «Listo» regresa al inicio
 - extendedWaitUntil:
     visible: "¡Tu cita quedó!"
     timeout: 20000
-- assertVisible: "10:00 · .*"
+- assertVisible: "10:00 a.m. · .*"
 - tapOn: "Listo"
 - extendedWaitUntil:
     visible: "TU PRÓXIMA CITA"
     timeout: 20000
 - assertVisible: "MAÑANA"
-- assertVisible: "10:00"
+- assertVisible: "10:00 a.m."
 - assertVisible: "Corte E2E · Low Fade"
 # HC-1: en el inicio, cambiar o cancelar lleva a «Mis citas»
 - assertVisible: "Cambiar o cancelar"

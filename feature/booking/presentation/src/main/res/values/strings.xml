@@ -540,7 +540,7 @@
     <string name="sales_by_day">Ventas por día</string>
     <string name="sales_best_day">Mejor día: el %1$d (%2$s)</string>
     <string name="sales_peak_hours">Horas pico</string>
-    <string name="sales_peak">Más clientes: %1$s a las %2$d:00 (%3$d atendidos)</string>
+    <string name="sales_peak">Más clientes: %1$s a las %2$s (%3$d atendidos)</string>
     <string name="sales_top_services">Servicios que más venden</string>
     <string name="sales_top_barbers">Por barbero</string>
     <string name="sales_line">%1$d · %2$s</string>

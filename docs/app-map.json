@@ -35,8 +35,8 @@
       "folder": "core/common",
       "layer": "Kotlin puro",
       "dependsOn": [],
-      "kotlinFiles": 4,
-      "unitTests": 3
+      "kotlinFiles": 5,
+      "unitTests": 6
     },
     {
       "path": ":core:session",
@@ -93,10 +93,11 @@
       "folder": "core/designsystem/components",
       "layer": "Android + Compose",
       "dependsOn": [
+        ":core:common",
         ":core:designsystem:theme"
       ],
       "kotlinFiles": 24,
-      "unitTests": 37
+      "unitTests": 38
     },
     {
       "path": ":core:ui-testing",

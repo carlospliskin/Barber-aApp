@@ -55,7 +55,7 @@ class BarberCardTest {
             height(text(R.string.catalog_no_schedule)) < 40.dp
         )
         assertTrue("el día libre quedó aplastado", height("Libre jue 10 dic") < 40.dp)
-        assertTrue("el rango quedó aplastado", height("Libre vie 11 dic · 14:00–20:00") < 40.dp)
+        assertTrue("el rango quedó aplastado", height("Libre vie 11 dic · 2:00 p.m.–8:00 p.m.") < 40.dp)
         assertTrue("quitar acceso quedó aplastado", height(text(R.string.catalog_revoke)) < 40.dp)
     }
 
