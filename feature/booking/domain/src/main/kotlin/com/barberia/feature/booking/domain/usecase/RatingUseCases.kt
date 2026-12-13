@@ -56,3 +56,20 @@ class RateVisitUseCase(private val repo: BookingRepository, private val store: L
 class SkipRatingUseCase(private val store: LastVisitStore) {
     suspend operator fun invoke(uid: String, tenantId: String, appointmentId: String) = store.markRated(uid, tenantId, appointmentId)
 }
+
+/** RATE-2: promedio de estrellas de cada barbero (una consulta de agregación por barbero). */
+class GetBarberRatingsUseCase(private val repo: BookingRepository) {
+    suspend operator fun invoke(
+        tenantId: String,
+        barberIds: List<String>
+    ): BookingResult<Map<String, com.barberia.feature.booking.domain.model.BarberRating>> {
+        val out = linkedMapOf<String, com.barberia.feature.booking.domain.model.BarberRating>()
+        for (id in barberIds.distinct()) {
+            when (val r = repo.barberRating(tenantId, id)) {
+                is AppResult.Success -> out[id] = r.value
+                is AppResult.Failure -> return r
+            }
+        }
+        return AppResult.Success(out)
+    }
+}

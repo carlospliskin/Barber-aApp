@@ -24,6 +24,7 @@ import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.FindWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
 import com.barberia.feature.booking.domain.usecase.GetAvailableSlotsUseCase
+import com.barberia.feature.booking.domain.usecase.GetBarberRatingsUseCase
 import com.barberia.feature.booking.domain.usecase.GetBarbershopUseCase
 import com.barberia.feature.booking.domain.usecase.GetMyStampsUseCase
 import com.barberia.feature.booking.domain.usecase.GetShopLicenseUseCase
@@ -100,6 +101,7 @@ val bookingPresentationModule = module {
     factoryOf(::AnnounceEtaUseCase)
     factoryOf(::PendingRatingUseCase)
     factoryOf(::RateVisitUseCase)
+    factoryOf(::GetBarberRatingsUseCase) // RATE-2
     factoryOf(::SkipRatingUseCase)
     factoryOf(::ChangeMaxActiveUseCase) // MAX-1
     factoryOf(::ObserveMyAppointmentsUseCase)

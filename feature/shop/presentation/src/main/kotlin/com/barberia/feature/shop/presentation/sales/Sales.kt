@@ -115,7 +115,9 @@ data class SalesState(
     /** PROP-1-b: cierre de hoy (solo el dueño): citas del día + [today]. */
     val dayAppointments: List<com.barberia.feature.booking.domain.model.Appointment> = emptyList(),
     /** Zona de la barbería (para la hora de cada venta). */
-    val zone: ZoneId = ZoneId.of("America/Mexico_City")
+    val zone: ZoneId = ZoneId.of("America/Mexico_City"),
+    /** RATE-2: estrellas de cada barbero activo (nombre y promedio), solo el dueño. */
+    val ratings: List<Pair<String, com.barberia.feature.booking.domain.model.BarberRating>> = emptyList()
 ) : UiState {
     /** No hay ventas en meses que no han llegado. */
     val canGoNext: Boolean get() = month != null && currentMonth != null && month < currentMonth
@@ -166,7 +168,8 @@ class SalesViewModel(
     private val clock: Clock,
     private val publishPopular: com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase,
     observeAgenda: com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase,
-    observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase
+    observeInventory: com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase,
+    private val getRatings: com.barberia.feature.booking.domain.usecase.GetBarberRatingsUseCase
 ) : MviViewModel<SalesState, SalesIntent, SalesEffect>(SalesState()) {
 
     private val query = MutableStateFlow<SalesQuery?>(null)
@@ -177,6 +180,9 @@ class SalesViewModel(
     /** PRD-2-d: barbería y día cuyas ventas de mostrador se listan (solo el dueño). */
     private val today = MutableStateFlow<Pair<String, java.time.LocalDate>?>(null)
     private var uid: String? = null
+
+    /** RATE-2: la barbería del dueño (el barbero no ve las estrellas). */
+    private val ownerShop = MutableStateFlow<String?>(null)
     private var zone: ZoneId = DEFAULT_ZONE
 
     init {
@@ -208,6 +214,7 @@ class SalesViewModel(
                     val now = YearMonth.now(clock.withZone(zone))
                     setState { copy(tenantId = tenantId, month = now, currentMonth = now, noAccess = false) }
                     query.value = SalesQuery(tenantId, now)
+                    ownerShop.value = tenantId
                     today.value = tenantId to java.time.LocalDate.now(clock.withZone(zone))
                 }
         }
@@ -243,6 +250,19 @@ class SalesViewModel(
             shop.flatMapLatest { t ->
                 if (t == null) emptyFlow() else observeCatalog(t).catch { }
             }.collect { c -> setState { copy(products = c.bookableExtras.filter { it.isProduct }) } }
+        }
+        // RATE-2: una consulta de promedio por barbero activo, al abrir y si cambian los barberos (no por mes).
+        launchInScope {
+            ownerShop.flatMapLatest { t ->
+                if (t == null) {
+                    emptyFlow()
+                } else {
+                    observeCatalog(t).catch { }.map { c -> t to c.barbers.filter { it.active }.map { it.id to it.name } }
+                }
+            }.distinctUntilChanged().collect { (t, barbers) ->
+                val r = getRatings(t, barbers.map { it.first })
+                if (r is AppResult.Success) setState { copy(ratings = barbers.map { (id, name) -> name to r.value.getValue(id) }) }
+            }
         }
         // INV-1: piezas que quedan de cada producto (1 documento; se ven al vender).
         launchInScope {
@@ -403,6 +423,7 @@ fun SalesRoute(onBack: () -> Unit, onOpenInventory: () -> Unit = {}, viewModel: 
                 Ranking(stringResource(R.string.sales_top_barbers), s.topBarbers)
                 TipsRanking(s)
             }
+            BarberRatings(state.ratings) // RATE-2: de siempre, aunque el mes no tenga ventas
             Text(
                 stringResource(R.string.sales_footnote),
                 style = MaterialTheme.typography.bodySmall,
@@ -756,6 +777,29 @@ private fun TipsRanking(s: MonthSales) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(line.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(line.revenue.label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** RATE-2: estrellas de cada barbero (promedio y cuántas) o «Sin calificaciones». */
+@Composable
+internal fun BarberRatings(ratings: List<Pair<String, com.barberia.feature.booking.domain.model.BarberRating>>) {
+    if (ratings.isEmpty()) return
+    Section(stringResource(R.string.sales_ratings), stringResource(R.string.sales_ratings_sub)) {
+        ratings.forEach { (name, r) ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    if (r.count == 0) {
+                        stringResource(R.string.sales_rating_none)
+                    } else {
+                        androidx.compose.ui.res.pluralStringResource(R.plurals.sales_rating_line, r.count, r.label, r.count)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (r.count == 0) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                )
             }
         }
     }

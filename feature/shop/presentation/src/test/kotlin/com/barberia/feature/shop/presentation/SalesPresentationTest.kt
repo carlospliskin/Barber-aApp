@@ -73,8 +73,32 @@ class SalesPresentationTest {
         clock,
         com.barberia.feature.booking.domain.usecase.PublishPopularStyleUseCase(bookings),
         com.barberia.feature.booking.domain.usecase.ObserveAgendaUseCase(bookings),
-        com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings)
+        com.barberia.feature.booking.domain.usecase.ObserveInventoryUseCase(bookings),
+        com.barberia.feature.booking.domain.usecase.GetBarberRatingsUseCase(bookings)
     )
+
+    @Test fun `RATE-2 el duenio ve las estrellas de cada barbero activo y el barbero no`() = kotlinx.coroutines.runBlocking {
+        val luis = com.barberia.feature.catalog.domain.model.Barber("b1", "Luis")
+        val leo = com.barberia.feature.catalog.domain.model.Barber("b2", "Leo")
+        catalog.stored.value = Catalog.empty().copy(
+            barbers = listOf(luis, leo, com.barberia.feature.catalog.domain.model.Barber("b3", "Ido", active = false))
+        )
+        val day = LocalDate.of(2026, 11, 20)
+        listOf(Triple(5, "a1", 600), Triple(4, "a2", 660)).forEach { (stars, id, start) ->
+            bookings.book(
+                com.barberia.feature.booking.domain.model.Appointment(
+                    id, "t1", "c", "Ana", "b1", "Luis", "s1", "Corte", Money(15_000), day, start, start + 30,
+                    com.barberia.feature.booking.domain.model.AppointmentStatus.COMPLETED, Instant.parse("2026-11-20T16:00:00Z"),
+                    rating = stars
+                )
+            )
+        }
+        val owner = vm().state.value.ratings
+        assertEquals(listOf("Luis", "Leo"), owner.map { it.first })
+        assertEquals(com.barberia.feature.booking.domain.model.BarberRating(4.5, 2), owner[0].second)
+        assertEquals(com.barberia.feature.booking.domain.model.BarberRating.NONE, owner[1].second)
+        assertTrue(vm(StaffRole.BARBER).state.value.ratings.isEmpty())
+    }
 
     @Test fun `INV-1 al vender se ven las piezas que quedan y bajan con la venta`() = kotlinx.coroutines.runBlocking {
         bookings.setStock("t1", "p2", 5)

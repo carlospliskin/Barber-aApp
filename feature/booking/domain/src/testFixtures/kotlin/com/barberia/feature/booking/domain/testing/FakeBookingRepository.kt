@@ -82,6 +82,22 @@ class FakeBookingRepository : BookingRepository {
         return AppResult.Success(Unit)
     }
 
+    override suspend fun barberRating(
+        tenantId: String,
+        barberId: String
+    ): BookingResult<com.barberia.feature.booking.domain.model.BarberRating> {
+        failure?.let { return AppResult.Failure(it) }
+        val stars = all.value.filter { it.barberId == barberId }.mapNotNull { it.rating }
+        return AppResult.Success(
+            com.barberia.feature.booking.domain.model.BarberRating(
+                stars.average().takeIf {
+                    stars.isNotEmpty()
+                } ?: 0.0,
+                stars.size
+            )
+        )
+    }
+
     override suspend fun approve(appointment: Appointment): BookingResult<Unit> {
         failure?.let { return AppResult.Failure(it) }
         all.value = all.value.map { if (it.id == appointment.id) it.copy(status = AppointmentStatus.BOOKED) else it }

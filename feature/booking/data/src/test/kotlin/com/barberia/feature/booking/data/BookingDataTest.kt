@@ -163,6 +163,8 @@ class BookingDataTest {
         override suspend fun rateVisit(tenantId: String, apptId: String, stars: Int) {
             rated = apptId to stars
         }
+        val ratings = mutableMapOf<String, Pair<Double?, Long>>()
+        override suspend fun barberRating(tenantId: String, barberId: String): Pair<Double?, Long> = ratings[barberId] ?: (null to 0L)
         var late: Pair<String, Int>? = null
         override suspend fun announceLate(tenantId: String, apptId: String, minutes: Int) {
             late = apptId to minutes
@@ -816,6 +818,15 @@ class BookingDataTest {
         val at = Instant.parse("2026-11-20T10:00:00Z")
         val m = AppointmentMapper.toMap(cita) + ("late" to mapOf("at" to at, "minutes" to 20L))
         assertEquals(com.barberia.feature.booking.domain.model.LateNotice(at, 20), AppointmentMapper.fromMap("a1", "t", m)!!.late)
+    }
+
+    @Test fun `RATE-2 el promedio del barbero llega de la consulta y sin calificaciones es 0`() = runTest {
+        gw.ratings["b1"] = 4.5 to 2L
+        assertEquals(
+            AppResult.Success(com.barberia.feature.booking.domain.model.BarberRating(4.5, 2)),
+            repo.barberRating("t1", "b1")
+        )
+        assertEquals(AppResult.Success(com.barberia.feature.booking.domain.model.BarberRating.NONE), repo.barberRating("t1", "b9"))
     }
 
     @Test fun `RATE-1 las estrellas se escriben y se leen`() = runTest {

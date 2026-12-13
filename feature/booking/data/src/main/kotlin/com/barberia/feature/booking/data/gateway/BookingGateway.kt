@@ -54,6 +54,9 @@ internal interface BookingGateway {
     /** RATE-1: `rating {stars, at (servidor)}` y `updatedAt`. */
     suspend fun rateVisit(tenantId: String, apptId: String, stars: Int)
 
+    /** RATE-2: promedio (null = ninguna) y cuántas citas del barbero tienen `rating.stars`; una consulta de agregación. */
+    suspend fun barberRating(tenantId: String, barberId: String): Pair<Double?, Long>
+
     /** LATE-1: `late {at (servidor), minutes}` y `updatedAt`. */
     suspend fun announceLate(tenantId: String, apptId: String, minutes: Int)
 

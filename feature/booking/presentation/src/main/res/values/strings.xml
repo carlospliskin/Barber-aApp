@@ -541,6 +541,14 @@
     <string name="sales_peak">Más clientes: %1$s a las %2$s (%3$d atendidos)</string>
     <string name="sales_top_services">Servicios que más venden</string>
     <string name="sales_top_barbers">Por barbero</string>
+    <!-- RATE-2: estrellas por barbero (de siempre, no del mes) -->
+    <string name="sales_ratings">Calificaciones</string>
+    <string name="sales_ratings_sub">Lo que ponen tus clientes después de su corte</string>
+    <plurals name="sales_rating_line">
+        <item quantity="one">★ %1$s · %2$d calificación</item>
+        <item quantity="other">★ %1$s · %2$d calificaciones</item>
+    </plurals>
+    <string name="sales_rating_none">Sin calificaciones</string>
     <string name="sales_line">%1$d · %2$s</string>
     <string name="sales_empty">Aún no hay ventas este mes. Se suman solas cuando marcas una cita como "Atendida" en la agenda.</string>
     <string name="sales_footnote">Cuenta las citas marcadas como atendidas (con sus extras) y las ventas de mostrador desde que existe esta pantalla.</string>

@@ -80,6 +80,9 @@ interface BookingRepository {
     /** RATE-1: el cliente califica su cita atendida (una vez). */
     suspend fun rateVisit(appointment: Appointment, stars: Int): BookingResult<Unit>
 
+    /** RATE-2: promedio de estrellas del barbero (consulta de agregación; solo el dueño). */
+    suspend fun barberRating(tenantId: String, barberId: String): BookingResult<com.barberia.feature.booking.domain.model.BarberRating>
+
     /** NS-3: el personal aprueba una cita pedida (PENDING → BOOKED). */
     suspend fun approve(appointment: Appointment): BookingResult<Unit>
 

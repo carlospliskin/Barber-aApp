@@ -168,6 +168,15 @@ internal class FirestoreBookingRepository(
         gateway.rateVisit(appointment.tenantId, appointment.id, stars)
     }
 
+    override suspend fun barberRating(tenantId: String, barberId: String) = attempt {
+        val (avg, n) = gateway.barberRating(tenantId, barberId)
+        if (avg == null || n == 0L) {
+            com.barberia.feature.booking.domain.model.BarberRating.NONE
+        } else {
+            com.barberia.feature.booking.domain.model.BarberRating(avg, n.toInt())
+        }
+    }
+
     override suspend fun announceLate(appointment: Appointment, minutes: Int) = attempt {
         gateway.announceLate(appointment.tenantId, appointment.id, minutes)
     }

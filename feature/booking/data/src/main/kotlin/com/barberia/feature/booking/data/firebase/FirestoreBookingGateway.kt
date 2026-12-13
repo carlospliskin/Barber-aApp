@@ -205,6 +205,18 @@ internal class FirestoreBookingGateway(private val db: FirebaseFirestore) : Book
         }
     }
 
+    override suspend fun barberRating(tenantId: String, barberId: String): Pair<Double?, Long> = firebaseCall {
+        val stars = com.google.firebase.firestore.AggregateField.average("rating.stars")
+        val n = com.google.firebase.firestore.AggregateField.count()
+        val snap = tenantRef(tenantId).collection("appointments")
+            .whereEqualTo("barberId", barberId)
+            .whereGreaterThan("rating.stars", 0)
+            .aggregate(stars, n)
+            .get(com.google.firebase.firestore.AggregateSource.SERVER)
+            .await()
+        snap.get(stars) to snap.get(n)
+    }
+
     override suspend fun announceLate(tenantId: String, apptId: String, minutes: Int) {
         firebaseCall {
             val now = FieldValue.serverTimestamp()
