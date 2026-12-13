@@ -50,11 +50,11 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Qué hay que decidir |
 |---|---|
-| REF-1-c | El premio por invitar a un amigo. Hoy: un sello extra para cada uno cuando el amigo va a su primera cita. |
-| SRV-2 | Reservar dos servicios en una cita (corte + barba como servicios, no como extra). Cambia la cita, el cálculo de horarios y las reglas. |
-| ESC-0 | Pasar a Blaze con alerta de presupuesto (el código no cambia). Desbloquea lo de «Fuera del plan Spark». |
-| BIO-2 | Entrar con huella después de cerrar sesión (credencial cifrada). Solo si se pide; no aplica a cuentas de Google. |
-| PROX-2 | De noche, que el inicio del personal muestre las citas de mañana. Necesita otra escucha (lecturas). Solo si se pide. |
+| REF-1-c | ✅ Decidido (13 dic): **dueño** 1 mes gratis por cada 3 barberías invitadas que se suscriban (por hacer). **Cliente** 1 corte gratis por cada 3 amigos que reserven y asistan (pendiente, después). |
+| SRV-2 | ✅ Decidido (13 dic): n servicios en el catálogo, **máximo 2 por cita**. Por hacer (L): cambia la cita, los horarios y las reglas. |
+| BIO-2 | ✅ Decidido (13 dic): entrar con huella, **todos los perfiles, opcional**. Por hacer. |
+| PROX-2 | ✅ Decidido (13 dic): **resumen de noche** con las citas de mañana. Por hacer. |
+| ESC-0 | ⏸ Decidido (13 dic): **después** de publicar y ver la app en público. Hasta entonces, Spark. |
 
 ## 4. Primeras semanas después de publicar (P2)
 
