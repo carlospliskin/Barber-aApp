@@ -25,3 +25,15 @@ interface NewsSeenStore {
 interface NewsPush {
     suspend fun follow(audience: NewsAudience?)
 }
+
+/** NEWS-3: desde cuándo ya se avisó en este teléfono (por usuario y público). */
+interface NewsAlertStore {
+    suspend fun since(uid: String, audience: NewsAudience): Instant?
+    suspend fun save(uid: String, audience: NewsAudience, at: Instant)
+}
+
+/** NEWS-3: el trabajo periódico que revisa las noticias (uno por teléfono). */
+interface NewsAlertScheduler {
+    fun start(uid: String, audience: NewsAudience)
+    fun stop()
+}

@@ -30,4 +30,13 @@ class NewsNotificationTest {
         NewsNotifications.show(context, null, " ")
         assertEquals(0, shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.size)
     }
+
+    @Test fun `NEWS-3 una noticia nueva se avisa tal cual, varias se cuentan`() {
+        val at = java.time.Instant.parse("2026-12-13T18:00:00Z")
+        val a = com.barberia.feature.news.domain.NewsItem("a", "Promo", "Mes gratis", at)
+        val b = com.barberia.feature.news.domain.NewsItem("b", "Próximamente", "Red de barberías", at.plusSeconds(60))
+        assertEquals("Promo" to "Mes gratis", NewsNotifications.textFor(context, listOf(a)))
+        assertEquals("2 noticias nuevas" to "Próximamente · Promo", NewsNotifications.textFor(context, listOf(b, a)))
+        assertEquals(null, NewsNotifications.textFor(context, emptyList()))
+    }
 }

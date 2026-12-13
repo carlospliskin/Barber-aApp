@@ -1,6 +1,7 @@
 package com.barberia.feature.news.domain.testing
 
 import com.barberia.core.common.AppResult
+import com.barberia.feature.news.domain.NewsAlertStore
 import com.barberia.feature.news.domain.NewsAudience
 import com.barberia.feature.news.domain.NewsFailure
 import com.barberia.feature.news.domain.NewsItem
@@ -40,5 +41,13 @@ class FakeNewsSeenStore : NewsSeenStore {
     override fun lastSeen(uid: String, audience: NewsAudience): Flow<Instant?> = seen.map { it[uid to audience] }
     override suspend fun markSeen(uid: String, audience: NewsAudience, at: Instant) {
         seen.value = seen.value + ((uid to audience) to at)
+    }
+}
+
+class FakeNewsAlertStore : NewsAlertStore {
+    private val map = mutableMapOf<Pair<String, NewsAudience>, Instant>()
+    override suspend fun since(uid: String, audience: NewsAudience): Instant? = map[uid to audience]
+    override suspend fun save(uid: String, audience: NewsAudience, at: Instant) {
+        map[uid to audience] = at
     }
 }

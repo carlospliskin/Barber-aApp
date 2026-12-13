@@ -1,6 +1,7 @@
 package com.barberia.feature.news.domain
 
 import com.barberia.core.common.AppResult
+import com.barberia.feature.news.domain.testing.FakeNewsAlertStore
 import com.barberia.feature.news.domain.testing.FakeNewsRepository
 import com.barberia.feature.news.domain.testing.FakeNewsSeenStore
 import java.time.Clock
@@ -72,5 +73,51 @@ class NewsPushTest {
     @Test fun `un tema por publico`() {
         assertEquals("news_clients", NewsAudience.CLIENTS.topic)
         assertEquals("news_owners", NewsAudience.OWNERS.topic)
+    }
+}
+
+/** NEWS-3: el teléfono revisa solo cada tantas horas y avisa de las noticias que llegaron (sin consola). */
+class NewsAlertTest {
+    private val t0 = Instant.parse("2026-12-13T18:00:00Z")
+    private var now = t0
+    private val clock = object : Clock() {
+        override fun getZone() = ZoneId.of("UTC")
+        override fun withZone(zone: ZoneId?) = this
+        override fun instant() = now
+    }
+    private val repo = FakeNewsRepository()
+    private val seen = FakeNewsSeenStore()
+    private val store = FakeNewsAlertStore()
+    private val check = CheckNewsAlertsUseCase(repo, seen, store, clock)
+    private fun item(id: String, minutes: Long) = NewsItem(id, id, "x", t0.plusSeconds(minutes * 60))
+
+    @Test fun `la primera vez solo marca desde cuando, no avisa lo viejo`() = runTest {
+        repo.put(NewsAudience.CLIENTS, listOf(item("vieja", -60)))
+        assertEquals(AppResult.Success(emptyList<NewsItem>()), check("cli", NewsAudience.CLIENTS))
+        assertEquals(t0, store.since("cli", NewsAudience.CLIENTS))
+    }
+
+    @Test fun `avisa las nuevas una sola vez`() = runTest {
+        check("cli", NewsAudience.CLIENTS)
+        repo.put(NewsAudience.CLIENTS, listOf(item("b", 20), item("a", 10), item("vieja", -60)))
+        assertEquals(listOf("b", "a"), (check("cli", NewsAudience.CLIENTS) as AppResult.Success).value.map { it.id })
+        assertEquals(AppResult.Success(emptyList<NewsItem>()), check("cli", NewsAudience.CLIENTS))
+    }
+
+    @Test fun `si ya la vio en la campanita no avisa`() = runTest {
+        check("cli", NewsAudience.OWNERS)
+        repo.put(NewsAudience.OWNERS, listOf(item("a", 10)))
+        now = t0.plusSeconds(30 * 60)
+        MarkNewsSeenUseCase(seen, clock)("cli", NewsAudience.OWNERS)
+        assertEquals(AppResult.Success(emptyList<NewsItem>()), check("cli", NewsAudience.OWNERS))
+    }
+
+    @Test fun `sin red no marca nada`() = runTest {
+        check("cli", NewsAudience.CLIENTS)
+        repo.put(NewsAudience.CLIENTS, listOf(item("a", 10)))
+        repo.failure = NewsFailure.Network
+        assertEquals(AppResult.Failure(NewsFailure.Network), check("cli", NewsAudience.CLIENTS))
+        repo.failure = null
+        assertEquals(1, (check("cli", NewsAudience.CLIENTS) as AppResult.Success).value.size)
     }
 }

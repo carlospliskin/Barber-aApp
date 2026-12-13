@@ -103,6 +103,15 @@ class BarberiaApplication : Application() {
             val push = koin.get<com.barberia.feature.news.domain.NewsPush>()
             koin.get<ObserveCurrentUserUseCase>()().map(::newsPushTarget).distinctUntilChanged().collect { push.follow(it) }
         }
+        // NEWS-3: además el teléfono revisa las noticias cada 4 h y avisa solo (lo que se manda desde el panel).
+        MainScope().launch {
+            val alerts = koin.get<com.barberia.feature.news.domain.NewsAlertScheduler>()
+            koin.get<ObserveCurrentUserUseCase>()().map { u ->
+                newsPushTarget(u)?.let { u!!.uid to it }
+            }.distinctUntilChanged().collect { t ->
+                if (t == null) alerts.stop() else alerts.start(t.first, t.second)
+            }
+        }
         // PROX-2: al dueño, a las 10 p.m. el resumen de mañana (al cliente se le programa con sus citas).
         MainScope().launch {
             val night = koin.get<com.barberia.feature.booking.domain.repository.OwnerNightSummaryScheduler>()

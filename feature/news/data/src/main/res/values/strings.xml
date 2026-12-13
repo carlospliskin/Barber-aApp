@@ -2,4 +2,8 @@
 <resources>
     <!-- NEWS-2: canal de los avisos del CEO -->
     <string name="news_channel">Noticias</string>
+    <plurals name="news_alert_many">
+        <item quantity="one">%1$d noticia nueva</item>
+        <item quantity="other">%1$d noticias nuevas</item>
+    </plurals>
 </resources>

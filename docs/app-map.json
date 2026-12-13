@@ -327,7 +327,7 @@
         ":core:common"
       ],
       "kotlinFiles": 3,
-      "unitTests": 6
+      "unitTests": 10
     },
     {
       "path": ":feature:news:data",
@@ -338,7 +338,7 @@
         ":feature:news:domain"
       ],
       "kotlinFiles": 2,
-      "unitTests": 5
+      "unitTests": 6
     },
     {
       "path": ":feature:news:presentation",
@@ -1707,6 +1707,13 @@
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/StaffAlertUseCases.kt",
       "uses": [
         "BookingRepository"
+      ]
+    },
+    {
+      "name": "CheckNewsAlertsUseCase",
+      "file": "feature/news/domain/src/main/kotlin/com/barberia/feature/news/domain/NewsUseCases.kt",
+      "uses": [
+        "NewsRepository"
       ]
     },
     {

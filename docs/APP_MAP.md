@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 29 | 19 | 117 | 4 | 19 | 1204 | 327 |
+| 29 | 19 | 118 | 4 | 19 | 1209 | 327 |
 
 ## 1. Módulos y dependencias
 
@@ -175,8 +175,8 @@ graph LR
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 95 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
 | [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 75 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
 | [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 8 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
-| [`:feature:news:domain`](../feature/news/domain) | Kotlin puro | 3 | 6 | `:core:common` |
-| [`:feature:news:data`](../feature/news/data) | Android | 2 | 5 | `:core:firebase`, `:feature:news:domain` |
+| [`:feature:news:domain`](../feature/news/domain) | Kotlin puro | 3 | 10 | `:core:common` |
+| [`:feature:news:data`](../feature/news/data) | Android | 2 | 6 | `:core:firebase`, `:feature:news:domain` |
 | [`:feature:news:presentation`](../feature/news/presentation) | Android + Compose | 3 | 9 | `:core:designsystem:components`, `:core:mvi`, `:core:session`, `:feature:news:domain` |
 
 ## 2. Navegación
@@ -279,7 +279,7 @@ para escribir una prueba de interfaz.
 
 ## 5. Casos de uso → repositorios
 
-⚠️ **38 casos de uso sin pantalla** (lógica lista que nadie usa todavía): `AnnounceEtaUseCase`, `AnnounceLateUseCase`, `ChangeMaxActiveUseCase`, `ChangeModeUseCase`, `ChangeShopLocationUseCase`, `ChangeShopRewardsUseCase`, `ChangeShopThemeUseCase`, `CheckNewBookingsUseCase`, `CheckStaffAccessUseCase`, `EnsureShareCodeUseCase`, `EnterAsBarberUseCase`, `EraseUserDataUseCase`, `GetBarberRatingsUseCase`, `GetMyStampsUseCase`, `GetShopLicenseUseCase`, `GiveReferralMonthUseCase`, `GiveReferralStampUseCase`, `LeaveStaffUseCase`, `MoveAppointmentUseCase`, `ObserveComingUseCase`, `ObserveDayCounterSalesUseCase`, `ObserveMyLoyaltyUseCase`, `ObserveReferralsUseCase`, `ObserveShopThemeUseCase`, `ObserveUnmarkedUseCase`, `PendingRatingUseCase`, `PublishPopularStyleUseCase`, `RateVisitUseCase`, `ReassignDayUseCase`, `RedeemBarberInviteUseCase`, `RefreshSessionUseCase`, `RemoveExtraUseCase`, `RestoreLastVisitUseCase`, `SetOwnerWorksUseCase`, `ShiftFollowingUseCase`, `SkipRatingUseCase`, `TomorrowSummaryUseCase`, `UndoCounterSaleUseCase`
+⚠️ **39 casos de uso sin pantalla** (lógica lista que nadie usa todavía): `AnnounceEtaUseCase`, `AnnounceLateUseCase`, `ChangeMaxActiveUseCase`, `ChangeModeUseCase`, `ChangeShopLocationUseCase`, `ChangeShopRewardsUseCase`, `ChangeShopThemeUseCase`, `CheckNewBookingsUseCase`, `CheckNewsAlertsUseCase`, `CheckStaffAccessUseCase`, `EnsureShareCodeUseCase`, `EnterAsBarberUseCase`, `EraseUserDataUseCase`, `GetBarberRatingsUseCase`, `GetMyStampsUseCase`, `GetShopLicenseUseCase`, `GiveReferralMonthUseCase`, `GiveReferralStampUseCase`, `LeaveStaffUseCase`, `MoveAppointmentUseCase`, `ObserveComingUseCase`, `ObserveDayCounterSalesUseCase`, `ObserveMyLoyaltyUseCase`, `ObserveReferralsUseCase`, `ObserveShopThemeUseCase`, `ObserveUnmarkedUseCase`, `PendingRatingUseCase`, `PublishPopularStyleUseCase`, `RateVisitUseCase`, `ReassignDayUseCase`, `RedeemBarberInviteUseCase`, `RefreshSessionUseCase`, `RemoveExtraUseCase`, `RestoreLastVisitUseCase`, `SetOwnerWorksUseCase`, `ShiftFollowingUseCase`, `SkipRatingUseCase`, `TomorrowSummaryUseCase`, `UndoCounterSaleUseCase`
 
 | Caso de uso | Usa | Lo usan las pantallas | Archivo |
 |---|---|---|---|
@@ -306,6 +306,7 @@ para escribir una prueba de interfaz.
 | `ChangeShopThemeUseCase` | BookingRepository | ⚠️ ninguna | [AgendaUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/AgendaUseCases.kt) |
 | `CheckEmailVerifiedUseCase` | AuthRepository | `HomeDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
 | `CheckNewBookingsUseCase` | BookingRepository | ⚠️ ninguna | [StaffAlertUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/StaffAlertUseCases.kt) |
+| `CheckNewsAlertsUseCase` | NewsRepository | ⚠️ ninguna | [NewsUseCases.kt](../feature/news/domain/src/main/kotlin/com/barberia/feature/news/domain/NewsUseCases.kt) |
 | `CheckStaffAccessUseCase` | AuthRepository, SessionRepository | ⚠️ ninguna | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
 | `ClientsTrustUseCase` | BookingRepository | `AgendaDest`, `HomeDest` | [LoyaltyUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt) |
 | `CompleteProfileUseCase` | AuthRepository, SessionRepository | `CompleteProfileDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |

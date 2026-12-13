@@ -124,6 +124,9 @@ val newsDataModule = module {
     single<NewsGateway> { FirestoreNewsGateway(get()) }
     single<NewsRepository> { FirestoreNewsRepository(get(), NewsMapper::forFirestore) }
     single<NewsSeenStore> { DataStoreNewsSeenStore(androidContext()) }
+    single<com.barberia.feature.news.domain.NewsAlertStore> { PrefsNewsAlertStore(androidContext()) } // NEWS-3
+    single<com.barberia.feature.news.domain.NewsAlertScheduler> { WorkManagerNewsAlertScheduler(androidContext()) }
+    factory { com.barberia.feature.news.domain.CheckNewsAlertsUseCase(get(), get(), get(), get()) }
     single<com.barberia.feature.news.domain.NewsPush> {
         FcmNewsPush(androidContext(), enabled = !get<com.barberia.core.firebase.FirebaseConfig>().usesEmulator)
     }

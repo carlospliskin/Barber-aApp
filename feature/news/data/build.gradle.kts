@@ -11,6 +11,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging) // NEWS-2
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.work.runtime) // NEWS-3
 
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
