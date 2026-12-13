@@ -250,6 +250,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] E6. Errores inesperados visibles en logcat en debug/QA.
 - [x] Q1-b. Los instrumentados corren en el CI (job `instrumented`).
 - [x] A7-d. Límite diario de Spark: mensaje claro y se reintenta al día siguiente.
+- [ ] PLAY-0. Cuenta de Play Console personal (25 USD). Las cuentas personales nuevas necesitan una prueba cerrada de 12 personas durante 14 días antes de producción; el nombre legal se muestra en «Acerca del desarrollador» (detalle en RELEASE.md).
 - [ ] PLAY-1. Enlace web para pedir el borrado (lo exige Play además del botón en la app). 9 dic: se usan las páginas legales del sitio de Ordo (repo `pos-farmacia`) con apartado «Ordo Barbería»; las de `web/` se borraron. Falta ponerlas en Play Console.
 - [x] L2-a. `release` se firma con `keystore.properties` (ver RELEASE.md).
 - [x] L2. Llave de subida real creada (7 dic) con `scripts/crear-llave.sh` en `~/keys/barberia-upload.jks` (la contraseña se pide en una ventana de la Mac; no pasa por la terminal ni por git). `assembleRelease` y `bundleRelease` salen firmados (verificado con `apksigner`).

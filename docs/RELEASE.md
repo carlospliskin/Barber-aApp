@@ -2,6 +2,17 @@
 
 Lo que ya está listo en el repo y lo que te toca hacer a ti (cuenta de Google, contraseñas, Play Console).
 
+## PLAY-0 · Cuenta de Play Console (tú, 25 USD una vez)
+- Registro: `https://play.google.com/console/signup` con la cuenta de Google que quedará como dueña.
+- Tipo: **personal** (persona física, sin D-U-N-S). La de organización pide D-U-N-S (empresa registrada, hasta ~30 días).
+- **Qué se ve público en una cuenta personal:** el *nombre de desarrollador* lo eliges tú (p. ej. «Ordo Sistemas»), pero
+  Google verifica tu nombre legal con identificación y, según su ayuda, también lo muestra con tu país y el correo de
+  desarrollador en «Acerca del desarrollador». La dirección completa solo sale si cobras dentro de Play (aquí las licencias
+  se cobran por fuera). Al terminar, revisa Configuración de la cuenta › Perfil de desarrollador de Play: ahí dice qué es público.
+- Correo y sitio públicos: los de tu dominio, no el Gmail personal.
+- **Cuentas personales nuevas:** antes de producción, prueba cerrada con **al menos 12 personas durante 14 días seguidos**
+  y luego pedir acceso a producción (cuenta unas 3 semanas). Conviene juntar desde ya a esas 12 personas.
+
 ## L1 · Proyecto real de Firebase (tú)
 Pasos en [FIREBASE.md](FIREBASE.md): crear el proyecto en Spark, registrar la app `com.barberiashop.app`,
 llenar `firebase.properties` y publicar reglas e índices.

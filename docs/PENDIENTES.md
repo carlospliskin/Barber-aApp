@@ -28,6 +28,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Prioridad | Qué hacer | Dónde están los pasos |
 |---|---|---|---|
+| PLAY-0 | **P0** | Crear la cuenta de Play Console: personal, 25 USD, correo y sitio de tu dominio. Después, juntar **12 personas** para la prueba cerrada de **14 días** que Play exige a las cuentas personales nuevas. | [RELEASE.md](RELEASE.md) |
 | PLAY-1 | **P0** | En Play Console poner `https://carlospliskin.github.io/medikapp-descargas/legal/privacidad.html` y `https://carlospliskin.github.io/medikapp-descargas/legal/eliminar-cuenta.html` y llenar «Seguridad de los datos». | [RELEASE.md](RELEASE.md) |
 | AN-2 · NS-4-b · LOC-2 | **P0** | En esa misma sección de «Seguridad de los datos» declarar: Analytics, Diagnóstico de fallos, **ubicación aproximada** (opcional, «Voy en camino») y **ubicación precisa** (opcional, la de la barbería que da el dueño). | [RELEASE.md](RELEASE.md) |
 | L1-h · L1-e | **P0** | Al subir el primer bundle: copiar la SHA-1 y SHA-256 de la **llave de firma de la app** (Play Console → Integridad de la app) a Firebase → app Android. Sin eso, «Entrar con Google» falla en lo instalado desde Play. | [RELEASE.md](RELEASE.md) |
