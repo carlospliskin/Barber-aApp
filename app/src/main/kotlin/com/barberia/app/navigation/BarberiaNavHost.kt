@@ -33,6 +33,7 @@ import com.barberia.feature.booking.presentation.book.BookingPrefill
 import com.barberia.feature.booking.presentation.book.BookingRoute
 import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.catalog.presentation.CatalogTab
+import com.barberia.feature.game.presentation.MemoryRoute
 import com.barberia.feature.home.presentation.HomeRoute
 import com.barberia.feature.news.domain.NewsAudience
 import com.barberia.feature.news.presentation.NewsRoute
@@ -100,6 +101,8 @@ import org.koin.compose.koinInject
 @Serializable data class NewsDest(val audience: NewsAudience) // NEWS-1
 
 @Serializable data object VendorNewsDest // NEWS-1
+
+@Serializable data object GameDest // GAME-1
 
 @Serializable data object DeleteAccountDest
 
@@ -171,10 +174,12 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                         WalkInDest(a.date.toString(), a.barberId, a.startMinute, a.id, a.clientName, a.serviceId, a.endMinute)
                     )
                 },
-                onOpenNews = { a -> navController.navigate(NewsDest(a)) }
+                onOpenNews = { a -> navController.navigate(NewsDest(a)) },
+                onOpenGame = { navController.navigate(GameDest) }
             )
         }
         composable<NewsDest> { entry -> NewsRoute(entry.toRoute<NewsDest>().audience, onBack = { navController.popBackStack() }) }
+        composable<GameDest> { MemoryRoute(onBack = { navController.popBackStack() }) }
         composable<VendorNewsDest> { VendorNewsRoute(onBack = { navController.popBackStack() }) }
         composable<DeleteAccountDest> { DeleteAccountRoute(onBack = { navController.popBackStack() }) }
         composable<ClientsDest> {

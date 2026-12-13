@@ -1,5 +1,7 @@
 # GAME-1 · Jueguito para clientes
 
+> ✅ **Hecho el 13 dic** (memorama, módulo `feature:game`). Lo que sigue abierto: el atajo a reservar (abajo, «Por decidir»).
+
 **Para qué:** que el cliente abra la app y se entretenga (por ejemplo, mientras espera su turno). **Solo para
 entretener:** no da premios, sellos, descuentos ni nada canjeable.
 
@@ -122,12 +124,12 @@ Las cartas salen al azar en cada partida, de los 161 cortes y 32 barbas que ya t
 
 ### Criterios de aceptación
 
-- [ ] Se juega completo sin internet.
-- [ ] 0 lecturas y 0 escrituras de Firestore.
-- [ ] Una partida de Fácil dura menos de 90 s para alguien que ya sabe jugar.
-- [ ] Ningún toque rápido voltea 3 cartas ni cuenta doble.
-- [ ] El récord sobrevive a cerrar la app y desaparece al desinstalarla.
-- [ ] No aparece en la app del dueño ni del barbero.
+- [x] Se juega completo sin internet.
+- [x] 0 lecturas y 0 escrituras de Firestore.
+- [x] Una partida de Fácil dura menos de 90 s para alguien que ya sabe jugar (Maestro la termina en ~30 s).
+- [x] Ningún toque rápido voltea 3 cartas ni cuenta doble.
+- [x] El récord sobrevive a cerrar la app y desaparece al desinstalarla (DataStore).
+- [x] No aparece en la app del dueño ni del barbero.
 
 ### Por decidir (Carlos)
 

@@ -1,0 +1,44 @@
+# GAME-1 · Memorama: el cliente lo abre desde Perfil y termina una partida de Fácil (sin internet ni Firestore).
+# En QA el reparto es fijo (semilla 7, ver QaDealTest): los pares quedan en espejo (1-12, 2-11, … 6-7).
+appId: com.barberiashop.app.qa
+name: 14_cliente_memorama
+---
+- runFlow:
+    file: ../common/login.yaml
+    env:
+      EMAIL: cliente@e2e.test
+# Con barbería está en Perfil; sin barbería, en la pantalla de unirse (igual de a la mano).
+- extendedWaitUntil:
+    visible: "(Perfil|Jugar memorama)"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Perfil"
+    commands:
+      - tapOn: "Perfil"
+- scrollUntilVisible:
+    element: "Jugar memorama"
+    direction: DOWN
+- tapOn: "Jugar memorama"
+- tapOn: "Fácil · 3 × 4"
+- tapOn: "Carta 1, boca abajo"
+- tapOn: "Carta 12, boca abajo"
+- tapOn: "Carta 2, boca abajo"
+- tapOn: "Carta 11, boca abajo"
+- tapOn: "Carta 3, boca abajo"
+- tapOn: "Carta 10, boca abajo"
+- tapOn: "Carta 4, boca abajo"
+- tapOn: "Carta 9, boca abajo"
+- tapOn: "Carta 5, boca abajo"
+- tapOn: "Carta 8, boca abajo"
+- tapOn: "Carta 6, boca abajo"
+- tapOn: "Carta 7, boca abajo"
+- extendedWaitUntil:
+    visible: "¡Listo! 6 movimientos.*"
+    timeout: 10000
+- assertVisible: "¡Nuevo récord!"
+- scrollUntilVisible:
+    element: "Salir"
+    direction: DOWN
+- tapOn: "Salir"
+- assertVisible: "Jugar memorama"

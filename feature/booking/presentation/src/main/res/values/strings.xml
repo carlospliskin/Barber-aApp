@@ -727,4 +727,5 @@
         <item quantity="one">¡Gracias! Le diste %1$d estrella.</item>
         <item quantity="other">¡Gracias! Le diste %1$d estrellas.</item>
     </plurals>
+    <string name="client_play_waiting">¿Esperando tu turno? Juega memorama</string>
 </resources>

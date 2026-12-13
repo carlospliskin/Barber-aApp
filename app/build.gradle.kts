@@ -145,6 +145,9 @@ dependencies {
     implementation(project(":feature:news:domain")) // NEWS-1
     implementation(project(":feature:news:data"))
     implementation(project(":feature:news:presentation"))
+    implementation(project(":feature:game:domain")) // GAME-1
+    implementation(project(":feature:game:data"))
+    implementation(project(":feature:game:presentation"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

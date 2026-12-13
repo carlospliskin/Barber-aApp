@@ -131,6 +131,8 @@ fun ClientHomeRoute(
     extraSettings: @Composable () -> Unit = {},
     /** NEWS-1: la campanita de noticias en el encabezado; la pone otro módulo (booking no la conoce). */
     headerAction: @Composable () -> Unit = {},
+    /** GAME-1: abre el memorama (la tarjeta sale solo el día de su cita). */
+    onPlay: (() -> Unit)? = null,
     viewModel: ClientHomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -176,7 +178,8 @@ fun ClientHomeRoute(
             onBookPopular = onBookPopular,
             extraSettings = extraSettings,
             onSwitchMode = onSwitchMode,
-            headerAction = headerAction
+            headerAction = headerAction,
+            onPlay = onPlay
         )
     }
 }
@@ -229,7 +232,8 @@ fun ClientHomeScreen(
     // VEN-1: lo que otro módulo agrega a Ajustes (la entrada al panel del proveedor); booking no lo conoce.
     extraSettings: @Composable () -> Unit = {},
     onSwitchMode: (() -> Unit)? = null,
-    headerAction: @Composable () -> Unit = {}
+    headerAction: @Composable () -> Unit = {},
+    onPlay: (() -> Unit)? = null
 ) {
     val shop = state.shop
     if (shop == null) {
@@ -285,7 +289,8 @@ fun ClientHomeScreen(
                     onBook,
                     onBookAgain,
                     onBookPopular,
-                    headerAction
+                    headerAction,
+                    onPlay
                 ) {
                     tab = ClientTab.APPOINTMENTS
                 }
@@ -369,6 +374,7 @@ private fun HomeTab(
     onBookAgain: (LastVisit) -> Unit,
     onBookPopular: (com.barberia.feature.booking.domain.model.PopularStyle) -> Unit,
     headerAction: @Composable () -> Unit,
+    onPlay: (() -> Unit)?,
     onOpenAppointments: () -> Unit
 ) {
     // HOME-4: la barbería, si está abierta (toca para ver el horario) y el saludo según la hora.
@@ -410,6 +416,7 @@ private fun HomeTab(
         }
     }
     LoyaltyCard(viewModel = loyalty)
+    PlayWhileWaiting(state, onPlay) // GAME-1: debajo de la cita y de la calificación, nunca encima
 }
 
 /** RATE-1: «¿Cómo te fue con Luis?» con 5 estrellas de un toque; luego, «¡Gracias!». */
@@ -1105,5 +1112,16 @@ private fun PopularContent(popular: PopularCut, onBook: (com.barberia.feature.bo
     }
     OutlinedButton(onClick = { onBook(popular.style) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.client_popular_book))
+    }
+}
+
+/** GAME-1: el día de su cita, una tarjeta discreta para jugar mientras espera. */
+@Composable
+internal fun PlayWhileWaiting(state: ClientHomeState, onPlay: (() -> Unit)?) {
+    val zone = state.shop?.zone ?: return
+    val next = state.next ?: return
+    if (onPlay == null || next.date != LocalDateTime.ofInstant(state.now, zone).toLocalDate()) return
+    TextButton(onClick = onPlay, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.client_play_waiting), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

@@ -43,7 +43,9 @@ class KoinGraphTest {
                 agendaPresentationModule,
                 shopPresentationModule,
                 com.barberia.feature.news.data.newsDataModule, // NEWS-1
-                com.barberia.feature.news.presentation.newsPresentationModule
+                com.barberia.feature.news.presentation.newsPresentationModule,
+                com.barberia.feature.game.data.gameDataModule, // GAME-1
+                com.barberia.feature.game.presentation.gamePresentationModule()
             )
         }.verify(
             extraTypes = listOf(

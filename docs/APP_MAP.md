@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 29 | 19 | 118 | 4 | 19 | 1209 | 327 |
+| 32 | 20 | 119 | 4 | 19 | 1230 | 327 |
 
 ## 1. Módulos y dependencias
 
@@ -45,6 +45,9 @@ graph LR
   feature_news_domain[":feature:news:domain<br/><small>Kotlin puro</small>"]
   feature_news_data[":feature:news:data<br/><small>Android</small>"]
   feature_news_presentation[":feature:news:presentation<br/><small>Android + Compose</small>"]
+  feature_game_domain[":feature:game:domain<br/><small>Kotlin puro</small>"]
+  feature_game_data[":feature:game:data<br/><small>Android</small>"]
+  feature_game_presentation[":feature:game:presentation<br/><small>Android + Compose</small>"]
   app --> core_common
   app --> core_designsystem_components
   app --> core_designsystem_icons
@@ -61,6 +64,9 @@ graph LR
   app --> feature_catalog_data
   app --> feature_catalog_domain
   app --> feature_catalog_presentation
+  app --> feature_game_data
+  app --> feature_game_domain
+  app --> feature_game_presentation
   app --> feature_home_presentation
   app --> feature_news_data
   app --> feature_news_domain
@@ -134,6 +140,7 @@ graph LR
   feature_home_presentation --> feature_booking_domain
   feature_home_presentation --> feature_booking_presentation
   feature_home_presentation --> feature_catalog_presentation
+  feature_home_presentation --> feature_game_presentation
   feature_home_presentation --> feature_news_domain
   feature_home_presentation --> feature_news_presentation
   feature_home_presentation --> feature_shop_presentation
@@ -145,11 +152,17 @@ graph LR
   feature_news_presentation --> core_mvi
   feature_news_presentation --> core_session
   feature_news_presentation --> feature_news_domain
+  feature_game_data --> feature_game_domain
+  feature_game_presentation --> core_designsystem_components
+  feature_game_presentation --> core_designsystem_icons
+  feature_game_presentation --> core_mvi
+  feature_game_presentation --> feature_catalog_domain
+  feature_game_presentation --> feature_game_domain
 ```
 
 | Módulo | Capa | Archivos Kotlin | Tests | Depende de |
 |---|---|---|---|---|
-| [`:app`](../app) | App (Android) | 16 | 38 | `:core:common`, `:core:designsystem:components`, `:core:designsystem:icons`, `:core:firebase`, `:core:mvi`, `:core:session`, `:feature:agenda:presentation`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:home:presentation`, `:feature:news:data`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
+| [`:app`](../app) | App (Android) | 16 | 38 | `:core:common`, `:core:designsystem:components`, `:core:designsystem:icons`, `:core:firebase`, `:core:mvi`, `:core:session`, `:feature:agenda:presentation`, `:feature:auth:data`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:data`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:data`, `:feature:catalog:domain`, `:feature:catalog:presentation`, `:feature:game:data`, `:feature:game:domain`, `:feature:game:presentation`, `:feature:home:presentation`, `:feature:news:data`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:data`, `:feature:vendor:domain`, `:feature:vendor:presentation` |
 | [`:core:common`](../core/common) | Kotlin puro | 5 | 6 | — |
 | [`:core:session`](../core/session) | Kotlin puro | 1 | 0 | — |
 | [`:core:mvi`](../core/mvi) | Android + Compose | 2 | 7 | — |
@@ -171,13 +184,16 @@ graph LR
 | [`:feature:catalog:presentation`](../feature/catalog/presentation) | Android + Compose | 7 | 76 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:catalog:domain` |
 | [`:feature:booking:domain`](../feature/booking/domain) | Kotlin puro | 29 | 271 | `:core:common`, `:feature:catalog:domain` |
 | [`:feature:booking:data`](../feature/booking/data) | Android | 16 | 89 | `:core:firebase`, `:core:firebase-testing`, `:feature:booking:domain` |
-| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 19 | 106 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
+| [`:feature:booking:presentation`](../feature/booking/presentation) | Android + Compose | 19 | 108 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:catalog:domain` |
 | [`:feature:agenda:presentation`](../feature/agenda/presentation) | Android + Compose | 5 | 95 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain` |
 | [`:feature:shop:presentation`](../feature/shop/presentation) | Android + Compose | 11 | 75 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:core:session`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:domain`, `:feature:license:domain` |
-| [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 8 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
+| [`:feature:home:presentation`](../feature/home/presentation) | Android + Compose | 3 | 8 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:agenda:presentation`, `:feature:auth:domain`, `:feature:auth:presentation`, `:feature:booking:domain`, `:feature:booking:presentation`, `:feature:catalog:presentation`, `:feature:game:presentation`, `:feature:news:domain`, `:feature:news:presentation`, `:feature:shop:presentation`, `:feature:vendor:presentation` |
 | [`:feature:news:domain`](../feature/news/domain) | Kotlin puro | 3 | 10 | `:core:common` |
 | [`:feature:news:data`](../feature/news/data) | Android | 2 | 6 | `:core:firebase`, `:feature:news:domain` |
 | [`:feature:news:presentation`](../feature/news/presentation) | Android + Compose | 3 | 9 | `:core:designsystem:components`, `:core:mvi`, `:core:session`, `:feature:news:domain` |
+| [`:feature:game:domain`](../feature/game/domain) | Kotlin puro | 1 | 7 | — |
+| [`:feature:game:data`](../feature/game/data) | Android | 1 | 1 | `:feature:game:domain` |
+| [`:feature:game:presentation`](../feature/game/presentation) | Android + Compose | 3 | 11 | `:core:designsystem:components`, `:core:designsystem:icons`, `:core:mvi`, `:feature:catalog:domain`, `:feature:game:domain` |
 
 ## 2. Navegación
 
@@ -196,6 +212,7 @@ graph TD
   CompleteProfileDest["CompleteProfileDest<br/><small>CompleteProfileRoute</small>"]
   HomeDest["HomeDest<br/><small>HomeRoute</small>"]
   NewsDest["NewsDest<br/><small>NewsRoute</small>"]
+  GameDest["GameDest<br/><small>MemoryRoute</small>"]
   VendorNewsDest["VendorNewsDest<br/><small>VendorNewsRoute</small>"]
   DeleteAccountDest["DeleteAccountDest<br/><small>DeleteAccountRoute</small>"]
   ClientsDest["ClientsDest<br/><small>ClientsRoute</small>"]
@@ -223,6 +240,7 @@ graph TD
   HomeDest --> SalesDest
   HomeDest --> VendorDest
   HomeDest --> DeleteAccountDest
+  HomeDest --> GameDest
   SalesDest --> InventoryDest
   VendorDest --> VendorNewsDest
   WalkInDest --> CatalogDest
@@ -240,6 +258,7 @@ graph TD
 | `CompleteProfileDest` | [`CompleteProfileRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt) | [`CompleteProfileViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/google/CompleteProfile.kt) | BusinessNameChanged, Cancel, NameChanged, OwnerSelected, PhoneChanged, ReferralCodeChanged, Submit | CompleteProfileUseCase, ObservePendingProfileUseCase, SignOutUseCase |
 | `HomeDest` | [`HomeRoute`](../feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeScreen.kt) | [`HomeViewModel`](../feature/home/presentation/src/main/kotlin/com/barberia/feature/home/presentation/HomeViewModel.kt)<br/>+ `AgendaRoute` (AgendaViewModel), `CatalogRoute` (CatalogViewModel), `ClientHomeRoute` (ClientHomeViewModel), `ClientsRoute` (ClientsViewModel), `VendorEntryCard` (VendorAccessViewModel), `VerifyEmailCard` (VerifyEmailViewModel) | AddServiceStyle, AllDaysEndChanged, AllDaysStartChanged, AnnounceEta, AnnounceLate, AnnounceOnTheWay, Approve, AskCancel, BarberNameChanged, Cancel, CancelLink, Check, CodeChanged, Complete, ConfirmAddExtras, ConfirmAttendance, ConfirmLink, CopyDayToAll, DayEndChanged, DayStartChanged, DayToggled, DelayBy, DismissAddExtras, DismissCancel, DismissDelay, DismissDialog, DismissFailure, DismissRated, DismissReassign, DismissTip, EditHoursOf, ExtraKindChanged, ExtraMinutesChanged, ExtraNameChanged, ExtraOccupiesChanged, ExtraPriceChanged, FilterBarber, FindWalkIns, Forgive, GiveReferralStamp, InviteBarber, Join, Leave, LinkPhoneChanged, LunchEndChanged, LunchStartChanged, LunchToggled, NextDay, NoLocation, NoShow, OpenAddExtras, OpenDelay, OpenEditBarber, OpenEditExtra, OpenEditService, OpenNewBarber, OpenNewExtra, OpenNewService, OpenReassign, OpenRevokeAccess, OpenSchedule, OpenSuggestions, OpenTimeOff, OpenTip, PreviousDay, QueryChanged, RateVisit, ReassignTo, Redeem, RemoveExtra, RemoveTimeOff, Resend, Retry, SaveDialog, Scanned, SearchAll, Select, SelectDate, ServiceDurationChanged, ServiceNameChanged, ServicePriceChanged, ServiceStyleInputChanged, SetBarberActive, SetExtraActive, SetOwnerWorks, SetServiceActive, ShowMore, SignOut, SkipRating, StartAnnounce, StartLink, SuggestionToggled, SwitchMode, TabSelected, Tick, TimeOffDateChanged, TimeOffEndChanged, TimeOffStartChanged, TimeOffWholeDayToggled, TipPesos, Today, ToggleCategoryStyles, ToggleDraftExtra, ToggleServiceStyle, Undo | AddBarberUseCase, AddExtrasUseCase, AddServiceUseCase, AddServicesUseCase, AddTimeOffUseCase, AddTipUseCase, AnnounceOnTheWayUseCase, ApproveRequestUseCase, CancelAppointmentUseCase, CancelByStaffUseCase, CancelReminderUseCase, CheckEmailVerifiedUseCase, ClientsTrustUseCase, ConfirmAttendanceUseCase, CreateBarberInviteUseCase, FindWalkInVisitsUseCase, ForgivePenaltyUseCase, GetBarbershopUseCase, IsVendorUseCase, JoinBarbershopUseCase, LeaveBarbershopUseCase, LinkWalkInVisitsUseCase, ManageExtrasUseCase, MarkCompletedUseCase, MarkNoShowUseCase, ObserveAgendaUseCase, ObserveCatalogUseCase, ObserveClientsUseCase, ObserveCurrentUserUseCase, ObserveJoinedBarbershopUseCase, ObserveLastVisitUseCase, ObserveMyAppointmentsUseCase, ObserveSessionUserUseCase, RedeemRewardUseCase, RememberLastVisitUseCase, RemoveTimeOffUseCase, RenameBarberUseCase, ResendVerificationEmailUseCase, RestorePenaltyCancellationsUseCase, RevokeBarberAccessUseCase, SearchClientsUseCase, SetBarberActiveUseCase, SetBarberScheduleUseCase, SetServiceActiveUseCase, SignOutUseCase, SyncRemindersUseCase, SyncRevisitReminderUseCase, UndoMarkUseCase, UpdateServiceUseCase |
 | `NewsDest` | [`NewsRoute`](../feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsScreens.kt) | [`NewsViewModel`](../feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsViewModels.kt) | MarkSeen, Watch | MarkNewsSeenUseCase, ObserveNewsUseCase, ObserveSessionUserUseCase |
+| `GameDest` | [`MemoryRoute`](../feature/game/presentation/src/main/kotlin/com/barberia/feature/game/presentation/MemoryScreen.kt) | [`MemoryViewModel`](../feature/game/presentation/src/main/kotlin/com/barberia/feature/game/presentation/MemoryViewModel.kt) | ChooseLevel, Flip, Pause, PlayAgain, Resume, Start | SaveScoreUseCase |
 | `VendorNewsDest` | [`VendorNewsRoute`](../feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsScreens.kt) | [`VendorNewsViewModel`](../feature/news/presentation/src/main/kotlin/com/barberia/feature/news/presentation/NewsViewModels.kt) | BodyChanged, Delete, DismissFailure, Send, TitleChanged, ToggleAudience | DeleteNewsUseCase, ObserveNewsUseCase, ObserveSessionUserUseCase, PublishNewsUseCase |
 | `DeleteAccountDest` | [`DeleteAccountRoute`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/account/DeleteAccount.kt) | [`DeleteAccountViewModel`](../feature/auth/presentation/src/main/kotlin/com/barberia/feature/auth/presentation/account/DeleteAccount.kt) | Confirm, GoogleConfirmed, PasswordChanged, UnderstoodToggled | DeleteAccountUseCase, ObserveCurrentUserUseCase |
 | `ClientsDest` | [`ClientsRoute`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt) | [`ClientsViewModel`](../feature/shop/presentation/src/main/kotlin/com/barberia/feature/shop/presentation/clients/Clients.kt) | CancelLink, ConfirmLink, DismissFailure, FindWalkIns, Forgive, GiveReferralStamp, LinkPhoneChanged, QueryChanged, Redeem, SearchAll, ShowMore, StartLink | FindWalkInVisitsUseCase, ForgivePenaltyUseCase, GetBarbershopUseCase, LinkWalkInVisitsUseCase, ObserveClientsUseCase, ObserveSessionUserUseCase, RedeemRewardUseCase, SearchClientsUseCase |
@@ -265,6 +284,7 @@ para escribir una prueba de interfaz.
 - **CompleteProfileDest**: abrir app → `CompleteProfileDest` (la sesión resuelve **CompleteProfile**)
 - **HomeDest**: abrir app → `HomeDest` (la sesión resuelve **OwnerHome**)
 - **NewsDest**: ⚠️ no se llega desde el inicio (¿pantalla huérfana?)
+- **GameDest**: abrir app → `HomeDest` (la sesión resuelve **OwnerHome**) → `GameDest` (tocar el botón que navega)
 - **VendorNewsDest**: abrir app → `HomeDest` (la sesión resuelve **OwnerHome**) → `VendorDest` (tocar el botón que navega) → `VendorNewsDest` (tocar el botón que navega)
 - **DeleteAccountDest**: abrir app → `HomeDest` (la sesión resuelve **OwnerHome**) → `DeleteAccountDest` (tocar el botón que navega)
 - **ClientsDest**: abrir app → `HomeDest` (la sesión resuelve **OwnerHome**) → `ClientsDest` (tocar el botón que navega)
@@ -379,6 +399,7 @@ para escribir una prueba de interfaz.
 | `ResumeLicenseUseCase` | VendorRepository | `VendorDest` | [VendorUseCases.kt](../feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt) |
 | `RetrySessionUseCase` | SessionRepository | `OfflineDest`, `SplashDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |
 | `RevokeBarberAccessUseCase` | InviteRepository | `CatalogBarbersDest`, `CatalogDest`, `HomeDest` | [InviteUseCases.kt](../feature/catalog/domain/src/main/kotlin/com/barberia/feature/catalog/domain/usecase/InviteUseCases.kt) |
+| `SaveScoreUseCase` | — | `GameDest` | [MemoryGame.kt](../feature/game/domain/src/main/kotlin/com/barberia/feature/game/domain/MemoryGame.kt) |
 | `SaveVendorContactUseCase` | VendorRepository | `VendorDest` | [VendorUseCases.kt](../feature/vendor/domain/src/main/kotlin/com/barberia/feature/vendor/domain/VendorUseCases.kt) |
 | `SearchClientsUseCase` | BookingRepository | `ClientsDest`, `HomeDest` | [LoyaltyUseCases.kt](../feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/LoyaltyUseCases.kt) |
 | `SelectModeUseCase` | SessionRepository | `ModeSelectionDest` | [AuthUseCases.kt](../feature/auth/domain/src/main/kotlin/com/barberia/feature/auth/domain/usecase/AuthUseCases.kt) |

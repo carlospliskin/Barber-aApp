@@ -21,6 +21,9 @@
         ":feature:catalog:data",
         ":feature:catalog:domain",
         ":feature:catalog:presentation",
+        ":feature:game:data",
+        ":feature:game:domain",
+        ":feature:game:presentation",
         ":feature:home:presentation",
         ":feature:news:data",
         ":feature:news:domain",
@@ -262,7 +265,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 106
+      "unitTests": 108
     },
     {
       "path": ":feature:agenda:presentation",
@@ -311,6 +314,7 @@
         ":feature:booking:domain",
         ":feature:booking:presentation",
         ":feature:catalog:presentation",
+        ":feature:game:presentation",
         ":feature:news:domain",
         ":feature:news:presentation",
         ":feature:shop:presentation",
@@ -352,6 +356,38 @@
       ],
       "kotlinFiles": 3,
       "unitTests": 9
+    },
+    {
+      "path": ":feature:game:domain",
+      "folder": "feature/game/domain",
+      "layer": "Kotlin puro",
+      "dependsOn": [],
+      "kotlinFiles": 1,
+      "unitTests": 7
+    },
+    {
+      "path": ":feature:game:data",
+      "folder": "feature/game/data",
+      "layer": "Android",
+      "dependsOn": [
+        ":feature:game:domain"
+      ],
+      "kotlinFiles": 1,
+      "unitTests": 1
+    },
+    {
+      "path": ":feature:game:presentation",
+      "folder": "feature/game/presentation",
+      "layer": "Android + Compose",
+      "dependsOn": [
+        ":core:designsystem:components",
+        ":core:designsystem:icons",
+        ":core:mvi",
+        ":feature:catalog:domain",
+        ":feature:game:domain"
+      ],
+      "kotlinFiles": 3,
+      "unitTests": 11
     }
   ],
   "navigation": {
@@ -388,6 +424,10 @@
       {
         "route": "NewsDest",
         "screen": "NewsRoute"
+      },
+      {
+        "route": "GameDest",
+        "screen": "MemoryRoute"
       },
       {
         "route": "VendorNewsDest",
@@ -481,7 +521,17 @@
         "trigger": "botón en pantalla"
       },
       {
+        "from": "HomeDest",
+        "to": "GameDest",
+        "trigger": "botón en pantalla"
+      },
+      {
         "from": "NewsDest",
+        "to": "(atrás)",
+        "trigger": "volver"
+      },
+      {
+        "from": "GameDest",
         "to": "(atrás)",
         "trigger": "volver"
       },
@@ -653,6 +703,19 @@
     {
       "route": "NewsDest",
       "steps": null
+    },
+    {
+      "route": "GameDest",
+      "steps": [
+        {
+          "to": "HomeDest",
+          "how": "la sesión resuelve **OwnerHome**"
+        },
+        {
+          "to": "GameDest",
+          "how": "tocar el botón que navega"
+        }
+      ]
     },
     {
       "route": "VendorNewsDest",
@@ -1116,6 +1179,25 @@
         "MarkNewsSeenUseCase",
         "ObserveNewsUseCase",
         "ObserveSessionUserUseCase"
+      ]
+    },
+    {
+      "route": "GameDest",
+      "screen": "MemoryRoute",
+      "file": "feature/game/presentation/src/main/kotlin/com/barberia/feature/game/presentation/MemoryScreen.kt",
+      "viewModel": "MemoryViewModel",
+      "viewModelFile": "feature/game/presentation/src/main/kotlin/com/barberia/feature/game/presentation/MemoryViewModel.kt",
+      "embedded": [],
+      "intents": [
+        "ChooseLevel",
+        "Flip",
+        "Pause",
+        "PlayAgain",
+        "Resume",
+        "Start"
+      ],
+      "useCases": [
+        "SaveScoreUseCase"
       ]
     },
     {
@@ -2218,6 +2300,11 @@
       "uses": [
         "InviteRepository"
       ]
+    },
+    {
+      "name": "SaveScoreUseCase",
+      "file": "feature/game/domain/src/main/kotlin/com/barberia/feature/game/domain/MemoryGame.kt",
+      "uses": []
     },
     {
       "name": "SaveVendorContactUseCase",

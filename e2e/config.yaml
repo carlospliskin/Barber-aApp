@@ -25,3 +25,4 @@ executionOrder:
     - 11_dueno_mueve
     - 12_dueno_premio
     - 13_cliente_dos_servicios
+    - 14_cliente_memorama

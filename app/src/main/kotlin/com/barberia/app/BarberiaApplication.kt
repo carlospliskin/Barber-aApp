@@ -25,6 +25,8 @@ import com.barberia.feature.booking.domain.repository.StaffAlertScheduler
 import com.barberia.feature.booking.presentation.bookingPresentationModule
 import com.barberia.feature.catalog.data.di.catalogDataModule
 import com.barberia.feature.catalog.presentation.catalogPresentationModule
+import com.barberia.feature.game.data.gameDataModule
+import com.barberia.feature.game.presentation.gamePresentationModule
 import com.barberia.feature.home.presentation.homePresentationModule
 import com.barberia.feature.news.data.newsDataModule
 import com.barberia.feature.news.presentation.newsPresentationModule
@@ -39,6 +41,9 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
+
+/** GAME-1: semilla del memorama en debug/QA (e2e/flows/14_cliente_memorama.yaml sabe dónde está cada par). */
+internal const val GAME_SEED = 7
 
 class BarberiaApplication : Application() {
     override fun onCreate() {
@@ -79,6 +84,8 @@ class BarberiaApplication : Application() {
                 vendorPresentationModule,
                 newsDataModule, // NEWS-1
                 newsPresentationModule,
+                gameDataModule, // GAME-1 (debug/QA: reparto fijo para Maestro)
+                gamePresentationModule(fixedSeed = if (BuildConfig.FIREBASE_EMULATOR_HOST.isNotBlank()) GAME_SEED else null),
                 homePresentationModule,
                 agendaPresentationModule,
                 shopPresentationModule

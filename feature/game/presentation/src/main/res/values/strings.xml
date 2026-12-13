@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GAME-1: memorama de cortes -->
+    <string name="memory_title">Memorama</string>
+    <string name="memory_intro">Voltea dos cartas: si son el mismo corte, se quedan. Encuentra todos los pares con los menos movimientos.</string>
+    <string name="memory_level_easy">Fácil · 3 × 4</string>
+    <string name="memory_level_normal">Normal · 4 × 4</string>
+    <string name="memory_level_hard">Difícil · 4 × 5</string>
+    <plurals name="memory_record">
+        <item quantity="one">Récord: %1$d movimiento · %2$s</item>
+        <item quantity="other">Récord: %1$d movimientos · %2$s</item>
+    </plurals>
+    <string name="memory_no_record">Sin récord</string>
+    <plurals name="memory_status">
+        <item quantity="one">%1$d movimiento · %2$s</item>
+        <item quantity="other">%1$d movimientos · %2$s</item>
+    </plurals>
+    <string name="memory_card_down">Carta %1$d, boca abajo</string>
+    <string name="memory_card_up">Carta %1$d, %2$s</string>
+    <string name="memory_card_found">Carta %1$d, %2$s, encontrada</string>
+    <plurals name="memory_done">
+        <item quantity="one">¡Listo! %1$d movimiento · %2$s · %3$s</item>
+        <item quantity="other">¡Listo! %1$d movimientos · %2$s · %3$s</item>
+    </plurals>
+    <string name="memory_new_record">¡Nuevo récord!</string>
+    <string name="memory_again">Otra vez</string>
+    <string name="memory_exit">Salir</string>
+    <string name="memory_change_level">Cambiar nivel</string>
+    <!-- Entradas -->
+    <string name="memory_entry">Jugar memorama</string>
+    <string name="memory_entry_sub">Encuentra los pares de cortes. Solo para pasar el rato.</string>
+    <string name="memory_waiting">¿Esperando tu turno? Juega memorama</string>
+</resources>

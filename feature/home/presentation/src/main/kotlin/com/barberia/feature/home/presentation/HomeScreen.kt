@@ -73,6 +73,7 @@ import com.barberia.feature.booking.presentation.client.ClientHomeRoute
 import com.barberia.feature.catalog.presentation.CatalogRoute
 import com.barberia.feature.catalog.presentation.FirstStepsCard
 import com.barberia.feature.catalog.presentation.FirstStepsViewModel
+import com.barberia.feature.game.presentation.MemoryEntryCard
 import com.barberia.feature.home.presentation.R
 import com.barberia.feature.news.domain.NewsAudience
 import com.barberia.feature.news.presentation.NewsBell
@@ -125,6 +126,8 @@ fun HomeRoute(
     onMove: (com.barberia.feature.booking.domain.model.Appointment) -> Unit = {},
     /** NEWS-1: la campanita abre las noticias del CEO (clientes o dueños). */
     onOpenNews: (NewsAudience) -> Unit = {},
+    /** GAME-1: el memorama (solo el cliente). */
+    onOpenGame: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -151,8 +154,12 @@ fun HomeRoute(
             onDeleteAccount = onDeleteAccount,
             onSwitchMode = if (state.canSwitchMode) ({ viewModel.onIntent(HomeIntent.SwitchMode) }) else null,
             displayName = state.displayName,
-            extraSettings = { VendorEntryCard(onOpen = onOpenVendor) }, // VEN-1: proveedor que solo es cliente
-            headerAction = { NewsBell(NewsAudience.CLIENTS, { onOpenNews(NewsAudience.CLIENTS) }) } // NEWS-1
+            extraSettings = {
+                MemoryEntryCard(onOpen = onOpenGame) // GAME-1: Perfil → «Jugar memorama», siempre
+                VendorEntryCard(onOpen = onOpenVendor) // VEN-1: proveedor que solo es cliente
+            },
+            headerAction = { NewsBell(NewsAudience.CLIENTS, { onOpenNews(NewsAudience.CLIENTS) }) }, // NEWS-1
+            onPlay = onOpenGame
         )
         return
     }

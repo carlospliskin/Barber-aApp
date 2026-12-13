@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":feature:vendor:presentation"))
     implementation(project(":feature:news:domain")) // NEWS-1: la campanita
     implementation(project(":feature:news:presentation"))
+    implementation(project(":feature:game:presentation")) // GAME-1
     implementation(project(":core:mvi"))
     implementation(project(":core:designsystem:components"))
     implementation(project(":core:designsystem:icons"))
