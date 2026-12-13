@@ -65,7 +65,9 @@ import org.koin.compose.koinInject
     val serviceId: String? = null,
     val style: String? = null,
     val barberId: String? = null,
-    val rescheduleId: String? = null
+    val rescheduleId: String? = null,
+    /** SRV-2: segundo servicio («Reservar lo mismo»). */
+    val secondServiceId: String? = null
 )
 
 /** PEND-1: [date] (yyyy-MM-dd) abre la agenda en ese día; null = hoy. */
@@ -144,7 +146,9 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
                 onOpenCatalog = { navController.navigate(CatalogDest) },
                 onOpenBarbers = { navController.navigate(CatalogBarbersDest) },
                 onBook = { navController.navigate(BookingDest()) },
-                onBookAgain = { v -> navController.navigate(BookingDest(v.serviceId, v.style, v.barberId)) },
+                onBookAgain = { v ->
+                    navController.navigate(BookingDest(v.serviceId, v.style, v.barberId, secondServiceId = v.secondServiceId))
+                },
                 onBookPopular = { p -> navController.navigate(BookingDest(p.serviceId, p.style)) }, // SUG-1-b
                 onReschedule = { a -> navController.navigate(BookingDest(a.serviceId, a.style, a.barberId, a.id)) },
                 onOpenInventory = { navController.navigate(InventoryDest) },
@@ -217,7 +221,7 @@ fun BarberiaNavHost(navController: NavHostController = rememberNavController(), 
             BookingRoute(
                 onDone = { navController.popBackStack() },
                 onBack = { navController.popBackStack() },
-                prefill = dest.serviceId?.let { BookingPrefill(it, dest.style, dest.barberId, dest.rescheduleId) }
+                prefill = dest.serviceId?.let { BookingPrefill(it, dest.style, dest.barberId, dest.rescheduleId, dest.secondServiceId) }
             )
         }
         composable<CatalogDest> { CatalogRoute(onBack = { navController.popBackStack() }) }

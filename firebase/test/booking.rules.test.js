@@ -69,6 +69,17 @@ describe("reservar", () => {
   test("un cliente reserva: cita + bloques en el mismo batch", () =>
     assertSucceeds(book("cli", "a1", ["600", "605", "610"])));
 
+  test("SRV-2 dos servicios en una cita: la lista empieza con el servicio de la cita y tiene 2", async () => {
+    await assertSucceeds(book("cli", "a1", ["600", "605"], {}, { serviceName: "Corte + Barba", serviceIds: ["s1", "s2"] }));
+  });
+
+  test("SRV-2 más de 2 servicios, uno solo en la lista o que no empiece con el de la cita no", async () => {
+    await assertFails(book("cli", "a1", ["600"], {}, { serviceIds: ["s1", "s2", "s3"] }));
+    await assertFails(book("cli", "a2", ["700"], {}, { serviceIds: ["s1"] }));
+    await assertFails(book("cli", "a3", ["800"], {}, { serviceIds: ["s2", "s1"] }));
+    await assertFails(book("cli", "a4", ["900"], {}, { serviceIds: ["s1", 7] }));
+  });
+
   test("EM-4 un cliente con el correo sin verificar no reserva (cuentas falsas)", async () => {
     const d = env.authenticatedContext("nuevo", { email: "nuevo@mail.com", email_verified: false }).firestore();
     const b = writeBatch(d);

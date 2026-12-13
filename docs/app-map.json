@@ -27,7 +27,7 @@
         ":feature:vendor:domain",
         ":feature:vendor:presentation"
       ],
-      "kotlinFiles": 15,
+      "kotlinFiles": 16,
       "unitTests": 37
     },
     {
@@ -183,8 +183,8 @@
         ":core:mvi",
         ":feature:auth:domain"
       ],
-      "kotlinFiles": 19,
-      "unitTests": 56
+      "kotlinFiles": 20,
+      "unitTests": 60
     },
     {
       "path": ":feature:catalog:domain",
@@ -232,7 +232,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 28,
-      "unitTests": 263
+      "unitTests": 269
     },
     {
       "path": ":feature:booking:data",
@@ -244,7 +244,7 @@
         ":feature:booking:domain"
       ],
       "kotlinFiles": 16,
-      "unitTests": 86
+      "unitTests": 88
     },
     {
       "path": ":feature:booking:presentation",
@@ -259,7 +259,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 101
+      "unitTests": 105
     },
     {
       "path": ":feature:agenda:presentation",
@@ -1256,7 +1256,8 @@
         "SelectService",
         "SelectSlot",
         "SelectStyle",
-        "ToggleExtra"
+        "ToggleExtra",
+        "ToggleSecondService"
       ],
       "useCases": [
         "BookAppointmentUseCase",
@@ -2402,5 +2403,5 @@
       ]
     }
   ],
-  "rulesTests": 319
+  "rulesTests": 321
 }

@@ -69,7 +69,9 @@ data class Appointment(
     /** MOV-2: en la vieja (cancelada), la cita nueva a la que se movió: se muestra «Movida», no «Cancelada». */
     val movedTo: String? = null,
     /** PROP-1: propina que dejó al pagar (se pone después de «Atendida», una vez). */
-    val tip: Money? = null
+    val tip: Money? = null,
+    /** SRV-2: con dos servicios, sus ids (el primero es [serviceId]); vacío = uno solo. */
+    val serviceIds: List<String> = emptyList()
 ) {
     /** B5-b: cuándo termina (inicio + duración). */
     val endsAt: Instant get() = startsAt.plusSeconds((endMinute - startMinute) * 60L)
@@ -222,7 +224,9 @@ data class BookingRequest(
     /** NOTE-1: nota opcional para el barbero («Voy con prisa»…). */
     val note: String? = null,
     /** MAX-1: el límite de la barbería ([Barbershop.maxActive]); fuera de rango vale el de siempre. */
-    val maxActive: Int? = null
+    val maxActive: Int? = null,
+    /** SRV-2: segundo servicio de la cita (máximo 2); null o el mismo = uno solo. */
+    val secondServiceId: String? = null
 )
 
 /** NOTE-1: la nota se guarda sin espacios de sobra y de hasta [MAX] letras (como las reglas); vacía = sin nota. */

@@ -29,6 +29,9 @@
     <string name="booking_ask_beard">¿Y la barba?</string>
     <string name="booking_style_any">Lo platico con el barbero</string>
     <string name="booking_ask_extras">¿Algo más?</string>
+    <!-- SRV-2: hasta dos servicios en la misma cita -->
+    <string name="booking_ask_second">¿Otro servicio en la misma cita?</string>
+    <string name="booking_second">+ %1$s · %2$s</string>
     <string name="booking_extra">+ %1$s · %2$s</string>
     <string name="booking_extra_timed">+ %1$s · %2$s · %3$d min</string>
     <string name="booking_extras_line">Con %1$s</string>

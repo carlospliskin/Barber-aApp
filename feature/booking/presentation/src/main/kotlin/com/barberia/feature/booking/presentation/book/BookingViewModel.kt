@@ -37,7 +37,14 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 /** SUG-1: "reservar de nuevo" llega con lo de su último corte. */
-data class BookingPrefill(val serviceId: String, val style: String?, val barberId: String?, val rescheduleId: String? = null)
+data class BookingPrefill(
+    val serviceId: String,
+    val style: String?,
+    val barberId: String?,
+    val rescheduleId: String? = null,
+    /** SRV-2 */
+    val secondServiceId: String? = null
+)
 
 data class BookingState(
     /** CONF-2: la cita que quedó (se confirma después del confeti). */
@@ -55,6 +62,8 @@ data class BookingState(
     val barbers: List<Barber> = emptyList(),
     val dates: List<LocalDate> = emptyList(),
     val selectedServiceId: String? = null,
+    /** SRV-2: segundo servicio de la cita (máximo 2). */
+    val secondServiceId: String? = null,
     /** R-14: estilo del servicio (Mid fade…); null = sin preferencia. */
     val selectedStyle: String? = null,
     val selectedBarberId: String? = null,
@@ -72,7 +81,14 @@ data class BookingState(
     val takesBookings: Boolean = true,
     val failure: BookingFailure? = null
 ) : UiState {
-    val selectedService: Service? get() = services.find { it.id == selectedServiceId }
+    /** SRV-2: con dos servicios, la suma («Corte + Barba», tiempo y precio). */
+    val selectedService: Service?
+        get() = services.find { it.id == selectedServiceId }?.let { first ->
+            services.find { it.id == secondServiceId }?.let { first + it } ?: first
+        }
+
+    /** SRV-2: los demás servicios que se pueden sumar al elegido. */
+    val secondOptions: List<Service> get() = if (selectedServiceId == null) emptyList() else services.filter { it.id != selectedServiceId }
     val selectedExtras: List<Extra> get() = extras.filter { it.id in selectedExtraIds }
 
     /** R-7 + PROD-1: lo que pagará (servicio + extras). */
@@ -91,8 +107,17 @@ sealed interface BookingIntent : UiIntent {
     data class SelectService(val id: String) : BookingIntent
 
     /** SUG-1: elegir de una vez servicio, estilo y barbero (lo que exista todavía). */
-    data class Prefill(val serviceId: String, val style: String?, val barberId: String?, val rescheduleId: String? = null) : BookingIntent
+    data class Prefill(
+        val serviceId: String,
+        val style: String?,
+        val barberId: String?,
+        val rescheduleId: String? = null,
+        val secondServiceId: String? = null
+    ) : BookingIntent
     data class SelectStyle(val style: String?) : BookingIntent
+
+    /** SRV-2: sumar (o quitar) un segundo servicio. */
+    data class ToggleSecondService(val id: String) : BookingIntent
     data class ToggleExtra(val id: String) : BookingIntent
 
     /** NOTE-1: cada tecla o chip: se repite seguido. */
@@ -159,13 +184,26 @@ class BookingViewModel(
         when (intent) {
             // B16: cualquier cambio de servicio, barbero o día invalida la hora elegida.
             is BookingIntent.SelectService -> select {
-                copy(selectedServiceId = intent.id, selectedStyle = selectedStyle.takeIf { intent.id == selectedServiceId })
+                copy(
+                    selectedServiceId = intent.id,
+                    selectedStyle = selectedStyle.takeIf { intent.id == selectedServiceId },
+                    secondServiceId = secondServiceId.takeIf { it != intent.id }
+                )
+            }
+
+            is BookingIntent.ToggleSecondService -> if (currentState.secondOptions.any { it.id == intent.id }) {
+                select { copy(secondServiceId = if (secondServiceId == intent.id) null else intent.id) }
             }
 
             is BookingIntent.Prefill -> {
                 setState {
                     copy(
-                        pendingPrefill = BookingPrefill(intent.serviceId, intent.style, intent.barberId),
+                        pendingPrefill = BookingPrefill(
+                            intent.serviceId,
+                            intent.style,
+                            intent.barberId,
+                            secondServiceId = intent.secondServiceId
+                        ),
                         pendingRescheduleId = intent.rescheduleId
                     ).withPrefill()
                 }
@@ -219,6 +257,7 @@ class BookingViewModel(
         return copy(
             pendingPrefill = null,
             selectedServiceId = service.id,
+            secondServiceId = p.secondServiceId?.takeIf { id -> id != service.id && services.any { it.id == id } },
             selectedStyle = p.style?.takeIf { it in service.styles },
             selectedBarberId = p.barberId?.takeIf { id -> barbers.any { it.id == id } } ?: selectedBarberId,
             selectedSlot = null,
@@ -233,7 +272,16 @@ class BookingViewModel(
         val shop = s.shop ?: return
         val uid = s.clientUid ?: return
         val mine = observeMine(shop.id, uid, shop.zone).catch { emit(emptyList()) }.firstOrNull().orEmpty()
-        setState { copy(rescheduling = mine.find { it.id == id }, pendingRescheduleId = null) }
+        val old = mine.find { it.id == id }
+        setState {
+            copy(
+                rescheduling = old,
+                pendingRescheduleId = null,
+                // SRV-2: si sigue con el mismo servicio, llega también el segundo
+                secondServiceId = old?.serviceIds?.getOrNull(1)
+                    ?.takeIf { second -> old.serviceId == selectedServiceId && services.any { it.id == second } } ?: secondServiceId
+            )
+        }
     }
 
     private suspend fun select(change: BookingState.() -> BookingState) {
@@ -248,7 +296,18 @@ class BookingViewModel(
         val barberId = s.selectedBarberId ?: return
         val date = s.selectedDate ?: return
         setState { copy(slotsLoading = true) }
-        val r = getSlots(shop.id, shop.zone, barberId, serviceId, date, extraIds = s.selectedExtras.map { it.id })
+        val r =
+            getSlots(
+                shop.id,
+                shop.zone,
+                barberId,
+                serviceId,
+                date,
+                extraIds = s.selectedExtras.map {
+                    it.id
+                },
+                secondServiceId = s.secondServiceId
+            )
         setState {
             when (r) {
                 is AppResult.Success -> copy(slotsLoading = false, slots = r.value)
@@ -275,7 +334,8 @@ class BookingViewModel(
             s.selectedStyle,
             s.selectedExtras.map { it.id },
             s.note,
-            shop.maxActive // MAX-1
+            shop.maxActive, // MAX-1
+            secondServiceId = s.secondServiceId // SRV-2
         )
         val r = s.rescheduling?.let { reschedule(it, request) } ?: book(request)
         when (r) {

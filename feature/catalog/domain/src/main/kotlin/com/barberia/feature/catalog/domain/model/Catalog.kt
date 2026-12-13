@@ -26,7 +26,15 @@ data class Service(
     val price: Money,
     val active: Boolean = true,
     val styles: List<String> = emptyList()
-)
+) {
+    /** SRV-2: dos servicios en una cita («Corte + Barba»): se suman tiempo y precio; el id es el del primero. */
+    operator fun plus(other: Service): Service = copy(
+        name = "$name + ${other.name}",
+        durationMinutes = durationMinutes + other.durationMinutes,
+        price = Money(price.cents + other.price.cents),
+        styles = (styles + other.styles).distinct()
+    )
+}
 
 /** Lo que el dueño escribe en el formulario de servicio. */
 data class ServiceDraft(val name: String, val durationMinutes: Int, val price: Money, val styles: List<String> = emptyList()) {

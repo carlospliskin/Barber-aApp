@@ -43,7 +43,7 @@ fun salesDelta(a: Appointment, to: AppointmentStatus): SalesDelta? {
         completed = completed,
         noShows = noShows,
         cents = completed * a.price.cents,
-        serviceId = a.serviceId,
+        serviceId = a.serviceIds.takeIf { it.size == 2 }?.joinToString("+") ?: a.serviceId, // SRV-2: la pareja va en su línea
         serviceName = a.serviceName,
         barberId = a.barberId,
         barberName = a.barberName,

@@ -376,6 +376,15 @@ class BookingPresentationTest {
         assertEquals("b1", b.state.value.selectedBarberId)
     }
 
+    @Test fun `SRV-2 reservar lo mismo llega con los dos servicios`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.Prefill("s1", null, "b1", secondServiceId = "s2"))
+        assertEquals("s2", b.state.value.secondServiceId)
+        b.onIntent(BookingIntent.Prefill("s1", null, "b1", secondServiceId = "s9")) // ya no existe: solo el primero
+        assertNull(b.state.value.secondServiceId)
+    }
+
     @Test fun `SUG-1 si el estilo o el barbero ya no existen se elige solo el servicio`() = runTest {
         store.save("uid-1", "t1")
         val b = booking()
@@ -404,6 +413,29 @@ class BookingPresentationTest {
         b.onIntent(BookingIntent.SelectSlot(600))
         b.onIntent(BookingIntent.Confirm)
         assertEquals(listOf("Cera"), bookings.created.single().extras.map { it.name })
+    }
+
+    @Test fun `SRV-2 un segundo servicio suma total y tiempo, se guarda en la cita y tocarlo otra vez lo quita`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        assertEquals(listOf(barba), b.state.value.secondOptions) // los demás servicios
+        b.onIntent(BookingIntent.ToggleSecondService("s2"))
+        assertEquals(Money(15_000 + 9_000), b.state.value.total)
+        assertEquals("Corte + Barba", b.state.value.selectedService?.name)
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        assertEquals(30 + 60, b.state.value.selectedService?.durationMinutes)
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        assertEquals(listOf("s1", "s2"), bookings.created.single().serviceIds)
+        // quitarlo
+        b.onIntent(BookingIntent.ToggleSecondService("s2"))
+        assertEquals(null, b.state.value.secondServiceId)
+        // elegir como principal el que era segundo lo quita de segundo
+        b.onIntent(BookingIntent.ToggleSecondService("s2"))
+        b.onIntent(BookingIntent.SelectService("s2"))
+        assertEquals(null, b.state.value.secondServiceId)
     }
 
     @Test fun `B5-b con el maximo de citas avisa y no borra la hora elegida`() = runTest {
@@ -789,6 +821,29 @@ class BookingPresentationTest {
     }
 
     // ── N4: cambiar la hora ──────────────────────────────────────────────────
+    @Test fun `SRV-2 cambiar hora de una cita de dos servicios llega con los dos`() = runTest {
+        store.save("uid-1", "t1")
+        val old = (
+            BookAppointmentUseCase(catalog, bookings, policy, clock) { "vieja" }(
+                com.barberia.feature.booking.domain.model.BookingRequest(
+                    "t1",
+                    zone,
+                    "uid-1",
+                    "Ana",
+                    "b1",
+                    "s1",
+                    monday,
+                    600,
+                    secondServiceId = "s2"
+                )
+            ) as com.barberia.core.common.AppResult.Success
+            ).value
+        val b = booking()
+        b.onIntent(BookingIntent.Prefill("s1", null, "b1", rescheduleId = old.id))
+        assertEquals("s2", b.state.value.secondServiceId)
+        assertEquals(Money(24_000), b.state.value.total)
+    }
+
     @Test fun `N4 cambiar hora llega con la cita y al confirmar cambia la hora`() = runTest {
         store.save("uid-1", "t1")
         val old = (

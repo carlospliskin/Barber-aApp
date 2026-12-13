@@ -68,14 +68,20 @@ class GetAvailableSlotsUseCase(
         /** PROD-1: los extras que ocupan al barbero alargan la cita. */
         extraIds: List<String> = emptyList(),
         /** MOV-1: bloques que cuentan como libres (los de la cita que se está moviendo). */
-        release: Set<Int> = emptySet()
+        release: Set<Int> = emptySet(),
+        /** SRV-2: segundo servicio (alarga la cita). */
+        secondServiceId: String? = null
     ): BookingResult<List<Int>> {
         val c = when (val r = catalog.current(tenantId)) {
             is AppResult.Success -> r.value
             is AppResult.Failure -> return r
         }
         val barber = c.barbers.find { it.id == barberId } ?: return AppResult.Failure(BookingFailure.BarberUnavailable)
-        val base = c.services.find { it.id == serviceId } ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        val first = c.services.find { it.id == serviceId } ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        val second = secondServiceId?.takeIf { it != serviceId }?.let { id ->
+            c.services.find { it.id == id } ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        }
+        val base = second?.let { first + it } ?: first
         val extraMinutes = c.extras.filter { it.id in extraIds }.sumOf { it.blockingMinutes }
         val service = base.copy(durationMinutes = base.durationMinutes + extraMinutes)
         return when (val booked = bookings.dayBookings(tenantId, barberId, date)) {
@@ -133,8 +139,13 @@ class BookAppointmentUseCase(
             is AppResult.Success -> r.value
             is AppResult.Failure -> return r
         }
-        val baseService = c.bookableServices.find { it.id == req.serviceId }
+        val first = c.bookableServices.find { it.id == req.serviceId }
             ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        // SRV-2: el segundo servicio también debe estar activo; se suman tiempo y precio.
+        val second = req.secondServiceId?.takeIf { it != req.serviceId }?.let { id ->
+            c.bookableServices.find { it.id == id } ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        }
+        val baseService = second?.let { first + it } ?: first
         // PROD-1: cada extra debe existir y estar activo; los que ocupan al barbero alargan la cita.
         val extras = req.extraIds.distinct().map { id ->
             c.bookableExtras.find { it.id == id } ?: return AppResult.Failure(BookingFailure.ExtraUnavailable)
@@ -201,7 +212,8 @@ class BookAppointmentUseCase(
             startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant(),
             style = req.style,
             extras = extras.map { BookedExtra(it.name, it.price) },
-            note = BookingNote.clean(req.note)
+            note = BookingNote.clean(req.note),
+            serviceIds = second?.let { listOf(first.id, it.id) }.orEmpty()
         )
         return when (val saved = bookings.book(appointment)) {
             is AppResult.Success -> AppResult.Success(appointment)
@@ -317,13 +329,18 @@ class MoveAppointmentUseCase(
             is AppResult.Success -> r.value
             is AppResult.Failure -> return r
         }
-        val service = c.bookableServices.find { it.id == req.serviceId }
+        val first = c.bookableServices.find { it.id == req.serviceId }
             ?: return AppResult.Failure(BookingFailure.ServiceUnavailable)
+        // SRV-2: con el mismo servicio se conserva el segundo (si sigue en el catálogo); con otro, queda uno solo.
+        val second = old.serviceIds.getOrNull(1)?.takeIf { req.serviceId == old.serviceId }?.let { id -> c.services.find { it.id == id } }
+        val service = second?.let { first + it } ?: first
         val barber = c.bookableBarbers.find { it.id == req.barberId }
             ?: return AppResult.Failure(BookingFailure.BarberUnavailable)
-        // Minutos que ya sumaban sus extras (PROD-1): la cita dura su servicio más eso.
-        val extraMinutes = c.services.find { it.id == old.serviceId }
-            ?.let { (old.endMinute - old.startMinute - it.durationMinutes).coerceAtLeast(0) } ?: 0
+        // Minutos que ya sumaban sus extras (PROD-1): la cita dura su servicio (o sus dos) más eso.
+        val oldBase = c.services.find { it.id == old.serviceId }?.let { f ->
+            old.serviceIds.getOrNull(1)?.let { id -> c.services.find { it.id == id } }?.let { f + it } ?: f
+        }
+        val extraMinutes = oldBase?.let { (old.endMinute - old.startMinute - it.durationMinutes).coerceAtLeast(0) } ?: 0
         val length = service.durationMinutes + extraMinutes
         val timed = service.copy(durationMinutes = length)
         if (req.startMinute !in calculator.slots(barber, timed, req.date, emptySet(), clock.nowIn(req.zone))) {
@@ -351,6 +368,7 @@ class MoveAppointmentUseCase(
             endMinute = req.startMinute + length,
             startsAt = req.date.atStartOfDay(req.zone).plusMinutes(req.startMinute.toLong()).toInstant(),
             style = old.style.takeIf { sameService },
+            serviceIds = if (second != null) old.serviceIds else emptyList(),
             markedAt = null,
             confirmedAt = null,
             onTheWay = null,

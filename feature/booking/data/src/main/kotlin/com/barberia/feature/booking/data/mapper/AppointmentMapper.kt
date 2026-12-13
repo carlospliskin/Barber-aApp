@@ -20,6 +20,7 @@ internal object AppointmentMapper {
         a.style?.let { "style" to it }, // R-14: solo si eligió estilo
         a.note?.let { "note" to it }, // NOTE-1
         a.movedFrom?.let { "movedFrom" to it }, // MOV-1: solo la que se movió (agendar sin app no la acepta)
+        a.serviceIds.takeIf { it.size == 2 }?.let { "serviceIds" to it }, // SRV-2: solo con dos servicios
         // PROD-1: solo si agregó extras
         a.extras.takeIf {
             it.isNotEmpty()
@@ -61,6 +62,7 @@ internal object AppointmentMapper {
             markedAt = m["updatedAt"] as? Instant, // F7-2 (la pone el servidor)
             style = m["style"] as? String,
             note = m["note"] as? String, // NOTE-1
+            serviceIds = (m["serviceIds"] as? List<*>)?.filterIsInstance<String>().orEmpty(), // SRV-2
             confirmedAt = m["confirmedAt"] as? Instant, // NS-2
             penaltyOf = m["penaltyOf"] as? String, // F7-2-b
             movedFrom = m["movedFrom"] as? String, // MOV-1

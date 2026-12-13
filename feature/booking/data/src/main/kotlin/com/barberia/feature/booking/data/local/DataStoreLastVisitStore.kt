@@ -48,13 +48,14 @@ internal class DataStoreLastVisitStore(private val context: Context) : LastVisit
 internal object LastVisitCodec {
     private const val SEP = "\u001F"
 
-    fun encode(v: LastVisit): String =
-        listOf(v.appointmentId, v.serviceId, v.serviceName, v.style.orEmpty(), v.barberId, v.barberName, v.date.toString())
-            .joinToString(SEP)
+    fun encode(v: LastVisit): String = (
+        listOf(v.appointmentId, v.serviceId, v.serviceName, v.style.orEmpty(), v.barberId, v.barberName, v.date.toString()) +
+            listOfNotNull(v.secondServiceId) // SRV-2: campo 8, opcional (lo guardado antes tiene 7)
+        ).joinToString(SEP)
 
     fun decode(text: String?): LastVisit? {
-        val p = text?.split(SEP)?.takeIf { it.size == 7 } ?: return null
+        val p = text?.split(SEP)?.takeIf { it.size == 7 || it.size == 8 } ?: return null
         val date = runCatching { LocalDate.parse(p[6]) }.getOrNull() ?: return null
-        return LastVisit(p[0], p[1], p[2], p[3].ifEmpty { null }, p[4], p[5], date)
+        return LastVisit(p[0], p[1], p[2], p[3].ifEmpty { null }, p[4], p[5], date, p.getOrNull(7)?.ifEmpty { null })
     }
 }

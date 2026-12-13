@@ -50,6 +50,14 @@ class BookingScreenTest {
         assertEquals(listOf<BookingIntent>(BookingIntent.SelectService("s1")), sent)
     }
 
+    @Test fun `SRV-2 con un servicio elegido se ofrece sumar otro con su precio`() {
+        val barba = Service("s2", "Barba", 30, Money(10_000))
+        show(base.copy(services = listOf(corte, barba), selectedServiceId = "s1"))
+        compose.onNodeWithText(text(R.string.booking_ask_second)).assertExists()
+        compose.onNodeWithText(text(R.string.booking_second, "Barba", Money(10_000).label)).performScrollTo().performClick()
+        assertEquals(listOf<BookingIntent>(BookingIntent.ToggleSecondService("s2")), sent)
+    }
+
     @Test fun `un dia que el barbero no trabaja no se puede tocar`() {
         show(base.copy(selectedServiceId = "s1", selectedBarberId = "b1"))
         compose.onNodeWithText("15").assertIsNotEnabled()

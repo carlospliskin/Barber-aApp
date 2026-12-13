@@ -12,12 +12,15 @@ data class LastVisit(
     val style: String?,
     val barberId: String,
     val barberName: String,
-    val date: LocalDate
+    val date: LocalDate,
+    /** SRV-2: el segundo servicio de esa cita, para reservar lo mismo. */
+    val secondServiceId: String? = null
 ) {
     val label: String get() = style?.let { "$serviceName · $it" } ?: serviceName
 
     companion object {
-        fun of(a: Appointment) = LastVisit(a.id, a.serviceId, a.serviceName, a.style, a.barberId, a.barberName, a.date)
+        fun of(a: Appointment) =
+            LastVisit(a.id, a.serviceId, a.serviceName, a.style, a.barberId, a.barberName, a.date, a.serviceIds.getOrNull(1))
     }
 }
 

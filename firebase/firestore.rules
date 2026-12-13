@@ -378,10 +378,13 @@ service cloud.firestore {
       function validNew(data) {
         return data.keys().hasOnly(['clientUid', 'clientName', 'barberId', 'barberName', 'serviceId',
             'serviceName', 'priceCents', 'date', 'startMinute', 'endMinute', 'startsAt', 'status',
-            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras', 'movedFrom', 'note'])
+            'slotKeys', 'dayId', 'createdAt', 'clientPhone', 'style', 'extras', 'movedFrom', 'note', 'serviceIds'])
           && isText(data.clientName, 1, 80)
           && (!('style' in data) || isText(data.style, 1, 51)) // R-14 + CB-1: estilo (Mid fade…) o corte + barba (24 + « + » + 24)
           && (!('note' in data) || isText(data.note, 1, 80)) // NOTE-1: nota opcional para el barbero
+          // SRV-2: dos servicios como máximo; el primero es el de la cita
+          && (!('serviceIds' in data) || (data.serviceIds is list && data.serviceIds.size() == 2
+            && data.serviceIds[0] == data.serviceId && isText(data.serviceIds[1], 1, 64)))
           && (!('extras' in data) || (data.extras is list && data.extras.size() <= 10)) // PROD-1
           && ((data.status == 'BOOKED' && (isStaffMove(data) || isWalkIn(data) || (isClientBooking(data) && !mustAsk())))
             || (data.status == 'PENDING' && isClientBooking(data))) // NS-3

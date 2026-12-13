@@ -73,7 +73,7 @@ fun BookingRoute(onDone: () -> Unit, onBack: () -> Unit, prefill: BookingPrefill
     val state by viewModel.state.collectAsStateWithLifecycle()
     // SUG-1: "Reservar lo mismo" llega con servicio, estilo y barbero.
     LaunchedEffect(prefill) {
-        prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId, it.rescheduleId)) }
+        prefill?.let { viewModel.onIntent(BookingIntent.Prefill(it.serviceId, it.style, it.barberId, it.rescheduleId, it.secondServiceId)) }
     }
     // CONF-1/2/3: al confirmar sale de una vez qué cita quedó, con la ráfaga de pelillos encima del diálogo
     // (antes primero el confeti y luego el diálogo). Se sale con «Listo».
@@ -320,6 +320,7 @@ private fun BookingSteps(state: BookingState, onIntent: (BookingIntent) -> Unit,
                 Text(stringResource(R.string.booking_change_service, state.services.size - 1))
             }
         }
+        if (state.secondOptions.isNotEmpty()) SecondServicePicker(state, onIntent)
         if (state.selectedServiceId != null && state.extras.isNotEmpty()) ExtrasPicker(state, onIntent)
         StepHeader(2, stringResource(R.string.booking_ask_barber), done = state.selectedBarberId != null)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -493,6 +494,28 @@ private fun AllStylesSheet(styles: List<String>, selected: String?, onClose: () 
             }
         }
         StyleGrid(current.styles, selected, onPick)
+    }
+}
+
+/** SRV-2: sumar un segundo servicio a la cita (uno a la vez; tocarlo otra vez lo quita). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SecondServicePicker(state: BookingState, onIntent: (BookingIntent) -> Unit) {
+    Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.booking_ask_second),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.secondOptions.forEach { s ->
+                BarberChip(
+                    stringResource(R.string.booking_second, s.name, s.price.label),
+                    s.id == state.secondServiceId,
+                    { onIntent(BookingIntent.ToggleSecondService(s.id)) }
+                )
+            }
+        }
     }
 }
 

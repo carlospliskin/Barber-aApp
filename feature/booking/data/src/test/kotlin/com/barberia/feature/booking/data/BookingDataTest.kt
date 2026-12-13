@@ -59,6 +59,13 @@ class BookingDataTest {
         assertEquals(false, AppointmentMapper.toMap(cita).containsKey("extras"))
     }
 
+    @Test fun `SRV-2 los dos servicios van en la cita solo si hay dos`() {
+        val dos = cita.copy(serviceName = "Corte + Barba", serviceIds = listOf(cita.serviceId, "s2"))
+        assertEquals(listOf(cita.serviceId, "s2"), AppointmentMapper.toMap(dos)["serviceIds"])
+        assertEquals(dos, AppointmentMapper.fromMap("a1", "t", AppointmentMapper.toMap(dos)))
+        assertEquals(false, AppointmentMapper.toMap(cita).containsKey("serviceIds"))
+    }
+
     @Test fun `MOV-2 la cita vieja de una que se movio sabe a cual se movio`() {
         val m = AppointmentMapper.toMap(cita) + ("status" to "CANCELLED") + ("movedTo" to "a9")
         assertEquals("a9", AppointmentMapper.fromMap("a1", "t", m)?.movedTo)
