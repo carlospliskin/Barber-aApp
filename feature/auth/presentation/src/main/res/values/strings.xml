@@ -90,5 +90,6 @@
     <!-- BIO-2 -->
     <string name="auth_quick_sign_in">Entrar con huella</string>
     <string name="auth_quick_account">Como %1$s</string>
+    <string name="auth_quick_reset">Cambiaron las huellas de este teléfono. Entra con tu contraseña y podrás volver a usar tu huella.</string>
     <string name="auth_quick_prompt">Entrar a The Room</string>
 </resources>

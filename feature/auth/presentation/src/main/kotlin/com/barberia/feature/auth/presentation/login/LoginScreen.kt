@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -62,11 +64,17 @@ fun LoginRoute(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     // BIO-2: la cuenta que puede entrar con huella (si la hay, no se abre además la hoja de Google).
-    val quick = remember { quickSignIn.account() }
+    var quick by remember { androidx.compose.runtime.mutableStateOf(quickSignIn.account()) }
+    var quickReset by remember { androidx.compose.runtime.mutableStateOf(false) }
     val onQuick: () -> Unit = {
         scope.launch {
             val q = quick ?: return@launch
-            val secret = quickSignIn.unlock(context) ?: return@launch
+            val secret = quickSignIn.unlock(context) ?: run {
+                // Si se agregó otra huella al teléfono la llave ya no sirve: se quita el botón y se avisa.
+                quick = quickSignIn.account()
+                quickReset = quick == null
+                return@launch
+            }
             if (q.method == com.barberia.feature.auth.domain.model.SignInMethod.PASSWORD) {
                 viewModel.onIntent(LoginIntent.CredentialPicked(q.email, secret))
             } else {
@@ -101,7 +109,7 @@ fun LoginRoute(
         }
     }
     Box(Modifier.fillMaxSize()) {
-        LoginScreen(state, viewModel::onIntent, { GoogleSignInSection(enabled = !state.isLoading) }, buildLabel, quick, onQuick)
+        LoginScreen(state, viewModel::onIntent, { GoogleSignInSection(enabled = !state.isLoading) }, buildLabel, quick, onQuick, quickReset)
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
     }
 }
@@ -114,7 +122,9 @@ fun LoginScreen(
     google: @Composable () -> Unit = {},
     buildLabel: String = "",
     quick: QuickAccount? = null,
-    onQuick: () -> Unit = {}
+    onQuick: () -> Unit = {},
+    /** BIO-2: la huella del teléfono cambió y ya no se puede entrar con ella. */
+    quickReset: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -136,6 +146,12 @@ fun LoginScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(40.dp))
+        if (quickReset) {
+            com.barberia.core.designsystem.component.BarberNotice(
+                stringResource(R.string.auth_quick_reset),
+                Modifier.fillMaxWidth().padding(bottom = 20.dp)
+            )
+        }
         // BIO-2: con huella, de un toque (la cuenta de la última vez).
         quick?.let { q ->
             BarberButton(text = stringResource(R.string.auth_quick_sign_in), onClick = onQuick, isLoading = state.isLoading)

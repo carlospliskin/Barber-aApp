@@ -137,4 +137,15 @@ class LoginScreenTest {
         assertEquals(true, tapped)
         compose.assertAccessible()
     }
+
+    @Test fun `BIO-2 si la huella del telefono cambio se avisa y ya no sale el boton`() {
+        compose.setContent {
+            BarberTheme {
+                val state by vm.state.collectAsState()
+                LoginScreen(state, vm::onIntent, quick = null, quickReset = true)
+            }
+        }
+        compose.onNodeWithText("Entrar con huella").assertDoesNotExist()
+        compose.onNodeWithText("Cambiaron las huellas de este teléfono", substring = true).assertIsDisplayed()
+    }
 }

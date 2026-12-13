@@ -184,7 +184,7 @@
         ":feature:auth:domain"
       ],
       "kotlinFiles": 20,
-      "unitTests": 60
+      "unitTests": 61
     },
     {
       "path": ":feature:catalog:domain",
@@ -259,7 +259,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 19,
-      "unitTests": 105
+      "unitTests": 106
     },
     {
       "path": ":feature:agenda:presentation",
