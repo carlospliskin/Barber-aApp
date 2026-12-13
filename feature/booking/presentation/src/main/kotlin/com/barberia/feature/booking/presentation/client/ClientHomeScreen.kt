@@ -407,11 +407,11 @@ private fun HomeTab(
         // HC-1: con cita, reservar pasa a segundo plano: otra cita o lo mismo de la última vez.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onBook, enabled = loyaltyState.canBook, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.client_book_another), maxLines = 1)
+                com.barberia.core.designsystem.component.BarberFitText(stringResource(R.string.client_book_another))
             }
             if (last != null) {
                 OutlinedButton(onClick = { onBookAgain(last) }, enabled = loyaltyState.canBook, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.client_book_same), maxLines = 1)
+                    com.barberia.core.designsystem.component.BarberFitText(stringResource(R.string.client_book_same))
                 }
             }
         }
@@ -598,7 +598,7 @@ private fun HomeAppointmentDetails(
             val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp)
             if (location != null) {
                 OutlinedButton(onClick = { openDirections(context, location) }, contentPadding = pad, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.location_directions), maxLines = 1)
+                    com.barberia.core.designsystem.component.BarberFitText(stringResource(R.string.location_directions))
                 }
             }
             if (canChange && a.isConfirmed) {
@@ -606,13 +606,12 @@ private fun HomeAppointmentDetails(
                 OutlinedButton(onClick = {
                     onIntent(ClientHomeIntent.AskCancel(a.id))
                 }, contentPadding = pad, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.client_cant_go), maxLines = 1)
+                    com.barberia.core.designsystem.component.BarberFitText(stringResource(R.string.client_cant_go))
                 }
             } else if (canChange) {
                 OutlinedButton(onClick = onOpenAppointments, contentPadding = pad, modifier = Modifier.weight(1f)) {
-                    Text(
-                        stringResource(if (a.isPending) R.string.client_pending_withdraw else R.string.client_change_or_cancel),
-                        maxLines = 1
+                    com.barberia.core.designsystem.component.BarberFitText(
+                        stringResource(if (a.isPending) R.string.client_pending_withdraw else R.string.client_change_or_cancel)
                     )
                 }
             }
@@ -998,9 +997,7 @@ private fun CancelOrNote(a: Appointment, cancelling: Boolean, canCancel: Boolean
 
 @Composable
 private fun AccountActions(onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
-    OutlinedButton(onClick = onSignOut, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
-        Text(stringResource(R.string.booking_sign_out), style = MaterialTheme.typography.titleMedium)
-    }
+    com.barberia.core.designsystem.component.BarberOutlinedButton(stringResource(R.string.booking_sign_out), onSignOut)
     // DEL-1: borrar la cuenta va al fondo, aparte de «Cerrar sesión» (antes se confundían).
     BarberDangerZone(
         stringResource(R.string.booking_section_danger),
@@ -1067,9 +1064,7 @@ private fun ClientSettings(
     Spacer(Modifier.height(8.dp))
     // MODE-1: dueño o barbero que también reserva: vuelve a su modo sin cerrar sesión.
     onSwitchMode?.let {
-        OutlinedButton(onClick = it, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
-            Text(stringResource(R.string.booking_switch_mode), style = MaterialTheme.typography.titleMedium)
-        }
+        com.barberia.core.designsystem.component.BarberOutlinedButton(stringResource(R.string.booking_switch_mode), it)
     }
     AccountActions(onSignOut, onDeleteAccount)
     if (invite) BarberSheet(onDismiss = { invite = false }) { RedeemInviteCard() }

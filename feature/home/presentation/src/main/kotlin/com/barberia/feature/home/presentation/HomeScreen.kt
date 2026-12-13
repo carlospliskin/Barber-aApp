@@ -451,25 +451,16 @@ private fun Settings(
 private fun AccountActions(mode: AppMode, viewModel: HomeViewModel, onDeleteAccount: () -> Unit) {
     // MODE-1: dueño (o barbero) que también es cliente: cambia sin cerrar sesión.
     if (viewModel.state.collectAsStateWithLifecycle().value.canSwitchMode) {
-        OutlinedButton(
-            onClick = { viewModel.onIntent(HomeIntent.SwitchMode) },
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) {
-            // El barbero cambia entre barbero y cliente, no dueño.
-            Text(
-                stringResource(if (mode == AppMode.BARBER) R.string.home_switch_mode_staff else R.string.home_switch_mode),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
+        // El barbero cambia entre barbero y cliente, no dueño.
+        com.barberia.core.designsystem.component.BarberOutlinedButton(
+            stringResource(if (mode == AppMode.BARBER) R.string.home_switch_mode_staff else R.string.home_switch_mode),
+            onClick = { viewModel.onIntent(HomeIntent.SwitchMode) }
+        )
     }
-    OutlinedButton(
-        onClick = { viewModel.onIntent(HomeIntent.SignOut) },
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth().height(50.dp)
-    ) {
-        Text(stringResource(R.string.home_sign_out), style = MaterialTheme.typography.titleMedium)
-    }
+    com.barberia.core.designsystem.component.BarberOutlinedButton(
+        stringResource(R.string.home_sign_out),
+        onClick = { viewModel.onIntent(HomeIntent.SignOut) }
+    )
     // DEL-1: borrar la cuenta no se deshace: al fondo, aparte de «Cerrar sesión».
     BarberDangerZone(
         stringResource(R.string.home_section_danger),

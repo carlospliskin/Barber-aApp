@@ -203,11 +203,11 @@ private fun DialogBody(
                                     ButtonDefaults.buttonColors()
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp)
-                            ) { Text(it, fontWeight = FontWeight.SemiBold) }
+                            ) { BarberFitText(it, fontWeight = FontWeight.SemiBold) }
                         }
                         dismissText?.let {
                             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(46.dp)) {
-                                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                BarberFitText(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

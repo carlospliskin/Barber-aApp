@@ -297,3 +297,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-13 | Teléfono (A33, prod) | (ver git) | Versión de producción instalada en el Galaxy A33 y el S21+. Probado en el A33: escáner del QR (Q-R-a, por Carlos), Premios con «Te faltan 3 amigos» (REF-1-c) y memorama con dibujos. MODE-2 sigue sin probar: la cuenta del A33 es solo de cliente |
 | 2026-12-13 | SMALL-1 | (ver git) | Pantallas chicas y letra grande (360 × 640 dp, 130 %): barra de abajo, hora de la cita, tarjetas de números, memorama, cabecera del dueño, burbuja y pestañas. Abierto OEM-1 (Xiaomi/Honor cierran apps en segundo plano) |
 | 2026-12-13 | OEM-1 | (ver git) | «¿No te llegan los avisos?» en Ajustes/Perfil solo en Xiaomi, Honor y parecidas con la app restringida; lleva a «Sin restricciones» |
+| 2026-12-13 | SMALL-2 + MODE-2 | (ver git) | Botones de alto fijo ya no cortan el texto con letra grande (visto en el A33). MODE-2 probado en el A33 de ida y vuelta |

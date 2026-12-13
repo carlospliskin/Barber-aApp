@@ -77,6 +77,20 @@ class SmallScreenTest {
         listOf("Visitas", "Canjeados", "Por cobrar", "$1,500").forEach(::assertOneLine)
     }
 
+    // Visto en el A33 (letra 115 %): «Cambiar de modo (dueño / cliente)» bajaba a un renglón que el alto fijo cortaba.
+    @Test fun `los botones de alto fijo no cortan el texto con letra grande`() {
+        show {
+            androidx.compose.foundation.layout.Column {
+                BarberOutlinedButton("Cambiar de modo (dueño / cliente)", onClick = {})
+                BarberButton("Reservar con el barbero que quieras", onClick = {})
+                BarberDangerButton("Eliminar la cuenta y todos mis datos", onClick = {})
+            }
+        }
+        assertOneLine("Cambiar de modo (dueño / cliente)")
+        assertOneLine("Reservar con el barbero que quieras")
+        assertOneLine("Eliminar la cuenta y todos mis datos")
+    }
+
     @Test fun `la cabecera baja la campanita y el codigo cuando el ancho no alcanza`() {
         // 360 dp − márgenes = 328 dp de tarjeta.
         assertTrue(headerIsNarrow(328.dp, fontScale = 1.3f)) // Xiaomi/Honor chico con letra grande
