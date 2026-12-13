@@ -252,7 +252,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['license', 'referralMonths', 'referralYear', 'referralRewarded'])
         && licenciaValida(request.resource.data.license)
         && (!('referralMonths' in request.resource.data) || (request.resource.data.referralMonths is int
-            && request.resource.data.referralMonths >= 0 && request.resource.data.referralMonths <= 6
+            && request.resource.data.referralMonths >= 0 && request.resource.data.referralMonths <= 4 // REF-1-c: tope de 4 al año
             && request.resource.data.referralYear is int))
         && (!('referralRewarded' in request.resource.data) || request.resource.data.referralRewarded is bool);
       allow update: if isSelf(tenantId)

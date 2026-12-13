@@ -61,7 +61,7 @@ class VendorViewModelTest {
         com.barberia.feature.vendor.domain.GiveReferralMonthUseCase(repo, clock)
     )
 
-    @Test fun `REF-1 el CEO ve quien recomendo a quien y da el mes gratis a los dos`() {
+    @Test fun `REF-1-c el primer recomendado que paga solo le da el mes a el y el CEO ve que lleva 1 de 3`() {
         repo.shops += VendorShop(
             "t3",
             "Nueva",
@@ -72,9 +72,11 @@ class VendorViewModelTest {
         val vm = vm()
         assertEquals(listOf("t3" to "t2"), vm.state.value.referrals.map { (a, b) -> a.id to b.id })
         assertEquals("Navaja", vm.state.value.referrerName("t3"))
+        assertEquals(0, vm.state.value.referralProgress("t2"))
         vm.onIntent(VendorIntent.GiveReferralMonth("t3"))
-        assertEquals(2, repo.referralGrants.size)
+        assertEquals(listOf("t3"), repo.referralGrants.map { it.shop.id }) // al tercero gana también quien recomienda
         assertTrue(vm.state.value.referrals.isEmpty())
+        assertEquals(1, vm.state.value.referralProgress("t2"))
     }
 
     @Test fun `el CEO ve sus barberias y empieza en Atender`() {

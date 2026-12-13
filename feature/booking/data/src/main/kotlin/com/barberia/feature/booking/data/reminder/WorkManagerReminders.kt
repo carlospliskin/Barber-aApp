@@ -42,10 +42,20 @@ internal class WorkManagerReminderScheduler(private val context: Context) : Remi
         WorkManager.getInstance(context).cancelUniqueWork(name(appointmentId))
     }
 
+    override fun scheduleNightSummary(tenantId: String, date: java.time.LocalDate, appointmentIds: List<String>, at: Instant) {
+        val delay = Duration.between(Instant.now(), at).toMillis().coerceAtLeast(0)
+        val request = OneTimeWorkRequestBuilder<ClientNightSummaryWorker>()
+            .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+            .setInputData(workDataOf(KEY_TENANT to tenantId, KEY_IDS to appointmentIds.toTypedArray()))
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork("night_${tenantId}_$date", ExistingWorkPolicy.REPLACE, request)
+    }
+
     companion object {
         const val TAG = "appointment_reminder"
         const val KEY_TENANT = "tenantId"
         const val KEY_APPOINTMENT = "appointmentId"
+        const val KEY_IDS = "appointmentIds"
         fun name(appointmentId: String) = "reminder_$appointmentId"
     }
 }

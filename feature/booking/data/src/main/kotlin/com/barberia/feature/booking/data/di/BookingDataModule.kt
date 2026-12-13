@@ -31,6 +31,9 @@ val bookingDataModule = module {
     single<com.barberia.feature.booking.domain.repository.StaffAlertScheduler> {
         com.barberia.feature.booking.data.reminder.WorkManagerStaffAlertScheduler(androidContext())
     }
+    single<com.barberia.feature.booking.domain.repository.OwnerNightSummaryScheduler> {
+        com.barberia.feature.booking.data.reminder.WorkManagerOwnerNightSummary(androidContext()) // PROX-2
+    }
     single<com.barberia.feature.booking.domain.repository.StaffAlertStore> {
         com.barberia.feature.booking.data.reminder.PrefsStaffAlertStore(androidContext())
     }

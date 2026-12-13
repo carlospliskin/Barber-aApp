@@ -164,6 +164,14 @@ private fun ShopRow(shop: VendorShop, attention: Attention?, state: VendorState,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        // REF-1-c: cuántos lleva hacia su mes gratis (uno por cada 3 recomendados que pagan).
+        state.referralProgress(shop.id).takeIf { it > 0 }?.let { n ->
+            Text(
+                stringResource(R.string.vendor_referral_progress, n),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (state.referrals.any { it.first.id == shop.id }) {
                 TextButton(onClick = { onIntent(VendorIntent.GiveReferralMonth(shop.id)) }, enabled = !state.busy) {

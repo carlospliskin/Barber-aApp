@@ -20,3 +20,10 @@ interface StaffAlertStore {
 
     fun save(since: Instant, seen: Set<String>)
 }
+
+/** PROX-2: el resumen de las 10 p.m. con las citas de mañana para el dueño (uno por teléfono; se reprograma solo). */
+interface OwnerNightSummaryScheduler {
+    fun start(tenantId: String)
+
+    fun stop()
+}

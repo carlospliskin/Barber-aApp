@@ -63,7 +63,8 @@ describe("REF-1 dueño→dueño", () => {
       status: "TRIAL", plan: "TRIAL", maxBarbers: 5, expiresAt: lic.expiresAt, term: "REFERRAL", note: "Recomendó: Gold", by: "ceo", at: serverTimestamp(),
     });
     await assertSucceeds(b.commit());
-    await assertFails(updateDoc(doc(db("ceo"), "tenants/ana"), { referralMonths: 7, referralYear: 2026 }));
+    await assertFails(updateDoc(doc(db("ceo"), "tenants/ana"), { referralMonths: 5, referralYear: 2026 })); // REF-1-c: tope 4
+    await assertSucceeds(updateDoc(doc(db("ceo"), "tenants/ana"), { referralMonths: 4, referralYear: 2026 }));
     await assertFails(updateDoc(doc(db("ceo"), "tenants/ana"), { name: "otro" }));
     // con los campos del CEO, el dueño sigue pudiendo editar lo suyo
     await assertSucceeds(updateDoc(doc(db("bea"), "tenants/bea"), { name: "Nueva 2" }));

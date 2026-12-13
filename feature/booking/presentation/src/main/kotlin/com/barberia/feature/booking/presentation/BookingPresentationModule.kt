@@ -65,6 +65,7 @@ import com.barberia.feature.booking.domain.usecase.ShiftFollowingUseCase
 import com.barberia.feature.booking.domain.usecase.SkipRatingUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
+import com.barberia.feature.booking.domain.usecase.TomorrowSummaryUseCase
 import com.barberia.feature.booking.domain.usecase.UndoCounterSaleUseCase
 import com.barberia.feature.booking.domain.usecase.UndoMarkUseCase
 import com.barberia.feature.booking.presentation.book.BookingViewModel
@@ -147,6 +148,7 @@ val bookingPresentationModule = module {
     // Fase 8: recordatorios
     factoryOf(::SyncRemindersUseCase)
     factoryOf(::CheckNewBookingsUseCase) // NT-1
+    factoryOf(::TomorrowSummaryUseCase) // PROX-2
     factoryOf(::AddExtrasUseCase)
     factoryOf(::RemoveExtraUseCase) // PROD-2-b
     factoryOf(::RememberLastVisitUseCase)

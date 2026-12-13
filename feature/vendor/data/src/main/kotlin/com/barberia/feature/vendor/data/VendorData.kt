@@ -178,7 +178,7 @@ class FirestoreVendorRepository(private val gateway: VendorGateway, private val 
 
     override suspend fun rewardReferral(grants: List<com.barberia.feature.vendor.domain.ReferralGrant>) = attempt {
         val items = grants.filter { it.shop.license != null }.map { g ->
-            val other = grants.firstOrNull { it.shop.id != g.shop.id }?.shop?.name.orEmpty()
+            val other = g.partner.ifBlank { grants.firstOrNull { it.shop.id != g.shop.id }?.shop?.name.orEmpty() }
             val fields = buildMap<String, Any?> {
                 g.license?.let { put("license", licenseMap(it)) }
                 put("referralMonths", g.months.toLong())

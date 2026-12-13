@@ -285,3 +285,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-12 | MC-2 · ETA-2 | (ver git) | El cliente ve todas sus citas en el inicio; en cuánto llega y llego tarde, hasta que confirma |
 | 2026-12-12 | HORA-12 | (ver git) | Las horas se muestran a 12 h con a.m./p.m.; se guardan igual en 24 h |
 | 2026-12-12 | ZONA-1 | (ver git) | Sin opción de zona horaria: todas en hora del centro; reglas desplegadas |
+| 2026-12-13 | REF-1-c (dueño) · PROX-2 | (ver git) | Mes gratis por cada 3 recomendados que pagan (tope 4/año); resumen de mañana a las 10 p.m. para cliente y dueño |

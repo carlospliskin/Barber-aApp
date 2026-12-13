@@ -50,10 +50,10 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Qué hay que decidir |
 |---|---|
-| REF-1-c | ✅ Decidido (13 dic): **dueño** 1 mes gratis por cada 3 barberías invitadas que se suscriban (por hacer). **Cliente** 1 corte gratis por cada 3 amigos que reserven y asistan (pendiente, después). |
+| REF-1-c | ✅ Decidido (13 dic): **dueño** 1 mes gratis por cada 3 barberías invitadas que se suscriban (✅ hecho 13 dic; la invitada también gana su mes; tope 4 al año). **Cliente** 1 corte gratis por cada 3 amigos que reserven y asistan (pendiente, después). |
 | SRV-2 | ✅ Decidido (13 dic): n servicios en el catálogo, **máximo 2 por cita**. Por hacer (L): cambia la cita, los horarios y las reglas. |
 | BIO-2 | ✅ Decidido (13 dic): entrar con huella, **todos los perfiles, opcional**. Por hacer. |
-| PROX-2 | ✅ Decidido (13 dic): **resumen de noche** con las citas de mañana. Por hacer. |
+| PROX-2 | ✅ Hecho (13 dic): resumen a las 10 p.m. para cliente y dueño. Falta verlo en un teléfono. |
 | ESC-0 | ⏸ Decidido (13 dic): **después** de publicar y ver la app en público. Hasta entonces, Spark. |
 
 ## 4. Primeras semanas después de publicar (P2)

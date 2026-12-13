@@ -158,10 +158,22 @@ object VendorBoard {
  * REF-1: lo que cambia en una barbería al dar el mes por recomendar. [license] null = no gana días (tope del año,
  * de por vida o sin licencia); [months] y [year] son los meses del año ya contando este.
  */
-data class ReferralGrant(val shop: VendorShop, val license: ShopLicense?, val months: Int, val year: Int, val markRewarded: Boolean)
+data class ReferralGrant(
+    val shop: VendorShop,
+    val license: ShopLicense?,
+    val months: Int,
+    val year: Int,
+    val markRewarded: Boolean,
+    /** REF-1-c: nombre de la otra barbería, para la nota del historial (ya no siempre van las dos juntas). */
+    val partner: String = ""
+)
 
 object Referrals {
-    const val MAX_MONTHS_PER_YEAR = 6
+    /** REF-1-c (13 dic): tope de 4 meses al año (antes 6). Las reglas repiten el número. */
+    const val MAX_MONTHS_PER_YEAR = 4
+
+    /** REF-1-c: quien recomienda gana un mes por cada [PER_MONTH] recomendados que pagan. */
+    const val PER_MONTH = 3
     val FREE_MONTH: java.time.Duration = java.time.Duration.ofDays(30)
 
     fun monthsIn(shop: VendorShop, year: Int): Int = if (shop.referralYear == year) shop.referralMonths else 0
@@ -170,22 +182,28 @@ object Referrals {
     fun hasPaid(shop: VendorShop): Boolean =
         shop.license?.let { it.status == LicenseStatus.ACTIVE && it.plan != com.barberia.feature.license.domain.LicensePlan.TRIAL } == true
 
+    /** REF-1-c: cuántos recomendados de [referrerId] ya recibieron su mes. */
+    fun rewardedBy(all: List<VendorShop>, referrerId: String): Int = all.count { it.referredBy == referrerId && it.referralRewarded }
+
+    /** REF-1-c: con este recomendado, ¿le toca su mes a quien recomienda? (al 3.º, 6.º, 9.º…). */
+    fun referrerEarns(rewardedBefore: Int): Boolean = (rewardedBefore + 1) % PER_MONTH == 0
+
     /** Recomendados que ya pagaron y no han recibido su mes, con quien los recomendó. */
     fun pending(all: List<VendorShop>): List<Pair<VendorShop, VendorShop>> {
         val byId = all.associateBy { it.id }
         return all.filter { !it.referralRewarded && hasPaid(it) }.mapNotNull { s -> s.referredBy?.let(byId::get)?.let { s to it } }
     }
 
-    fun grant(shop: VendorShop, year: Int, now: Instant, markRewarded: Boolean): ReferralGrant {
+    fun grant(shop: VendorShop, year: Int, now: Instant, markRewarded: Boolean, partner: String = ""): ReferralGrant {
         val before = monthsIn(shop, year)
         val license = shop.license
         val expires = license?.expiresAt
         if (license == null || expires == null ||
             before >= MAX_MONTHS_PER_YEAR
         ) {
-            return ReferralGrant(shop, null, before, year, markRewarded)
+            return ReferralGrant(shop, null, before, year, markRewarded, partner)
         }
         val from = if (expires.isAfter(now)) expires else now
-        return ReferralGrant(shop, license.copy(expiresAt = from.plus(FREE_MONTH)), before + 1, year, markRewarded)
+        return ReferralGrant(shop, license.copy(expiresAt = from.plus(FREE_MONTH)), before + 1, year, markRewarded, partner)
     }
 }

@@ -8,4 +8,16 @@
     <string name="new_booking_channel">Citas nuevas</string>
     <string name="new_booking_title">Nueva cita: %1$s</string>
     <string name="new_booking_text">%1$s a las %2$s · %3$s con %4$s</string>
+    <!-- PROX-2: resumen de las 10 p.m. -->
+    <string name="night_channel">Resumen de la noche</string>
+    <plurals name="night_client_title">
+        <item quantity="one">Mañana tienes cita</item>
+        <item quantity="other">Mañana tienes %1$d citas</item>
+    </plurals>
+    <string name="night_client_text">%1$s con %2$s a las %3$s</string>
+    <plurals name="night_owner_title">
+        <item quantity="one">Mañana: 1 cita</item>
+        <item quantity="other">Mañana: %1$d citas</item>
+    </plurals>
+    <string name="night_owner_text">La primera: %1$s con %2$s a las %3$s</string>
 </resources>

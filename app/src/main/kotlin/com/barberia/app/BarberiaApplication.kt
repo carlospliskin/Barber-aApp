@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
+import com.barberia.app.alerts.ownerNightTarget
 import com.barberia.app.alerts.staffAlertTarget
 import com.barberia.app.di.appModule
 import com.barberia.app.di.authDomainModule
@@ -90,6 +91,13 @@ class BarberiaApplication : Application() {
             val alerts = koin.get<StaffAlertScheduler>()
             koin.get<ObserveCurrentUserUseCase>()().map(::staffAlertTarget).distinctUntilChanged().collect { t ->
                 if (t == null) alerts.stop() else alerts.start(t.tenantId, t.barberId)
+            }
+        }
+        // PROX-2: al dueño, a las 10 p.m. el resumen de mañana (al cliente se le programa con sus citas).
+        MainScope().launch {
+            val night = koin.get<com.barberia.feature.booking.domain.repository.OwnerNightSummaryScheduler>()
+            koin.get<ObserveCurrentUserUseCase>()().map(::ownerNightTarget).distinctUntilChanged().collect { t ->
+                if (t == null) night.stop() else night.start(t)
             }
         }
     }

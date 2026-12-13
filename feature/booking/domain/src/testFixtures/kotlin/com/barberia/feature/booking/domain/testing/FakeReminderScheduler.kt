@@ -11,4 +11,10 @@ class FakeReminderScheduler : ReminderScheduler {
     override fun cancel(appointmentId: String) {
         scheduled.remove(appointmentId)
     }
+
+    /** PROX-2: día → (cuándo, citas). */
+    val nights = linkedMapOf<java.time.LocalDate, Pair<Instant, List<String>>>()
+    override fun scheduleNightSummary(tenantId: String, date: java.time.LocalDate, appointmentIds: List<String>, at: Instant) {
+        nights[date] = at to appointmentIds
+    }
 }

@@ -65,6 +65,13 @@ data class VendorState(
         com.barberia.feature.vendor.domain.Referrals.pending(it.shops)
     }.orEmpty()
 
+    /** REF-1-c: recomendados de [referrerId] que ya pagaron y recibieron su mes, dentro del ciclo de 3 (0, 1 o 2). */
+    fun referralProgress(referrerId: String): Int = panel?.let {
+        com.barberia.feature.vendor.domain.Referrals.rewardedBy(it.shops, referrerId) %
+            com.barberia.feature.vendor.domain.Referrals.PER_MONTH
+    }
+        ?: 0
+
     /** REF-1: «Recomendado por …» del renglón. */
     fun referrerName(id: String): String? = shop(id)?.referredBy?.let { shop(it)?.name ?: it }
 }
@@ -150,7 +157,8 @@ class VendorViewModel(
 
             is VendorIntent.GiveReferralMonth -> {
                 val (referred, referrer) = currentState.referrals.find { it.first.id == intent.shopId } ?: return
-                run { giveReferral(referred, referrer) }
+                val before = currentState.panel?.let { com.barberia.feature.vendor.domain.Referrals.rewardedBy(it.shops, referrer.id) } ?: 0
+                run { giveReferral(referred, referrer, before) }
             }
 
             VendorIntent.CloseDialog -> setState { copy(dialog = null, failure = null) }

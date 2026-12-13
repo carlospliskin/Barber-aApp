@@ -28,7 +28,7 @@
         ":feature:vendor:presentation"
       ],
       "kotlinFiles": 15,
-      "unitTests": 36
+      "unitTests": 37
     },
     {
       "path": ":core:common",
@@ -124,7 +124,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 3,
-      "unitTests": 22
+      "unitTests": 24
     },
     {
       "path": ":feature:vendor:data",
@@ -135,7 +135,7 @@
         ":feature:vendor:domain"
       ],
       "kotlinFiles": 1,
-      "unitTests": 10
+      "unitTests": 11
     },
     {
       "path": ":feature:vendor:presentation",
@@ -232,7 +232,7 @@
         ":feature:catalog:domain"
       ],
       "kotlinFiles": 28,
-      "unitTests": 258
+      "unitTests": 263
     },
     {
       "path": ":feature:booking:data",
@@ -243,7 +243,7 @@
         ":core:firebase-testing",
         ":feature:booking:domain"
       ],
-      "kotlinFiles": 15,
+      "kotlinFiles": 16,
       "unitTests": 86
     },
     {
@@ -2178,6 +2178,13 @@
       "name": "SyncRevisitReminderUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RevisitUseCases.kt",
       "uses": []
+    },
+    {
+      "name": "TomorrowSummaryUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/ReminderUseCases.kt",
+      "uses": [
+        "BookingRepository"
+      ]
     },
     {
       "name": "UndoCounterSaleUseCase",

@@ -183,6 +183,20 @@ class VendorDataTest {
         assertEquals(null, a.third)
     }
 
+    @Test fun `REF-1-c solo el recomendado gana y su historial dice quien lo recomendo`() = runTest {
+        val lic = com.barberia.feature.license.domain.ShopLicense(
+            com.barberia.feature.license.domain.LicenseStatus.ACTIVE,
+            com.barberia.feature.license.domain.LicensePlan.BASIC,
+            at
+        )
+        val bea = VendorShop("bea", "Nueva", at, lic, referredBy = "ana")
+        repo.rewardReferral(
+            listOf(com.barberia.feature.vendor.domain.ReferralGrant(bea, lic, 1, 2026, markRewarded = true, partner = "Gold"))
+        )
+        val b = gw.tenantUpdates!!.single()
+        assertEquals("Recomendado por Gold", b.third!!["note"])
+    }
+
     @Test fun `sin monto no se manda el campo`() = runTest {
         repo.apply("t1", ShopLicense(LicenseStatus.REVOKED, LicensePlan.PRO, null), VendorRecord(PaymentKind.SUSPEND))
         assertEquals(false, "amount" in gw.written!!.third)

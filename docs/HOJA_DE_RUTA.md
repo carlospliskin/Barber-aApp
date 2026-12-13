@@ -233,9 +233,9 @@ Hecho el 9 dic (ver PLAN). Pendiente: REF-1-b (`unirse.html` debe pasar `r`) y R
 **Dueño recomienda a otro dueño**
 - Cada dueño tiene un código de recomendación en Ajustes y lo comparte por WhatsApp.
 - El dueño nuevo lo escribe al registrar su barbería; queda guardado en su licencia («recomendado por»).
-- Premio: **un mes gratis**, a cada uno, solo cuando el recomendado **paga su primer plan** (algo real; registrarse no cuenta).
-- Tope: **6 meses gratis al año** por dueño, sumando todas sus recomendaciones.
-- Lo aplica el CEO en su panel al activar la licencia pagada: ve «Recomendado por: Barbería X» y un botón «Dar mes gratis a los dos» (respeta el tope).
+- Premio (REF-1-c, 13 dic): el recomendado gana **un mes gratis** al **pagar su primer plan** (registrarse no cuenta); quien recomienda gana **un mes gratis por cada 3** recomendados que pagan.
+- Tope: **4 meses gratis al año** por dueño (antes 6).
+- Lo aplica el CEO en su panel al activar la licencia pagada: ve «Recomendado por: Barbería X» y un botón «Dar mes gratis» (respeta el tope); debajo de quien recomienda, «Recomendó N de 3».
 
 **Cliente recomienda a otro cliente**
 - Cada cliente tiene un enlace o código para invitar a un amigo a **su misma barbería**.

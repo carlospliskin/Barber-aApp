@@ -74,20 +74,27 @@ class SaveVendorContactUseCase(private val repo: VendorRepository) {
     }
 }
 
-/** REF-1: «Dar mes gratis a los dos» (lo hace el CEO al ver que el recomendado pagó). Un batch con las dos barberías. */
+/**
+ * REF-1: «Dar mes gratis» (lo hace el CEO al ver que el recomendado pagó). El recomendado siempre gana su mes; quien
+ * recomienda, solo al completar 3 pagados (REF-1-c). [rewardedBefore]: recomendados suyos que ya recibieron su mes.
+ */
 class GiveReferralMonthUseCase(
     private val repo: VendorRepository,
     private val clock: Clock,
     private val zone: ZoneId = ZoneId.of("America/Mexico_City")
 ) {
-    suspend operator fun invoke(referred: VendorShop, referrer: VendorShop): VendorResult<Unit> {
+    suspend operator fun invoke(referred: VendorShop, referrer: VendorShop, rewardedBefore: Int): VendorResult<Unit> {
         if (referred.referredBy != referrer.id || referred.referralRewarded || !Referrals.hasPaid(referred)) {
             return AppResult.Failure(VendorFailure.NotEligible)
         }
         val now = clock.instant()
         val year = now.atZone(zone).year
-        return repo.rewardReferral(
-            listOf(Referrals.grant(referred, year, now, markRewarded = true), Referrals.grant(referrer, year, now, markRewarded = false))
+        val grants = listOfNotNull(
+            Referrals.grant(referred, year, now, markRewarded = true, partner = referrer.name),
+            Referrals.grant(referrer, year, now, markRewarded = false, partner = referred.name).takeIf {
+                Referrals.referrerEarns(rewardedBefore)
+            }
         )
+        return repo.rewardReferral(grants)
     }
 }

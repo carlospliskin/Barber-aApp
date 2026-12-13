@@ -14,3 +14,6 @@ fun staffAlertTarget(user: AuthUser?): AlertTarget? {
         null -> null
     }
 }
+
+/** PROX-2: el resumen de la noche es solo para el dueño (barbería entera). */
+fun ownerNightTarget(user: AuthUser?): String? = staffAlertTarget(user)?.takeIf { it.barberId == null }?.tenantId
