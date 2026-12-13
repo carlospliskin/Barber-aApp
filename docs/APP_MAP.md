@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 32 | 20 | 119 | 4 | 19 | 1239 | 329 |
+| 32 | 20 | 119 | 4 | 19 | 1244 | 329 |
 
 ## 1. Módulos y dependencias
 
@@ -170,7 +170,7 @@ graph LR
 | [`:core:firebase-testing`](../core/firebase-testing) | Android | 2 | 0 | `:core:firebase` |
 | [`:core:designsystem:theme`](../core/designsystem/theme) | Android + Compose | 5 | 9 | — |
 | [`:core:designsystem:icons`](../core/designsystem/icons) | Android + Compose | 3 | 0 | — |
-| [`:core:designsystem:components`](../core/designsystem/components) | Android + Compose | 25 | 42 | `:core:common`, `:core:designsystem:theme` |
+| [`:core:designsystem:components`](../core/designsystem/components) | Android + Compose | 26 | 47 | `:core:common`, `:core:designsystem:theme` |
 | [`:core:ui-testing`](../core/ui-testing) | Android | 1 | 0 | — |
 | [`:feature:license:domain`](../feature/license/domain) | Kotlin puro | 3 | 29 | — |
 | [`:feature:vendor:domain`](../feature/vendor/domain) | Kotlin puro | 3 | 24 | `:core:common`, `:feature:license:domain` |

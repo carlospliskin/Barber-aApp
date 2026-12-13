@@ -443,6 +443,7 @@ private fun Settings(
     if (mode == AppMode.OWNER) ShopSettingsSection(stringResource(R.string.home_section_shop)) // plan, premios, colores, zona
     SectionTitle(stringResource(R.string.home_section_account))
     AppLockRow() // BIO-1
+    com.barberia.core.designsystem.component.BatteryHelpRow() // OEM-1
     AccountActions(mode, viewModel, onDeleteAccount)
 }
 

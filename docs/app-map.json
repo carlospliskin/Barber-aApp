@@ -102,8 +102,8 @@
         ":core:common",
         ":core:designsystem:theme"
       ],
-      "kotlinFiles": 25,
-      "unitTests": 42
+      "kotlinFiles": 26,
+      "unitTests": 47
     },
     {
       "path": ":core:ui-testing",

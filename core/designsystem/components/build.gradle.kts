@@ -7,4 +7,5 @@ dependencies {
     api(libs.compose.material.icons.core) // flecha de volver y barra inferior
     api(libs.compose.ui.tooling.preview)
     implementation(libs.lottie.compose) // CONF-1: ráfaga de pelillos al reservar
+    implementation(libs.androidx.lifecycle.runtime.compose) // OEM-1: revisar la batería al volver de Ajustes
 }

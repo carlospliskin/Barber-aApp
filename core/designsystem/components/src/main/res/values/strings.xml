@@ -16,4 +16,7 @@
     <string name="ds_error_title">No se pudo completar</string>
     <string name="ds_error_ok">Entendido</string>
     <!-- HORA-1 / SWP-1 -->
+    <!-- OEM-1 -->
+    <string name="ds_battery_help">¿No te llegan los avisos?</string>
+    <string name="ds_battery_help_sub">Tu %1$s puede cerrar la app para ahorrar batería. Toca, entra a Batería y elige «Sin restricciones»; si aparece «Inicio automático», actívalo.</string>
 </resources>

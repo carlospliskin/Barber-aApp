@@ -76,7 +76,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | NAV-5-b | «Tus sellos» se probó en el emulador; el índice nuevo se publicó en prod el 12 dic y falta verlo en un teléfono contra prod. |
 | Q3 | ktlint ya corre; detekt espera una versión estable compatible con Kotlin 2.4. |
 | C17 | Editar el catálogo sin red falla con aviso. Aceptado para el lanzamiento. |
-| OEM-1 | Xiaomi, Honor, Huawei y Oppo pueden frenar el aviso automático de noticias y los recordatorios (cierran apps en segundo plano). Falta probar en uno real y, si pasa, poner en Perfil el atajo a «Sin restricciones» de batería. |
+| OEM-1-b | Probar en un Xiaomi u Honor real (con algún tester de la prueba cerrada) que el aviso de noticias llega después de tocar «¿No te llegan los avisos?» → Sin restricciones. |
 
 ## Fuera del plan Spark
 Necesitan Cloud Functions o Storage (plan Blaze, ver ESC-0). Se retoman solo si se cambia de plan:

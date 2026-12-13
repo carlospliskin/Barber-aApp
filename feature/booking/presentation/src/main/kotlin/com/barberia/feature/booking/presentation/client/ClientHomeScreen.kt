@@ -1063,6 +1063,7 @@ private fun ClientSettings(
     }
     extraSettings()
     AppLockRow() // BIO-1
+    com.barberia.core.designsystem.component.BatteryHelpRow() // OEM-1
     Spacer(Modifier.height(8.dp))
     // MODE-1: dueño o barbero que también reserva: vuelve a su modo sin cerrar sesión.
     onSwitchMode?.let {
