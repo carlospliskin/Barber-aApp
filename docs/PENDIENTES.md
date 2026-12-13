@@ -42,7 +42,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Prioridad | Esfuerzo | Qué falta | Qué necesito de ti |
 |---|---|---|---|---|
-| NEWS-2 | P2 | S | Ver llegar un aviso de noticias por FCM: en la consola de Firebase → Messaging, mandar uno al tema `news_clients` o `news_owners` y revisar que suene con la app cerrada y abierta. | Un teléfono con el build de release (en el emulador no hay FCM). |
+| NEWS-2 | P2 | S | Ver llegar un aviso de noticias por FCM: en la consola de Firebase → Messaging, mandar uno al tema `news_clients` o `news_owners` y revisar que suene con la app cerrada y abierta. | El A33 con release ya tiene permiso de avisos y la revisión de NEWS-3 programada (13 dic). Falta que Carlos mande el aviso de prueba (llega a todos los del tema). |
 | PLN-5 | P2 | S | Publicar `web/planes.html` junto con las páginas de Play. Si cambian los precios, cambiar también `PlanPrices.kt`. | Que la barbería tenga su página en el sitio de Ordo. |
 
 ## 3. Por decidir (tú)
@@ -71,7 +71,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 |---|---|
 | A7-d | Al llegar al límite diario de Spark ya se avisa; falta contar lo borrado. Probado solo con tests (el emulador no tiene cuotas). |
 | A16-f | Borrar la caché al cerrar sesión: verificado solo de forma indirecta; falta comprobarlo en un teléfono. |
-| N1-b | El botón de WhatsApp abre el enlace correcto; falta probarlo en un teléfono con WhatsApp instalado. |
+| N1-b | 13 dic, A33 con prod: «Avisar por WhatsApp» sale solo en la cita del cliente sin app y abre WhatsApp. Ese WhatsApp no tiene cuenta, así que falta ver el mensaje armado en un teléfono con WhatsApp en uso. |
 | NAV-5-b | «Tus sellos» se probó en el emulador; el índice nuevo se publicó en prod el 12 dic y falta verlo en un teléfono contra prod. |
 | Q3 | ktlint ya corre; detekt espera una versión estable compatible con Kotlin 2.4. |
 | C17 | Editar el catálogo sin red falla con aviso. Aceptado para el lanzamiento. |
