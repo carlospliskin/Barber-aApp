@@ -162,36 +162,6 @@ fun LoginScreen(
                 modifier = Modifier.padding(top = 4.dp, bottom = 20.dp)
             )
         }
-        BarberTextField(
-            value = state.email,
-            onValueChange = { onIntent(LoginIntent.EmailChanged(it)) },
-            label = stringResource(R.string.auth_email),
-            keyboardType = KeyboardType.Email,
-            enabled = !state.isLoading,
-            error = state.fieldErrors.textFor(FieldError.EMAIL_INVALID)
-        )
-        Spacer(Modifier.height(12.dp))
-        BarberTextField(
-            value = state.password,
-            onValueChange = { onIntent(LoginIntent.PasswordChanged(it)) },
-            label = stringResource(R.string.auth_password),
-            isPassword = true,
-            enabled = !state.isLoading,
-            error = state.fieldErrors.textFor(FieldError.PASSWORD_EMPTY)
-        )
-        TextButton(
-            onClick = { onIntent(LoginIntent.ForgotPassword) },
-            enabled = !state.isSendingReset && !state.isLoading,
-            modifier = Modifier.align(Alignment.End)
-        ) {
-            // NET-1: mientras se envía el correo se ve que está trabajando.
-            if (state.isSendingReset) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(stringResource(if (state.isSendingReset) R.string.auth_reset_sending else R.string.auth_forgot_password))
-        }
-        // NET-1: el error sale en un modal en cuanto llega (antes era un aviso chico que pasaba desapercibido).
         state.failure?.let {
             BarberErrorDialog(stringResource(it.messageRes()), { onIntent(LoginIntent.DismissFailure) })
         }
@@ -203,16 +173,57 @@ fun LoginScreen(
                 title = stringResource(R.string.auth_session_expired_title)
             )
         }
-        Spacer(Modifier.height(12.dp))
-        BarberButton(
-            text = stringResource(R.string.auth_sign_in),
-            onClick = { onIntent(LoginIntent.Submit) },
-            isLoading = state.isLoading
-        )
-        google()
-        Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { onIntent(LoginIntent.GoToRegister) }) {
-            Text(stringResource(R.string.auth_no_account))
+        // BIO-2: con huella, solo el botón; correo, contraseña y Google quedan detrás de «Entrar con otra cuenta».
+        var otherAccount by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+        if (quick == null || otherAccount) {
+            BarberTextField(
+                value = state.email,
+                onValueChange = { onIntent(LoginIntent.EmailChanged(it)) },
+                label = stringResource(R.string.auth_email),
+                keyboardType = KeyboardType.Email,
+                enabled = !state.isLoading,
+                error = state.fieldErrors.textFor(FieldError.EMAIL_INVALID)
+            )
+            Spacer(Modifier.height(12.dp))
+            BarberTextField(
+                value = state.password,
+                onValueChange = { onIntent(LoginIntent.PasswordChanged(it)) },
+                label = stringResource(R.string.auth_password),
+                isPassword = true,
+                enabled = !state.isLoading,
+                error = state.fieldErrors.textFor(FieldError.PASSWORD_EMPTY)
+            )
+            TextButton(
+                onClick = { onIntent(LoginIntent.ForgotPassword) },
+                enabled = !state.isSendingReset && !state.isLoading,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                // NET-1: mientras se envía el correo se ve que está trabajando.
+                if (state.isSendingReset) {
+                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(stringResource(if (state.isSendingReset) R.string.auth_reset_sending else R.string.auth_forgot_password))
+            }
+            // NET-1: el error sale en un modal en cuanto llega (antes era un aviso chico que pasaba desapercibido).
+            Spacer(Modifier.height(12.dp))
+            BarberButton(
+                text = stringResource(R.string.auth_sign_in),
+                onClick = { onIntent(LoginIntent.Submit) },
+                isLoading = state.isLoading
+            )
+            google()
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = { onIntent(LoginIntent.GoToRegister) }) {
+                Text(stringResource(R.string.auth_no_account))
+            }
+        } else {
+            TextButton(onClick = {
+                otherAccount = true
+                onIntent(LoginIntent.EmailChanged("")) // otra cuenta: sin el correo de la huella
+            }, enabled = !state.isLoading) {
+                Text(stringResource(R.string.auth_other_account))
+            }
         }
         // R-13: versión y a qué Firebase apunta (emulador o producción).
         if (buildLabel.isNotEmpty()) {

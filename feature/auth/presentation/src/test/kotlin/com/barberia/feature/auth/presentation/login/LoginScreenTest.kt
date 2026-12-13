@@ -135,7 +135,17 @@ class LoginScreenTest {
         compose.onNodeWithText("ana@mail.com", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Entrar con huella").performClick()
         assertEquals(true, tapped)
+        // Con huella no se ven correo, contraseña ni Google: quedan detrás de «Entrar con otra cuenta».
+        compose.onNodeWithText("Email").assertDoesNotExist()
+        compose.onNodeWithText("Contraseña").assertDoesNotExist()
+        compose.onNodeWithText("Iniciar sesión").assertDoesNotExist()
         compose.assertAccessible()
+        vm.onIntent(LoginIntent.EmailChanged("ana@mail.com")) // la de la huella, ya escrita
+        compose.waitForIdle()
+        compose.onNodeWithText("Entrar con otra cuenta").performClick()
+        compose.onNodeWithText("Email").assertIsDisplayed()
+        compose.onNodeWithText("Entrar con otra cuenta").assertDoesNotExist()
+        assertEquals("", vm.state.value.email) // otra cuenta: el correo empieza vacío
     }
 
     @Test fun `BIO-2 si la huella del telefono cambio se avisa y ya no sale el boton`() {
