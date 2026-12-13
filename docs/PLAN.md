@@ -123,7 +123,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] T1-a. El rojo de error del tema oscuro no llegaba a 4.5:1 sobre negro → `ErrorOnDark`; `PaletteTest` revisa todos los temas.
 - [x] T1-b. Personal que reserva como cliente en otra barbería ve los colores de la suya (P3). **Hecho (8 dic):** el tema sigue al modo: en modo cliente, los colores de la barbería donde reserva (`AppThemeViewModel` + `selectedMode`).
 - [x] Q-R. QR del código: el dueño lo ve y lo comparte; el cliente lo escanea (Google Code Scanner) o abre `unirse.html` → `barberia://unirse`.
-- [ ] Q-R-a. ~~Publicar `unirse.html`~~ (sitio de Ordo, `/barberia/unirse.html`, 9 dic) y probar el escáner en un teléfono real.
+- [x] Q-R-a (13 dic, Carlos en su Galaxy A33). ~~Publicar `unirse.html`~~ (sitio de Ordo, `/barberia/unirse.html`, 9 dic) y probar el escáner en un teléfono real.
 - [x] Q7. Tests de reglas con fechas fijas que ya pasaron → fechas relativas.
 - [x] U15. El inicio del dueño no se desplazaba (botones fuera de la pantalla).
 - [x] N6. Registro e inicio con Google (Credential Manager + Firebase Auth), además del correo. Botón con la marca de Google

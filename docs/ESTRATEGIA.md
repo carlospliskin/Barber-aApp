@@ -294,3 +294,4 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 | 2026-12-13 | NEWS-3 | (ver git) | Las noticias del panel también llegan como aviso: revisión cada 4 h en el teléfono; probado en emulador |
 | 2026-12-13 | GAME-1 | (ver git) | Memorama de cortes para el cliente (3 niveles, récord en el teléfono, 0 lecturas); flujo de Maestro 14 |
 | 2026-12-13 | REF-1-c (cliente) | (ver git) | Cada 3 amigos que vienen, un corte gratis para quien invitó; el amigo gana un sello. Reglas en prod; flujo de Maestro 15 |
+| 2026-12-13 | Teléfono (A33, prod) | (ver git) | Versión de producción instalada en el Galaxy A33 y el S21+. Probado en el A33: escáner del QR (Q-R-a, por Carlos), Premios con «Te faltan 3 amigos» (REF-1-c) y memorama con dibujos. MODE-2 sigue sin probar: la cuenta del A33 es solo de cliente |
