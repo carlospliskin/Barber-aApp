@@ -65,7 +65,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Esfuerzo | Qué falta |
 |---|---|---|
-| R-2 | L | Tableta: dos paneles con `WindowSizeClass`. |
+| R-2 | L | Tableta: dos paneles con `WindowSizeClass`. ⏸ Pospuesto (13 dic): el foco es el teléfono. |
 | PL-2 | — | El dueño no puede subir el comprobante de pago desde la app (sin Storage en Spark); va por WhatsApp. |
 
 ## 6. Parciales o sin verificar
