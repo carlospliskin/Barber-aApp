@@ -4,6 +4,10 @@ appId: com.barberiashop.app.qa
 name: 04_dueno_agenda
 ---
 - runFlow: ../common/dueno.yaml
+# «Cortes de hoy» (la visita de 02) empuja el botón bajo la pantalla en el CI
+- scrollUntilVisible:
+    element: "\\+ Agendar cliente"
+    centerElement: true
 - tapOn: "\\+ Agendar cliente"
 - tapOn: "Nombre del cliente"
 - inputText: "Pedro Mostrador"
@@ -28,10 +32,16 @@ name: 04_dueno_agenda
     commands:
       - tapOn: "Semana siguiente"
 - tapOn: ${output.DIA_MANANA}
+# Arriba el resumen; las citas van debajo de «Libre» y en el CI quedan bajo la pantalla.
 - extendedWaitUntil:
-    visible: "Pedro Mostrador"
+    visible: "Citas"
+    timeout: 15000
+- assertVisible: "2"
+- scrollUntilVisible:
+    element: "Ana E2E"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Pedro Mostrador"
+    centerElement: true
     timeout: 15000
 - assertVisible: "Sin app"
-- assertVisible: "Ana E2E"
-- assertVisible: "2"
-- assertVisible: "Citas"

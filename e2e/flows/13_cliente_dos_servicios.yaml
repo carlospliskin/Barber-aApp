@@ -44,6 +44,9 @@ name: 13_cliente_dos_servicios
 - scrollUntilVisible:
     element: ".*Corte E2E \\+ Barba E2E.*"
 # deja el horario libre para la siguiente corrida
+- scrollUntilVisible: # «¿Cómo te fue?» empuja la cita: en pantallas bajas el botón queda abajo
+    element: "Cambiar o cancelar"
+    centerElement: true
 - tapOn: "Cambiar o cancelar"
 - scrollUntilVisible:
     element: "Cancelar cita"

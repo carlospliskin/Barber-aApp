@@ -36,7 +36,9 @@ name: 14_cliente_memorama
 - extendedWaitUntil:
     visible: "¡Listo! 6 movimientos.*"
     timeout: 10000
-- assertVisible: "¡Nuevo récord!"
+- scrollUntilVisible: # en pantallas bajas el récord queda bajo «¡Listo!»
+    element: "¡Nuevo récord!"
+    direction: DOWN
 - scrollUntilVisible:
     element: "Salir"
     direction: DOWN

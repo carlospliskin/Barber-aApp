@@ -20,6 +20,9 @@ env:
 - tapOn: "Contraseña"
 - inputText: ${PASSWORD}
 - hideKeyboard
+# A veces ocultar el teclado ya envía el formulario y la sesión entra antes del toque: si el botón ya no
+# está, se sigue (el flujo que llama espera la pantalla siguiente y ahí falla si no entró).
 - tapOn:
     text: "Iniciar sesión"
     index: 0
+    optional: true
