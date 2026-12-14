@@ -150,6 +150,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 14 dic | CANCEL-1 | (ver git) | El cliente con ficha no podía cancelar (regla de citas pasaba del tope de 1000 expresiones): el cambio de estado va primero. CI en rojo por esto; 330 reglas, 11 instrumentados y 15 flujos de Maestro en verde en local. Reglas publicadas en prod el 14 dic. |
 | 12 dic | NAV-5-b | f6ab00c | «Tus sellos» y amigos en Premios (consultas acotadas, una vez); Premios oculta sin premios; barra de sellos visible. Reglas e índice publicados en prod el 12 dic. |
 | 12 dic | CITA-1 | 4ba458d | Contador exacto, ícono del corte, confirmar 3 h antes, sin «Cambiar» ya confirmada, aviso de sin confirmar, «+10/+20 min tarde», nota al barbero y límite de citas del dueño. Reglas publicadas en prod el 12 dic. |
 | 12 dic | MOD-1 | 1a2a257 | Modales del canvas revisados: casi todos ya existían. Nuevos: «¿En cuánto llegas? 5–20 min» sin GPS y «Agregar a mi calendario». Regla de ETA-1 publicada en prod el 12 dic. |

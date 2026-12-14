@@ -164,6 +164,15 @@ describe("cancelar", () => {
     await assertSucceeds(cancel("cli", "a1", ["600", "605"]));
   });
 
+  // CANCEL-1: con ficha (todo cliente que ya reservó tiene una) la regla de update pasaba del tope de 1000
+  // expresiones: la cancelación normal se evaluaba después de 11 funciones. En prod el cliente no podía cancelar.
+  test("CANCEL-1 el cliente con ficha cancela con tiempo (sin pasar del tope de 1000 expresiones)", async () => {
+    await seedBooking("cli", "a1", ["600", "605", "610", "615", "620", "625"]);
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "tenants/ana/clients/cli"),
+      { name: "Ana", completed: 0, noShows: 0, rewardsUsed: 0, penaltyUntil: null, lastAppointmentId: "a1", updatedAt: new Date() }));
+    await assertSucceeds(cancel("cli", "a1", ["600", "605", "610", "615", "620", "625"]));
+  });
+
   test("B7 el cliente no cancela con menos de 2 horas (aunque se salte la app)", async () => {
     await seedBooking("cli", "a1", ["600"], Timestamp.fromMillis(Date.now() + 60 * 60_000));
     await assertFails(cancel("cli", "a1", ["600"]));

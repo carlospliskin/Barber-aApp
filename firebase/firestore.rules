@@ -701,9 +701,11 @@ service cloud.firestore {
       }
 
       // F7-2: la hora del cambio la pone el servidor (el plazo de deshacer depende de ella).
+      // CANCEL-1: el cambio de estado (cancelar, aprobar, atendida, no llegó) va PRIMERO. Es lo más común y, al
+      // final de la cadena, la cancelación del cliente con ficha pasaba del tope de 1000 expresiones de la
+      // petición (batch con el día). Las demás escrituras tocan otros campos y aquí se descartan con hasOnly.
       allow update: if request.resource.data.get('updatedAt', null) == request.time
-        && (addsTip() || movesOut() || anonymizes() || undoesMark() || addsExtras() || removesExtra() || confirmsAttendance() || announcesOnTheWay()
-          || cancelsForPenalty() || restoresAfterPenalty() || linksWalkIn() || (resource.data.status in ['BOOKED', 'PENDING']
+        && ((resource.data.status in ['BOOKED', 'PENDING']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
           // NS-3: su barbero o el dueño aprueban la solicitud antes de la hora (el horario ya estaba apartado).
@@ -729,6 +731,8 @@ service cloud.firestore {
             // N1: una cita sin cuenta no tiene ficha.
             && clientTouchedNow(resource.data))
         ))
+          || addsTip() || movesOut() || anonymizes() || undoesMark() || addsExtras() || removesExtra() || confirmsAttendance()
+          || announcesOnTheWay() || cancelsForPenalty() || restoresAfterPenalty() || linksWalkIn()
           // LATE-1: al final, para no gastar del tope de 1000 expresiones de cancelar (batch con los bloques).
           || announcesLate() || ratesVisit());
       allow delete: if isSelf(tenantId); // A7

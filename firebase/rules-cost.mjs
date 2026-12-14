@@ -18,6 +18,7 @@ const CASOS = {
   propina: ["tips", "su barbero o el dueño ponen la propina"],
   deshacer: ["undo", "el dueño la deshace dentro de 15 min"],
   reservar: ["booking", "un cliente reserva: cita + bloques en el mismo batch"],
+  cancelar_cliente: ["booking", "CANCEL-1 el cliente con ficha cancela con tiempo"],
 };
 
 function total(node) {
