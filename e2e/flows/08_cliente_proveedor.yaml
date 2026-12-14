@@ -16,8 +16,9 @@ name: 08_cliente_proveedor
 - inputText: "ABC234"
 - hideKeyboard
 - tapOn: "Entrar"
-- extendedWaitUntil:
-    visible: "Aún no tienes cita."
+- scrollUntilVisible: # SMALL-1-c: en un teléfono chico queda bajo la pantalla
+    element: "Aún no tienes cita."
+    centerElement: true
     timeout: 20000
 - tapOn: "Perfil" # NAV-5: «Ajustes» del cliente es «Perfil»
 - tapOn: "Panel del proveedor"

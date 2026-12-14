@@ -5,25 +5,47 @@ name: 02_dueno_cobra
 ---
 - runFlow: ../common/dueno.yaml
 - tapOn: "Agenda"
-- extendedWaitUntil:
-    visible: "Ana E2E"
+# SMALL-1-c: en un teléfono chico la cita queda bajo el resumen y «Libre»; el resumen y «Cobrado», arriba.
+- scrollUntilVisible:
+    element: "Ana E2E"
+    centerElement: true
     timeout: 15000
+- scrollUntilVisible:
+    element: "Atendida"
+    centerElement: true
 - assertVisible: "Reservada"
 - tapOn: "Atendida"
-- extendedWaitUntil:
-    visible: "Deshacer"
+- scrollUntilVisible:
+    element: "Deshacer"
+    centerElement: true
     timeout: 10000
-- assertVisible: "atendidas 1 · no llegaron 0"
+- scrollUntilVisible:
+    element: "atendidas 1 · no llegaron 0"
+    direction: UP
 # Deshacer la devuelve a reservada
+- scrollUntilVisible:
+    element: "Deshacer"
+    centerElement: true
 - tapOn: "Deshacer"
-- extendedWaitUntil:
-    visible: "Reservada"
+- scrollUntilVisible:
+    element: "Reservada"
+    centerElement: true
     timeout: 10000
+- scrollUntilVisible:
+    element: "Cobrado"
+    direction: UP
 - assertNotVisible: "atendidas 1 · no llegaron 0"
+- scrollUntilVisible:
+    element: "Atendida"
+    centerElement: true
 - tapOn: "Atendida"
-- extendedWaitUntil:
-    visible: "Deshacer"
+- scrollUntilVisible:
+    element: "Deshacer"
+    centerElement: true
     timeout: 10000
+- scrollUntilVisible:
+    element: "Cobrado"
+    direction: UP
 - assertVisible:
     text: "\\$150"
     below: "Cobrado"

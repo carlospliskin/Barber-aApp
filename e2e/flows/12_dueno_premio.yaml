@@ -4,10 +4,16 @@ name: 12_dueno_premio
 ---
 - runFlow: ../common/dueno.yaml
 - tapOn: "Clientes"
-- extendedWaitUntil:
-    visible: "Leo E2E"
+- scrollUntilVisible:
+    element: "Leo E2E"
+    centerElement: true
     timeout: 20000
-- assertVisible: "Visitas: 10 · Faltas: 0 · Premios: 1"
+- scrollUntilVisible:
+    element: "Visitas: 10 · Faltas: 0 · Premios: 1"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Canjear premio"
+    centerElement: true
 - tapOn: "Canjear premio"
 - extendedWaitUntil:
     visible: "Visitas: 10 · Faltas: 0 · Premios: 0"

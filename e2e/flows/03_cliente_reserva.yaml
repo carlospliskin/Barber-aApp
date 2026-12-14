@@ -14,11 +14,14 @@ name: 03_cliente_reserva
 - inputText: "ABC234"
 - hideKeyboard
 - tapOn: "Entrar"
+# SMALL-1-c: en un teléfono chico «¿Cómo te fue?» empuja la cita bajo la pantalla
 - extendedWaitUntil:
-    visible: "Aún no tienes cita."
+    visible: "Abierto todo el día"
     timeout: 20000
-# Q2-b: el barbero de la semilla atiende 00:00–24:00
-- assertVisible: "Abierto todo el día"
+- scrollUntilVisible:
+    element: "Aún no tienes cita."
+    centerElement: true
+# Q2-b: el barbero de la semilla atiende 00:00–24:00 (ya se esperó «Abierto todo el día»)
 # RATE-1: «¿Cómo te fue con Luis E2E?» (la visita de 02) empuja los premios bajo la pantalla en el CI
 - scrollUntilVisible:
     element: "Visitas: 1 de 10 para corte gratis"
@@ -29,7 +32,9 @@ name: 03_cliente_reserva
 - tapOn: "Reservar cita"
 - tapOn: "Corte E2E"
 # Los estilos que eligió el dueño en 01_dueno_estilos
-- assertVisible: "¿Qué estilo?"
+- scrollUntilVisible:
+    element: "¿Qué estilo?"
+    centerElement: true
 - tapOn: "Low Fade"
 - scrollUntilVisible: # SRV-2: «¿Otro servicio…?» lo empuja hacia abajo
     element: "Luis E2E"
@@ -49,12 +54,17 @@ name: 03_cliente_reserva
     timeout: 20000
 - assertVisible: "10:00 a.m. · .*"
 - tapOn: "Listo"
-- extendedWaitUntil:
-    visible: "TU PRÓXIMA CITA"
+- scrollUntilVisible: # SMALL-1-c: en un teléfono chico queda bajo la pantalla
+    element: "TU PRÓXIMA CITA"
+    centerElement: true
     timeout: 20000
-- assertVisible: "MAÑANA"
+- scrollUntilVisible:
+    element: "MAÑANA"
+    centerElement: true
 - assertVisible: "10:00 a.m."
-- assertVisible: "Corte E2E · Low Fade"
+- scrollUntilVisible:
+    element: "Corte E2E · Low Fade"
+    centerElement: true
 # HC-1: en el inicio, cambiar o cancelar lleva a «Mis citas»
 - scrollUntilVisible:
     element: "Cambiar o cancelar"

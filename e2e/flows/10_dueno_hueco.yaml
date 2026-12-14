@@ -12,11 +12,10 @@ name: 10_dueno_hueco
     commands:
       - tapOn: "Semana siguiente"
 - tapOn: ${output.DIA_MANANA}
+# AG-6: lo libre va arriba, con cuántos cortes caben (la cita de Pedro queda debajo).
 - extendedWaitUntil:
-    visible: "Pedro Mostrador"
+    visible: "Libre · caben .* cortes más"
     timeout: 15000
-# AG-6: lo libre va arriba, con cuántos cortes caben.
-- assertVisible: "Libre · caben .* cortes más"
 - scrollUntilVisible:
     element: "Libre · 11:30 a.m. – 12:00 a.m."
     centerElement: true
@@ -28,10 +27,14 @@ name: 10_dueno_hueco
 - inputText: "Rosa Hueco"
 - hideKeyboard
 # Con varios servicios se elige uno (SRV-2: la semilla tiene dos); la hora del hueco se elige sola.
+- scrollUntilVisible:
+    element: "Corte E2E · 30 min"
+    centerElement: true
 - tapOn: "Corte E2E · 30 min"
 - scrollUntilVisible:
     element: "Agendar .* a las 11:30 a.m."
 - tapOn: "Agendar .* a las 11:30 a.m."
-- extendedWaitUntil:
-    visible: "Rosa Hueco"
+- scrollUntilVisible:
+    element: "Rosa Hueco"
+    centerElement: true
     timeout: 20000

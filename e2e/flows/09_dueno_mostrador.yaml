@@ -9,6 +9,9 @@ name: 09_dueno_mostrador
 - repeat:
     times: 2
     commands:
+      - scrollUntilVisible:
+          element: "\\+ Venta de mostrador"
+          centerElement: true
       - tapOn: "\\+ Venta de mostrador"
       - tapOn: "Vender"
       - extendedWaitUntil:

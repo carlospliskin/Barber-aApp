@@ -13,11 +13,17 @@ name: 05_cliente_cancela
 - inputText: "ABC234"
 - hideKeyboard
 - tapOn: "Entrar"
-- extendedWaitUntil:
-    visible: "TU PRÓXIMA CITA"
+- scrollUntilVisible: # SMALL-1-c: en un teléfono chico queda bajo la pantalla
+    element: "TU PRÓXIMA CITA"
+    centerElement: true
     timeout: 20000
-- assertVisible: "Corte E2E · Low Fade"
+- scrollUntilVisible:
+    element: "Corte E2E · Low Fade"
+    centerElement: true
 # HC-1: desde el inicio, «Cambiar o cancelar» abre «Mis citas», donde está el botón rojo
+- scrollUntilVisible:
+    element: "Cambiar o cancelar"
+    centerElement: true
 - tapOn: "Cambiar o cancelar"
 - scrollUntilVisible:
     element: "Cancelar cita"
@@ -30,14 +36,26 @@ name: 05_cliente_cancela
     visible: "No tienes citas próximas."
     timeout: 15000
 - tapOn: "Inicio"
-- extendedWaitUntil:
-    visible: "Aún no tienes cita."
+- scrollUntilVisible: # SMALL-1-c: en un teléfono chico queda bajo la pantalla
+    element: "Aún no tienes cita."
+    centerElement: true
     timeout: 15000
 # NAV-5: «Premios» con la ficha de Ana (1 de 10: la visita que cobró el dueño en 02) y su sello
 - tapOn: "Premios"
-- assertVisible: "1 de 10"
-- assertVisible: "Te faltan 9 visitas.*"
-- assertVisible: "Canjeados"
-- assertVisible: "Tus sellos"
-- assertVisible: "Compartir mi enlace"
+# Sin centrar: al centrar, el scroll se pasaba de lo que ya estaba arriba (en orden de arriba a abajo).
+# En un teléfono chico Premios puede abrir ya bajado: primero arriba hasta «1 de 10» y luego hacia abajo.
+- extendedWaitUntil:
+    visible: "Canjeados"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "1 de 10"
+    direction: UP
+- scrollUntilVisible:
+    element: "Te faltan 9 visitas.*"
+- scrollUntilVisible:
+    element: "Canjeados"
+- scrollUntilVisible:
+    element: "Compartir mi enlace"
+- scrollUntilVisible:
+    element: "Tus sellos"
 - tapOn: "Inicio"

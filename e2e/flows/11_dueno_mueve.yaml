@@ -13,8 +13,9 @@ name: 11_dueno_mueve
     commands:
       - tapOn: "Semana siguiente"
 - tapOn: ${output.DIA_MANANA}
-- extendedWaitUntil:
-    visible: "Pedro Mostrador"
+- scrollUntilVisible:
+    element: "Pedro Mostrador"
+    centerElement: true
     timeout: 15000
 - scrollUntilVisible:
     element: "Mover"
@@ -33,7 +34,10 @@ name: 11_dueno_mueve
     element: "Mover a .* a las 12:00 p.m."
 - tapOn: "Mover a .* a las 12:00 p.m."
 # Pedro quedó de 12:00 a 12:30: el hueco libre empieza a las 12:30 y su cita de las 11:00 pasa a «Hecho».
-- extendedWaitUntil:
-    visible: "Libre · 12:30 p.m. – .*"
+- scrollUntilVisible: # lo libre va arriba de las citas
+    element: "Libre · 12:30 p.m. – .*"
+    direction: UP
     timeout: 20000
-- assertVisible: "Pedro Mostrador"
+- scrollUntilVisible:
+    element: "Pedro Mostrador"
+    centerElement: true

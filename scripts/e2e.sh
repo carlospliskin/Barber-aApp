@@ -6,6 +6,7 @@
 # Uso: scripts/e2e.sh            (compila e instala la app QA, siembra y corre e2e/flows en orden)
 #      SKIP_BUILD=1 scripts/e2e.sh   (usa el APK QA que ya existe)
 #      ANDROID_SERIAL=emulator-5554 ADB_SERVER_PORT=5037 scripts/e2e.sh   (CI u otro emulador)
+#      CHICO=1 scripts/e2e.sh   (SMALL-1-c: teléfono chico, 360 × 640 dp con letra al 130 %; al terminar lo regresa)
 #
 # En la Mac de Carlos el emulador vive en un adb privado (5038) que Maestro no ve: se le conecta al adb
 # normal solo ese emulador (127.0.0.1:<puerto adb>) mientras corre la prueba y se desconecta al terminar.
@@ -28,11 +29,19 @@ ADB install -r "$APK" >/dev/null
 ADB shell cmd alarm set-timezone America/Mexico_City # la barbería sembrada y e2e/common/manana.js usan esa zona
 node e2e/seed.mjs
 
+cleanup=()
+al_salir() { local c; for c in ${cleanup[@]+"${cleanup[@]}"}; do eval "$c"; done; }
+trap al_salir EXIT
+if [ -n "${CHICO:-}" ]; then
+  ADB shell wm size 720x1280; ADB shell wm density 320; ADB shell settings put system font_scale 1.3
+  cleanup+=('ADB shell wm size reset; ADB shell wm density reset; ADB shell settings put system font_scale 1.0')
+fi
+
 device="$SERIAL"
 if [ "$PORT" != 5037 ]; then
   device="127.0.0.1:$(( ${SERIAL#emulator-} + 1 ))"
   "$ADB_BIN" connect "$device" >/dev/null
-  trap '"$ADB_BIN" disconnect "$device" >/dev/null 2>&1 || true' EXIT
+  cleanup+=('"$ADB_BIN" disconnect "$device" >/dev/null 2>&1 || true')
 fi
 
 maestro --device "$device" test e2e --format junit --output build/e2e-report.xml --test-output-dir build/e2e

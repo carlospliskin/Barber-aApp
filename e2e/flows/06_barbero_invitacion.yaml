@@ -25,13 +25,23 @@ name: 06_barbero_invitacion
 - inputText: ${maestro.copiedText}
 - hideKeyboard
 - tapOn: "Aceptar invitación"
+# SMALL-1-c: se espera la barra del barbero; en un teléfono chico «Cobrado hoy» queda abajo
 - extendedWaitUntil:
-    visible: "Cobrado hoy"
+    visible: "Mi agenda"
     timeout: 20000
+- scrollUntilVisible:
+    element: "Cobrado hoy"
 - assertNotVisible: "¿Cómo quieres entrar?"
-- assertVisible: "Ana E2E"
-- assertVisible: "Venta de mostrador"
+- scrollUntilVisible:
+    element: "Ana E2E"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Venta de mostrador"
+    centerElement: true
 - assertNotVisible: "Mis servicios"
 - assertNotVisible: "Catálogo" # NAV-3: las pestañas del dueño no son del barbero
 - assertNotVisible: "Clientes"
+- scrollUntilVisible:
+    element: "BARBERO"
+    direction: UP
 - assertVisible: "BARBERO" # OWN-2: la etiqueta de rol

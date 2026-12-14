@@ -5,13 +5,19 @@ name: 15_dueno_referido
 ---
 - runFlow: ../common/dueno.yaml
 - tapOn: "Clientes"
-- extendedWaitUntil:
-    visible: "Eva E2E, invitado por Max E2E"
+- scrollUntilVisible:
+    element: "Eva E2E, invitado por Max E2E"
+    centerElement: true
     timeout: 20000
+- scrollUntilVisible:
+    element: "Ya vino: dar premio"
+    centerElement: true
 - tapOn: "Ya vino: dar premio"
 - extendedWaitUntil:
     notVisible: "Eva E2E, invitado por Max E2E"
     timeout: 20000
 - scrollUntilVisible:
     element: "Max E2E"
-- assertVisible: "Visitas: 1 · Faltas: 0 · Premios: 1"
+- scrollUntilVisible:
+    element: "Visitas: 1 · Faltas: 0 · Premios: 1"
+    centerElement: true

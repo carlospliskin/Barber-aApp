@@ -6,8 +6,12 @@ name: 01_dueno_estilos
 - tapOn: "Catálogo" # NAV-3
 - tapOn: "Corte E2E"
 - extendedWaitUntil:
-    visible: "Cortes que ofreces · 0 de 60"
+    visible: "Guardar"
     timeout: 10000
+# SMALL-1-c: en un teléfono chico la sección de cortes queda bajo nombre, precio y duración
+- scrollUntilVisible:
+    element: "Cortes que ofreces · 0 de 60"
+    direction: DOWN
 - scrollUntilVisible: # E2E-1: el diálogo creció (duración en chips) y la fila de cortes queda abajo
     element: "Low Fade"
     direction: DOWN
@@ -16,12 +20,16 @@ name: 01_dueno_estilos
     element: "Mid Fade"
     direction: DOWN
 - tapOn: "Mid Fade"
-- assertVisible: "Cortes Fade · 2" # el encabezado «Cortes que ofreces» ya quedó arriba del scroll
+- scrollUntilVisible: # el encabezado de la categoría puede quedar arriba del scroll
+    element: "Cortes Fade · 2"
+    direction: UP
 - tapOn: "Guardar"
 - extendedWaitUntil:
     visible: "30 min · \\$150"
     timeout: 10000
 # Al volver a abrirlo siguen los dos
 - tapOn: "Corte E2E"
-- assertVisible: "Cortes que ofreces · 2 de 60"
+- scrollUntilVisible:
+    element: "Cortes que ofreces · 2 de 60"
+    direction: DOWN
 - tapOn: "Cancelar"

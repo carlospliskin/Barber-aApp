@@ -5,13 +5,16 @@ name: 07_dueno_plan
 ---
 - runFlow: ../common/dueno.yaml
 - tapOn: "Más" # NAV-3: «Ajustes» del dueño es «Más»
-- scrollUntilVisible:
+- scrollUntilVisible: # SMALL-1-c: centrado, para no tocar bajo la barra de abajo
     element: "Tu plan"
+    centerElement: true
 - tapOn: "Tu plan"
+# «Hablar con soporte» también está en «Más»: se espera un texto que solo tiene «Tu plan»
 - extendedWaitUntil:
-    visible: "Hablar con soporte"
+    visible: "Prueba gratis · te queda.*"
     timeout: 10000
-- assertVisible: "Hasta 5 barberos activos"
+- scrollUntilVisible:
+    element: "Hasta 5 barberos activos"
 - assertNotVisible: "Ver planes y cómo pagar"
 - assertNotVisible: ".*CLABE.*"
 - assertNotVisible: ".*\\$.*"

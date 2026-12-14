@@ -19,7 +19,12 @@ name: 13_cliente_dos_servicios
 # pestaña de abajo (con cita activa el botón del inicio dice «Reservar otra»)
 - tapOn: "Reservar"
 - tapOn: "Corte E2E"
-- assertVisible: "¿Otro servicio en la misma cita?"
+- scrollUntilVisible:
+    element: "¿Otro servicio en la misma cita?"
+    centerElement: true
+- scrollUntilVisible:
+    element: "\\+ Barba E2E · .*"
+    centerElement: true
 - tapOn: "\\+ Barba E2E · .*"
 - scrollUntilVisible: # SRV-2: «¿Otro servicio…?» lo empuja hacia abajo
     element: "Luis E2E"
@@ -36,10 +41,16 @@ name: 13_cliente_dos_servicios
 - extendedWaitUntil:
     visible: "¡Tu cita quedó!"
     timeout: 20000
-- assertVisible: ".*Corte E2E \\+ Barba E2E.*"
+- scrollUntilVisible:
+    element: ".*Corte E2E \\+ Barba E2E.*"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Listo"
+    centerElement: true
 - tapOn: "Listo"
-- extendedWaitUntil:
-    visible: "TU PRÓXIMA CITA"
+- scrollUntilVisible: # SMALL-1-c: en un teléfono chico queda bajo la pantalla
+    element: "TU PRÓXIMA CITA"
+    centerElement: true
     timeout: 20000
 - scrollUntilVisible:
     element: ".*Corte E2E \\+ Barba E2E.*"

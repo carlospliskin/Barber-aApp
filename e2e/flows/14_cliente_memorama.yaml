@@ -8,8 +8,9 @@ name: 14_cliente_memorama
     env:
       EMAIL: cliente@e2e.test
 # Con barbería está en Perfil; sin barbería, en la pantalla de unirse (igual de a la mano).
+# SMALL-1-c: en un teléfono chico «Jugar memorama» queda abajo; se espera lo que siempre se ve arriba.
 - extendedWaitUntil:
-    visible: "(Perfil|Jugar memorama)"
+    visible: "(Perfil|Encuentra tu barbería)"
     timeout: 30000
 - runFlow:
     when:
