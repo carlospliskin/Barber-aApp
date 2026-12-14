@@ -17,9 +17,15 @@ name: 03_cliente_reserva
 - extendedWaitUntil:
     visible: "Aún no tienes cita."
     timeout: 20000
-- assertVisible: "Visitas: 1 de 10 para corte gratis"
 # Q2-b: el barbero de la semilla atiende 00:00–24:00
 - assertVisible: "Abierto todo el día"
+# RATE-1: «¿Cómo te fue con Luis E2E?» (la visita de 02) empuja los premios bajo la pantalla en el CI
+- scrollUntilVisible:
+    element: "Visitas: 1 de 10 para corte gratis"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Reservar cita"
+    direction: UP
 - tapOn: "Reservar cita"
 - tapOn: "Corte E2E"
 # Los estilos que eligió el dueño en 01_dueno_estilos
