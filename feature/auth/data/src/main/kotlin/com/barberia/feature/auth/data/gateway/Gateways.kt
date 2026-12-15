@@ -72,8 +72,11 @@ internal interface ProfileGateway {
     suspend fun resolveShareCode(code: String): String?
     suspend fun createClient(uid: String, profile: ProfileRecord)
 
-    /** A7: borra `users/{uid}`. */
+    /** A7: borra `users/{uid}`. DEL-1: en el mismo batch deja `deletedAccounts/{uid}` (solo la hora). */
     suspend fun delete(uid: String)
+
+    /** DEL-1: `deletedAccounts/{uid}` existe (1 lectura; solo cuando no hay perfil). */
+    suspend fun isDeleted(uid: String): Boolean
 
     /** A7-b: `tenants/{id}` existe (1 lectura). */
     suspend fun tenantExists(tenantId: String): Boolean

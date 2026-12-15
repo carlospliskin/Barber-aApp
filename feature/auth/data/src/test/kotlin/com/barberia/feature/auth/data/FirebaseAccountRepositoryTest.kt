@@ -82,8 +82,10 @@ class FirebaseAccountRepositoryTest {
             calls += "reset"
             error?.let { throw it }
         }
+        var deleteError: GatewayError? = null
         override suspend fun deleteCurrentUser() {
             calls += "delete"
+            deleteError?.let { throw it }
             uid.value = null
             account = null
         }
@@ -124,10 +126,13 @@ class FirebaseAccountRepositoryTest {
             writeError?.let { throw it }
             profiles[uid] = profile
         }
+        val deleted = mutableSetOf<String>()
         override suspend fun delete(uid: String) {
             writeError?.let { throw it }
             profiles.remove(uid)
+            deleted += uid // DEL-1: el gateway deja la marca en el mismo batch
         }
+        override suspend fun isDeleted(uid: String) = uid in deleted
         val existingTenants = mutableSetOf<String>()
         val revoked = mutableSetOf<Pair<String, String>>()
         override suspend fun tenantExists(tenantId: String) = tenantId in existingTenants
@@ -397,6 +402,37 @@ class FirebaseAccountRepositoryTest {
         assertTrue("u1" !in profiles.profiles)
         assertEquals("delete", auth.calls.last())
         assertEquals(SessionState.SignedOut, repo.session.first { it != SessionState.Loading })
+    }
+
+    @Test fun `DEL-1 al borrar la cuenta queda la marca de cuenta borrada`() = runTest {
+        profiles.profiles["u1"] = ProfileRecord("Ana", "ana@mail.com", null, null, null)
+        val repo = repo()
+        repo.signIn("ana@mail.com", "x")
+        repo.deleteAccount()
+        assertTrue("u1" in profiles.deleted)
+    }
+
+    @Test fun `DEL-1 si fallo borrar la cuenta de Auth, al volver a entrar se termina el borrado (no pide completar perfil)`() = runTest {
+        profiles.profiles["u1"] = ProfileRecord("Ana", "ana@mail.com", null, null, null)
+        val repo = repo()
+        repo.signIn("ana@mail.com", "x")
+        auth.deleteError = GatewayError.Network(null)
+        assertEquals(AppResult.Failure(AuthFailure.NoConnection), repo.deleteAccount()) // el perfil ya se borró
+        repo.signOut()
+
+        auth.deleteError = null
+        repo.signIn("ana@mail.com", "x") // inicio de sesión reciente: ahora sí se puede borrar
+        assertEquals(SessionState.SignedOut, repo.session.first { it != SessionState.Loading })
+        assertEquals("delete", auth.calls.last())
+    }
+
+    @Test fun `DEL-1 si tampoco se puede borrar la cuenta, cierra la sesion en vez de pedir completar perfil`() = runTest {
+        profiles.deleted += "u1"
+        auth.deleteError = GatewayError.Network(null)
+        val repo = repo()
+        repo.signIn("ana@mail.com", "x")
+        assertEquals(SessionState.SignedOut, repo.session.first { it != SessionState.Loading })
+        assertEquals("signOut", auth.calls.last())
     }
 
     @Test fun `A7 si no se pudo borrar el perfil no se borra la cuenta (se reintenta)`() = runTest {

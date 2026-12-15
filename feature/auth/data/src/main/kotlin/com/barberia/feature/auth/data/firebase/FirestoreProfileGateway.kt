@@ -61,8 +61,16 @@ internal class FirestoreProfileGateway(private val db: FirebaseFirestore, privat
     }
 
     override suspend fun delete(uid: String) = firebaseCall {
-        db.collection(USERS).document(uid).delete().await()
+        db.batch()
+            .delete(db.collection(USERS).document(uid))
+            .set(db.collection(DELETED).document(uid), mapOf("at" to FieldValue.serverTimestamp())) // DEL-1
+            .commit()
+            .await()
         Unit
+    }
+
+    override suspend fun isDeleted(uid: String): Boolean = firebaseCall {
+        db.collection(DELETED).document(uid).read().exists()
     }
 
     override suspend fun tenantExists(tenantId: String): Boolean = firebaseCall {
@@ -101,5 +109,6 @@ internal class FirestoreProfileGateway(private val db: FirebaseFirestore, privat
     private companion object {
         const val USERS = "users"
         const val TENANTS = "tenants"
+        const val DELETED = "deletedAccounts"
     }
 }

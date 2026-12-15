@@ -143,7 +143,7 @@ a la vez: lo que hace Claude (8-A) y lo que solo puede hacer Carlos (8-B). Al te
 | # | Punto | Qué resuelve | Tamaño | Por qué en este lugar |
 |---|---|---|---|---|
 | [x] 1 | **TERMS-1** | Prueba legal de que el dueño aceptó términos y aviso de privacidad | M | Va con PLAY-1 |
-| [ ] 2 | **DEL-1** | `deletedAccounts/{uid}`: si se borró el perfil pero falló borrar la cuenta de Auth, hoy la app pide «Completar perfil» y deja rehacer perfil y barbería con el mismo uid. Con la marca, las reglas no dejan recrearlos y la app termina el borrado al volver a entrar | M | De la farmacia (HOJA_DE_RUTA); cierra el último hueco de A7, que exige Play |
+| [x] 2 | **DEL-1** | `deletedAccounts/{uid}`: si se borró el perfil pero falló borrar la cuenta de Auth, hoy la app pide «Completar perfil» y deja rehacer perfil y barbería con el mismo uid. Con la marca, las reglas no dejan recrearlos y la app termina el borrado al volver a entrar | M | De la farmacia (HOJA_DE_RUTA); cierra el último hueco de A7, que exige Play |
 | [ ] 3 | **DOC-1** | Poner al día PENDIENTES.md (dice 12 dic, 311 reglas, 10 instrumentados) | S | Para que Carlos vea el estado real |
 | [ ] 4 | **SMALL-1-b** | El botón «+ Agendar cliente» se encoge al bajar la lista (ya no tapa renglones en pantalla chica) | S | Hoy «aceptado»; es barato y lo ven los dueños con teléfono chico |
 | [ ] 5 | **A7-d-b** | Al llegar al límite diario de borrados, decir cuánto falta (contar lo borrado) | S | Solo barberías muy grandes; al final |
@@ -188,6 +188,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 14 dic | DEL-1 | (ver git) | Marca `deletedAccounts/{uid}` al borrar el perfil: no se recrean perfil ni barbería y la app termina el borrado al volver a entrar. 338 reglas, JVM y 11 instrumentados en verde. Reglas de prod sin publicar (van con TERMS-1-b). |
 | 14 dic | TERMS-1 | (ver git) | El dueño marca «Acepto los Términos y el Aviso de privacidad» (con enlaces) al registrarse con correo o con Google; `tenants/{uid}.acceptedTerms = {version, at}` con la hora del servidor, exigido por las reglas al crear y sin cambio después. 333 reglas, tests JVM y 11 instrumentados en verde. **Reglas de prod sin publicar** (TERMS-1-b: van junto con la primera versión en Play). |
 | 14 dic | SMALL-1-c | (ver git) | Los 15 flujos de Maestro pasan en 360 × 640 dp con letra al 130 % (`CHICO=1 scripts/e2e.sh`), en 1080 × 2150 (como el CI) y en tamaño normal. |
 | 14 dic | CANCEL-1 | (ver git) | El cliente con ficha no podía cancelar (regla de citas pasaba del tope de 1000 expresiones): el cambio de estado va primero. CI en rojo por esto; 330 reglas, 11 instrumentados y 15 flujos de Maestro en verde en local. Reglas publicadas en prod el 14 dic. |

@@ -208,6 +208,8 @@ internal class FirebaseAccountRepository(
             val profile = profiles.fetch(uid)
             // N6: sin perfil (Google la primera vez) todavía no se sabe si es cliente o dueño.
             if (profile == null && account != null) {
+                // DEL-1: se borró el perfil pero no la cuenta de Auth: se termina el borrado (no se pide completar perfil).
+                if (profiles.isDeleted(uid)) return finishDeletion()
                 val email = account.email.orEmpty()
                 return SessionState.NeedsProfile(uid, email, account.displayName?.takeIf { it.isNotBlank() } ?: email.substringBefore('@'))
             }
@@ -220,6 +222,12 @@ internal class FirebaseAccountRepository(
         } catch (e: Exception) {
             SessionState.Unavailable
         }
+    }
+
+    /** DEL-1: con un inicio de sesión reciente sí se puede borrar la cuenta; si no, al menos se cierra la sesión. */
+    private suspend fun finishDeletion(): SessionState {
+        if (runCatching { auth.deleteCurrentUser() }.isFailure) auth.signOut()
+        return SessionState.SignedOut
     }
 
     /** A9: si no se pudo escribir el perfil, se borra la cuenta para no dejar un usuario a medias. */

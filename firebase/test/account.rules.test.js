@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  collection, collectionGroup, deleteDoc, doc, getDocs, limit, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
+  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
 } from "firebase/firestore";
+import { TERMS, TRIAL } from "./licenses.js";
 
 let env;
 before(async () => {
@@ -128,5 +129,59 @@ describe("A7 el dueño borra su barbería", () => {
     await assertFails(deleteDoc(doc(d, "staffInvites/INV234")));
     await assertFails(deleteDoc(doc(d, "tenants/ana")));
     await assertFails(getDocs(query(collection(d, "staffInvites"), where("tenantId", "==", "ana"))));
+  });
+});
+
+// DEL-1 (de la farmacia): al borrar el perfil queda `deletedAccounts/{uid}` con la hora. Si después falla borrar la
+// cuenta de Auth, el perfil y la barbería no se pueden volver a crear con ese uid y la app termina el borrado.
+describe("DEL-1 la marca de cuenta borrada", () => {
+  const mark = (d, uid, data = { at: serverTimestamp() }) => {
+    const b = writeBatch(d);
+    b.delete(doc(d, `users/${uid}`));
+    b.set(doc(d, `deletedAccounts/${uid}`), data);
+    return b.commit();
+  };
+  const newProfile = (uid, extra = {}) => ({
+    displayName: "Otra vez", email: `${uid}@mail.com`, phone: null, staffTenantId: null, staffRole: null, createdAt: serverTimestamp(), ...extra,
+  });
+
+  test("se deja en el mismo batch que borra el perfil, solo con la hora del servidor", async () => {
+    await world();
+    await assertSucceeds(mark(db("cli"), "cli"));
+  });
+
+  test("sin borrar el perfil, con otra hora, con campos extra o de otro uid no se deja", async () => {
+    await world();
+    await assertFails(setDoc(doc(db("cli"), "deletedAccounts/cli"), { at: serverTimestamp() })); // el perfil sigue
+    await assertFails(mark(db("cli"), "cli", { at: new Date() }));
+    await assertFails(mark(db("cli"), "cli", { at: serverTimestamp(), email: "cli@mail.com" }));
+    await assertFails(setDoc(doc(db("cli"), "deletedAccounts/otro"), { at: serverTimestamp() }));
+  });
+
+  test("con la marca no se vuelve a crear el perfil ni la barbería", async () => {
+    await world();
+    await mark(db("cli"), "cli");
+    await assertFails(setDoc(doc(db("cli"), "users/cli"), newProfile("cli")));
+    const d = db("cli");
+    const b = writeBatch(d);
+    b.set(doc(d, "users/cli"), newProfile("cli", { staffTenantId: "cli", staffRole: "OWNER" }));
+    b.set(doc(d, "tenants/cli"), {
+      name: "Nueva", ownerUid: "cli", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license: TRIAL(), acceptedTerms: TERMS(),
+    });
+    await assertFails(b.commit());
+  });
+
+  test("solo la lee su dueño; nadie la cambia, la borra ni la lista", async () => {
+    await world();
+    await mark(db("cli"), "cli");
+    await assertSucceeds(getDoc(doc(db("cli"), "deletedAccounts/cli")));
+    await assertFails(getDoc(doc(db("otro"), "deletedAccounts/cli")));
+    await assertFails(getDocs(collection(db("cli"), "deletedAccounts")));
+    await assertFails(updateDoc(doc(db("cli"), "deletedAccounts/cli"), { at: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db("cli"), "deletedAccounts/cli")));
+  });
+
+  test("sin marca se sigue registrando normal", async () => {
+    await assertSucceeds(setDoc(doc(db("nuevo"), "users/nuevo"), newProfile("nuevo")));
   });
 });

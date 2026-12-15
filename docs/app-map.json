@@ -178,7 +178,7 @@
         ":feature:license:domain"
       ],
       "kotlinFiles": 8,
-      "unitTests": 29
+      "unitTests": 32
     },
     {
       "path": ":feature:auth:presentation",
@@ -2536,6 +2536,15 @@
       ]
     },
     {
+      "path": "/deletedAccounts/{uid}",
+      "ops": [
+        "get",
+        "create",
+        "update ✗",
+        "delete ✗"
+      ]
+    },
+    {
       "path": "/tenants/{tenantId}",
       "ops": [
         "get",
@@ -2671,5 +2680,5 @@
       ]
     }
   ],
-  "rulesTests": 333
+  "rulesTests": 338
 }

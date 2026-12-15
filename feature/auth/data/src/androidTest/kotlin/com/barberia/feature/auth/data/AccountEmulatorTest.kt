@@ -80,6 +80,7 @@ class AccountEmulatorTest {
         assertEquals(AppResult.Success(Unit), repo.deleteAccount())
 
         assertNull(read("users/$uid"))
+        assertTrue("DEL-1: queda la marca (las reglas aceptan el batch)", read("deletedAccounts/$uid")!!.containsKey("at"))
         assertNull(FirebaseEmulator.auth.currentUser)
         assertTrue("A16-f: el siguiente arranque limpia la caché", flag.value)
         // la cuenta ya no existe: no se puede volver a entrar

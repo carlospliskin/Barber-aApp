@@ -159,7 +159,9 @@ service cloud.firestore {
       }
 
       allow read: if isSelf(uid);
-      allow create: if isSelf(uid) && validProfile(request.resource.data) && validRole(request.resource.data);
+      // DEL-1: una cuenta borrada (marca en deletedAccounts) no vuelve a tener perfil con ese uid.
+      allow create: if isSelf(uid) && validProfile(request.resource.data) && validRole(request.resource.data)
+        && !exists(/databases/$(database)/documents/deletedAccounts/$(uid));
       function inviteAfter() {
         return getAfter(/databases/$(database)/documents/staffInvites/$(request.resource.data.staffInviteCode)).data;
       }
@@ -194,6 +196,19 @@ service cloud.firestore {
         || redeemsInvite()
       );
       allow delete: if isSelf(uid); // A7: eliminar cuenta
+    }
+
+    // ── deletedAccounts/{uid} (DEL-1, de la farmacia) ────────────────────────
+    // Marca que deja el borrado de cuenta en el mismo batch que borra el perfil: solo la hora, sin datos personales.
+    // Si después falla borrar la cuenta de Auth, el perfil y la barbería no se recrean y la app termina el borrado
+    // al volver a entrar. Nadie la cambia ni la borra; la cuenta nueva de esa persona tendrá otro uid.
+    match /deletedAccounts/{uid} {
+      allow get: if isSelf(uid);
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time
+        && !existsAfter(/databases/$(database)/documents/users/$(uid));
+      allow update, delete: if false;
     }
 
     // ── tenants/{ownerUid} ───────────────────────────────────────────────────
@@ -268,6 +283,7 @@ service cloud.firestore {
         && validTenant(request.resource.data)
         && nuevaPrueba(request.resource.data.license)
         && request.resource.data.createdAt == request.time
+        && !exists(/databases/$(database)/documents/deletedAccounts/$(tenantId)) // DEL-1
         && acceptsTerms(request.resource.data.get('acceptedTerms', null))
         // REF-1: quién lo recomendó (otra barbería que existe); los meses gratis solo los da el CEO
         && !('referralMonths' in request.resource.data) && !('referralYear' in request.resource.data)

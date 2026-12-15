@@ -8,7 +8,7 @@
 
 | Módulos | Pantallas | Casos de uso | Repositorios | Rutas en Firestore | Tests Kotlin | Tests de reglas |
 |---|---|---|---|---|---|---|
-| 32 | 20 | 119 | 4 | 19 | 1249 | 333 |
+| 32 | 20 | 119 | 4 | 20 | 1252 | 338 |
 
 ## 1. Módulos y dependencias
 
@@ -177,7 +177,7 @@ graph LR
 | [`:feature:vendor:data`](../feature/vendor/data) | Android | 1 | 11 | `:core:firebase`, `:feature:vendor:domain` |
 | [`:feature:vendor:presentation`](../feature/vendor/presentation) | Android + Compose | 4 | 13 | `:core:designsystem:components`, `:core:mvi`, `:core:session`, `:feature:vendor:domain` |
 | [`:feature:auth:domain`](../feature/auth/domain) | Kotlin puro | 10 | 67 | `:core:common`, `:core:session` |
-| [`:feature:auth:data`](../feature/auth/data) | Android | 8 | 29 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
+| [`:feature:auth:data`](../feature/auth/data) | Android | 8 | 32 | `:core:firebase`, `:core:firebase-testing`, `:feature:auth:domain`, `:feature:license:domain` |
 | [`:feature:auth:presentation`](../feature/auth/presentation) | Android + Compose | 21 | 63 | `:core:designsystem:components`, `:core:mvi`, `:feature:auth:domain` |
 | [`:feature:catalog:domain`](../feature/catalog/domain) | Kotlin puro | 13 | 101 | `:core:common`, `:feature:license:domain` |
 | [`:feature:catalog:data`](../feature/catalog/data) | Android | 8 | 20 | `:core:firebase`, `:core:firebase-testing`, `:feature:catalog:domain` |
@@ -441,6 +441,7 @@ para escribir una prueba de interfaz.
 | `/news/{audience}` | get, list ✗, delete ✗, create, update |
 | `/{path=**}/licenseHistory/{id}` | list |
 | `/users/{uid}` | read, create, update, delete |
+| `/deletedAccounts/{uid}` | get, create, update ✗, delete ✗ |
 | `/tenants/{tenantId}` | get, list, create, update, update, delete |
 | `/licenseHistory/{id}` | get, list, create, update ✗, delete |
 | `/tenants/{tenantId}/catalog/{docId}` | get, list ✗, create, update, delete |
