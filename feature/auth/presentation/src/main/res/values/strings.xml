@@ -15,6 +15,10 @@
     <!-- REF-1 -->
     <string name="auth_referral_code">¿Te recomendó otra barbería? Su código (opcional)</string>
     <string name="auth_error_referral">El código tiene 6 letras o números</string>
+    <string name="auth_terms_accept">Acepto los Términos y condiciones y el Aviso de privacidad</string>
+    <string name="auth_terms_read">Leer términos</string>
+    <string name="auth_privacy_read">Leer aviso de privacidad</string>
+    <string name="auth_error_terms">Para crear tu barbería tienes que aceptarlos</string>
     <string name="auth_error_referral_not_found">Ninguna barbería tiene ese código. Revísalo o déjalo vacío.</string>
     <string name="auth_phone">Teléfono</string>
     <string name="auth_phone_optional">Teléfono (opcional)</string>

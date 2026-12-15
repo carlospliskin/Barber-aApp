@@ -47,10 +47,10 @@ class AuthUseCasesTest {
     @Test fun `registro de duenio valido normaliza datos`() = runTest {
         val auth = FakeAuthRepository()
         RegisterOwnerUseCase(auth, FakeSessionRepository())(
-            OwnerRegistration(" ana@mail.com", "12345678", " Ana ", " Barber Gold ", " 55 1234 5678 ")
+            OwnerRegistration(" ana@mail.com", "12345678", " Ana ", " Barber Gold ", " 55 1234 5678 ", acceptedTerms = true)
         )
         assertEquals(
-            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678"),
+            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678", acceptedTerms = true),
             auth.lastOwner
         )
     }
@@ -65,31 +65,47 @@ class AuthUseCasesTest {
 
     @Test fun `el duenio recien registrado con correo entra directo como duenio`() = runTest {
         val session = FakeSessionRepository()
-        RegisterOwnerUseCase(FakeAuthRepository(), session)(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null))
+        RegisterOwnerUseCase(
+            FakeAuthRepository(),
+            session
+        )(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, acceptedTerms = true))
         assertEquals(listOf("saveMode:OWNER"), session.calls)
     }
 
     @Test fun `REF-1 el codigo de quien lo recomendo se normaliza y uno mal escrito no pasa`() = runTest {
         val auth = FakeAuthRepository()
         RegisterOwnerUseCase(auth, FakeSessionRepository())(
-            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = " abc-234 ")
+            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = " abc-234 ", acceptedTerms = true)
         )
         assertEquals("ABC234", auth.lastOwner?.referralCode)
         val bad = RegisterOwnerUseCase(FakeAuthRepository(), FakeSessionRepository())(
-            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = "AB")
+            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = "AB", acceptedTerms = true)
         )
         assertEquals(AppResult.Failure(AuthFailure.Validation(setOf(FieldError.REFERRAL_CODE_INVALID))), bad)
         RegisterOwnerUseCase(
             auth,
             FakeSessionRepository()
-        )(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = "  "))
+        )(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, referralCode = "  ", acceptedTerms = true))
         assertEquals(null, auth.lastOwner?.referralCode)
     }
 
     @Test fun `registro de duenio sin telefono es valido`() = runTest {
         val auth = FakeAuthRepository()
-        val r = RegisterOwnerUseCase(auth, FakeSessionRepository())(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null))
+        val r =
+            RegisterOwnerUseCase(
+                auth,
+                FakeSessionRepository()
+            )(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, acceptedTerms = true))
         assertEquals(AppResult.Success(Unit), r)
+    }
+
+    @Test fun `TERMS-1 el duenio que no acepta terminos y aviso de privacidad no se registra`() = runTest {
+        val auth = FakeAuthRepository()
+        val r = RegisterOwnerUseCase(auth, FakeSessionRepository())(
+            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Gold", null, acceptedTerms = false)
+        )
+        assertEquals(AppResult.Failure(AuthFailure.Validation(setOf(FieldError.TERMS_NOT_ACCEPTED))), r)
+        assertTrue(auth.calls.isEmpty())
     }
 
     @Test fun `registro de cliente exige telefono`() = runTest {

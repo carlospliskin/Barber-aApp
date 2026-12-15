@@ -15,7 +15,11 @@ class RegisterViewModel(private val registerOwner: RegisterOwnerUseCase, private
     override suspend fun handleIntent(intent: RegisterIntent) {
         when (intent) {
             is RegisterIntent.TypeChanged -> setState {
-                copy(type = intent.type, fieldErrors = fieldErrors - FieldError.BUSINESS_NAME_REQUIRED, failure = null)
+                copy(
+                    type = intent.type,
+                    fieldErrors = fieldErrors - FieldError.BUSINESS_NAME_REQUIRED - FieldError.TERMS_NOT_ACCEPTED,
+                    failure = null
+                )
             }
 
             is RegisterIntent.EmailChanged -> edit(FieldError.EMAIL_INVALID) { copy(email = intent.value) }
@@ -33,6 +37,8 @@ class RegisterViewModel(private val registerOwner: RegisterOwnerUseCase, private
 
             is RegisterIntent.ReferralCodeChanged -> edit(FieldError.REFERRAL_CODE_INVALID) { copy(referralCode = intent.value) }
 
+            is RegisterIntent.TermsChanged -> edit(FieldError.TERMS_NOT_ACCEPTED) { copy(acceptedTerms = intent.accepted) }
+
             RegisterIntent.Back -> sendEffect(RegisterEffect.Close)
 
             RegisterIntent.Submit -> submit()
@@ -47,7 +53,10 @@ class RegisterViewModel(private val registerOwner: RegisterOwnerUseCase, private
         setState { copy(isLoading = true, fieldErrors = emptySet(), failure = null) }
         val s = currentState
         val result = when (s.type) {
-            AccountType.OWNER -> registerOwner(OwnerRegistration(s.email, s.password, s.name, s.businessName, s.phone, s.referralCode))
+            AccountType.OWNER -> registerOwner(
+                OwnerRegistration(s.email, s.password, s.name, s.businessName, s.phone, s.referralCode, acceptedTerms = s.acceptedTerms)
+            )
+
             AccountType.CLIENT -> registerClient(ClientRegistration(s.email, s.password, s.name, s.phone))
         }
         // Éxito: la sesión cambia y SessionViewModel lleva al home. Aquí solo se limpia la carga.

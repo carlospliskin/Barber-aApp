@@ -56,13 +56,20 @@ class GoogleSignInTest {
     }
 
     @Test fun `el duenio completa con su nombre y el de la barberia (telefono opcional)`() = runTest {
-        val r = CompleteProfileUseCase(auth, session)(ProfileCompletion.Owner(ownerName = "Gina", businessName = " Gold ", phone = " "))
+        val r =
+            CompleteProfileUseCase(
+                auth,
+                session
+            )(ProfileCompletion.Owner(ownerName = "Gina", businessName = " Gold ", phone = " ", acceptedTerms = true))
         assertEquals(AppResult.Success(Unit), r)
-        assertEquals(ProfileCompletion.Owner("Gina", "Gold", null), auth.lastCompletion)
+        assertEquals(ProfileCompletion.Owner("Gina", "Gold", null, acceptedTerms = true), auth.lastCompletion)
     }
 
     @Test fun `el duenio recien registrado entra directo como duenio (no le vuelve a preguntar)`() = runTest {
-        CompleteProfileUseCase(auth, session)(ProfileCompletion.Owner(ownerName = "Gina", businessName = "Gold", phone = null))
+        CompleteProfileUseCase(
+            auth,
+            session
+        )(ProfileCompletion.Owner(ownerName = "Gina", businessName = "Gold", phone = null, acceptedTerms = true))
         assertEquals(listOf("saveMode:OWNER"), session.calls)
     }
 
@@ -71,8 +78,20 @@ class GoogleSignInTest {
         assertEquals(emptyList<String>(), session.calls)
     }
 
+    @Test fun `TERMS-1 el duenio que entra con Google tambien acepta terminos y aviso de privacidad`() = runTest {
+        val r = CompleteProfileUseCase(auth, session)(
+            ProfileCompletion.Owner(ownerName = "Gina", businessName = "Gold", phone = null, acceptedTerms = false)
+        )
+        assertEquals(AppResult.Failure(AuthFailure.Validation(setOf(FieldError.TERMS_NOT_ACCEPTED))), r)
+        assertEquals(null, auth.lastCompletion)
+    }
+
     @Test fun `el duenio sin nombre de barberia no pasa`() = runTest {
-        val r = CompleteProfileUseCase(auth, session)(ProfileCompletion.Owner(ownerName = "Gina", businessName = "", phone = null))
+        val r =
+            CompleteProfileUseCase(
+                auth,
+                session
+            )(ProfileCompletion.Owner(ownerName = "Gina", businessName = "", phone = null, acceptedTerms = true))
         assertEquals(AppResult.Failure(AuthFailure.Validation(setOf(FieldError.BUSINESS_NAME_REQUIRED))), r)
         assertEquals(emptyList<String>(), session.calls)
     }

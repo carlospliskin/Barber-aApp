@@ -60,7 +60,7 @@ Otras cosas de la farmacia que conviene traer:
 
 | De la farmacia | Para la barbería | Cuándo |
 |---|---|---|
-| `acceptedTerms` (versión + hora del servidor al aceptar términos y privacidad) | Prueba legal de que el dueño aceptó; va con PLAY-1 | Bloque 10 |
+| `acceptedTerms` (versión + hora del servidor al aceptar términos y privacidad) | Prueba legal de que el dueño aceptó; va con PLAY-1 | ✅ 14 dic (TERMS-1) |
 | `deletedAccounts/` (que una cuenta borrada no se vuelva a crear con datos viejos) | Revisar contra A7 | Bloque 10 |
 | Sistema de diseño en `commonMain` (`nucleo/design`: tema, textos, componentes, estados de lista) | Modelo para el módulo de componentes listo para KMP | Bloque 12 |
 | `BRIEF_REDISENO_TABLETA.md` (cómo pensaron la tableta) | Base para el brief del inicio nuevo | Bloque 12 |

@@ -99,10 +99,13 @@ class GooglePresentationTest {
         val vm = complete()
         vm.onIntent(CompleteProfileIntent.OwnerSelected(true))
         vm.onIntent(CompleteProfileIntent.Submit)
-        assertEquals(setOf(FieldError.BUSINESS_NAME_REQUIRED), vm.state.value.fieldErrors)
+        // TERMS-1: también pide aceptar términos y aviso de privacidad
+        assertEquals(setOf(FieldError.BUSINESS_NAME_REQUIRED, FieldError.TERMS_NOT_ACCEPTED), vm.state.value.fieldErrors)
         vm.onIntent(CompleteProfileIntent.BusinessNameChanged("Gold"))
+        vm.onIntent(CompleteProfileIntent.TermsChanged(true))
+        assertEquals(emptySet<FieldError>(), vm.state.value.fieldErrors)
         vm.onIntent(CompleteProfileIntent.Submit)
-        assertEquals(ProfileCompletion.Owner("Gina Ruiz", "Gold", null), auth.lastCompletion)
+        assertEquals(ProfileCompletion.Owner("Gina Ruiz", "Gold", null, acceptedTerms = true), auth.lastCompletion)
     }
 
     @Test fun `puede salir sin completar (cierra la sesion de Google)`() {

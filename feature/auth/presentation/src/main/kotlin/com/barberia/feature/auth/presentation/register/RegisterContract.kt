@@ -17,6 +17,8 @@ data class RegisterState(
     val phone: String = "",
     /** REF-1: código de quien lo recomendó (solo dueño, opcional). */
     val referralCode: String = "",
+    /** TERMS-1: el dueño marcó que acepta términos y aviso de privacidad. */
+    val acceptedTerms: Boolean = false,
     val isLoading: Boolean = false,
     val fieldErrors: Set<FieldError> = emptySet(),
     val failure: AuthFailure? = null
@@ -30,6 +32,7 @@ sealed interface RegisterIntent : UiIntent {
     data class BusinessNameChanged(val value: String) : RegisterIntent
     data class PhoneChanged(val value: String) : RegisterIntent
     data class ReferralCodeChanged(val value: String) : RegisterIntent
+    data class TermsChanged(val accepted: Boolean) : RegisterIntent
     data object Submit : RegisterIntent
     data object Back : RegisterIntent
 }

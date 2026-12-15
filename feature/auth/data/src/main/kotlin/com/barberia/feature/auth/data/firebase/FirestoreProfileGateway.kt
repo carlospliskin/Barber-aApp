@@ -41,7 +41,9 @@ internal class FirestoreProfileGateway(private val db: FirebaseFirestore, privat
                     "ownerUid" to tenant.ownerUid,
                     "timezone" to tenant.timezone,
                     "createdAt" to FieldValue.serverTimestamp(),
-                    "license" to tenant.license.toMap()
+                    "license" to tenant.license.toMap(),
+                    // TERMS-1: qué versión aceptó y cuándo (hora del servidor; las reglas lo exigen al crear)
+                    "acceptedTerms" to mapOf("version" to tenant.termsVersion, "at" to FieldValue.serverTimestamp())
                 ) + listOfNotNull(tenant.referredBy?.let { "referredBy" to it })
             )
             .commit()

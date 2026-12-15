@@ -58,7 +58,9 @@ class AccountEmulatorTest {
 
     @Test fun registrar_duenio_crea_perfil_y_barberia_en_un_batch() = emulatorTest {
         val repo = repo()
-        val r = repo.registerOwner(OwnerRegistration("dueno@test.com", "secret123", "Carlos", "Barber Gold", "5512345678"))
+        val r = repo.registerOwner(
+            OwnerRegistration("dueno@test.com", "secret123", "Carlos", "Barber Gold", "5512345678", acceptedTerms = true)
+        )
         assertEquals(AppResult.Success(Unit), r)
         val uid = FirebaseEmulator.auth.currentUser!!.uid
         assertEquals("OWNER", read("users/$uid")!!["staffRole"])

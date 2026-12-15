@@ -18,6 +18,7 @@ fun FieldError.messageRes(): Int = when (this) {
     FieldError.BUSINESS_NAME_REQUIRED -> R.string.auth_error_business
     FieldError.PHONE_INVALID -> R.string.auth_error_phone
     FieldError.REFERRAL_CODE_INVALID -> R.string.auth_error_referral
+    FieldError.TERMS_NOT_ACCEPTED -> R.string.auth_error_terms
 }
 
 @StringRes

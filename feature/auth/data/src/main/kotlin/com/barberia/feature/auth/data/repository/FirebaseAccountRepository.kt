@@ -11,6 +11,7 @@ import com.barberia.feature.auth.data.gateway.TenantRecord
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthFailure
 import com.barberia.feature.auth.domain.model.AuthUser
+import com.barberia.feature.auth.domain.model.LegalTerms
 import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.model.SignInMethod
 import com.barberia.feature.auth.domain.model.StaffAccess
@@ -110,7 +111,8 @@ internal class FirebaseAccountRepository(
                         ownerUid = account.uid,
                         timezone = DEFAULT_TIMEZONE,
                         license = LicensePolicy.newTrial(now()),
-                        referredBy = referrer(completion.referralCode)
+                        referredBy = referrer(completion.referralCode),
+                        termsVersion = LegalTerms.VERSION // TERMS-1: el caso de uso ya exigió que aceptara
                     )
                 )
             }
@@ -131,7 +133,8 @@ internal class FirebaseAccountRepository(
                     ownerUid = uid,
                     timezone = DEFAULT_TIMEZONE,
                     license = LicensePolicy.newTrial(now()),
-                    referredBy = referrer(registration.referralCode)
+                    referredBy = referrer(registration.referralCode),
+                    termsVersion = LegalTerms.VERSION // TERMS-1: el caso de uso ya exigió que aceptara
                 )
             )
         }

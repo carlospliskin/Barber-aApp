@@ -12,6 +12,7 @@ import com.barberia.feature.auth.data.gateway.TenantRecord
 import com.barberia.feature.auth.data.repository.FirebaseAccountRepository
 import com.barberia.feature.auth.domain.model.AppMode
 import com.barberia.feature.auth.domain.model.AuthFailure
+import com.barberia.feature.auth.domain.model.LegalTerms
 import com.barberia.feature.auth.domain.model.SessionState
 import com.barberia.feature.auth.domain.model.SignInMethod
 import com.barberia.feature.auth.domain.repository.ClientRegistration
@@ -151,7 +152,7 @@ class FirebaseAccountRepositoryTest {
     private fun TestScope.repo(): FirebaseAccountRepository =
         FirebaseAccountRepository(auth, profiles, modes, CoroutineScope(UnconfinedTestDispatcher(testScheduler)), now = { NOW })
 
-    private val owner = OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678")
+    private val owner = OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678", acceptedTerms = true)
 
     // ── Sesión ────────────────────────────────────────────────────────────────
     @Test fun `sin usuario la sesion es SignedOut`() = runTest {
@@ -215,10 +216,11 @@ class FirebaseAccountRepositoryTest {
     @Test fun `N6 completar como duenio crea perfil y barberia (uid como id)`() = runTest {
         val repo = repo()
         repo.signInWithGoogle("tok")
-        repo.completeProfile(ProfileCompletion.Owner("Gina", "Gold", null))
+        repo.completeProfile(ProfileCompletion.Owner("Gina", "Gold", null, acceptedTerms = true))
         assertEquals("OWNER", profiles.profiles["g1"]!!.staffRole)
         assertEquals("Gold", profiles.tenants["g1"]!!.name)
         assertEquals(LicensePolicy.newTrial(NOW), profiles.tenants["g1"]!!.license) // Bloque 10
+        assertEquals(LegalTerms.VERSION, profiles.tenants["g1"]!!.termsVersion) // TERMS-1
         val state = repo.session.first { it is SessionState.SignedIn } as SessionState.SignedIn
         assertEquals(StaffRole.OWNER, state.user.staffRole)
     }
@@ -285,7 +287,11 @@ class FirebaseAccountRepositoryTest {
 
         assertEquals(ProfileRecord("Ana", "ana@mail.com", "5512345678", "u1", "OWNER"), profiles.profiles["u1"])
         // Bloque 10: nace con la prueba de 15 días (las reglas no aceptan otra cosa)
-        assertEquals(TenantRecord("Barber Gold", "u1", "America/Mexico_City", LicensePolicy.newTrial(NOW)), profiles.tenants["u1"])
+        // TERMS-1: con la versión de términos y aviso que aceptó (la hora la pone el servidor)
+        assertEquals(
+            TenantRecord("Barber Gold", "u1", "America/Mexico_City", LicensePolicy.newTrial(NOW), termsVersion = LegalTerms.VERSION),
+            profiles.tenants["u1"]
+        )
         assertTrue("verify" in auth.calls) // A2
         val state = repo.session.first { it is SessionState.SignedIn } as SessionState.SignedIn
         assertEquals(StaffRole.OWNER, state.user.staffRole) // refresh tras escribir el perfil

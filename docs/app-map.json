@@ -164,8 +164,8 @@
         ":core:common",
         ":core:session"
       ],
-      "kotlinFiles": 9,
-      "unitTests": 65
+      "kotlinFiles": 10,
+      "unitTests": 67
     },
     {
       "path": ":feature:auth:data",
@@ -189,8 +189,8 @@
         ":core:mvi",
         ":feature:auth:domain"
       ],
-      "kotlinFiles": 20,
-      "unitTests": 61
+      "kotlinFiles": 21,
+      "unitTests": 63
     },
     {
       "path": ":feature:catalog:domain",
@@ -926,6 +926,7 @@
         "Result",
         "Started",
         "Submit",
+        "TermsChanged",
         "TypeChanged"
       ],
       "useCases": [
@@ -965,7 +966,8 @@
         "OwnerSelected",
         "PhoneChanged",
         "ReferralCodeChanged",
-        "Submit"
+        "Submit",
+        "TermsChanged"
       ],
       "useCases": [
         "CompleteProfileUseCase",
@@ -2669,5 +2671,5 @@
       ]
     }
   ],
-  "rulesTests": 330
+  "rulesTests": 333
 }

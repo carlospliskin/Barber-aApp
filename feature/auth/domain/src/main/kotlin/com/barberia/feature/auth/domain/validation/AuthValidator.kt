@@ -108,6 +108,9 @@ object AuthValidator {
 
     private const val REFERRAL_LENGTH = 6
 
+    /** TERMS-1: el dueño acepta términos y aviso de privacidad antes de crear su barbería. */
+    fun terms(accepted: Boolean): Set<FieldError> = if (accepted) emptySet() else setOf(FieldError.TERMS_NOT_ACCEPTED)
+
     fun ownerProfile(ownerName: String, businessName: String, phone: String?): Set<FieldError> = buildSet {
         if (ownerName.isBlank()) add(FieldError.NAME_REQUIRED)
         if (businessName.isBlank()) add(FieldError.BUSINESS_NAME_REQUIRED)

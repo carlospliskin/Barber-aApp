@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { addDoc, collection, collectionGroup, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
-import { ACTIVE_LIFETIME, DAY, EXPIRED_TRIAL, TRIAL } from "./licenses.js";
+import { ACTIVE_LIFETIME, DAY, EXPIRED_TRIAL, TERMS, TRIAL } from "./licenses.js";
 
 let env;
 before(async () => {
@@ -19,7 +19,7 @@ beforeEach(() => env.clearFirestore());
 const db = (uid) => env.authenticatedContext(uid, { email: `${uid}@mail.com`, email_verified: true }).firestore();
 const seed = (path, data) => env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), path), data));
 const profile = (extra = {}) => ({ displayName: "X", email: "x@mail.com", phone: null, staffTenantId: null, staffRole: null, createdAt: new Date(), ...extra });
-const newTenant = (license) => ({ name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license });
+const newTenant = (license) => ({ name: "Gold", ownerUid: "ana", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license, acceptedTerms: TERMS() });
 
 async function world(license = TRIAL()) {
   await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
@@ -69,6 +69,30 @@ describe("Bloque 10: la prueba de 15 días al registrarse", () => {
     await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
     const { license, ...sinLicencia } = newTenant(TRIAL());
     await assertFails(setDoc(doc(db("ana"), "tenants/ana"), sinLicencia));
+  });
+
+  // TERMS-1: prueba de que el dueño aceptó términos y aviso de privacidad (la hora la pone el servidor).
+  test("TERMS-1 sin aceptar términos no se crea", async () => {
+    await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+    const { acceptedTerms, ...sinTerminos } = newTenant(TRIAL());
+    await assertFails(setDoc(doc(db("ana"), "tenants/ana"), sinTerminos));
+  });
+
+  test("TERMS-1 la hora la pone el servidor y la versión es un texto corto, sin campos extra", async () => {
+    await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+    const t = doc(db("ana"), "tenants/ana");
+    await assertFails(setDoc(t, { ...newTenant(TRIAL()), acceptedTerms: TERMS({ at: new Date() }) }));
+    await assertFails(setDoc(t, { ...newTenant(TRIAL()), acceptedTerms: TERMS({ version: "" }) }));
+    await assertFails(setDoc(t, { ...newTenant(TRIAL()), acceptedTerms: TERMS({ version: "x".repeat(21) }) }));
+    await assertFails(setDoc(t, { ...newTenant(TRIAL()), acceptedTerms: TERMS({ ip: "1.2.3.4" }) }));
+    await assertFails(setDoc(t, { ...newTenant(TRIAL()), acceptedTerms: true }));
+  });
+
+  test("TERMS-1 el dueño no cambia su aceptación, pero sí lo demás de su barbería", async () => {
+    await seed("users/ana", profile({ staffTenantId: "ana", staffRole: "OWNER" }));
+    await seed("tenants/ana", { ...newTenant(TRIAL()), createdAt: new Date(), acceptedTerms: { version: "2026-12-14", at: new Date() } });
+    await assertFails(updateDoc(doc(db("ana"), "tenants/ana"), { acceptedTerms: { version: "2027-01-01", at: serverTimestamp() } }));
+    await assertSucceeds(updateDoc(doc(db("ana"), "tenants/ana"), { name: "Gold 2" }));
   });
 
   test("el dueño no puede darse más de 15 días, ni un plan pagado, ni más barberos", async () => {

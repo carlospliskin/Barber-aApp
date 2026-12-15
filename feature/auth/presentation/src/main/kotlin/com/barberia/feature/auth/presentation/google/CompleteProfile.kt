@@ -49,6 +49,8 @@ data class CompleteProfileState(
     val businessName: String = "",
     val phone: String = "",
     val referralCode: String = "",
+    /** TERMS-1 */
+    val acceptedTerms: Boolean = false,
     val saving: Boolean = false,
     val fieldErrors: Set<FieldError> = emptySet(),
     val failure: AuthFailure? = null
@@ -62,6 +64,9 @@ sealed interface CompleteProfileIntent : UiIntent {
 
     /** REF-1 */
     data class ReferralCodeChanged(val value: String) : CompleteProfileIntent
+
+    /** TERMS-1: el dueño acepta términos y aviso de privacidad. */
+    data class TermsChanged(val accepted: Boolean) : CompleteProfileIntent
     data object Submit : CompleteProfileIntent
     data object Cancel : CompleteProfileIntent
 }
@@ -109,6 +114,11 @@ class CompleteProfileViewModel(
             is CompleteProfileIntent.ReferralCodeChanged ->
                 setState { copy(referralCode = intent.value, fieldErrors = fieldErrors - FieldError.REFERRAL_CODE_INVALID, failure = null) }
 
+            is CompleteProfileIntent.TermsChanged ->
+                setState {
+                    copy(acceptedTerms = intent.accepted, fieldErrors = fieldErrors - FieldError.TERMS_NOT_ACCEPTED, failure = null)
+                }
+
             CompleteProfileIntent.Submit -> submit()
 
             CompleteProfileIntent.Cancel -> signOut()
@@ -120,7 +130,7 @@ class CompleteProfileViewModel(
         if (s.saving) return
         setState { copy(saving = true, fieldErrors = emptySet(), failure = null) }
         val completion = if (s.isOwner) {
-            ProfileCompletion.Owner(s.name, s.businessName, s.phone.ifBlank { null }, s.referralCode)
+            ProfileCompletion.Owner(s.name, s.businessName, s.phone.ifBlank { null }, s.referralCode, acceptedTerms = s.acceptedTerms)
         } else {
             ProfileCompletion.Client(s.name, s.phone)
         }
@@ -195,6 +205,15 @@ fun CompleteProfileScreen(state: CompleteProfileState, onIntent: (CompleteProfil
             enabled = enabled,
             error = state.fieldErrors.textFor(FieldError.PHONE_INVALID)
         )
+        if (state.isOwner) {
+            Spacer(Modifier.height(12.dp))
+            com.barberia.feature.auth.presentation.common.TermsCheckbox(
+                state.acceptedTerms,
+                { onIntent(CompleteProfileIntent.TermsChanged(it)) },
+                state.fieldErrors.textFor(FieldError.TERMS_NOT_ACCEPTED),
+                enabled
+            )
+        }
         BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_complete_submit), { onIntent(CompleteProfileIntent.Submit) }, isLoading = state.saving)

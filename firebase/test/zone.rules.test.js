@@ -4,7 +4,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 
-import { TRIAL } from "./licenses.js";
+import { TRIAL, TERMS } from "./licenses.js";
 let env;
 before(async () => {
   env = await initializeTestEnvironment({
@@ -35,8 +35,8 @@ describe("N5 zona horaria", () => {
 
   test("al registrarse, la barbería nace con una zona de la lista", async () => {
     await seed("users/eva", profile({ staffTenantId: "eva", staffRole: "OWNER" }));
-    await assertFails(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "Mars/Base", createdAt: serverTimestamp(), license: TRIAL() }));
-    await assertSucceeds(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license: TRIAL() }));
+    await assertFails(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "Mars/Base", createdAt: serverTimestamp(), license: TRIAL(), acceptedTerms: TERMS() }));
+    await assertSucceeds(setDoc(doc(db("eva"), "tenants/eva"), { name: "X", ownerUid: "eva", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license: TRIAL(), acceptedTerms: TERMS() }));
   });
 
   test("un barbero no cambia la zona", async () => {

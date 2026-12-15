@@ -28,6 +28,7 @@ class RegisterViewModelTest {
         onIntent(RegisterIntent.PasswordChanged("12345678"))
         onIntent(RegisterIntent.NameChanged("Ana"))
         onIntent(RegisterIntent.PhoneChanged("5512345678"))
+        if (type == AccountType.OWNER) onIntent(RegisterIntent.TermsChanged(true)) // TERMS-1
     }
 
     @Test fun `WI-4 el telefono queda en 10 digitos`() {
@@ -48,7 +49,10 @@ class RegisterViewModelTest {
         vm.fill(AccountType.OWNER)
         vm.onIntent(RegisterIntent.BusinessNameChanged("Barber Gold"))
         vm.onIntent(RegisterIntent.Submit)
-        assertEquals(OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678"), auth.lastOwner)
+        assertEquals(
+            OwnerRegistration("ana@mail.com", "12345678", "Ana", "Barber Gold", "5512345678", acceptedTerms = true),
+            auth.lastOwner
+        )
     }
 
     @Test fun `REF-1 el duenio escribe el codigo de quien lo recomendo`() = runTest {
@@ -66,6 +70,28 @@ class RegisterViewModelTest {
         vm.onIntent(RegisterIntent.Submit)
         assertEquals(setOf(FieldError.BUSINESS_NAME_REQUIRED), vm.state.value.fieldErrors)
         assertTrue(auth.calls.isEmpty())
+    }
+
+    @Test fun `TERMS-1 el duenio que no marca terminos y aviso ve el error y no se envia`() = runTest {
+        val vm = vm()
+        vm.fill(AccountType.OWNER)
+        vm.onIntent(RegisterIntent.BusinessNameChanged("Barber Gold"))
+        vm.onIntent(RegisterIntent.TermsChanged(false))
+        vm.onIntent(RegisterIntent.Submit)
+        assertEquals(setOf(FieldError.TERMS_NOT_ACCEPTED), vm.state.value.fieldErrors)
+        assertTrue(auth.calls.isEmpty())
+        // al marcarla se quita el error
+        vm.onIntent(RegisterIntent.TermsChanged(true))
+        assertEquals(emptySet<FieldError>(), vm.state.value.fieldErrors)
+    }
+
+    @Test fun `TERMS-1 el cliente no tiene que marcar la casilla del duenio`() = runTest {
+        val vm = vm()
+        vm.fill(AccountType.OWNER)
+        vm.onIntent(RegisterIntent.TermsChanged(false))
+        vm.onIntent(RegisterIntent.Submit)
+        vm.onIntent(RegisterIntent.TypeChanged(AccountType.CLIENT))
+        assertEquals(emptySet<FieldError>(), vm.state.value.fieldErrors)
     }
 
     @Test fun `cambiar a cliente quita el error de barberia`() = runTest {

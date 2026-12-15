@@ -11,7 +11,10 @@ enum class FieldError {
     PHONE_INVALID,
 
     /** REF-1: el código de quien lo recomendó no tiene 6 letras o números. */
-    REFERRAL_CODE_INVALID
+    REFERRAL_CODE_INVALID,
+
+    /** TERMS-1: el dueño no marcó que acepta términos y aviso de privacidad. */
+    TERMS_NOT_ACCEPTED
 }
 
 sealed interface AuthFailure {

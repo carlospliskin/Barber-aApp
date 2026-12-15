@@ -8,3 +8,7 @@ export const TRIAL = (extra = {}) => ({
 export const EXPIRED_TRIAL = () => TRIAL({ expiresAt: new Date(Date.now() - DAY) });
 
 export const ACTIVE_LIFETIME = (plan) => ({ status: "ACTIVE", plan, maxBarbers: { BASIC: 3, PRO: 5, TEAM: 10 }[plan], expiresAt: null });
+
+// TERMS-1: el dueño acepta términos y aviso de privacidad al crear su barbería (versión + hora del servidor).
+import { serverTimestamp } from "firebase/firestore";
+export const TERMS = (extra = {}) => ({ version: "2026-12-14", at: serverTimestamp(), ...extra });

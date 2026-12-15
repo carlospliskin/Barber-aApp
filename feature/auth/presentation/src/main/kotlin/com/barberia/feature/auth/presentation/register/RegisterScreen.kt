@@ -127,6 +127,15 @@ fun RegisterScreen(state: RegisterState, onIntent: (RegisterIntent) -> Unit, goo
             enabled = enabled,
             error = state.fieldErrors.textFor(FieldError.PASSWORD_TOO_SHORT)
         )
+        if (state.type == AccountType.OWNER) {
+            Spacer(Modifier.height(12.dp))
+            com.barberia.feature.auth.presentation.common.TermsCheckbox(
+                state.acceptedTerms,
+                { onIntent(RegisterIntent.TermsChanged(it)) },
+                state.fieldErrors.textFor(FieldError.TERMS_NOT_ACCEPTED),
+                enabled
+            )
+        }
         BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
         Spacer(Modifier.height(24.dp))
         BarberButton(stringResource(R.string.auth_register), { onIntent(RegisterIntent.Submit) }, isLoading = state.isLoading)

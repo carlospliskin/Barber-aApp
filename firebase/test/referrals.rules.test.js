@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
-import { TRIAL } from "./licenses.js";
+import { TRIAL, TERMS } from "./licenses.js";
 
 let env;
 before(async () => {
@@ -32,7 +32,7 @@ async function world() {
 }
 
 describe("REF-1 dueño→dueño", () => {
-  const newShop = (extra) => ({ name: "Nueva", ownerUid: "bea", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license: TRIAL(), ...extra });
+  const newShop = (extra) => ({ name: "Nueva", ownerUid: "bea", timezone: "America/Mexico_City", createdAt: serverTimestamp(), license: TRIAL(), acceptedTerms: TERMS(), ...extra });
 
   test("el dueño nuevo guarda quién lo recomendó (una barbería que existe y no es la suya)", async () => {
     await world();

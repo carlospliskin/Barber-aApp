@@ -57,7 +57,9 @@ internal data class TenantRecord(
     val timezone: String,
     val license: com.barberia.feature.license.domain.ShopLicense,
     /** REF-1: barbería que lo recomendó. */
-    val referredBy: String? = null
+    val referredBy: String? = null,
+    /** TERMS-1: versión de términos y aviso que aceptó; se guarda con la hora del servidor. */
+    val termsVersion: String
 )
 
 internal interface ProfileGateway {

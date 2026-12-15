@@ -72,7 +72,9 @@ data class OwnerRegistration(
     val businessName: String,
     val phone: String?,
     /** REF-1: código de la barbería que lo recomendó (opcional). */
-    val referralCode: String? = null
+    val referralCode: String? = null,
+    /** TERMS-1: aceptó términos y aviso de privacidad ([com.barberia.feature.auth.domain.model.LegalTerms]). */
+    val acceptedTerms: Boolean
 )
 
 data class ClientRegistration(val email: String, val password: String, val name: String, val phone: String)
@@ -80,6 +82,12 @@ data class ClientRegistration(val email: String, val password: String, val name:
 /** N6: datos que faltan para quien entró con Google (el correo ya viene verificado de Google). */
 sealed interface ProfileCompletion {
     data class Client(val name: String, val phone: String) : ProfileCompletion
-    data class Owner(val ownerName: String, val businessName: String, val phone: String?, val referralCode: String? = null) :
-        ProfileCompletion
+    data class Owner(
+        val ownerName: String,
+        val businessName: String,
+        val phone: String?,
+        val referralCode: String? = null,
+        /** TERMS-1: aceptó términos y aviso de privacidad. */
+        val acceptedTerms: Boolean
+    ) : ProfileCompletion
 }

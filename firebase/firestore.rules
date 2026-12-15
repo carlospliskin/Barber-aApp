@@ -239,7 +239,7 @@ service cloud.firestore {
 
       function validTenant(data) {
         return data.keys().hasOnly(['name', 'ownerUid', 'timezone', 'createdAt', 'shareCode', 'theme', 'license', 'rewards', 'location', 'popular', 'maxActive',
-            'referredBy', 'referralMonths', 'referralYear', 'referralRewarded'])
+            'referredBy', 'referralMonths', 'referralYear', 'referralRewarded', 'acceptedTerms'])
           && (!('popular' in data) || validPopular(data.popular))
           // MAX-1: citas activas por cliente (lo cuenta la app; aquí solo el rango)
           && (!('maxActive' in data) || (data.maxActive is int && data.maxActive >= 1 && data.maxActive <= 5))
@@ -251,6 +251,14 @@ service cloud.firestore {
           && (!('location' in data) || validLocation(data.location));
       }
 
+      // TERMS-1: prueba de que el dueño aceptó términos y aviso de privacidad: qué versión y cuándo (hora del
+      // servidor, no la del teléfono). Se escribe al crear la barbería y nadie la cambia (no está en ningún update).
+      function acceptsTerms(t) {
+        return t is map && t.keys().hasOnly(['version', 'at']) && t.keys().hasAll(['version', 'at'])
+          && isText(t.version, 1, 20)
+          && t.at == request.time;
+      }
+
       // get sí (para reservar en una barbería conocida); list no: un script podría leer todas y gastar la cuota (H5).
       // Bloque 11: el CEO sí las lista (su panel).
       allow get: if signedIn();
@@ -260,6 +268,7 @@ service cloud.firestore {
         && validTenant(request.resource.data)
         && nuevaPrueba(request.resource.data.license)
         && request.resource.data.createdAt == request.time
+        && acceptsTerms(request.resource.data.get('acceptedTerms', null))
         // REF-1: quién lo recomendó (otra barbería que existe); los meses gratis solo los da el CEO
         && !('referralMonths' in request.resource.data) && !('referralYear' in request.resource.data)
         && !('referralRewarded' in request.resource.data)

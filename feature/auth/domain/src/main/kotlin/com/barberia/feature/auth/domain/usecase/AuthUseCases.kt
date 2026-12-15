@@ -41,7 +41,8 @@ class RegisterOwnerUseCase(private val auth: AuthRepository, private val session
     suspend operator fun invoke(r: OwnerRegistration): AuthResult<Unit> {
         val errors =
             AuthValidator.ownerRegistration(r.email, r.password, r.ownerName, r.businessName, r.phone) +
-                AuthValidator.referral(r.referralCode)
+                AuthValidator.referral(r.referralCode) +
+                AuthValidator.terms(r.acceptedTerms)
         if (errors.isNotEmpty()) return invalid(errors)
         return auth.registerOwner(
             r.copy(
@@ -86,7 +87,8 @@ class CompleteProfileUseCase(private val auth: AuthRepository, private val sessi
         }
 
         is ProfileCompletion.Owner -> {
-            val errors = AuthValidator.ownerProfile(c.ownerName, c.businessName, c.phone) + AuthValidator.referral(c.referralCode)
+            val errors = AuthValidator.ownerProfile(c.ownerName, c.businessName, c.phone) + AuthValidator.referral(c.referralCode) +
+                AuthValidator.terms(c.acceptedTerms)
             if (errors.isNotEmpty()) {
                 invalid(errors)
             } else {
