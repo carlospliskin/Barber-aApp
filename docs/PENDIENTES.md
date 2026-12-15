@@ -35,7 +35,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | V3 · V3-c | **P0** | App Check está en modo monitor desde el 7 dic. Antes de exigirlo, agregar en App Check la SHA-256 de la llave de firma de Play. Exigirlo (Enforce) en Firestore y luego en Authentication solo cuando la app ya se instale desde Play y casi todas las peticiones salgan verificadas. | [RELEASE.md](RELEASE.md) |
 | DEP-2 | **P0** | Capturar tu nombre y tu WhatsApp en el panel del proveedor (banco y CLABE ya no van en la app). | [FIREBASE.md](FIREBASE.md) |
 | EDAD-1 | P1 | Play → Público objetivo: marcar solo 13-15, 16-17 y 18+ (edad mínima 13). Que el abogado revise la sección 11 del aviso de Ordo. | [RELEASE.md](RELEASE.md) |
-| BR-5 | P2 | Subir a Play el ícono 512 y el gráfico destacado en negro y oro (los de `TheRoom-PlayStore` siguen en crema). | [RELEASE.md](RELEASE.md) |
+| BR-5 | P2 | Subir a Play el ícono 512 y el gráfico destacado en negro y oro (los de `../diseno/play/TheRoom-PlayStore` siguen en crema). | [RELEASE.md](RELEASE.md) |
 | X3 | — | El ícono de marca sigue abierto en ESTRATEGIA («tijeras provisionales»), pero BR-4 ya puso el poste negro y oro. **Confirmar si se da por cerrado.** | [ESTRATEGIA.md](ESTRATEGIA.md) |
 
 ## 2. Antes de publicar (los hago yo)

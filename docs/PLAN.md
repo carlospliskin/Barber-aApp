@@ -284,7 +284,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] PRD-2-c. Deshacer una venta de mostrador hecha por error: «Deshacer venta» en el aviso «Vendido». La venta queda marcada (`undoneAt`, no se borra) y el mes resta justo lo suyo (`lastUndo`), en un batch. Reglas: una vez; el dueño siempre, quien la vendió en los primeros 15 min.
 - [x] PRD-2-d. «Mostrador hoy» en Ventas del dueño (9 dic): las ventas de mostrador del día (la más reciente primero, con hora y total) y «Deshacer» en cada una; las deshechas quedan marcadas. Consulta `sales where date ==` (sin índice compuesto, máx. 100; una lectura por venta del día). El barbero no la ve: las reglas solo dejan listar al dueño, y él sigue deshaciendo su venta en 15 min desde el aviso. Tests de dominio, datos, ViewModel, reglas y flujo 09 de Maestro.
 - [x] BR-4. Marca en negro y oro: poste dorado sobre obsidiana en el ícono, splash del sistema (Android 12+, sin el blanco por defecto), splash de la app e inicio de sesión ("THE ROOM · BARBERÍA" en oro).
-- [ ] BR-5. Subir a Play el ícono 512 y el gráfico destacado en la versión negro y oro (los de `TheRoom-PlayStore` siguen en crema).
+- [ ] BR-5. Subir a Play el ícono 512 y el gráfico destacado en la versión negro y oro (los de `../diseno/play/TheRoom-PlayStore` siguen en crema).
 - [x] ST-1. "Estilos" en vez de "íconos": los 16 cortes más pedidos (8 barbas en servicios de barba) a la vista dentro del servicio, un toque para agregar; "Ver todos los cortes" abre la galería con "Más pedidos" primero. El orden de elección es el que ve el cliente (los mejores primero).
 
 - [x] CAT-1. Catálogo › Barberos en tarjetas: inicial, nombre, estado del horario (o «Desactivado») y el interruptor arriba; días libres como fichas con ✕; Horario, + Día libre e Invitar en dorado a todo el ancho; «Quitar acceso» discreto abajo. Antes, tres controles a la derecha dejaban el texto en una columna que se partía palabra por palabra (visto en un Samsung A33). Test de Robolectric a 360 dp.
@@ -508,7 +508,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] L1-d. SHA-1 y SHA-256 de la llave de subida (y SHA-1 de debug) registradas en la app Android de Firebase.
 - [ ] L1-e. Al activar Play App Signing, registrar en Firebase la SHA-1/SHA-256 de la **llave de firma de la app** de Play Console, o Google Sign-In falla en las instalaciones desde Play (P0 al publicar).
 
-- [x] BR-1. Marca «The Room» (carpeta `TheRoom-PlayStore`, fuera de git): nombre de la app y del inicio de sesión, y el ícono adaptativo redibujado en vector (poste de barbero oro, crema y cobre sobre #0E0E0E; monocromo para íconos temáticos). Probado en el emulador.
+- [x] BR-1. Marca «The Room» (carpeta `../diseno/play/TheRoom-PlayStore`, fuera de git): nombre de la app y del inicio de sesión, y el ícono adaptativo redibujado en vector (poste de barbero oro, crema y cobre sobre #0E0E0E; monocromo para íconos temáticos). Probado en el emulador.
 - [x] L1-f. Release firmado probado en el emulador contra `barberiashop-5c9da`: abre en «Producción», sin fallos de R8 ni de Firebase.
 - [x] N6-a. Entrar con Google y con correo en el release real (hecho por Carlos en el teléfono, 2026-12-07) (necesita la cuenta de Google del dueño en el teléfono; lo hace Carlos) (P0 al publicar).
 

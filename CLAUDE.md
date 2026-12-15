@@ -53,6 +53,9 @@ adb -P 5038 -s emulator-5700 shell am start -n com.barberiashop.app.debug/com.ba
 - Enum usado como argumento de navegación → regla `-keep` en `app/proguard-rules.pro` y probar con `assembleQa`.
 
 ## Entorno local (Mac de Carlos)
+- Todo lo de la barbería vive en `CarlosProjects/Barberia/`: `app/` (este repo), `backend-kotlin/` y `backend-python/`
+  (prototipos de backend, sin uso en Spark), `diseno/` (MVP, mapa de flujos, `iconos/` exportados y `play/TheRoom-PlayStore`)
+  y `respaldos/` (zips viejos). La llave de firma sigue en `~/keys/` (nunca en iCloud ni en el repo).
 - Puertos 9099 y 8080 los usa otro proyecto: no cambiar los de `firebase.json`.
 - Los emuladores Android `Rinde_*` son de otro proyecto. Para probar esta app usa uno propio
   (`Medium_Phone_API_36.0` = cliente, `Barberia_Dueno`, `Barberia_Barbero`; hasta 3 a la vez) y enciéndelos SIEMPRE con
