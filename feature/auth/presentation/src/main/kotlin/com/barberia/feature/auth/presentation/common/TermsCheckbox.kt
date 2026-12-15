@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.barberia.core.designsystem.component.noticeFocus
 import com.barberia.core.designsystem.tap.TextButton
 import com.barberia.feature.auth.presentation.R
 
@@ -23,7 +24,8 @@ import com.barberia.feature.auth.presentation.R
 @Composable
 internal fun TermsCheckbox(accepted: Boolean, onChange: (Boolean) -> Unit, error: String?, enabled: Boolean) {
     val uri = LocalUriHandler.current
-    Column(Modifier.fillMaxWidth()) {
+    // AV-1: si falta marcarla, se trae a la vista como los campos con error.
+    Column(Modifier.fillMaxWidth().noticeFocus(error)) {
         Row(
             Modifier.fillMaxWidth()
                 .toggleable(value = accepted, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
@@ -34,12 +36,18 @@ internal fun TermsCheckbox(accepted: Boolean, onChange: (Boolean) -> Unit, error
             Checkbox(checked = accepted, onCheckedChange = null, enabled = enabled)
             Text(stringResource(R.string.auth_terms_accept), style = MaterialTheme.typography.bodyMedium)
         }
+        // Ámbar como los demás campos: el rojo es solo para borrar o lo que no se deshace.
+        if (error != null) {
+            Text(
+                error,
+                color = MaterialTheme.colorScheme.tertiary,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 16.dp)
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = { uri.openUri(TERMS_URL) }) { Text(stringResource(R.string.auth_terms_read)) }
             TextButton(onClick = { uri.openUri(PRIVACY_URL) }) { Text(stringResource(R.string.auth_privacy_read)) }
-        }
-        if (error != null) {
-            Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -154,6 +154,7 @@ a la vez: lo que hace Claude (8-A) y lo que solo puede hacer Carlos (8-B). Al te
 1. **PLAY-0**: cuenta de Play Console y 12 personas para la prueba cerrada (14 días: empezarla cuanto antes, es lo más lento).
 2. **DEP-2**: nombre y WhatsApp en el panel del proveedor.
 3. **PLAY-1 · PLN-5 · AN-2 · NS-4-b · LOC-2 · EDAD-1**: fichas y formularios de Play (privacidad, borrado, seguridad de datos, edades).
+   Antes, en las páginas legales: **TERMS-1-d** (los términos no mencionan la barbería) y **DEL-1-b** (decir que queda la marca de cuenta borrada).
 4. **BR-5 · X3**: ícono 512 y gráfico en negro y oro; confirmar si el ícono de marca se da por cerrado.
 5. Al subir el primer bundle: **L1-e / L1-h** (SHA de la llave de Play en Firebase) y **V3** (App Check).
 6. Pruebas en teléfono real: cancelar contra prod, N1-b, NAV-5-b, A16-f, OEM-1-b (Xiaomi u Honor de un tester), NEWS-2, casilla de TERMS-1.
@@ -188,6 +189,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 15 dic | TERMS-1-c | (ver git) | Revisión de TERMS-1 y DEL-1: la casilla vista en el emulador; su error pasa a ámbar y se trae a la vista. Huecos para Carlos en las páginas legales: TERMS-1-d y DEL-1-b. |
 | 14 dic | DEL-1 | (ver git) | Marca `deletedAccounts/{uid}` al borrar el perfil: no se recrean perfil ni barbería y la app termina el borrado al volver a entrar. 338 reglas, JVM y 11 instrumentados en verde. Reglas de prod sin publicar (van con TERMS-1-b). |
 | 14 dic | TERMS-1 | (ver git) | El dueño marca «Acepto los Términos y el Aviso de privacidad» (con enlaces) al registrarse con correo o con Google; `tenants/{uid}.acceptedTerms = {version, at}` con la hora del servidor, exigido por las reglas al crear y sin cambio después. 333 reglas, tests JVM y 11 instrumentados en verde. **Reglas de prod sin publicar** (TERMS-1-b: van junto con la primera versión en Play). |
 | 14 dic | SMALL-1-c | (ver git) | Los 15 flujos de Maestro pasan en 360 × 640 dp con letra al 130 % (`CHICO=1 scripts/e2e.sh`), en 1080 × 2150 (como el CI) y en tamaño normal. |
