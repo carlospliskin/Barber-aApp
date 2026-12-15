@@ -18,6 +18,8 @@ cortado la sesión a la mitad. Junta lo que falta de [PENDIENTES.md](PENDIENTES.
    - un commit por punto, push y CI en verde
 5. Al terminar o al cortar: escribe una línea en la **Bitácora** con la fecha, el punto y el commit.
 
+**Ola en curso: 8** (14 dic).
+
 Frase para retomar con la IA:
 > "Lee docs/ESTRATEGIA.md, revisa la bitácora y el CI, y sigue con el siguiente punto pendiente de la ola en curso."
 
@@ -111,7 +113,7 @@ Orden: domain → mvi → designsystem → presentation → data → app iOS.
 - El catálogo de cortes ya está listo para eso: `design/haircuts/haircut_catalog.json` es la fuente, y el paquete trae los assets de iOS.
 - Firebase en iOS: `firebase-kotlin-sdk` (GitLive) o `expect/actual`.
 
-## Ola 7 · Día a día y deuda técnica (acordada el 9 dic, en curso)
+## Ola 7 · Día a día y deuda técnica (acordada el 9 dic, ✅ terminada)
 
 Todo lo técnico que Claude puede hacer sin esperar a Carlos ni a Blaze. Un punto = un commit, en este orden:
 
@@ -130,6 +132,42 @@ Todo lo técnico que Claude puede hacer sin esperar a Carlos ni a Blaze. Un punt
 
 Fuera de esta ola: lo que espera a Carlos (PLAY-1, PLN-5, Q-R-a, L1-e, LOC-2, BR-5, REF-1, R2, REM-1-b) y lo que
 necesita Blaze (NT-2 push, PLN-3 Mercado Pago, PL-2 comprobantes, V3 App Check).
+
+## Ola 8 · Cerrar lo que queda antes de publicar (acordada el 14 dic, en curso)
+
+La ola 7 y el backlog técnico del PLAN están cerrados. Esta ola junta **todo** lo que falta, en dos carriles que avanzan
+a la vez: lo que hace Claude (8-A) y lo que solo puede hacer Carlos (8-B). Al terminar los dos se publica (8-C).
+
+### 8-A · Claude (un punto = un commit, en este orden)
+
+| # | Punto | Qué resuelve | Tamaño | Por qué en este lugar |
+|---|---|---|---|---|
+| [x] 1 | **TERMS-1** | Prueba legal de que el dueño aceptó términos y aviso de privacidad | M | Va con PLAY-1 |
+| [ ] 2 | **DEL-1** | `deletedAccounts/{uid}`: si se borró el perfil pero falló borrar la cuenta de Auth, hoy la app pide «Completar perfil» y deja rehacer perfil y barbería con el mismo uid. Con la marca, las reglas no dejan recrearlos y la app termina el borrado al volver a entrar | M | De la farmacia (HOJA_DE_RUTA); cierra el último hueco de A7, que exige Play |
+| [ ] 3 | **DOC-1** | Poner al día PENDIENTES.md (dice 12 dic, 311 reglas, 10 instrumentados) | S | Para que Carlos vea el estado real |
+| [ ] 4 | **SMALL-1-b** | El botón «+ Agendar cliente» se encoge al bajar la lista (ya no tapa renglones en pantalla chica) | S | Hoy «aceptado»; es barato y lo ven los dueños con teléfono chico |
+| [ ] 5 | **A7-d-b** | Al llegar al límite diario de borrados, decir cuánto falta (contar lo borrado) | S | Solo barberías muy grandes; al final |
+| [ ] 6 | **CUT-2** | Foto de referencia del corte con la cámara, guardada solo en el teléfono (sin Storage) | M | Lo único de la lista que agrega función; **pedir el sí de Carlos antes** |
+
+### 8-B · Carlos (en este orden; los pasos están en PENDIENTES §1 y RELEASE.md)
+
+1. **PLAY-0**: cuenta de Play Console y 12 personas para la prueba cerrada (14 días: empezarla cuanto antes, es lo más lento).
+2. **DEP-2**: nombre y WhatsApp en el panel del proveedor.
+3. **PLAY-1 · PLN-5 · AN-2 · NS-4-b · LOC-2 · EDAD-1**: fichas y formularios de Play (privacidad, borrado, seguridad de datos, edades).
+4. **BR-5 · X3**: ícono 512 y gráfico en negro y oro; confirmar si el ícono de marca se da por cerrado.
+5. Al subir el primer bundle: **L1-e / L1-h** (SHA de la llave de Play en Firebase) y **V3** (App Check).
+6. Pruebas en teléfono real: cancelar contra prod, N1-b, NAV-5-b, A16-f, OEM-1-b (Xiaomi u Honor de un tester), NEWS-2, casilla de TERMS-1.
+
+### 8-C · Publicar (juntos)
+
+1. **TERMS-1-b**: publicar las reglas en prod justo antes de subir la versión (con el sí de Carlos; cuenta de Ordo).
+2. Subir el bundle a la prueba cerrada → 14 días → producción.
+
+### Después de publicar
+
+- **Ola 4** cuando haya clientes que pagan: ESC-0 (Blaze), R2, VT-3; con Blaze: NT-2 (push), PLN-3 (cobro con tarjeta), PL-2 (comprobantes).
+- **Pospuestos:** R-2 tableta (ola 5), KMP e iOS (ola 6), Q3 detekt (espera versión estable para Kotlin 2.4).
+- **Por decidir (Carlos):** CITA-1-c (pantalla propia «Cambiar tu cita»), GAME-1-b (por defecto no), REM-1-b.
 
 ## Cuando haya tiempo (P3)
 
