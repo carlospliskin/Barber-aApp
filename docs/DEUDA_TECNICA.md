@@ -85,7 +85,7 @@ Encontrados revisando el código ya implementado.
 | Q2 | ✅ | M | **Las pruebas de punta a punta no estaban en el repo.** | Maestro: `e2e/flows` (el dueño elige estilos → el cliente los ve y reserva → el dueño agenda y ve las dos citas), semilla `e2e/seed.mjs`, `scripts/e2e.sh` y job `e2e` en el CI. |
 | Q7 | ✅ | S | **Tests de reglas con fechas fijas** (20 nov y 1 dic de 2026): al pasar esas fechas 5 tests fallaban y el CI se habría puesto en rojo. | Ahora la cita es "dentro de 20 días". |
 | U15 | ✅ | S | **El inicio del dueño no se desplazaba:** con las tarjetas nuevas los botones quedaban fuera de la pantalla. | Se desplaza; arriba lo diario (código, Agenda, Catálogo, Clientes) y abajo "Ajustes de la barbería". |
-| Q3 | ✅ · parcial | S | **ktlint** corre en el CI (kotlinter 5.7.0, reglas en `.editorconfig`). **detekt** espera versión estable para Kotlin 2.4 (hoy solo 2.0.0-alpha). | Retomar detekt cuando salga 2.0 estable. |
+| Q3 | ✅ · parcial | S | **ktlint** corre en el CI (kotlinter 5.7.0, reglas en `.editorconfig`). **detekt** espera versión estable para Kotlin 2.4 (revisado el 14 dic: 2.0.0-alpha.8 en `dev.detekt`; la estable 1.23.8 es para Kotlin 2.0). | Retomar detekt cuando salga 2.0 estable. |
 
 ## 5. Arquitectura
 

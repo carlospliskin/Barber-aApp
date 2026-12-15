@@ -574,7 +574,7 @@ Lista viva: cada hueco se convierte en un test antes de cerrarse.
 - [x] Verificación del grafo de Koin (`KoinGraphTest`), comprobada quitando un registro a propósito.
 - [x] Build release con R8 probado en ejecución mediante el build type `qa`.
 - [x] AR4. `core:session` (Kotlin puro): `SessionUser`, `StaffRole`, `UserSession`, `ObserveSessionUserUseCase` y `RefreshSessionUseCase`. Auth la implementa (`AuthUserSession`) y `app` la conecta. Catálogo, tienda, agenda, proveedor y citas ya no dependen de `feature:auth:domain`.
-- [x] ktlint en CI (Q3). detekt espera versión estable para Kotlin 2.4.
+- [x] ktlint en CI (Q3). detekt espera versión estable para Kotlin 2.4 (revisado 14 dic: solo 2.0.0-alpha.8).
 - [x] Tests instrumentados de los gateways reales contra el emulador (Q1).
 
 ## Versiones (revisión 2026-12-08 con `python3 scripts/versions.py`, Q6)
