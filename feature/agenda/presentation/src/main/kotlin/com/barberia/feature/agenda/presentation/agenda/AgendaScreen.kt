@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -46,11 +47,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -130,7 +135,9 @@ fun AgendaScreen(
     title: String? = null
 ) {
     val canAdd = !state.noAccess && state.tenantId != null // A16-d
+    val fab = androidx.compose.runtime.remember { FabCollapse() } // SMALL-1-b
     Scaffold(
+        modifier = Modifier.nestedScroll(fab),
         topBar = {
             BarberTopBar(title ?: stringResource(R.string.agenda_title), onBack) {
                 if (state.date != state.today) {
@@ -141,11 +148,21 @@ fun AgendaScreen(
         // N1: quien llama o llega al local, siempre a la mano
         floatingActionButton = {
             if (canAdd) {
+                // SMALL-1-b: al bajar la lista queda solo el + (no tapa renglones); el texto vuelve al subir.
+                // El nombre va en el botón (TalkBack y Maestro lo encuentran igual encogido o con texto).
+                val label = stringResource(R.string.agenda_add_walkin)
                 ExtendedFloatingActionButton(
+                    text = { Text(label) },
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     onClick = onAddWalkIn,
+                    expanded = fab.expanded,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = label
+                        role = Role.Button
+                    },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
-                ) { Text(stringResource(R.string.agenda_add_walkin)) }
+                )
             }
         },
         containerColor = MaterialTheme.colorScheme.background

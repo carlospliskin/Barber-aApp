@@ -49,7 +49,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Prioridad | Esfuerzo | Qué falta | Qué necesito de ti |
 |---|---|---|---|---|
-| SMALL-1-b | P3 | S | El botón «+ Agendar cliente» se encoge al bajar la lista (no tapa renglones en pantalla chica). | Nada. |
 | A7-d-b | P3 | S | Al llegar al límite diario de borrados, decir cuánto se borró. | Nada. |
 | CUT-2 | P3 | M | Foto de referencia del corte con la cámara, guardada solo en el teléfono. | Tu sí: es función nueva. |
 | NEWS-2 | P2 | S | Ver llegar un aviso de noticias por FCM: en la consola de Firebase → Messaging, mandar uno al tema `news_clients` o `news_owners` y revisar que suene con la app cerrada y abierta. | El A33 con release ya tiene permiso de avisos y la revisión de NEWS-3 programada (13 dic). Falta que Carlos mande el aviso de prueba (llega a todos los del tema). |
