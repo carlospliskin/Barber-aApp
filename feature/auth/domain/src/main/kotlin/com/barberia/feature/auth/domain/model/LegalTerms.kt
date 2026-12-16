@@ -6,5 +6,5 @@ package com.barberia.feature.auth.domain.model
  * Cuando cambien los textos publicados, sube la fecha.
  */
 object LegalTerms {
-    const val VERSION = "2026-12-14"
+    const val VERSION = "2026-12-16"
 }

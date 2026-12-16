@@ -38,11 +38,10 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | L1-h · L1-e | **P0** | Al subir el primer bundle: copiar la SHA-1 y SHA-256 de la **llave de firma de la app** (Play Console → Integridad de la app) a Firebase → app Android. Sin eso, «Entrar con Google» falla en lo instalado desde Play. | [RELEASE.md](RELEASE.md) |
 | V3 · V3-c | **P0** | App Check está en modo monitor desde el 7 dic. Antes de exigirlo, agregar en App Check la SHA-256 de la llave de firma de Play. Exigirlo (Enforce) en Firestore y luego en Authentication solo cuando la app ya se instale desde Play y casi todas las peticiones salgan verificadas. | [RELEASE.md](RELEASE.md) |
 | DEP-2 | **P0** | Capturar tu nombre y tu WhatsApp en el panel del proveedor (banco y CLABE ya no van en la app). | [FIREBASE.md](FIREBASE.md) |
-| TERMS-1-d | P1 | `legal/terminos.html` no menciona Ordo Barbería ni The Room (habla de la farmacia). Agregar una sección de la barbería, como la 13 del aviso de privacidad. Al cambiar el texto, avísame para subir `LegalTerms.VERSION`. | [PLAN.md](PLAN.md) |
-| DEL-1-b | P1 | En `legal/eliminar-cuenta.html` (apartado de la barbería) decir que se guarda una marca con el identificador interno y la fecha del borrado, sin nombre ni correo. | [PLAN.md](PLAN.md) |
+| TERMS-1-d · DEL-1-b | P1 | Textos listos (16 dic) en el repo `pos-farmacia`, sin publicar: que el abogado revise la sección 16 de los términos y darme el sí para publicar el sitio. | [PLAN.md](PLAN.md) |
 | TERMS-1-b | P0 | Darme el sí para publicar las reglas en prod **justo antes** de subir la primera versión a Play (cuenta de Ordo). | [PLAN.md](PLAN.md) |
 | EDAD-1 | P1 | Play → Público objetivo: marcar solo 13-15, 16-17 y 18+ (edad mínima 13). Que el abogado revise la sección 11 del aviso de Ordo. | [RELEASE.md](RELEASE.md) |
-| BR-5 | P2 | Subir a Play el ícono 512 y el gráfico destacado en negro y oro (los de `../diseno/play/TheRoom-PlayStore` siguen en crema). | [RELEASE.md](RELEASE.md) |
+| BR-5 | P2 | Subir a Play el ícono 512 y el gráfico destacado de `../diseno/play/negro-oro/` (ya en negro y oro, 16 dic). | [RELEASE.md](RELEASE.md) |
 | X3 | — | El ícono de marca sigue abierto en ESTRATEGIA («tijeras provisionales»), pero BR-4 ya puso el poste negro y oro. **Confirmar si se da por cerrado.** | [ESTRATEGIA.md](ESTRATEGIA.md) |
 
 ## 2. Antes de publicar (los hago yo)
