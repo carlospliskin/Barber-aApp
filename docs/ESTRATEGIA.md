@@ -189,6 +189,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 16 dic | E2E-1 | (ver git) | Los fallos sueltos de Maestro (02 y 03) eran la medianoche de CDMX a media corrida; e2e.sh espera a que cambie el día antes de sembrar. |
 | 15 dic | A7-d-b | (ver git) | Al llegar al límite diario de borrados se dice cuántos registros se borraron en ese intento. |
 | 15 dic | SMALL-1-b | (ver git) | «+ Agendar cliente» se encoge al bajar la agenda y vuelve con texto al subir; nombre en el botón (Q5 lo exigió). |
 | 15 dic | DOC-1 | (ver git) | PENDIENTES.md al día: TERMS-1, DEL-1 y CANCEL-1; huecos legales de Carlos (TERMS-1-d, DEL-1-b, TERMS-1-b); CI con 338 reglas, 11 instrumentados y 15 flujos. |

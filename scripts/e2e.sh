@@ -27,6 +27,15 @@ ADB get-state >/dev/null || { echo "No hay dispositivo $SERIAL"; exit 1; }
 [ -n "${SKIP_BUILD:-}" ] || ./gradlew -q :app:assembleQa
 ADB install -r "$APK" >/dev/null
 ADB shell cmd alarm set-timezone America/Mexico_City # la barbería sembrada y e2e/common/manana.js usan esa zona
+# E2E-1: la semilla crea la cita de «hoy» y los flujos esperan verla así (agenda del día, «Aún no tienes cita.»).
+# Si la medianoche de la Ciudad de México cae a media corrida, «hoy» pasa a «ayer» y fallan 02 o 03 sin que la app
+# esté mal. La corrida dura ~10 min: si faltan menos de 25 para las 00:00, se espera a las 00:01.
+hhmm=$(TZ=America/Mexico_City date +%H%M)
+if [ "$((10#$hhmm))" -ge 2335 ]; then
+  espera=$(( (24 * 60 + 1) - (10#${hhmm:0:2} * 60 + 10#${hhmm:2:2}) ))
+  echo "E2E-1: son las ${hhmm:0:2}:${hhmm:2:2} en CDMX; espero ${espera} min a que cambie el día antes de sembrar."
+  sleep $((espera * 60))
+fi
 node e2e/seed.mjs
 
 cleanup=()

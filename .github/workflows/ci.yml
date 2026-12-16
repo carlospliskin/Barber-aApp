@@ -101,7 +101,7 @@ jobs:
   e2e:
     name: Pruebas de punta a punta (Maestro)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60 # E2E-1: puede esperar hasta 25 min a que pase la medianoche de CDMX
     env:
       MAESTRO_VERSION: 2.13.0
       MAESTRO_CLI_NO_ANALYTICS: 1
