@@ -264,7 +264,16 @@ fun DeleteAccountScreen(
                     error = state.fieldErrors.firstOrNull()?.let { stringResource(it.messageRes()) }
                 )
             }
-            BarberFailureDialog(state.failure) { stringResource(it.messageRes()) } // NET-2
+            BarberFailureDialog(state.failure) { f ->
+                // NET-2
+                // A7-d-b: si se llegó al límite del día, cuánto se alcanzó a borrar
+                val erased = (f as? AuthFailure.DailyLimit)?.erased ?: 0
+                if (erased > 0) {
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.auth_error_daily_limit_erased, erased, erased)
+                } else {
+                    stringResource(f.messageRes())
+                }
+            }
 
             Spacer(Modifier.height(4.dp))
             // Botón final en rojo lleno: es la única acción que no se puede deshacer.

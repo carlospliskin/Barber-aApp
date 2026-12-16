@@ -582,7 +582,7 @@ internal class FirestoreBookingRepository(
 internal fun Throwable.toBookingFailure(): BookingFailure = when (this) {
     is GatewayError.PermissionDenied -> BookingFailure.NoAccess
     is GatewayError.Network -> BookingFailure.NoConnection
-    is GatewayError.TooManyRequests -> BookingFailure.DailyLimit
+    is GatewayError.TooManyRequests -> BookingFailure.DailyLimit()
     is GatewayError -> BookingFailure.Unknown(cause?.message)
     else -> BookingFailure.Unknown(message)
 }

@@ -97,4 +97,10 @@
     <string name="auth_quick_reset">Cambiaron las huellas de este teléfono. Entra con tu contraseña y podrás volver a usar tu huella.</string>
     <string name="auth_other_account">Entrar con otra cuenta</string>
     <string name="auth_quick_prompt">Entrar a The Room</string>
+    <!-- A7-d-b: el borrado llegó al límite diario del plan gratuito; cuánto se alcanzó a borrar en este intento -->
+    <plurals name="auth_error_daily_limit_erased">
+        <item quantity="one">Esta vez se borró %d registro de tu barbería y el plan gratuito llegó a su límite de hoy. Lo borrado no vuelve: intenta mañana y seguirá donde quedó.</item>
+        <item quantity="many">Esta vez se borraron %d registros de tu barbería y el plan gratuito llegó a su límite de hoy. Lo borrado no vuelve: intenta mañana y seguirá donde quedó.</item>
+        <item quantity="other">Esta vez se borraron %d registros de tu barbería y el plan gratuito llegó a su límite de hoy. Lo borrado no vuelve: intenta mañana y seguirá donde quedó.</item>
+    </plurals>
 </resources>

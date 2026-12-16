@@ -26,7 +26,7 @@ sealed interface AuthFailure {
     data object TooManyRequests : AuthFailure
 
     /** A7-d: el plan gratuito llegó a su límite del día; se reintenta mañana y sigue donde quedó. */
-    data object DailyLimit : AuthFailure
+    data class DailyLimit(val erased: Int = 0) : AuthFailure
     data object NotSignedIn : AuthFailure
 
     /** REF-1: ninguna barbería tiene ese código de recomendación. */

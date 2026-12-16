@@ -284,8 +284,11 @@ sealed interface BookingFailure {
     /** Bloque 10: la prueba o el plan vencieron, o la licencia está suspendida: no se crean citas nuevas. */
     data object NotTakingBookings : BookingFailure
 
-    /** A7-d: Spark llegó a su límite del día (p. ej. 20 000 borrados). Mañana se reintenta y sigue donde quedó. */
-    data object DailyLimit : BookingFailure
+    /**
+     * A7-d: Spark llegó a su límite del día (p. ej. 20 000 borrados). Mañana se reintenta y sigue donde quedó.
+     * A7-d-b: [erased] = documentos que se alcanzaron a borrar en este intento (0 si no era un borrado).
+     */
+    data class DailyLimit(val erased: Int = 0) : BookingFailure
 
     /** RW-1: visitas fuera de 3–30 o premio de más de 40 letras. */
     data object InvalidRewards : BookingFailure

@@ -30,7 +30,7 @@ internal class FirestoreAccountDataRepository(private val gateway: AccountDataGa
         // REF-1: también la invitación con la que llegó (quién lo invitó)
         tenantIds.flatMap {
             listOf("tenants/$it/clients/$uid", "tenants/$it/referrals/$uid")
-        }.chunked(BATCH).forEach { gateway.deleteAll(it) }
+        }.chunked(BATCH).forEach { delete(it) }
     }
 
     override suspend fun deleteBarbershop(tenantId: String) = attempt {
@@ -40,33 +40,42 @@ internal class FirestoreAccountDataRepository(private val gateway: AccountDataGa
             val page = gateway.tenantAppointments(tenantId, PAGE)
             if (page.isEmpty()) break
             val days = page.mapNotNull { (_, m) -> m["dayId"] as? String }.distinct().map { "$root/days/$it" }
-            gateway.deleteAll(page.map { (id, _) -> "$root/appointments/$id" } + days)
+            delete(page.map { (id, _) -> "$root/appointments/$id" } + days)
         }
         while (true) {
             val ids = gateway.clientIds(tenantId, BATCH)
             if (ids.isEmpty()) break
-            gateway.deleteAll(ids.map { "$root/clients/$it" })
+            delete(ids.map { "$root/clients/$it" })
         }
-        gateway.inviteCodes(tenantId).map { "staffInvites/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
-        gateway.revokedIds(tenantId).map { "$root/revoked/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
-        gateway.licenseHistoryIds(tenantId).map { "$root/licenseHistory/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) }
-        gateway.statsIds(tenantId).map { "$root/stats/$it" }.chunked(BATCH).forEach { gateway.deleteAll(it) } // VT-1
+        gateway.inviteCodes(tenantId).map { "staffInvites/$it" }.chunked(BATCH).forEach { delete(it) }
+        gateway.revokedIds(tenantId).map { "$root/revoked/$it" }.chunked(BATCH).forEach { delete(it) }
+        gateway.licenseHistoryIds(tenantId).map { "$root/licenseHistory/$it" }.chunked(BATCH).forEach { delete(it) }
+        gateway.statsIds(tenantId).map { "$root/stats/$it" }.chunked(BATCH).forEach { delete(it) } // VT-1
         while (true) { // REF-1: invitaciones de clientes
             val ids = gateway.referralIds(tenantId, BATCH)
             if (ids.isEmpty()) break
-            gateway.deleteAll(ids.map { "$root/referrals/$it" })
+            delete(ids.map { "$root/referrals/$it" })
         }
         while (true) { // PRD-2: ventas de mostrador
             val ids = gateway.saleIds(tenantId, BATCH)
             if (ids.isEmpty()) break
-            gateway.deleteAll(ids.map { "$root/sales/$it" })
+            delete(ids.map { "$root/sales/$it" })
         }
         val code = gateway.shareCodeOf(tenantId)
         // La barbería va al final: mientras exista, el reintento sabe qué falta (y su código).
-        gateway.deleteAll(listOfNotNull("$root/catalog/main", code?.let { "shareCodes/$it" }, root))
+        delete(listOfNotNull("$root/catalog/main", code?.let { "shareCodes/$it" }, root))
+    }
+
+    /** A7-d-b: documentos borrados en el intento en curso (para decir cuánto se alcanzó si se llega al límite). */
+    private var erased = 0
+
+    private suspend fun delete(paths: List<String>) {
+        gateway.deleteAll(paths)
+        erased += paths.size
     }
 
     private suspend fun <T> attempt(block: suspend () -> T): BookingResult<T> = try {
+        erased = 0
         AppResult.Success(block())
     } catch (e: CancellationException) {
         throw e
@@ -75,7 +84,7 @@ internal class FirestoreAccountDataRepository(private val gateway: AccountDataGa
             when (e) {
                 is GatewayError.Network -> BookingFailure.NoConnection
 
-                is GatewayError.TooManyRequests -> BookingFailure.DailyLimit
+                is GatewayError.TooManyRequests -> BookingFailure.DailyLimit(erased)
 
                 // A7-d: RESOURCE_EXHAUSTED
                 else -> BookingFailure.Unknown(e.cause?.message)

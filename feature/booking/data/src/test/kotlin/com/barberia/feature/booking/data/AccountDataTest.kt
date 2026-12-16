@@ -65,8 +65,12 @@ class AccountDataTest {
 
         override suspend fun shareCodeOf(tenantId: String) = docs["tenants/$tenantId"]?.get("shareCode") as String?
 
+        /** A7-d-b: después de tantos borrados Spark responde que llegó al límite del día. */
+        var quota = Int.MAX_VALUE
         override suspend fun deleteAll(paths: List<String>) {
             assertTrue("máx. 500 por batch", paths.size <= 500)
+            if (paths.size > quota) throw GatewayError.TooManyRequests()
+            quota -= paths.size
             batches += paths
             paths.forEach { docs.remove(it) }
         }
@@ -133,7 +137,15 @@ class AccountDataTest {
 
     @Test fun `A7-d el limite diario de Spark se distingue (se reintenta mañana y sigue donde quedó)`() = runTest {
         gw.error = GatewayError.TooManyRequests()
-        assertEquals(AppResult.Failure(BookingFailure.DailyLimit), repo.myAppointments("cli", 10))
+        assertEquals(AppResult.Failure(BookingFailure.DailyLimit()), repo.myAppointments("cli", 10))
+    }
+
+    @Test fun `A7-d-b al llegar al limite dice cuanto se alcanzo a borrar esta vez`() = runTest {
+        repeat(450) { gw.docs["tenants/t1/clients/c$it"] = mapOf("name" to "x") }
+        gw.quota = 420 // entra el primer lote de 400 clientes; el segundo (50) ya no
+        assertEquals(AppResult.Failure(BookingFailure.DailyLimit(erased = 400)), repo.deleteBarbershop("t1"))
+        gw.quota = Int.MAX_VALUE // al día siguiente sigue donde quedó
+        assertEquals(AppResult.Success(Unit), repo.deleteBarbershop("t1"))
     }
 
     @Test fun `sin red lo dice`() = runTest {

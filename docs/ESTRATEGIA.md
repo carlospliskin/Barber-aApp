@@ -146,7 +146,7 @@ a la vez: lo que hace Claude (8-A) y lo que solo puede hacer Carlos (8-B). Al te
 | [x] 2 | **DEL-1** | `deletedAccounts/{uid}`: si se borró el perfil pero falló borrar la cuenta de Auth, hoy la app pide «Completar perfil» y deja rehacer perfil y barbería con el mismo uid. Con la marca, las reglas no dejan recrearlos y la app termina el borrado al volver a entrar | M | De la farmacia (HOJA_DE_RUTA); cierra el último hueco de A7, que exige Play |
 | [x] 3 | **DOC-1** | Poner al día PENDIENTES.md (dice 12 dic, 311 reglas, 10 instrumentados) | S | Para que Carlos vea el estado real |
 | [x] 4 | **SMALL-1-b** | El botón «+ Agendar cliente» se encoge al bajar la lista (ya no tapa renglones en pantalla chica) | S | Hoy «aceptado»; es barato y lo ven los dueños con teléfono chico |
-| [ ] 5 | **A7-d-b** | Al llegar al límite diario de borrados, decir cuánto falta (contar lo borrado) | S | Solo barberías muy grandes; al final |
+| [x] 5 | **A7-d-b** | Al llegar al límite diario de borrados, decir cuánto falta (contar lo borrado) | S | Solo barberías muy grandes; al final |
 | [ ] 6 | **CUT-2** | Foto de referencia del corte con la cámara, guardada solo en el teléfono (sin Storage) | M | Lo único de la lista que agrega función; **pedir el sí de Carlos antes** |
 
 ### 8-B · Carlos (en este orden; los pasos están en PENDIENTES §1 y RELEASE.md)
@@ -189,6 +189,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 15 dic | A7-d-b | (ver git) | Al llegar al límite diario de borrados se dice cuántos registros se borraron en ese intento. |
 | 15 dic | SMALL-1-b | (ver git) | «+ Agendar cliente» se encoge al bajar la agenda y vuelve con texto al subir; nombre en el botón (Q5 lo exigió). |
 | 15 dic | DOC-1 | (ver git) | PENDIENTES.md al día: TERMS-1, DEL-1 y CANCEL-1; huecos legales de Carlos (TERMS-1-d, DEL-1-b, TERMS-1-b); CI con 338 reglas, 11 instrumentados y 15 flujos. |
 | 15 dic | TERMS-1-c | (ver git) | Revisión de TERMS-1 y DEL-1: la casilla vista en el emulador; su error pasa a ámbar y se trae a la vista. Huecos para Carlos en las páginas legales: TERMS-1-d y DEL-1-b. |

@@ -49,7 +49,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Prioridad | Esfuerzo | Qué falta | Qué necesito de ti |
 |---|---|---|---|---|
-| A7-d-b | P3 | S | Al llegar al límite diario de borrados, decir cuánto se borró. | Nada. |
 | CUT-2 | P3 | M | Foto de referencia del corte con la cámara, guardada solo en el teléfono. | Tu sí: es función nueva. |
 | NEWS-2 | P2 | S | Ver llegar un aviso de noticias por FCM: en la consola de Firebase → Messaging, mandar uno al tema `news_clients` o `news_owners` y revisar que suene con la app cerrada y abierta. | El A33 con release ya tiene permiso de avisos y la revisión de NEWS-3 programada (13 dic). Falta que Carlos mande el aviso de prueba (llega a todos los del tema). |
 | PLN-5 | P2 | S | Publicar `web/planes.html` junto con las páginas de Play. Si cambian los precios, cambiar también `PlanPrices.kt`. | Que la barbería tenga su página en el sitio de Ordo. |
@@ -78,7 +77,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Qué falta |
 |---|---|
-| A7-d | Al llegar al límite diario de Spark ya se avisa; falta contar lo borrado. Probado solo con tests (el emulador no tiene cuotas). |
+| A7-d | Al llegar al límite diario de Spark se avisa y se dice cuánto se borró en ese intento (A7-d-b). Probado solo con tests (el emulador no tiene cuotas). |
 | CANCEL-1 | Publicado en prod el 14 dic; falta cancelar una cita desde un teléfono contra prod. |
 | TERMS-1 | La casilla se vio en el emulador (15 dic); falta verla en un teléfono con la versión de Play. |
 | A16-f | Borrar la caché al cerrar sesión: verificado solo de forma indirecta; falta comprobarlo en un teléfono. |
