@@ -49,7 +49,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Prioridad | Esfuerzo | Qué falta | Qué necesito de ti |
 |---|---|---|---|---|
-| CUT-2 | P3 | M | Foto de referencia del corte con la cámara, guardada solo en el teléfono. | Tu sí: es función nueva. |
 | NEWS-2 | P2 | S | Ver llegar un aviso de noticias por FCM: en la consola de Firebase → Messaging, mandar uno al tema `news_clients` o `news_owners` y revisar que suene con la app cerrada y abierta. | El A33 con release ya tiene permiso de avisos y la revisión de NEWS-3 programada (13 dic). Falta que Carlos mande el aviso de prueba (llega a todos los del tema). |
 | PLN-5 | P2 | S | Publicar `web/planes.html` junto con las páginas de Play. Si cambian los precios, cambiar también `PlanPrices.kt`. | Que la barbería tenga su página en el sitio de Ordo. |
 
@@ -70,6 +69,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Esfuerzo | Qué falta |
 |---|---|---|
+| CUT-2 | M | Foto de referencia del corte con la cámara, guardada solo en el teléfono. ⏸ Pospuesto (16 dic): por ahora no. |
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. ⏸ Pospuesto (13 dic): el foco es el teléfono. |
 | PL-2 | — | El dueño no puede subir el comprobante de pago desde la app (sin Storage en Spark); va por WhatsApp. |
 

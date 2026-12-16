@@ -147,7 +147,7 @@ a la vez: lo que hace Claude (8-A) y lo que solo puede hacer Carlos (8-B). Al te
 | [x] 3 | **DOC-1** | Poner al día PENDIENTES.md (dice 12 dic, 311 reglas, 10 instrumentados) | S | Para que Carlos vea el estado real |
 | [x] 4 | **SMALL-1-b** | El botón «+ Agendar cliente» se encoge al bajar la lista (ya no tapa renglones en pantalla chica) | S | Hoy «aceptado»; es barato y lo ven los dueños con teléfono chico |
 | [x] 5 | **A7-d-b** | Al llegar al límite diario de borrados, decir cuánto falta (contar lo borrado) | S | Solo barberías muy grandes; al final |
-| [ ] 6 | **CUT-2** | Foto de referencia del corte con la cámara, guardada solo en el teléfono (sin Storage) | M | Lo único de la lista que agrega función; **pedir el sí de Carlos antes** |
+| ⏸ 6 | **CUT-2** | Foto de referencia del corte con la cámara, guardada solo en el teléfono (sin Storage) | M | 16 dic, Carlos: **por ahora no**; se retoma si lo pide |
 
 ### 8-B · Carlos (en este orden; los pasos están en PENDIENTES §1 y RELEASE.md)
 
@@ -189,6 +189,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 16 dic | — | — | Ola 8-A terminada salvo CUT-2 (pospuesto por Carlos). Sigue el carril de Carlos (8-B) y publicar (8-C). |
 | 16 dic | E2E-1 | (ver git) | Los fallos sueltos de Maestro (02 y 03) eran la medianoche de CDMX a media corrida; e2e.sh espera a que cambie el día antes de sembrar. |
 | 15 dic | A7-d-b | (ver git) | Al llegar al límite diario de borrados se dice cuántos registros se borraron en ese intento. |
 | 15 dic | SMALL-1-b | (ver git) | «+ Agendar cliente» se encoge al bajar la agenda y vuelve con texto al subir; nombre en el botón (Q5 lo exigió). |
