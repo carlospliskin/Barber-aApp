@@ -1,0 +1,50 @@
+# BR-5-b: capturas de Play del cliente (semilla e2e/capturas/seed.mjs). Las corre scripts/capturas-play.sh.
+appId: com.barberiashop.app.qa
+name: capturas_cliente
+---
+- runFlow:
+    file: ../common/login.yaml
+    env:
+      EMAIL: cliente@e2e.test
+- extendedWaitUntil:
+    visible: "Encuentra tu barbería"
+    timeout: 45000
+- tapOn: "Código de la barbería"
+- inputText: "RMB234"
+- hideKeyboard
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "The Room Barbería"
+    timeout: 45000
+- waitForAnimationToEnd
+- takeScreenshot: cliente-1-inicio
+# Reservar: servicio con sus estilos
+- tapOn: "Reservar cita"
+- tapOn: "Fade"
+- scrollUntilVisible:
+    element: "¿Qué estilo?"
+    centerElement: true
+- tapOn: "Mid Fade"
+- waitForAnimationToEnd
+- takeScreenshot: cliente-2-estilo
+- scrollUntilVisible:
+    element: "Luis"
+    centerElement: true
+- tapOn: "Luis"
+- scrollUntilVisible:
+    element: "Mañana"
+    centerElement: true
+- tapOn: "Mañana"
+- scrollUntilVisible:
+    element: "6:00 p.m."
+    centerElement: true
+- tapOn: "6:00 p.m."
+- waitForAnimationToEnd
+- takeScreenshot: cliente-3-horario
+- back
+- extendedWaitUntil:
+    visible: "Premios"
+    timeout: 15000
+- tapOn: "Premios"
+- waitForAnimationToEnd
+- takeScreenshot: cliente-4-premios

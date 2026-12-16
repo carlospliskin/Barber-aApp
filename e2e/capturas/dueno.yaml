@@ -1,0 +1,37 @@
+# BR-5-b: capturas de Play del dueño (semilla e2e/capturas/seed.mjs). Las corre scripts/capturas-play.sh.
+appId: com.barberiashop.app.qa
+name: capturas_dueno
+---
+- runFlow:
+    file: ../common/login.yaml
+    env:
+      EMAIL: dueno@e2e.test
+- extendedWaitUntil:
+    visible: "¿Cómo quieres entrar?"
+    timeout: 45000
+- tapOn: "Dueño"
+- extendedWaitUntil:
+    visible: "(Clientes|Luego)"
+    timeout: 45000
+- runFlow:
+    when:
+      visible: "Luego"
+    commands:
+      - tapOn: "Luego"
+- extendedWaitUntil:
+    visible: "Clientes"
+    timeout: 20000
+- tapOn: "Agenda"
+- waitForAnimationToEnd
+- takeScreenshot: dueno-1-agenda
+- tapOn: "Más"
+- tapOn: "Ventas del mes"
+- waitForAnimationToEnd
+- takeScreenshot: dueno-2-ventas
+- back
+- tapOn: "Catálogo"
+- waitForAnimationToEnd
+- takeScreenshot: dueno-3-catalogo
+- tapOn: "Clientes"
+- waitForAnimationToEnd
+- takeScreenshot: dueno-4-clientes

@@ -12,7 +12,7 @@ App Android nativa (Kotlin + Compose) para barberías, con Firebase en plan **Sp
    Orden de los bloques 10–15 (licencias, panel del CEO, rediseño, cortes, KMP): [docs/HOJA_DE_RUTA.md](docs/HOJA_DE_RUTA.md).
 3. [ARCHITECTURE.md](ARCHITECTURE.md) — reglas de capas, MVI y SOLID.
 4. [docs/FIREBASE.md](docs/FIREBASE.md) — emuladores, puertos, reglas y build QA.
-5. [docs/RELEASE.md](docs/RELEASE.md) — firma, páginas de privacidad/borrado y formulario de Play.
+5. [docs/RELEASE.md](docs/RELEASE.md) — firma, páginas de privacidad/borrado y formulario de Play. Orden para publicar: [docs/PUBLICAR_PASO_A_PASO.md](docs/PUBLICAR_PASO_A_PASO.md).
 
 ## Reglas del proyecto
 - **TDD**: primero el test que falla, luego el código. Ningún caso de uso, reducer, ViewModel o regla de
@@ -39,6 +39,7 @@ scripts/test-emulator.sh ver todos      # 3 emuladores CON ventana: cliente, due
 scripts/test-emulator.sh start          # igual pero sin ventana (tests)
 scripts/android-tests.sh                # tests instrumentados (SDK real + reglas) en ese emulador; requiere Firebase
 scripts/e2e.sh                          # pruebas de punta a punta (Maestro, e2e/flows) en el emulador cliente; requiere Firebase
+scripts/capturas-play.sh                # BR-5-b: capturas de Play con datos de demostración → ../diseno/play/negro-oro/capturas
 scripts/lecturas.sh                     # ESC-1: lecturas de Firestore por recorrido de Maestro → build/lecturas.md
 scripts/test-emulator.sh stop
 adb -P 5038 -s emulator-5700 shell am start -n com.barberiashop.app.debug/com.barberia.app.ComponentGalleryActivity   # componentes en los 6 temas (solo debug)

@@ -1,7 +1,7 @@
 # Pendientes
 
-Resumen de lo que falta, al **15 de diciembre de 2026**. El detalle de cada punto (cómo resolverlo y cómo probarlo) está
-en [DEUDA_TECNICA.md](DEUDA_TECNICA.md) y en [PLAN.md](PLAN.md) (busca el ID); el orden por olas, en
+Resumen de lo que falta, al **16 de diciembre de 2026**. El detalle de cada punto (cómo resolverlo y cómo probarlo) está
+en [DEUDA_TECNICA.md](DEUDA_TECNICA.md) y en [PLAN.md](PLAN.md) (busca el ID); **para publicar, sigue [PUBLICAR_PASO_A_PASO.md](PUBLICAR_PASO_A_PASO.md)**; el orden por olas, en
 [ESTRATEGIA.md](ESTRATEGIA.md); los bloques grandes, en [HOJA_DE_RUTA.md](HOJA_DE_RUTA.md).
 
 **Prioridad:** P0 bloquea la publicación · P1 antes de publicar · P2 primeras semanas · P3 cuando haya tiempo.
@@ -32,6 +32,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Prioridad | Qué hacer | Dónde están los pasos |
 |---|---|---|---|
+| PLAY-REV | **P0** | Crear en producción una barbería y un cliente de prueba para el revisor de Google (Acceso a la app). | [PUBLICAR_PASO_A_PASO.md](PUBLICAR_PASO_A_PASO.md) |
 | PLAY-0 | **P0** | Crear la cuenta de Play Console: personal, 25 USD, correo y sitio de tu dominio. Después, juntar **12 personas** para la prueba cerrada de **14 días** que Play exige a las cuentas personales nuevas. | [RELEASE.md](RELEASE.md) |
 | PLAY-1 | **P0** | En Play Console poner `https://carlospliskin.github.io/medikapp-descargas/legal/privacidad.html` y `https://carlospliskin.github.io/medikapp-descargas/legal/eliminar-cuenta.html` y llenar «Seguridad de los datos». | [RELEASE.md](RELEASE.md) |
 | AN-2 · NS-4-b · LOC-2 | **P0** | En esa misma sección de «Seguridad de los datos» declarar: Analytics, Diagnóstico de fallos, **ubicación aproximada** (opcional, «Voy en camino») y **ubicación precisa** (opcional, la de la barbería que da el dueño). | [RELEASE.md](RELEASE.md) |
@@ -41,7 +42,7 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | TERMS-1-d · DEL-1-b | P1 | Textos listos (16 dic) en el repo `pos-farmacia`, sin publicar: que el abogado revise la sección 16 de los términos y darme el sí para publicar el sitio. | [PLAN.md](PLAN.md) |
 | TERMS-1-b | P0 | Darme el sí para publicar las reglas en prod **justo antes** de subir la primera versión a Play (cuenta de Ordo). | [PLAN.md](PLAN.md) |
 | EDAD-1 | P1 | Play → Público objetivo: marcar solo 13-15, 16-17 y 18+ (edad mínima 13). Que el abogado revise la sección 11 del aviso de Ordo. | [RELEASE.md](RELEASE.md) |
-| BR-5 | P2 | Subir a Play el ícono 512 y el gráfico destacado de `../diseno/play/negro-oro/` (ya en negro y oro, 16 dic). | [RELEASE.md](RELEASE.md) |
+| BR-5 | P2 | Subir a Play el ícono, el gráfico y las 8 capturas de `../diseno/play/negro-oro/` (todo listo, 16 dic). | [PUBLICAR_PASO_A_PASO.md](PUBLICAR_PASO_A_PASO.md) |
 | X3 | — | El ícono de marca sigue abierto en ESTRATEGIA («tijeras provisionales»), pero BR-4 ya puso el poste negro y oro. **Confirmar si se da por cerrado.** | [ESTRATEGIA.md](ESTRATEGIA.md) |
 
 ## 2. Antes de publicar (los hago yo)
@@ -49,7 +50,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 | ID | Prioridad | Esfuerzo | Qué falta | Qué necesito de ti |
 |---|---|---|---|---|
 | NEWS-2 | P2 | S | Ver llegar un aviso de noticias por FCM: en la consola de Firebase → Messaging, mandar uno al tema `news_clients` o `news_owners` y revisar que suene con la app cerrada y abierta. | El A33 con release ya tiene permiso de avisos y la revisión de NEWS-3 programada (13 dic). Falta que Carlos mande el aviso de prueba (llega a todos los del tema). |
-| PLN-5 | P2 | S | Publicar `web/planes.html` junto con las páginas de Play. Si cambian los precios, cambiar también `PlanPrices.kt`. | Que la barbería tenga su página en el sitio de Ordo. |
 
 ## 3. Por decidir (tú)
 

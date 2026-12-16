@@ -49,6 +49,6 @@ Tus datos solo los usa tu barbería: no hay publicidad y puedes borrar tu cuenta
 ## Gráficos
 | Qué | Tamaño | Archivo | Estado |
 |---|---|---|---|
-| Ícono | 512 × 512 PNG | `../diseno/play/TheRoom-PlayStore/icono/icono-512-claro.png` | En crema: falta la versión negro y oro (BR-5) |
-| Gráfico destacado | 1024 × 500 | `../diseno/play/TheRoom-PlayStore/grafico-destacado-1024x500.png` | En crema: falta la versión negro y oro (BR-5) |
-| Capturas de teléfono | 2 a 8, 1080 × 1920 | `../diseno/play/TheRoom-PlayStore/capturas/` (6) | Del 7 dic: ya no sirven (barras de abajo y diseño nuevos del 12 dic); hay que tomarlas de nuevo |
+| Ícono | 512 × 512 PNG | `../diseno/play/negro-oro/icono-512.png` | ✅ Negro y oro (16 dic) |
+| Gráfico destacado | 1024 × 500 | `../diseno/play/negro-oro/grafico-destacado-1024x500.png` | ✅ Negro y oro (16 dic) |
+| Capturas de teléfono | 2 a 8, 1080 × 1920 | `../diseno/play/negro-oro/capturas/` (8: 4 del cliente y 4 del dueño) | ✅ 16 dic, datos de demostración; se regeneran con `scripts/capturas-play.sh` |
