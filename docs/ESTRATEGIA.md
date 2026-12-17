@@ -189,6 +189,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 17 dic | MON-1 | — | Coma de miles en todos los montos de la app. |
 | 16 dic | BR-5 · BR-5-b · TERMS-1-d · DEL-1-b · PLN-5 · PLAY-2 | d02cc9a… | Ícono, gráfico y 8 capturas de Play en negro y oro; sección 16 de los términos y marca de cuenta eliminada en el sitio de Ordo (sin publicar); página de planes; guía PUBLICAR_PASO_A_PASO. |
 | 16 dic | — | — | Ola 8-A terminada salvo CUT-2 (pospuesto por Carlos). Sigue el carril de Carlos (8-B) y publicar (8-C). |
 | 16 dic | E2E-1 | (ver git) | Los fallos sueltos de Maestro (02 y 03) eran la medianoche de CDMX a media corrida; e2e.sh espera a que cambie el día antes de sembrar. |

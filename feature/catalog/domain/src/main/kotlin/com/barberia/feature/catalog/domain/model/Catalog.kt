@@ -6,11 +6,14 @@ import java.time.LocalDate
 /** Dinero en centavos (evita errores de redondeo con Double). */
 @JvmInline
 value class Money(val cents: Long) {
+    /** «$56,900» o «$153.74»: coma de miles (MON-1) y centavos solo si hay. */
     val label: String
         get() {
-            val pesos = cents / 100
-            val rest = cents % 100
-            return if (rest == 0L) "$$pesos" else "$$pesos.${rest.toString().padStart(2, '0')}"
+            val abs = kotlin.math.abs(cents)
+            val pesos = (abs / 100).toString().reversed().chunked(3).joinToString(",").reversed()
+            val rest = abs % 100
+            val sign = if (cents < 0) "-" else ""
+            return if (rest == 0L) "$sign$$pesos" else "$sign$$pesos.${rest.toString().padStart(2, '0')}"
         }
 
     companion object {
