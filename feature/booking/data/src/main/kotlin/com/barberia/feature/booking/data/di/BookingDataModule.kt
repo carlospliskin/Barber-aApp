@@ -27,6 +27,9 @@ val bookingDataModule = module {
     single<JoinedBarbershopStore> { DataStoreJoinedStore(androidContext()) }
     single<ReminderScheduler> { WorkManagerReminderScheduler(androidContext()) }
     single<LastVisitStore> { DataStoreLastVisitStore(androidContext()) }
+    single<com.barberia.feature.booking.domain.repository.CutPhotoStore> {
+        com.barberia.feature.booking.data.local.AndroidCutPhotoStore(androidContext()) // CUT-2
+    }
     single<RevisitReminderScheduler> { WorkManagerRevisitScheduler(androidContext()) }
     single<com.barberia.feature.booking.domain.repository.StaffAlertScheduler> {
         com.barberia.feature.booking.data.reminder.WorkManagerStaffAlertScheduler(androidContext())

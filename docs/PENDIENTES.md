@@ -68,7 +68,6 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 
 | ID | Esfuerzo | Qué falta |
 |---|---|---|
-| CUT-2 | M | Foto de referencia del corte con la cámara, guardada solo en el teléfono. ⏸ Pospuesto (16 dic): por ahora no. |
 | R-2 | L | Tableta: dos paneles con `WindowSizeClass`. ⏸ Pospuesto (13 dic): el foco es el teléfono. |
 | PL-2 | — | El dueño no puede subir el comprobante de pago desde la app (sin Storage en Spark); va por WhatsApp. |
 
@@ -90,4 +89,4 @@ Nadie más puede hacerlo: piden tu cuenta de Google, tus contraseñas o tus dato
 Necesitan Cloud Functions o Storage (plan Blaze, ver ESC-0). Se retoman solo si se cambia de plan:
 - **NT-2:** avisos inmediatos al teléfono (push con FCM) cuando entra una cita.
 - **PLN-3:** cobro con tarjeta (Mercado Pago) y activación automática de la licencia.
-- **CUT-2 con nube:** subir la foto del corte (hoy, si se aprueba CUT-2, solo se guarda en el teléfono).
+- **CUT-2-b, con nube:** subir la foto del corte para que el barbero la vea antes (hoy se guarda solo en el teléfono del cliente).

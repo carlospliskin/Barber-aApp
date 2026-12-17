@@ -237,8 +237,8 @@
         ":core:common",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 29,
-      "unitTests": 272
+      "kotlinFiles": 31,
+      "unitTests": 281
     },
     {
       "path": ":feature:booking:data",
@@ -249,8 +249,8 @@
         ":core:firebase-testing",
         ":feature:booking:domain"
       ],
-      "kotlinFiles": 16,
-      "unitTests": 91
+      "kotlinFiles": 18,
+      "unitTests": 99
     },
     {
       "path": ":feature:booking:presentation",
@@ -264,8 +264,8 @@
         ":feature:booking:domain",
         ":feature:catalog:domain"
       ],
-      "kotlinFiles": 19,
-      "unitTests": 110
+      "kotlinFiles": 20,
+      "unitTests": 116
     },
     {
       "path": ":feature:agenda:presentation",
@@ -1026,6 +1026,8 @@
         "ConfirmAttendance",
         "ConfirmLink",
         "CopyDayToAll",
+        "CutPhotoPicked",
+        "CutPhotoUnavailable",
         "DayEndChanged",
         "DayStartChanged",
         "DayToggled",
@@ -1077,6 +1079,7 @@
         "RateVisit",
         "ReassignTo",
         "Redeem",
+        "RemoveCutPhoto",
         "RemoveExtra",
         "RemoveTimeOff",
         "Resend",
@@ -1710,6 +1713,11 @@
       ]
     },
     {
+      "name": "AttachCutPhotoUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/CutPhotoUseCases.kt",
+      "uses": []
+    },
+    {
       "name": "BookAppointmentUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/BookingUseCases.kt",
       "uses": [
@@ -1837,6 +1845,11 @@
         "CatalogRepository",
         "InviteRepository"
       ]
+    },
+    {
+      "name": "CutPhotosUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/CutPhotoUseCases.kt",
+      "uses": []
     },
     {
       "name": "DeleteAccountUseCase",
@@ -2229,6 +2242,11 @@
     {
       "name": "RememberLastVisitUseCase",
       "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/RevisitUseCases.kt",
+      "uses": []
+    },
+    {
+      "name": "RemoveCutPhotoUseCase",
+      "file": "feature/booking/domain/src/main/kotlin/com/barberia/feature/booking/domain/usecase/CutPhotoUseCases.kt",
       "uses": []
     },
     {

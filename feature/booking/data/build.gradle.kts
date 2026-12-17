@@ -1,5 +1,7 @@
 plugins { alias(libs.plugins.barberia.android.library) }
 
+android { testOptions.unitTests.isIncludeAndroidResources = true }
+
 dependencies {
     implementation(project(":feature:booking:domain"))
     implementation(project(":core:firebase"))
@@ -8,6 +10,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.core.ktx)
+    testImplementation(libs.robolectric) // CUT-2: leer y achicar fotos de verdad
+    testImplementation(libs.androidx.test.core)
 }
 
 dependencies {

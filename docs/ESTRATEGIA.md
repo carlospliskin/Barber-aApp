@@ -100,7 +100,7 @@ Meta: que el dueño vea más citas y menos huecos. Es lo que más ayuda a vender
 | [x] | LIC-1 | Límite de barberos también en las reglas (`activeBarbers` en el catálogo) |
 | [x] | VEN-3 | Panel del CEO sin releer todas las barberías |
 | [x] | F7-5 | Lista de clientes con búsqueda y paginación (y «Buscar en todos», F7-5-b) |
-| [ ] | CUT-2 | Foto de referencia con la cámara, guardada solo en el teléfono (subirla pide Storage, que necesita Blaze) |
+| [x] | CUT-2 | Foto de referencia con la cámara, guardada solo en el teléfono (subirla pide Storage, que necesita Blaze) |
 
 ## Ola 5 · Tableta (R-2, R-3)
 
@@ -147,7 +147,7 @@ a la vez: lo que hace Claude (8-A) y lo que solo puede hacer Carlos (8-B). Al te
 | [x] 3 | **DOC-1** | Poner al día PENDIENTES.md (dice 12 dic, 311 reglas, 10 instrumentados) | S | Para que Carlos vea el estado real |
 | [x] 4 | **SMALL-1-b** | El botón «+ Agendar cliente» se encoge al bajar la lista (ya no tapa renglones en pantalla chica) | S | Hoy «aceptado»; es barato y lo ven los dueños con teléfono chico |
 | [x] 5 | **A7-d-b** | Al llegar al límite diario de borrados, decir cuánto falta (contar lo borrado) | S | Solo barberías muy grandes; al final |
-| ⏸ 6 | **CUT-2** | Foto de referencia del corte con la cámara, guardada solo en el teléfono (sin Storage) | M | 16 dic, Carlos: **por ahora no**; se retoma si lo pide |
+| [x] 6 | **CUT-2** | Foto de referencia del corte con la cámara o la galería, guardada solo en el teléfono (sin Storage) | M | 17 dic ✅ |
 
 ### 8-B · Carlos (en este orden; los pasos están en PENDIENTES §1 y RELEASE.md)
 
@@ -189,6 +189,7 @@ F7-4, F7-7, UX-5, UX-6, T1-b, N6-b, W3, VEN-1, R-17-b. (Hechos: N1-d, U14.)
 
 | Fecha | Punto | Commit | Nota |
 |---|---|---|---|
+| 17 dic | CUT-2 | — | Foto del corte en la tarjeta de la cita (cámara o galería, solo en el teléfono, se borra sola al terminar la cita). Ola 8-A completa. |
 | 17 dic | MON-1 | — | Coma de miles en todos los montos de la app. |
 | 16 dic | BR-5 · BR-5-b · TERMS-1-d · DEL-1-b · PLN-5 · PLAY-2 | d02cc9a… | Ícono, gráfico y 8 capturas de Play en negro y oro; sección 16 de los términos y marca de cuenta eliminada en el sitio de Ordo (sin publicar); página de planes; guía PUBLICAR_PASO_A_PASO. |
 | 16 dic | — | — | Ola 8-A terminada salvo CUT-2 (pospuesto por Carlos). Sigue el carril de Carlos (8-B) y publicar (8-C). |

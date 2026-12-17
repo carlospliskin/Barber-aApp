@@ -58,7 +58,7 @@ Play pide dos enlaces públicos: el aviso de privacidad y una página para pedir
 | Ubicación aproximada | Sí, **opcional** (NS-4 «Voy en camino»): se lee una vez en el teléfono para calcular cuánto le falta; solo se envía la distancia (1 decimal) y los minutos, nunca coordenadas. Funcionalidad de la app. No se comparte. El dueño también guarda la ubicación de su barbería (LOC-1), que es pública para sus clientes. |
 | Ubicación precisa | Sí, **opcional** (LOC-1): solo el dueño, al tocar «Usar mi ubicación» para la dirección de su barbería. Funcionalidad de la app. Se muestra a sus clientes; no se comparte con terceros. |
 | Actividad en la app → Interacciones | Sí: Google Analytics para Firebase (pantallas y eventos, sin ID de publicidad) → Análisis. No se comparte. |
-| Fotos, contactos, pagos, mensajes | No. |
+| Fotos, contactos, pagos, mensajes | **No.** La foto del corte (CUT-2) se queda en el teléfono del cliente y nunca se envía, así que para Play no es un dato «recopilado». |
 | Publicidad | No. |
 
 ### Público objetivo y contenido (decidido el 9 dic)

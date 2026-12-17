@@ -49,7 +49,7 @@
                 <data android:scheme="barberia" android:host="unirse" />
             </intent-filter>
         </activity>
-        <!-- Q-R: comparte la imagen del QR (solo archivos de cache/qr). -->
+        <!-- Q-R: comparte la imagen del QR (cache/qr). CUT-2: y le da a la cámara dónde guardar la foto (cache/cut). -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.qr"

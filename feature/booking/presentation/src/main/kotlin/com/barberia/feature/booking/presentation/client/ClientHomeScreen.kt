@@ -591,6 +591,7 @@ private fun HomeAppointmentDetails(
     AttendanceConfirmation(a, state, onIntent)
     OnTheWayButton(a, state, onIntent)
     LateButtons(a, state, onIntent)
+    CutPhotoSection(a, state, onIntent) // CUT-2
     val location = state.shop?.location
     val canChange = state.canCancel(a)
     if (location != null || canChange) {
@@ -693,6 +694,7 @@ private fun AppointmentDetails(a: Appointment, state: ClientHomeState, onIntent:
     AttendanceConfirmation(a, state, onIntent)
     OnTheWayButton(a, state, onIntent)
     LateButtons(a, state, onIntent)
+    CutPhotoSection(a, state, onIntent) // CUT-2
     CancelOrNote(a, state.cancellingId == a.id, state.canCancel(a), state.hasStarted(a), onIntent)
 }
 

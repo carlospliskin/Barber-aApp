@@ -8,6 +8,7 @@ import com.barberia.feature.booking.domain.usecase.AnnounceEtaUseCase
 import com.barberia.feature.booking.domain.usecase.AnnounceLateUseCase
 import com.barberia.feature.booking.domain.usecase.AnnounceOnTheWayUseCase
 import com.barberia.feature.booking.domain.usecase.ApproveRequestUseCase
+import com.barberia.feature.booking.domain.usecase.AttachCutPhotoUseCase
 import com.barberia.feature.booking.domain.usecase.BookAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.BookWalkInUseCase
 import com.barberia.feature.booking.domain.usecase.CancelAppointmentUseCase
@@ -20,6 +21,7 @@ import com.barberia.feature.booking.domain.usecase.ChangeShopThemeUseCase
 import com.barberia.feature.booking.domain.usecase.CheckNewBookingsUseCase
 import com.barberia.feature.booking.domain.usecase.ClientsTrustUseCase
 import com.barberia.feature.booking.domain.usecase.ConfirmAttendanceUseCase
+import com.barberia.feature.booking.domain.usecase.CutPhotosUseCase
 import com.barberia.feature.booking.domain.usecase.EnsureShareCodeUseCase
 import com.barberia.feature.booking.domain.usecase.FindWalkInVisitsUseCase
 import com.barberia.feature.booking.domain.usecase.ForgivePenaltyUseCase
@@ -55,6 +57,7 @@ import com.barberia.feature.booking.domain.usecase.RateVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ReassignDayUseCase
 import com.barberia.feature.booking.domain.usecase.RedeemRewardUseCase
 import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
+import com.barberia.feature.booking.domain.usecase.RemoveCutPhotoUseCase
 import com.barberia.feature.booking.domain.usecase.RemoveExtraUseCase
 import com.barberia.feature.booking.domain.usecase.RescheduleAppointmentUseCase
 import com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase
@@ -79,6 +82,7 @@ import java.security.SecureRandom
 import java.time.Clock
 import java.util.Random
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -109,7 +113,16 @@ val bookingPresentationModule = module {
     factoryOf(::ObserveJoinedBarbershopUseCase)
     factoryOf(::LeaveBarbershopUseCase)
     factoryOf(::EnsureShareCodeUseCase)
-    viewModelOf(::ClientHomeViewModel)
+    // CUT-2: 25 dependencias; viewModelOf llega hasta 22.
+    viewModel {
+        ClientHomeViewModel(
+            get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get(),
+            get(), get(), get(), get(), get()
+        )
+    }
     viewModelOf(::BookingViewModel)
     factoryOf(::ChangeShopThemeUseCase) // T1
     factoryOf(::ObserveShopThemeUseCase)
@@ -154,6 +167,9 @@ val bookingPresentationModule = module {
     factoryOf(::AddExtrasUseCase)
     factoryOf(::RemoveExtraUseCase) // PROD-2-b
     factoryOf(::RememberLastVisitUseCase)
+    factoryOf(::CutPhotosUseCase) // CUT-2
+    factoryOf(::AttachCutPhotoUseCase)
+    factoryOf(::RemoveCutPhotoUseCase)
     factoryOf(::ObserveLastVisitUseCase)
     factoryOf(::RestoreLastVisitUseCase)
     factoryOf(::SyncRevisitReminderUseCase)

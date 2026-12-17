@@ -733,4 +733,18 @@
         <item quantity="other">¡Gracias! Le diste %1$d estrellas.</item>
     </plurals>
     <string name="client_play_waiting">¿Esperando tu turno? Juega memorama</string>
+    <!-- CUT-2: foto del corte que quiere (solo en su teléfono) -->
+    <string name="cut_photo_add">📷 Agregar foto del corte que quieres</string>
+    <string name="cut_photo_title">Foto del corte</string>
+    <string name="cut_photo_hint">Se queda solo en tu teléfono para que se la enseñes a tu barbero. No la subimos a ningún lado.</string>
+    <string name="cut_photo_camera">Tomar foto</string>
+    <string name="cut_photo_gallery">Elegir de la galería</string>
+    <string name="cut_photo_cancel">Cancelar</string>
+    <string name="cut_photo_saving">Guardando la foto…</string>
+    <string name="cut_photo_saved">Tu foto del corte</string>
+    <string name="cut_photo_show">Tócala para verla grande y enséñasela a tu barbero.</string>
+    <string name="cut_photo_view">Ver en grande la foto del corte que quieres</string>
+    <string name="cut_photo_remove">Quitar</string>
+    <string name="cut_photo_close">Cerrar</string>
+    <string name="cut_photo_failed">No se pudo guardar la foto. Intenta de nuevo o elige otra.</string>
 </resources>

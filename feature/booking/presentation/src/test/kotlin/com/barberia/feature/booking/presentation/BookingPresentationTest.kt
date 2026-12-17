@@ -79,6 +79,8 @@ class BookingPresentationTest {
     private val lastVisits = com.barberia.feature.booking.domain.testing.FakeLastVisitStore()
     private val revisits = com.barberia.feature.booking.domain.testing.FakeRevisitScheduler()
 
+    private val cutPhotoStore = com.barberia.feature.booking.domain.testing.FakeCutPhotoStore()
+
     private fun clientHome(clock: Clock = this.clock) = ClientHomeViewModel(
         ObserveSessionUserUseCase(session),
         ObserveJoinedBarbershopUseCase(bookings, store),
@@ -101,7 +103,10 @@ class BookingPresentationTest {
         com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase(lastVisits, bookings),
         com.barberia.feature.booking.domain.usecase.PendingRatingUseCase(lastVisits, bookings, clock),
         com.barberia.feature.booking.domain.usecase.RateVisitUseCase(bookings, lastVisits, clock),
-        com.barberia.feature.booking.domain.usecase.SkipRatingUseCase(lastVisits)
+        com.barberia.feature.booking.domain.usecase.SkipRatingUseCase(lastVisits),
+        com.barberia.feature.booking.domain.usecase.CutPhotosUseCase(cutPhotoStore, clock),
+        com.barberia.feature.booking.domain.usecase.AttachCutPhotoUseCase(cutPhotoStore, clock),
+        com.barberia.feature.booking.domain.usecase.RemoveCutPhotoUseCase(cutPhotoStore)
     )
 
     private fun booking() = BookingViewModel(
@@ -652,6 +657,46 @@ class BookingPresentationTest {
         vm.onIntent(ClientHomeIntent.AnnounceLate(cita.id, 20))
         assertEquals(20, vm.state.value.appointments.single().late?.minutes)
         assertNull(vm.state.value.lateSendingId)
+    }
+
+    @Test fun `CUT-2 el cliente pone la foto del corte a su cita, la ve al volver y la quita`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        val vm = clientHome()
+        val cita = vm.state.value.appointments.single()
+        assertTrue(vm.state.value.acceptsCutPhoto(cita))
+
+        vm.onIntent(ClientHomeIntent.CutPhotoPicked(cita.id, "content://camara/1"))
+        assertEquals(setOf(cita.id), vm.state.value.cutPhotos.keys)
+        assertNull(vm.state.value.cutPhotoSaving)
+        assertEquals(setOf(cita.id), clientHome().state.value.cutPhotos.keys) // sigue ahí al volver a abrir
+
+        vm.onIntent(ClientHomeIntent.RemoveCutPhoto(cita.id))
+        assertTrue(vm.state.value.cutPhotos.isEmpty())
+        assertTrue(clientHome().state.value.cutPhotos.isEmpty())
+    }
+
+    @Test fun `CUT-2 si la foto no se pudo leer se avisa en esa cita`() = runTest {
+        store.save("uid-1", "t1")
+        val b = booking()
+        b.onIntent(BookingIntent.SelectService("s1"))
+        b.onIntent(BookingIntent.SelectBarber("b1"))
+        b.onIntent(BookingIntent.SelectDate(monday))
+        b.onIntent(BookingIntent.SelectSlot(600))
+        b.onIntent(BookingIntent.Confirm)
+        val vm = clientHome()
+        val cita = vm.state.value.appointments.single()
+        cutPhotoStore.unreadable += "content://rota"
+        vm.onIntent(ClientHomeIntent.CutPhotoPicked(cita.id, "content://rota"))
+        assertEquals(cita.id, vm.state.value.cutPhotoFailed)
+        assertTrue(vm.state.value.cutPhotos.isEmpty())
+        vm.onIntent(ClientHomeIntent.CutPhotoUnavailable(cita.id))
+        assertEquals(cita.id, vm.state.value.cutPhotoFailed)
     }
 
     @Test fun `NS-2 el cliente confirma que va y ya no se le vuelve a ofrecer`() = runTest {

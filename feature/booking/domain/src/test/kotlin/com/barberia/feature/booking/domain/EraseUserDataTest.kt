@@ -30,7 +30,8 @@ class EraseUserDataTest {
     private val data = FakeAccountDataRepository(bookings)
     private val reminders = FakeReminderScheduler()
     private val joined = FakeJoinedStore()
-    private val erase = EraseUserDataUseCase(bookings, data, reminders, joined, BookingPolicy(), clock)
+    private val cutPhotos = com.barberia.feature.booking.domain.testing.FakeCutPhotoStore()
+    private val erase = EraseUserDataUseCase(bookings, data, reminders, joined, BookingPolicy(), clock, cutPhotos)
 
     private var minute = 0
     private fun appt(
@@ -68,6 +69,11 @@ class EraseUserDataTest {
         assertTrue(reminders.scheduled.isEmpty())
         assertNull(joined.tenantId("cli").first())
         assertTrue(data.deletedShops.isEmpty())
+    }
+
+    @Test fun `CUT-2 borra las fotos del corte guardadas en el telefono`() = runTest {
+        assertEquals(AppResult.Success(Unit), erase("cli", ownedTenantId = null))
+        assertEquals(listOf("cli"), cutPhotos.cleared)
     }
 
     @Test fun `la ficha se borra antes de anonimizar (si se corta, el reintento la vuelve a encontrar)`() = runTest {

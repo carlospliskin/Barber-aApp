@@ -26,6 +26,7 @@ import com.barberia.feature.booking.domain.usecase.RememberLastVisitUseCase
 import com.barberia.feature.booking.domain.usecase.ShareCodes
 import com.barberia.feature.booking.domain.usecase.SyncRemindersUseCase
 import com.barberia.feature.booking.domain.usecase.SyncRevisitReminderUseCase
+import com.barberia.feature.booking.domain.usecase.acceptsCutPhoto
 import com.barberia.feature.booking.presentation.common.asBookingFailure
 import com.barberia.feature.catalog.domain.model.Catalog
 import com.barberia.feature.catalog.domain.model.OpenStatus
@@ -81,8 +82,17 @@ data class ClientHomeState(
     /** SUG-1-b: ya se buscó su último corte (si no hay, nunca ha ido). */
     val visitKnown: Boolean = false,
     /** HR-1: catálogo de su barbería (un documento en caché) para el horario y si está abierta. */
-    val catalog: Catalog? = null
+    val catalog: Catalog? = null,
+    /** CUT-2: la foto del corte que quiere, por cita (solo en este teléfono). */
+    val cutPhotos: Map<String, com.barberia.feature.booking.domain.repository.CutPhoto> = emptyMap(),
+    /** CUT-2: cita cuya foto se está guardando. */
+    val cutPhotoSaving: String? = null,
+    /** CUT-2: cita cuya foto no se pudo guardar (se avisa junto a la cita). */
+    val cutPhotoFailed: String? = null
 ) : UiState {
+    /** CUT-2: se le puede poner foto (reservada o por aceptar y que no ha terminado). */
+    fun acceptsCutPhoto(a: Appointment) = a.acceptsCutPhoto(now)
+
     val hours: WeeklySchedule? get() = catalog?.shopHours()
 
     val openStatus: OpenStatus?
@@ -209,6 +219,14 @@ sealed interface ClientHomeIntent : UiIntent {
 
     /** R-1: cada minuto, para que "en N min" de la próxima cita no se quede viejo. */
     data object Tick : ClientHomeIntent
+
+    /** CUT-2: tomó o eligió la foto del corte; [source] es el `content://` que dio la cámara o la galería. */
+    data class CutPhotoPicked(val appointmentId: String, val source: String) : ClientHomeIntent
+
+    /** CUT-2: la cámara o la galería no abrió. */
+    data class CutPhotoUnavailable(val appointmentId: String) : ClientHomeIntent
+
+    data class RemoveCutPhoto(val appointmentId: String) : ClientHomeIntent
 }
 
 sealed interface ClientHomeEffect : UiEffect
@@ -237,7 +255,11 @@ class ClientHomeViewModel(
     private val restoreLastVisit: com.barberia.feature.booking.domain.usecase.RestoreLastVisitUseCase,
     private val pendingRating: com.barberia.feature.booking.domain.usecase.PendingRatingUseCase,
     private val rateVisit: com.barberia.feature.booking.domain.usecase.RateVisitUseCase,
-    private val skipRating: com.barberia.feature.booking.domain.usecase.SkipRatingUseCase
+    private val skipRating: com.barberia.feature.booking.domain.usecase.SkipRatingUseCase,
+    /** CUT-2 */
+    private val cutPhotos: com.barberia.feature.booking.domain.usecase.CutPhotosUseCase,
+    private val attachCutPhoto: com.barberia.feature.booking.domain.usecase.AttachCutPhotoUseCase,
+    private val removeCutPhoto: com.barberia.feature.booking.domain.usecase.RemoveCutPhotoUseCase
 ) : MviViewModel<ClientHomeState, ClientHomeIntent, ClientHomeEffect>(
     ClientHomeState(now = clock.instant(), cancelWindow = java.time.Duration.ofHours(policy.cancelHoursBefore))
 ) {
@@ -277,6 +299,10 @@ class ClientHomeViewModel(
                 .collect { list ->
                     setState { copy(appointments = list, now = clock.instant()) }
                     syncReminders(list) // R3: también en un teléfono nuevo o tras reinstalar
+                    currentState.uid?.let { uid ->
+                        val photos = cutPhotos(uid, list)
+                        setState { copy(cutPhotos = photos) }
+                    }
                     revisit(list)
                 }
         }
@@ -323,6 +349,28 @@ class ClientHomeViewModel(
             ClientHomeIntent.DismissFailure -> setState { copy(failure = null) }
 
             ClientHomeIntent.Tick -> setState { copy(now = clock.instant()) }
+
+            is ClientHomeIntent.CutPhotoPicked -> {
+                val appt = currentState.appointments.find { it.id == intent.appointmentId } ?: return
+                val uid = currentState.uid ?: return
+                setState { copy(cutPhotoSaving = appt.id, cutPhotoFailed = null) }
+                val photo = attachCutPhoto(uid, appt, intent.source)
+                setState {
+                    copy(
+                        cutPhotoSaving = null,
+                        cutPhotoFailed = if (photo == null) appt.id else null,
+                        cutPhotos = if (photo == null) cutPhotos else cutPhotos + (appt.id to photo)
+                    )
+                }
+            }
+
+            is ClientHomeIntent.CutPhotoUnavailable -> setState { copy(cutPhotoFailed = intent.appointmentId) }
+
+            is ClientHomeIntent.RemoveCutPhoto -> {
+                val uid = currentState.uid ?: return
+                removeCutPhoto(uid, intent.appointmentId)
+                setState { copy(cutPhotos = cutPhotos - intent.appointmentId, cutPhotoFailed = null) }
+            }
 
             ClientHomeIntent.Leave -> {
                 val uid = currentState.uid ?: return

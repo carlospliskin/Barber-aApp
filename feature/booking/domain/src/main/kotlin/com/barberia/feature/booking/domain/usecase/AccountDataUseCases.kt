@@ -26,7 +26,9 @@ class EraseUserDataUseCase(
     private val reminders: ReminderScheduler,
     private val joined: JoinedBarbershopStore,
     private val policy: BookingPolicy,
-    private val clock: Clock
+    private val clock: Clock,
+    /** CUT-2: las fotos del corte que solo están en este teléfono. */
+    private val cutPhotos: com.barberia.feature.booking.domain.repository.CutPhotoStore
 ) {
     suspend operator fun invoke(uid: String, ownedTenantId: String?): BookingResult<Unit> {
         ownedTenantId?.let { data.deleteBarbershop(it).onFailure { f -> return f } }
@@ -37,6 +39,7 @@ class EraseUserDataUseCase(
             }
             if (page.isEmpty()) {
                 joined.save(uid, null)
+                cutPhotos.clear(uid)
                 return AppResult.Success(Unit)
             }
             val cancelUntil = clock.instant().plus(Duration.ofHours(policy.cancelHoursBefore))
